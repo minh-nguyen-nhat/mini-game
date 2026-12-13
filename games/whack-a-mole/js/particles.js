@@ -8,6 +8,11 @@ window.FXEngine = (function () {
   let floatTexts = [];
   let ambientItems = [];
   let currentSeason = 'summer';
+  let currentCosmicStyle = 'indigo';
+
+  function setCosmicStyle(styleId) {
+    currentCosmicStyle = styleId === 'obsidian' ? 'obsidian' : 'indigo';
+  }
   let logicalW = 1200;
   let logicalH = 800;
   let rafId = null;
@@ -218,7 +223,7 @@ window.FXEngine = (function () {
     });
   }
 
-  function spawnHammerEffect(hammerId, x, y, intensity = 1) {
+  function spawnHammerEffect(hammerId, x, y, intensity = 1, variant = null) {
     // Balanced vivid radius (+30% wider than compact mode, still cleanly focused around target)
     const scale = Math.min(1.5, intensity * 0.94);
     const startParticleIdx = particles.length;
@@ -248,7 +253,7 @@ window.FXEngine = (function () {
         spawnPhoenixEffect(x, y, scale);
         break;
       case 'cosmic':
-        spawnCosmicEffect(x, y, scale);
+        spawnCosmicEffect(x, y, scale, variant);
         break;
       case 'wood':
       default:
@@ -393,103 +398,111 @@ window.FXEngine = (function () {
     }
   }
 
-  // 4. Water Bubble Hammer (350): iridescent bubble cascade & aqua fountain splash
+  // 4. Glass / Bubble Hammer (350): iridescent wavy aqua-glass ripple ring + bubble cascade
   function spawnBubbleEffect(x, y, s) {
-    spawnImpactFlash(x, y, 68 * s, 'rgba(224, 242, 254, 0.82)', 'rgba(14, 165, 233, 0)', 0.3);
+    spawnImpactFlash(x, y, 74 * s, 'rgba(224, 242, 254, 0.88)', 'rgba(14, 165, 233, 0)', 0.32);
     shockwaves.push({
-      x, y, radius: 10, maxRadius: 80 * s,
-      color: '#38bdf8', lineWidth: 5.5, life: 0.46, maxLife: 0.46, kind: 'ring',
+      x, y, radius: 12, maxRadius: 86 * s,
+      life: 0.54, maxLife: 0.54, kind: 'aqua_ripple',
     });
-    shockwaves.push({
-      x, y, radius: 6, maxRadius: 56 * s,
-      color: '#e0f2fe', lineWidth: 3, life: 0.38, maxLife: 0.38, kind: 'ring',
-    });
-    const count = Math.round(24 * Math.max(1, s));
+    const count = Math.round(28 * Math.max(1, s));
     for (let i = 0; i < count; i++) {
-      const spreadX = (Math.random() - 0.5) * 125;
+      const spreadX = (Math.random() - 0.5) * 130;
       particles.push({
         kind: 'bubble',
-        x: x + (Math.random() - 0.5) * 22,
+        x: x + (Math.random() - 0.5) * 24,
         y: y + (Math.random() - 0.5) * 14,
         vx: spreadX,
-        vy: -(82 + Math.random() * 130),
-        gravity: -35,
+        vy: -(88 + Math.random() * 135),
+        gravity: -36,
         drag: 0.95,
         wobblePhase: Math.random() * Math.PI * 2,
         wobbleAmp: 24 + Math.random() * 20,
-        size: 8.5 + Math.random() * 13,
-        hue: 182 + Math.random() * 58,
+        size: 8.5 + Math.random() * 13.5,
+        hue: 180 + Math.random() * 68,
         life: 1.0 + Math.random() * 0.65,
         maxLife: 1.65,
       });
     }
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 18; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 90 + Math.random() * 115;
+      const spd = 92 + Math.random() * 118;
       particles.push({
         kind: 'droplet',
         x, y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 70,
-        gravity: 400,
+        vy: Math.sin(ang) * spd - 72,
+        gravity: 390,
         drag: 0.95,
-        size: 3.8 + Math.random() * 3.5,
-        color: i % 2 === 0 ? '#7dd3fc' : '#ffffff',
-        life: 0.48 + Math.random() * 0.24,
-        maxLife: 0.72,
+        size: 4 + Math.random() * 3.6,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#7dd3fc' : '#f5d0fe',
+        life: 0.5 + Math.random() * 0.25,
+        maxLife: 0.75,
       });
     }
   }
 
-  // 5. Frost Hammer (500): glacial frost-nova burst + gleaming snowflakes & ice shards
+  // 5. Frost Hammer (500): rotating 6-point hexagonal frost mandala + snowflakes & ice shards
   function spawnFrostEffect(x, y, s) {
-    spawnImpactFlash(x, y, 74 * s, 'rgba(236, 254, 255, 0.9)', 'rgba(6, 182, 212, 0)', 0.32);
+    spawnImpactFlash(x, y, 78 * s, 'rgba(236, 254, 255, 0.92)', 'rgba(6, 182, 212, 0)', 0.34);
     shockwaves.push({
-      x, y, radius: 10, maxRadius: 84 * s,
-      color: '#22d3ee', lineWidth: 5.5, life: 0.48, maxLife: 0.48, kind: 'ring',
+      x, y, radius: 12, maxRadius: 90 * s,
+      life: 0.58, maxLife: 0.58, kind: 'frost_mandala',
     });
-    shockwaves.push({
-      x, y, radius: 6, maxRadius: 60 * s,
-      color: '#ffffff', lineWidth: 3.5, life: 0.38, maxLife: 0.38, kind: 'ring',
-    });
-    const flakeCount = Math.round(16 * Math.max(1, s));
+    const flakeCount = Math.round(20 * Math.max(1, s));
     for (let i = 0; i < flakeCount; i++) {
-      const ang = (Math.PI * 2 * i) / flakeCount + (Math.random() - 0.5) * 0.3;
-      const spd = 50 + Math.random() * 110;
+      const ang = (Math.PI * 2 * i) / flakeCount + (Math.random() - 0.5) * 0.28;
+      const spd = 55 + Math.random() * 118;
       particles.push({
         kind: 'snowflake',
         x, y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 48,
-        gravity: 70,
+        vy: Math.sin(ang) * spd - 52,
+        gravity: 68,
         drag: 0.945,
         wobblePhase: Math.random() * Math.PI * 2,
         wobbleAmp: 18,
-        size: 8.5 + Math.random() * 7.5,
+        size: 9 + Math.random() * 8,
         rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 4,
+        vrot: (Math.random() - 0.5) * 4.5,
         color: i % 2 === 0 ? '#ffffff' : '#67e8f9',
-        life: 0.85 + Math.random() * 0.5,
-        maxLife: 1.35,
+        life: 0.88 + Math.random() * 0.5,
+        maxLife: 1.38,
       });
     }
-    const shardCount = Math.round(16 * Math.max(1, s));
+    const shardCount = Math.round(18 * Math.max(1, s));
     for (let i = 0; i < shardCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 85 + Math.random() * 125;
+      const spd = 88 + Math.random() * 130;
       particles.push({
         kind: 'diamond_gem',
         x, y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 45,
-        gravity: 240,
+        vy: Math.sin(ang) * spd - 48,
+        gravity: 235,
         drag: 0.94,
-        size: 5.5 + Math.random() * 5.5,
+        size: 6 + Math.random() * 6,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 9,
-        color: i % 2 === 0 ? '#38bdf8' : '#ecfeff',
-        life: 0.55 + Math.random() * 0.28,
-        maxLife: 0.83,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#38bdf8' : '#a5f3fc',
+        life: 0.58 + Math.random() * 0.3,
+        maxLife: 0.88,
+      });
+    }
+    for (let i = 0; i < 10; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 55 + Math.random() * 95;
+      particles.push({
+        kind: 'sparkle',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 30,
+        gravity: 22,
+        drag: 0.94,
+        size: 5.5 + Math.random() * 5,
+        color: i % 2 === 0 ? '#ffffff' : '#cffafe',
+        life: 0.5 + Math.random() * 0.25,
+        maxLife: 0.75,
       });
     }
   }
@@ -653,9 +666,18 @@ window.FXEngine = (function () {
     }
   }
 
-  // 9. Phoenix Hammer (1600 - Phượng Hoàng Lưu Tinh Vũ): blazing meteor shower plunging down -> fiery volcanic eruption shooting upward!
+  // 9. Phoenix Hammer (1600): randomly triggers 1 of 2 mythic ultimates!
+  //    (1) Phượng Hoàng Lưu Tinh Vũ (4 meteors plunging -> volcanic fire eruption)
+  //    (2) Phượng Hoàng Niết Bàn (blazing symmetrical giant phoenix wings unfurling + solar halo)
   function spawnPhoenixEffect(x, y, s) {
-    // 1) Staggered shower of 4 blazing meteors streaking down in parallel ("Lưu Tinh Vũ")
+    if (Math.random() < 0.5) {
+      spawnPhoenixMeteors(x, y, s);
+    } else {
+      spawnPhoenixWingsRebirth(x, y, s);
+    }
+  }
+
+  function spawnPhoenixMeteors(x, y, s) {
     const dir = Math.random() > 0.5 ? 1 : -1;
     const meteors = [
       { ox: 0, oy: 0, delay: 0, sz: 15 },
@@ -681,7 +703,6 @@ window.FXEngine = (function () {
           kind: 'meteor_strike',
         });
 
-        // Each meteor triggers an upward fire burst when it lands (~90ms later)
         setTimeout(() => {
           if (idx === 0) {
             spawnImpactFlash(tx, ty + 6, 92 * s, 'rgba(254, 240, 138, 0.92)', 'rgba(220, 38, 38, 0)', 0.36);
@@ -693,7 +714,6 @@ window.FXEngine = (function () {
             spawnImpactFlash(tx, ty + 4, 48 * s, 'rgba(254, 240, 138, 0.72)', 'rgba(234, 88, 12, 0)', 0.24);
           }
 
-          // Upward erupting flames for this meteor strike
           const count = idx === 0 ? Math.round(14 * Math.max(1, s)) : Math.round(6 * Math.max(1, s));
           for (let i = 0; i < count; i++) {
             const fan = (Math.random() - 0.5) * 0.85;
@@ -714,7 +734,6 @@ window.FXEngine = (function () {
             });
           }
 
-          // Magma sparks & glowing embers fountain shooting upward
           const sparks = idx === 0 ? Math.round(14 * Math.max(1, s)) : Math.round(5 * Math.max(1, s));
           for (let i = 0; i < sparks; i++) {
             const fan = (Math.random() - 0.5) * 1.3;
@@ -738,20 +757,106 @@ window.FXEngine = (function () {
     });
   }
 
-  // 10. Cosmic Hammer (2200 - Ultimate!): Translucent airy nebula (-30% opacity, +30% wider) + galaxy vortex & stars!
-  function spawnCosmicEffect(x, y, s) {
-    spawnImpactFlash(x, y, 120 * s, 'rgba(240, 171, 252, 0.64)', 'rgba(49, 46, 129, 0)', 0.42);
+  function spawnPhoenixWingsRebirth(x, y, s) {
+    spawnImpactFlash(x, y, 108 * s, 'rgba(254, 249, 195, 0.95)', 'rgba(220, 38, 38, 0)', 0.42);
+    shockwaves.push({
+      x, y, radius: 18, maxRadius: 118 * s,
+      life: 0.68, maxLife: 0.68, kind: 'phoenix_wings_rebirth',
+    });
+    shockwaves.push({
+      x, y, radius: 14, maxRadius: 96 * s,
+      life: 0.5, maxLife: 0.5, kind: 'fire_ring',
+    });
+
+    // Swirling golden rebirth feathers & flames ascending
+    const flameCount = Math.round(18 * Math.max(1, s));
+    for (let i = 0; i < flameCount; i++) {
+      const side = i % 2 === 0 ? 1 : -1;
+      const spread = 24 + Math.random() * 84 * s;
+      particles.push({
+        kind: 'flame',
+        x: x + side * spread * 0.55,
+        y: y + (Math.random() - 0.5) * 24,
+        vx: side * (35 + Math.random() * 75),
+        vy: -(85 + Math.random() * 130),
+        gravity: -25,
+        drag: 0.945,
+        wobblePhase: Math.random() * Math.PI * 2,
+        wobbleAmp: 20 + Math.random() * 14,
+        size: 11 + Math.random() * 13,
+        life: 0.58 + Math.random() * 0.38,
+        maxLife: 0.96,
+      });
+    }
+
+    // Blazing solar sparks & golden phoenix embers
+    const sparkCount = Math.round(24 * Math.max(1, s));
+    for (let i = 0; i < sparkCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 65 + Math.random() * 155;
+      particles.push({
+        kind: i % 2 === 0 ? 'sparkle' : 'cosmic_star',
+        x: x + (Math.random() - 0.5) * 24,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        gravity: 55,
+        drag: 0.94,
+        size: 5 + Math.random() * 6.5,
+        twinkle: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#fb923c',
+        life: 0.65 + Math.random() * 0.42,
+        maxLife: 1.07,
+      });
+    }
+  }
+
+  // 10. Cosmic Hammer (2200 - Ultimate!): Sapphire-Turquoise-Gold cosmos (no purple!)
+  //     Randomly triggers 1 of 3 mythic cosmic ultimates:
+  //     (1) Thiên Hà Quỹ Đạo (Orbiting 3D Planets & Sapphire-Gold Nebula)
+  //     (2) Hố Đen Gargantua (Black Hole Singularity + Blazing Gold-Cyan Accretion Disk)
+  //     (3) Siêu Tân Tinh Bùng Nổ (Twin Pulsar Jet Beams + Hyper-Burst Comets)
+  function spawnCosmicEffect(x, y, s, styleOverride = null) {
+    const style = styleOverride === 'obsidian' || styleOverride === 'indigo'
+      ? styleOverride
+      : currentCosmicStyle;
+    const roll = Math.floor(Math.random() * 3);
+    if (roll === 0) {
+      spawnCosmicGalaxy(x, y, s, style);
+    } else if (roll === 1) {
+      spawnCosmicBlackHole(x, y, s, style);
+    } else {
+      spawnCosmicSupernova(x, y, s, style);
+    }
+  }
+
+  function spawnCosmicGalaxy(x, y, s, style = 'indigo') {
+    const isObsidian = style === 'obsidian';
+    spawnImpactFlash(
+      x, y, 120 * s,
+      isObsidian ? 'rgba(254, 243, 199, 0.72)' : 'rgba(254, 240, 138, 0.65)',
+      isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
+      0.42
+    );
     shockwaves.push({
       x, y, radius: 16, maxRadius: 140 * s,
-      life: 0.74, maxLife: 0.74, kind: 'galaxy_ring',
+      life: 0.74, maxLife: 0.74, kind: 'galaxy_ring', style,
     });
-    const nebulaColors = [
-      'rgba(124, 58, 237, 0.40)',
-      'rgba(232, 121, 249, 0.36)',
-      'rgba(56, 189, 248, 0.34)',
-      'rgba(49, 46, 129, 0.43)',
-      'rgba(236, 72, 153, 0.31)',
-    ];
+    const nebulaColors = isObsidian
+      ? [
+          'rgba(15, 23, 42, 0.48)',
+          'rgba(41, 37, 36, 0.44)',
+          'rgba(120, 53, 15, 0.36)',
+          'rgba(217, 119, 6, 0.30)',
+          'rgba(250, 204, 21, 0.24)',
+        ]
+      : [
+          'rgba(30, 27, 75, 0.44)',
+          'rgba(76, 29, 149, 0.38)',
+          'rgba(91, 33, 182, 0.34)',
+          'rgba(124, 58, 237, 0.30)',
+          'rgba(250, 204, 21, 0.22)',
+        ];
     for (let i = 0; i < 14; i++) {
       const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.35;
       const spd = 39 + Math.random() * 81;
@@ -768,7 +873,9 @@ window.FXEngine = (function () {
         maxLife: 1.33,
       });
     }
-    const starColors = ['#fef08a', '#ffffff', '#e879f9', '#7dd3fc', '#c4b5fd'];
+    const starColors = isObsidian
+      ? ['#fef08a', '#ffffff', '#fbbf24', '#fed7aa', '#f59e0b']
+      : ['#fef08a', '#ffffff', '#c4b5fd', '#93c5fd', '#fde047'];
     const count = Math.round(34 * Math.max(1, s));
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
@@ -787,6 +894,126 @@ window.FXEngine = (function () {
         color: starColors[i % starColors.length],
         life: 0.85 + Math.random() * 0.52,
         maxLife: 1.37,
+      });
+    }
+  }
+
+  function spawnCosmicBlackHole(x, y, s, style = 'indigo') {
+    const isObsidian = style === 'obsidian';
+    spawnImpactFlash(
+      x, y, 108 * s,
+      'rgba(254, 240, 138, 0.74)',
+      isObsidian ? 'rgba(28, 25, 23, 0)' : 'rgba(49, 46, 129, 0)',
+      0.46
+    );
+    shockwaves.push({
+      x, y, radius: 18, maxRadius: 126 * s,
+      life: 0.78, maxLife: 0.78, kind: 'black_hole', style,
+    });
+
+    const haloColors = isObsidian
+      ? ['rgba(15, 23, 42, 0.46)', 'rgba(120, 53, 15, 0.36)', 'rgba(245, 158, 11, 0.28)']
+      : ['rgba(30, 27, 75, 0.42)', 'rgba(91, 33, 182, 0.34)', 'rgba(245, 158, 11, 0.24)'];
+    for (let i = 0; i < 8; i++) {
+      const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+      const dist = (38 + Math.random() * 34) * s;
+      particles.push({
+        kind: 'nebula',
+        x: x + Math.cos(ang) * dist,
+        y: y + Math.sin(ang) * dist * 0.65,
+        vx: -Math.cos(ang) * 28,
+        vy: -Math.sin(ang) * 22,
+        drag: 0.94,
+        size: 24 + Math.random() * 20,
+        color: haloColors[i % haloColors.length],
+        life: 0.75 + Math.random() * 0.32,
+        maxLife: 1.07,
+      });
+    }
+
+    const moteCount = Math.round(28 * Math.max(1, s));
+    for (let i = 0; i < moteCount; i++) {
+      const ang = (Math.PI * 2 * i) / moteCount + Math.random() * 0.25;
+      const dist = (78 + Math.random() * 58) * s;
+      const px = x + Math.cos(ang) * dist;
+      const py = y + Math.sin(ang) * dist;
+      const tangentX = -Math.sin(ang);
+      const tangentY = Math.cos(ang);
+      const inwardX = -Math.cos(ang);
+      const inwardY = -Math.sin(ang);
+      const spd = 120 + Math.random() * 95;
+      particles.push({
+        kind: i % 3 === 0 ? 'cosmic_star' : 'sparkle',
+        x: px,
+        y: py,
+        vx: (inwardX * 0.78 + tangentX * 0.62) * spd,
+        vy: (inwardY * 0.78 + tangentY * 0.62) * spd,
+        gravity: 0,
+        drag: 0.96,
+        size: 4.5 + Math.random() * 6.5,
+        twinkle: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? (isObsidian ? '#f59e0b' : '#c4b5fd') : '#ffffff',
+        life: 0.56 + Math.random() * 0.3,
+        maxLife: 0.86,
+      });
+    }
+  }
+
+  function spawnCosmicSupernova(x, y, s, style = 'indigo') {
+    const isObsidian = style === 'obsidian';
+    spawnImpactFlash(
+      x, y, 118 * s,
+      'rgba(255, 255, 255, 0.95)',
+      isObsidian ? 'rgba(180, 83, 9, 0)' : 'rgba(91, 33, 182, 0)',
+      0.4
+    );
+    shockwaves.push({
+      x, y, radius: 14, maxRadius: 132 * s,
+      beamAngle: (Math.random() - 0.5) * 0.7 - 0.45,
+      life: 0.7, maxLife: 0.7, kind: 'supernova_pulsar', style,
+    });
+
+    const rayColors = isObsidian
+      ? ['#ffffff', '#fef08a', '#f59e0b', '#fed7aa', '#fde047']
+      : ['#ffffff', '#fef08a', '#a78bfa', '#818cf8', '#fde047'];
+    const rayCount = Math.round(20 * Math.max(1, s));
+    for (let i = 0; i < rayCount; i++) {
+      const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.14;
+      const spd = 118 + Math.random() * 145;
+      particles.push({
+        kind: 'prism_ray',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        gravity: 10,
+        drag: 0.935,
+        size: 18 + Math.random() * 14,
+        rot: ang,
+        color: rayColors[i % rayColors.length],
+        life: 0.56 + Math.random() * 0.28,
+        maxLife: 0.84,
+      });
+    }
+
+    // Twinkling blue-gold cosmic starfield
+    const starCount = Math.round(30 * Math.max(1, s));
+    for (let i = 0; i < starCount; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 62 + Math.random() * 160;
+      particles.push({
+        kind: i % 3 === 0 ? 'star' : 'cosmic_star',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        gravity: 6,
+        drag: 0.935,
+        size: 6 + Math.random() * 9,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 7,
+        twinkle: Math.random() * Math.PI * 2,
+        color: rayColors[i % rayColors.length],
+        life: 0.76 + Math.random() * 0.46,
+        maxLife: 1.22,
       });
     }
   }
@@ -1289,38 +1516,46 @@ window.FXEngine = (function () {
           const squashY = 0.48;
           ctx.rotate(tiltAngle);
 
-          // Draw 3 glowing elliptical orbits
+          // Draw 3 glowing elliptical orbits (Indigo-Violet or Obsidian-Gold!)
+          const isObs = s.style === 'obsidian';
           ctx.save();
           ctx.scale(1, squashY);
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = '#e879f9';
-          ctx.globalAlpha = alpha * 0.78;
+          ctx.strokeStyle = isObs ? '#f59e0b' : '#8b5cf6';
+          ctx.globalAlpha = alpha * 0.84;
           ctx.lineWidth = 5;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.74, 0, Math.PI * 2);
           ctx.strokeStyle = '#fde047';
-          ctx.globalAlpha = alpha * 0.75;
+          ctx.globalAlpha = alpha * 0.82;
           ctx.lineWidth = 3.6;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.48, 0, Math.PI * 2);
-          ctx.strokeStyle = '#38bdf8';
-          ctx.globalAlpha = alpha * 0.72;
+          ctx.strokeStyle = isObs ? '#fed7aa' : '#818cf8';
+          ctx.globalAlpha = alpha * 0.78;
           ctx.lineWidth = 2.8;
           ctx.stroke();
           ctx.restore();
 
           // Orbiting 3D planets gliding along the elliptical tracks!
-          const planets = [
-            { orbit: rad, ang: prog * 2.4 + 0.35, r: 9.5, col1: '#fef08a', col2: '#d97706', hasRing: true },
-            { orbit: rad, ang: prog * 2.4 + 3.55, r: 7.8, col1: '#7dd3fc', col2: '#1d4ed8', hasRing: false },
-            { orbit: rad * 0.74, ang: -prog * 3.0 + 1.85, r: 7.2, col1: '#fda4af', col2: '#dc2626', hasRing: false },
-            { orbit: rad * 0.48, ang: prog * 3.8 + 4.9, r: 6.2, col1: '#e879f9', col2: '#6d28d9', hasRing: false },
-          ];
+          const planets = isObs
+            ? [
+                { orbit: rad, ang: prog * 2.4 + 0.35, r: 9.5, col1: '#fef08a', col2: '#b45309', hasRing: true },
+                { orbit: rad, ang: prog * 2.4 + 3.55, r: 7.8, col1: '#d6d3d1', col2: '#1c1917', hasRing: false },
+                { orbit: rad * 0.74, ang: -prog * 3.0 + 1.85, r: 7.2, col1: '#fdba74', col2: '#9a3412', hasRing: false },
+                { orbit: rad * 0.48, ang: prog * 3.8 + 4.9, r: 6.4, col1: '#ffffff', col2: '#78716c', hasRing: false },
+              ]
+            : [
+                { orbit: rad, ang: prog * 2.4 + 0.35, r: 9.5, col1: '#fef08a', col2: '#d97706', hasRing: true },
+                { orbit: rad, ang: prog * 2.4 + 3.55, r: 7.8, col1: '#93c5fd', col2: '#1e3a8a', hasRing: false },
+                { orbit: rad * 0.74, ang: -prog * 3.0 + 1.85, r: 7.2, col1: '#fda4af', col2: '#b91c1c', hasRing: false },
+                { orbit: rad * 0.48, ang: prog * 3.8 + 4.9, r: 6.4, col1: '#c4b5fd', col2: '#4c1d95', hasRing: false },
+              ];
           planets.forEach((pl) => {
             const px = Math.cos(pl.ang) * pl.orbit;
             const py = Math.sin(pl.ang) * pl.orbit * squashY;
@@ -1348,6 +1583,205 @@ window.FXEngine = (function () {
             ctx.fill();
             ctx.restore();
           });
+        } else if (s.kind === 'phoenix_wings_rebirth') {
+          // Phoenix Ultimate #2: Blazing symmetrical giant Phoenix Wings unfurling + golden crown crest
+          ctx.save();
+          const spread = Math.min(1, prog * 2.4);
+          const wingSpan = rad * (0.62 + spread * 0.56);
+          const flap = Math.sin(prog * Math.PI * 1.4) * 0.14;
+          const drawHalfWing = (sign) => {
+            ctx.save();
+            ctx.scale(sign, 1);
+            ctx.rotate(-0.18 + flap);
+
+            // 4 layered sweeping crimson -> orange -> sunlit-gold phoenix wing plumes
+            const layers = [
+              { len: wingSpan * 1.08, lift: -wingSpan * 0.62, width: 22, col: '#dc2626', a: 0.78 },
+              { len: wingSpan * 0.94, lift: -wingSpan * 0.34, width: 18, col: '#f97316', a: 0.88 },
+              { len: wingSpan * 0.76, lift: -wingSpan * 0.06, width: 14, col: '#facc15', a: 0.92 },
+              { len: wingSpan * 0.56, lift: wingSpan * 0.18, width: 10, col: '#fef08a', a: 0.9 },
+            ];
+            layers.forEach((l) => {
+              ctx.globalAlpha = alpha * l.a;
+              ctx.fillStyle = l.col;
+              ctx.beginPath();
+              ctx.moveTo(4, 2);
+              ctx.quadraticCurveTo(l.len * 0.52, l.lift - l.width * 0.9, l.len, l.lift);
+              ctx.quadraticCurveTo(l.len * 0.62, l.lift + l.width * 0.85, 6, 8);
+              ctx.closePath();
+              ctx.fill();
+            });
+
+            // White-hot inner wing spine highlight
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2 * (1 - prog * 0.4);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(6, 2);
+            ctx.quadraticCurveTo(wingSpan * 0.48, -wingSpan * 0.42, wingSpan * 0.88, -wingSpan * 0.46);
+            ctx.stroke();
+            ctx.restore();
+          };
+          drawHalfWing(1);
+          drawHalfWing(-1);
+
+          // Central rising fiery phoenix crest & blazing solar orb
+          const coreR = (14 + (1 - prog) * 14);
+          const cGrad = ctx.createRadialGradient(0, -4, 1, 0, -4, coreR * 1.7);
+          cGrad.addColorStop(0, '#ffffff');
+          cGrad.addColorStop(0.45, '#fef08a');
+          cGrad.addColorStop(0.8, 'rgba(249, 115, 22, 0.65)');
+          cGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(0, -4, coreR * 1.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (s.kind === 'black_hole') {
+          // Cosmic Ultimate #2: Gargantua Black Hole Singularity + Blazing Accretion Disk
+          const isObs = s.style === 'obsidian';
+          ctx.save();
+          const horizonR = Math.max(12, rad * 0.34 * (1 - prog * 0.25));
+          const diskR = rad * 1.02;
+          const tilt = -0.24 + prog * 0.25;
+          ctx.rotate(tilt);
+
+          // Gravitational-lensed upper & lower light halo arcs curving over the black hole
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR * 1.62, Math.PI * 1.06, Math.PI * 1.94);
+          ctx.strokeStyle = isObs ? '#d97706' : '#7c3aed';
+          ctx.globalAlpha = alpha * 0.82;
+          ctx.lineWidth = 5.5 * (1 - prog * 0.3);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR * 1.45, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.strokeStyle = '#fef08a';
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Back half of swirling accretion disk
+          ctx.save();
+          ctx.scale(1, 0.34);
+          ctx.beginPath();
+          ctx.arc(0, 0, diskR, Math.PI, Math.PI * 2);
+          ctx.strokeStyle = isObs ? '#92400e' : '#4c1d95';
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.lineWidth = 14 * (1 - prog * 0.35);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, 0, diskR * 0.78, Math.PI, Math.PI * 2);
+          ctx.strokeStyle = '#facc15';
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.lineWidth = 7 * (1 - prog * 0.3);
+          ctx.stroke();
+          ctx.restore();
+
+          // Pitch-black Event Horizon Sphere + razor-bright Photon Ring
+          ctx.globalAlpha = Math.min(1, alpha * 1.25);
+          ctx.fillStyle = '#020617';
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#fef9c3';
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR + 1.2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Front half of swirling accretion disk crossing in front of event horizon
+          ctx.save();
+          ctx.scale(1, 0.34);
+          ctx.beginPath();
+          ctx.arc(0, 0, diskR, 0, Math.PI);
+          ctx.strokeStyle = isObs ? '#d97706' : '#6d28d9';
+          ctx.globalAlpha = alpha * 0.86;
+          ctx.lineWidth = 13 * (1 - prog * 0.35);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, diskR * 0.82, 0.08, Math.PI - 0.08);
+          ctx.strokeStyle = '#fde047';
+          ctx.globalAlpha = alpha * 0.94;
+          ctx.lineWidth = 6.5 * (1 - prog * 0.3);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, diskR * 0.68, 0.16, Math.PI - 0.16);
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.lineWidth = 3 * (1 - prog * 0.3);
+          ctx.stroke();
+          ctx.restore();
+          ctx.restore();
+        } else if (s.kind === 'supernova_pulsar') {
+          // Cosmic Ultimate #3: Supernova Hyper-Burst + Twin Pulsar Jet Beams
+          const isObs = s.style === 'obsidian';
+          ctx.save();
+
+          // Expanding double supernova shell
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.strokeStyle = isObs ? '#d97706' : '#7c3aed';
+          ctx.globalAlpha = alpha * 0.82;
+          ctx.lineWidth = 6.5 * (1 - prog * 0.4);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fde047';
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.lineWidth = 4.2 * (1 - prog * 0.35);
+          ctx.stroke();
+
+          // Twin piercing pulsar jet beams shooting symmetrically from the core
+          ctx.save();
+          ctx.rotate(s.beamAngle || -0.45);
+          const beamLen = rad * 1.48;
+          const bGrad = ctx.createLinearGradient(-beamLen, 0, beamLen, 0);
+          bGrad.addColorStop(0, isObs ? 'rgba(217, 119, 6, 0)' : 'rgba(124, 58, 237, 0)');
+          bGrad.addColorStop(0.25, isObs ? 'rgba(245, 158, 11, 0.88)' : 'rgba(139, 92, 246, 0.86)');
+          bGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
+          bGrad.addColorStop(0.75, 'rgba(250, 204, 21, 0.88)');
+          bGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.strokeStyle = bGrad;
+          ctx.lineWidth = 14 * (1 - prog * 0.55);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-beamLen, 0);
+          ctx.lineTo(beamLen, 0);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha;
+          ctx.lineWidth = 4.5 * (1 - prog * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(-beamLen * 0.8, 0);
+          ctx.lineTo(beamLen * 0.8, 0);
+          ctx.stroke();
+          ctx.restore();
+
+          // Rotating 12-ray star nova at core
+          ctx.rotate(prog * 1.25);
+          for (let rIdx = 0; rIdx < 12; rIdx++) {
+            const ang = (Math.PI * 2 * rIdx) / 12;
+            const len = rad * (rIdx % 2 === 0 ? 0.96 : 0.62);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+            ctx.strokeStyle = rIdx % 3 === 0 ? '#ffffff' : rIdx % 3 === 1 ? '#fde047' : (isObs ? '#f59e0b' : '#a78bfa');
+            ctx.globalAlpha = alpha * 0.88;
+            ctx.lineWidth = rIdx % 2 === 0 ? 4.2 * (1 - prog * 0.4) : 2.4 * (1 - prog * 0.4);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+          ctx.restore();
         } else if (s.kind === 'lightning') {
           const strokePoly = (pts, width, col, aMul) => {
             ctx.beginPath();
@@ -1449,6 +1883,175 @@ window.FXEngine = (function () {
           ctx.globalAlpha = alpha * 0.92;
           ctx.lineWidth = 4 * (1 - prog * 0.35);
           ctx.stroke();
+        } else if (s.kind === 'aqua_ripple') {
+          // Búa Thủy Tinh (350): wavy crystalline water-glass ring + iridescent inner ripple + orbiting pearl bubbles
+          ctx.save();
+          const waves = 10;
+          const amp = (4.8 + rad * 0.045) * (1 - prog * 0.35);
+          const steps = 72;
+
+          // Soft translucent glass-aqua wash inside ring
+          const glassGrad = ctx.createRadialGradient(0, 0, rad * 0.45, 0, 0, rad * 1.05);
+          glassGrad.addColorStop(0, 'rgba(224, 242, 254, 0)');
+          glassGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.16)');
+          glassGrad.addColorStop(1, 'rgba(244, 114, 182, 0.12)');
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = glassGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer wavy ocean-glass ring
+          ctx.beginPath();
+          for (let st = 0; st <= steps; st++) {
+            const ang = (st / steps) * Math.PI * 2;
+            const wr = rad + Math.sin(ang * waves + prog * 4.5) * amp;
+            const px = Math.cos(ang) * wr;
+            const py = Math.sin(ang) * wr;
+            if (st === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = '#38bdf8';
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = 6.5 * (1 - prog * 0.4);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.lineWidth = 2.4 * (1 - prog * 0.3);
+          ctx.stroke();
+
+          // Iridescent pink-pearl glass refraction arcs
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.84, prog * 1.4 - 0.6, prog * 1.4 + 1.1);
+          ctx.strokeStyle = '#f5d0fe';
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.84, prog * 1.4 + 2.5, prog * 1.4 + 4.2);
+          ctx.strokeStyle = '#bae6fd';
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.lineWidth = 3.2;
+          ctx.stroke();
+
+          // Inner concentric ripple
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.64, 0, Math.PI * 2);
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.globalAlpha = alpha * 0.62;
+          ctx.lineWidth = 2.8 * (1 - prog * 0.35);
+          ctx.stroke();
+
+          // 8 glossy mini pearl bubbles riding along the expanding wave crest
+          const beadCount = 8;
+          for (let b = 0; b < beadCount; b++) {
+            const ang = (Math.PI * 2 * b) / beadCount + prog * 0.9;
+            const br = rad + Math.sin(ang * waves + prog * 4.5) * amp;
+            const bx = Math.cos(ang) * br;
+            const by = Math.sin(ang) * br;
+            const beadR = (4.2 + (b % 2) * 1.6) * (1 - prog * 0.35);
+            if (beadR > 1) {
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.fillStyle = b % 2 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(251, 207, 232, 0.75)';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(bx, by, beadR, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+              ctx.fillStyle = '#ffffff';
+              ctx.beginPath();
+              ctx.arc(bx - beadR * 0.3, by - beadR * 0.3, beadR * 0.3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        } else if (s.kind === 'frost_mandala') {
+          // Búa Băng Giá (500): rotating 6-point hexagonal crystalline frost mandala + ice needles
+          ctx.save();
+          ctx.rotate(prog * 0.75);
+
+          // Faint glacial crystal wash
+          const frostGrad = ctx.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad * 1.08);
+          frostGrad.addColorStop(0, 'rgba(236, 254, 255, 0.28)');
+          frostGrad.addColorStop(0.65, 'rgba(34, 211, 238, 0.16)');
+          frostGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = frostGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 1.08, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Outer 12-vertex crystalline star-hexagon (6 sharp ice tips + 6 crystal facets)
+          ctx.beginPath();
+          for (let v = 0; v < 12; v++) {
+            const ang = (Math.PI * 2 * v) / 12;
+            const vr = v % 2 === 0 ? rad * 1.12 : rad * 0.82;
+            const px = Math.cos(ang) * vr;
+            const py = Math.sin(ang) * vr;
+            if (v === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = '#06b6d4';
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = 6 * (1 - prog * 0.4);
+          ctx.lineJoin = 'miter';
+          ctx.stroke();
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.lineWidth = 2.4 * (1 - prog * 0.3);
+          ctx.stroke();
+
+          // 6 radiating crystalline frost arms with V-barbs toward the 6 tips
+          ctx.strokeStyle = '#ecfeff';
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.lineWidth = 2.2 * (1 - prog * 0.3);
+          ctx.lineCap = 'round';
+          for (let arm = 0; arm < 6; arm++) {
+            const ang = (Math.PI * 2 * arm) / 6;
+            const c = Math.cos(ang);
+            const sn = Math.sin(ang);
+            const r1 = rad * 0.34;
+            const r2 = rad * 1.08;
+            ctx.beginPath();
+            ctx.moveTo(c * r1, sn * r1);
+            ctx.lineTo(c * r2, sn * r2);
+            ctx.stroke();
+
+            // Snowflake V-chevron at 74% radius
+            const rb = rad * 0.74;
+            const bx = c * rb;
+            const by = sn * rb;
+            const barbLen = rad * 0.16;
+            ctx.beginPath();
+            ctx.moveTo(bx + Math.cos(ang + 0.62) * barbLen, by + Math.sin(ang + 0.62) * barbLen);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx + Math.cos(ang - 0.62) * barbLen, by + Math.sin(ang - 0.62) * barbLen);
+            ctx.stroke();
+          }
+
+          // Counter-rotating inner hexagonal frost ring
+          ctx.rotate(-prog * 1.5);
+          ctx.beginPath();
+          for (let hIdx = 0; hIdx < 6; hIdx++) {
+            const ang = (Math.PI * 2 * hIdx) / 6 + Math.PI / 6;
+            const hr = rad * 0.56;
+            const px = Math.cos(ang) * hr;
+            const py = Math.sin(ang) * hr;
+            if (hIdx === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = '#67e8f9';
+          ctx.globalAlpha = alpha * 0.82;
+          ctx.lineWidth = 3 * (1 - prog * 0.35);
+          ctx.stroke();
+          ctx.restore();
         } else if (s.kind === 'diamond_burst') {
           ctx.save();
           ctx.rotate(prog * 1.1);
@@ -1619,6 +2222,51 @@ window.FXEngine = (function () {
         ctx.restore();
       }
 
+      // Helper to render gleaming gold coin vector on Canvas instead of platform silver emoji
+      function drawCanvasGoldCoin(cx, cy, r) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        // Dark outline for crisp contrast over any scenery
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 1.8, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fill();
+        // Outer dark gold rim
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fillStyle = '#b45309';
+        ctx.fill();
+        // Bright gold body gradient
+        const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 0.92);
+        grad.addColorStop(0, '#fef9c3');
+        grad.addColorStop(0.45, '#facc15');
+        grad.addColorStop(1, '#d97706');
+        ctx.beginPath();
+        ctx.arc(0, -0.4, r * 0.88, 0, Math.PI * 2);
+        ctx.fillStyle = grad;
+        ctx.fill();
+        // Inner embossed ring
+        ctx.beginPath();
+        ctx.arc(0, -0.4, r * 0.64, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(180, 83, 9, 0.55)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        // Mini 5-point bright star in center
+        ctx.beginPath();
+        for (let s = 0; s < 10; s++) {
+          const ang = -Math.PI / 2 + (s * Math.PI) / 5;
+          const sr = s % 2 === 0 ? r * 0.44 : r * 0.2;
+          const sx = Math.cos(ang) * sr;
+          const sy = -0.4 + Math.sin(ang) * sr;
+          if (s === 0) ctx.moveTo(sx, sy);
+          else ctx.lineTo(sx, sy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#fef9c3';
+        ctx.fill();
+        ctx.restore();
+      }
+
       // 4. Floating score texts (+1, +3, -1, -2)
       for (let i = floatTexts.length - 1; i >= 0; i--) {
         const ft = floatTexts[i];
@@ -1636,15 +2284,38 @@ window.FXEngine = (function () {
         ctx.translate(ft.x, ft.y);
         ctx.scale(ft.scale, ft.scale);
         ctx.globalAlpha = alpha;
-        ctx.textAlign = 'center';
         ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
         ctx.lineWidth = 6;
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
-        ctx.strokeText(ft.text, 0, 0);
         ctx.fillStyle = ft.color;
-        ctx.fillText(ft.text, 0, 0);
+
+        if (ft.text.includes('🪙')) {
+          const parts = ft.text.split('🪙');
+          const coinR = 11.5;
+          const coinW = coinR * 2 + 4;
+          const widths = parts.map((part) => ctx.measureText(part).width);
+          const totalW = widths.reduce((sum, w) => sum + w, 0) + (parts.length - 1) * coinW;
+          let curX = -totalW / 2;
+          ctx.textAlign = 'left';
+          parts.forEach((part, idx) => {
+            if (part) {
+              ctx.strokeText(part, curX, 0);
+              ctx.fillText(part, curX, 0);
+              curX += widths[idx];
+            }
+            if (idx < parts.length - 1) {
+              drawCanvasGoldCoin(curX + coinW / 2, -9, coinR);
+              curX += coinW;
+            }
+          });
+        } else {
+          ctx.textAlign = 'center';
+          ctx.strokeText(ft.text, 0, 0);
+          ctx.fillText(ft.text, 0, 0);
+        }
 
         if (ft.subText) {
+          ctx.textAlign = 'center';
           ctx.font = '800 14px "Nunito", system-ui, sans-serif';
           ctx.lineWidth = 4;
           ctx.strokeText(ft.subText, 0, 20);
@@ -1662,6 +2333,7 @@ window.FXEngine = (function () {
     init,
     resize,
     setSeason,
+    setCosmicStyle,
     spawnHammerEffect,
     spawnWrongHitEffect,
     spawnFloatingText,

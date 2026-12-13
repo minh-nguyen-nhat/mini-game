@@ -543,6 +543,21 @@ body.season-moon .game-subtitle {
   animation: pillBump 0.25s ease;
 }
 
+.coin-icon {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.gold-coin-svg {
+  width: 1.08em;
+  height: 1.08em;
+  display: inline-block;
+  vertical-align: -0.17em;
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(146, 64, 14, 0.35));
+}
+
 @keyframes pillBump {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.18); }
@@ -1043,6 +1058,99 @@ body.season-moon .game-subtitle {
   font-weight: 700;
 }
 
+/* Mode Selector Grid in Hub */
+.mode-picker-wrap {
+  margin-top: 14px;
+}
+
+.mode-picker-head {
+  margin-bottom: 7px;
+}
+
+.mode-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mode-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mode-btn:hover {
+  transform: translateY(-2px);
+  border-color: #cbd5e1;
+  background: #ffffff;
+}
+
+.mode-btn.active {
+  border-color: var(--mode-accent, #16a34a);
+  background: color-mix(in srgb, var(--mode-accent, #16a34a) 13%, #ffffff);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--mode-accent, #16a34a) 22%, transparent), 0 0 0 2px color-mix(in srgb, var(--mode-accent, #16a34a) 26%, transparent);
+}
+
+.mode-btn.active .mode-btn-name {
+  color: color-mix(in srgb, var(--mode-accent, #16a34a) 85%, #0f172a);
+}
+
+.mode-btn-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.mode-btn-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+.mode-btn-tag {
+  font-size: 0.7rem;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.mode-btn.active .mode-btn-tag {
+  background: var(--mode-accent, #16a34a);
+  color: #ffffff;
+}
+
+.mode-btn-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.15;
+}
+
+.mode-desc-text {
+  margin-top: 8px;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.4;
+}
+
 .equipped-preview {
   margin-top: 18px;
   display: flex;
@@ -1261,6 +1369,42 @@ body.season-moon .game-subtitle {
   background: #fef2f2;
   color: #dc2626;
   border-color: #fecaca;
+}
+
+.hud-center-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mode-hud-chip {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 2px solid #cbd5e1;
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #1e293b;
+  white-space: nowrap;
+}
+
+.lives-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff1f2;
+  border: 2.5px solid #fda4af;
+  font-size: 1.08rem;
+  letter-spacing: 2px;
+  box-shadow: 0 4px 10px rgba(225, 29, 72, 0.16);
+}
+
+.lives-pill.heart-hit {
+  animation: pillBump 0.34s ease;
+  background: #fecdd3;
 }
 
 .timer-pill {
@@ -1619,6 +1763,110 @@ body.season-moon .game-subtitle {
   to { transform: translateX(-50%) scale(1); opacity: 1; }
 }
 
+/* Mode Event Pill (Chaos Shuffle / Fever / Boss Warning) */
+.mode-event-badge {
+  position: absolute;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.42);
+  z-index: 122;
+  pointer-events: none;
+  white-space: nowrap;
+  animation: popIn 0.22s ease;
+}
+
+.mode-event-badge.event-boss {
+  background: linear-gradient(135deg, #b91c1c 0%, #ea580c 55%, #f59e0b 100%);
+  box-shadow: 0 8px 26px rgba(234, 88, 12, 0.52);
+}
+
+.mode-event-badge.event-fever {
+  background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%);
+  box-shadow: 0 8px 26px rgba(236, 72, 153, 0.55);
+}
+
+.meadow-board.chaos-fever {
+  box-shadow:
+    inset 0 0 36px rgba(250, 204, 21, 0.55),
+    0 0 32px rgba(244, 63, 94, 0.45);
+  border-color: #fde047 !important;
+}
+
+.meadow-board.chaos-shuffling .bush-slot {
+  transition: left 0.52s cubic-bezier(0.34, 1.4, 0.64, 1), top 0.52s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* Boss King Mole Slot & HP Bar */
+.bush-slot.boss-slot {
+  transform: translate(-50%, -50%) scale(calc(var(--bush-scale, 1) * 1.24));
+  z-index: 95 !important;
+}
+
+.bush-slot.boss-slot.boss-hit-bounce .critter-wrap {
+  animation: bossHitBounce 0.16s ease;
+}
+
+@keyframes bossHitBounce {
+  0% { transform: translateY(6%) scale(1); }
+  45% { transform: translateY(16%) scale(1.12, 0.86); }
+  100% { transform: translateY(6%) scale(1); }
+}
+
+.critter-svg.boss-glow {
+  filter: drop-shadow(0 0 18px rgba(250, 204, 21, 1)) drop-shadow(0 6px 12px rgba(185, 28, 28, 0.55));
+  animation: bossPulse 0.75s ease-in-out infinite alternate !important;
+}
+
+@keyframes bossPulse {
+  from { filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.9)) brightness(1); }
+  to { filter: drop-shadow(0 0 24px rgba(249, 115, 22, 1)) brightness(1.14); }
+}
+
+.boss-hp-bar {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 112px;
+  height: 18px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 2px solid #fde047;
+  overflow: hidden;
+  z-index: 15;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.boss-hp-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ef4444 0%, #f97316 50%, #facc15 100%);
+  transition: width 0.14s ease-out;
+}
+
+.boss-hp-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
 /* Organically Scattered Grass Bushes Field (No fixed grid!) */
 .bush-grid {
   position: relative;
@@ -1819,7 +2067,7 @@ body.season-moon .game-subtitle {
 
 .modal-shop-card { max-width: 880px; }
 .modal-stats-card { max-width: 760px; }
-.modal-summary-card { max-width: 540px; text-align: center; }
+.modal-summary-card { max-width: 440px; padding: 22px 20px; text-align: center; }
 
 .modal-header {
   display: flex;
@@ -1981,6 +2229,57 @@ body.season-moon .game-subtitle {
   margin-top: 4px;
 }
 
+.hammer-variant-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hammer-variant-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.variant-pill {
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.variant-pill:hover {
+  transform: translateY(-1px);
+  border-color: #94a3b8;
+}
+
+.variant-pill.locked {
+  background: #f1f5f9;
+  color: #64748b;
+  border-style: dashed;
+}
+
+.variant-pill.active {
+  border-color: #eab308;
+  border-style: solid;
+  background: #1e1b4b;
+  color: #fef08a;
+  box-shadow: 0 3px 10px rgba(30, 27, 75, 0.28);
+}
+
+.variant-hint {
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: #64748b;
+  text-align: center;
+}
+
 .shop-item-actions .btn {
   flex: 1;
   padding: 9px 10px;
@@ -2022,6 +2321,18 @@ body.season-moon .game-subtitle {
   font-weight: 800;
   color: #64748b;
   margin-top: 2px;
+}
+
+.section-subhead-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.section-subhead-row .section-subhead {
+  margin-bottom: 0;
 }
 
 .section-subhead {
@@ -2073,116 +2384,122 @@ body.season-moon .game-subtitle {
   margin-top: 2px;
 }
 
-/* Round Summary Modal */
-.summary-trophy {
-  font-size: 3.1rem;
-  line-height: 1;
+/* Round Summary Modal (Minimal & Compact) */
+.summary-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.summary-mode-tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1.5px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.78rem;
+  font-weight: 800;
 }
 
 .summary-banner h2 {
   font-family: var(--font-display);
-  font-size: 2rem;
+  font-size: 1.65rem;
   color: #14532d;
-  margin-top: 6px;
+  line-height: 1.15;
 }
 
 .record-badge {
   display: inline-block;
-  margin-top: 6px;
-  padding: 5px 14px;
+  padding: 3px 12px;
   border-radius: 999px;
   background: linear-gradient(135deg, #fde047, #f59e0b);
   color: #78350f;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 700;
 }
 
 .summary-gold-hero {
-  margin: 18px 0;
-  padding: 16px;
-  border-radius: 20px;
+  margin: 14px 0 12px;
+  padding: 12px 14px;
+  border-radius: 18px;
   background: linear-gradient(135deg, #fefce8 0%, #fef3c7 100%);
-  border: 2.5px solid #fde047;
-}
-
-.summary-gold-label {
-  font-size: 0.88rem;
-  font-weight: 800;
-  color: #92400e;
+  border: 2px solid #fde047;
 }
 
 .summary-gold-value {
   font-family: var(--font-display);
-  font-size: 2.4rem;
+  font-size: 2.15rem;
   color: #b45309;
-  margin-top: 2px;
+  line-height: 1.15;
 }
 
 .summary-total-note {
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 800;
   color: #78350f;
-  margin-top: 4px;
+  margin-top: 2px;
 }
 
-.summary-breakdown {
+.summary-stats-row {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-  margin-bottom: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
-.breakdown-cell {
+.summary-stat {
   background: #f8fafc;
-  border: 2px solid #e2e8f0;
+  border: 1.5px solid #e2e8f0;
   border-radius: 14px;
-  padding: 10px;
+  padding: 8px 6px;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
 }
 
-.bd-label {
-  font-size: 0.84rem;
+.summary-stat-label {
+  font-size: 0.78rem;
   font-weight: 800;
   color: #64748b;
 }
 
-.breakdown-cell strong {
+.summary-stat strong {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   color: #1f2937;
+  line-height: 1.2;
 }
 
 .critter-svg.duck-sheen {
   filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.65)) drop-shadow(0 5px 6px rgba(0, 0, 0, 0.22));
 }
 
-.summary-combo-note {
-  margin-top: -8px;
-  margin-bottom: 14px;
-  font-weight: 800;
-  font-size: 0.92rem;
-  color: #c2410c;
-}
-
 .summary-new-ach {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  border-radius: 14px;
+  margin-bottom: 14px;
+  padding: 8px 12px;
+  border-radius: 12px;
   background: #f0fdf4;
-  border: 2px solid #86efac;
+  border: 1.5px solid #86efac;
   color: #166534;
   font-weight: 800;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
 }
 
 .summary-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
+}
+
+.summary-actions .btn {
+  flex: 1;
+  padding: 10px 10px;
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 /* Toast */
@@ -2284,6 +2601,26 @@ body.season-moon .game-subtitle {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
+  }
+  .mode-picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .mode-btn {
+    padding: 8px 9px;
+  }
+  .mode-hud-chip {
+    display: none;
+  }
+  .lives-pill {
+    padding: 4px 8px;
+    font-size: 0.92rem;
+    letter-spacing: 1px;
+  }
+  .mode-event-badge {
+    top: 44px;
+    font-size: 0.82rem;
+    padding: 4px 12px;
   }
   #btn-start-game {
     grid-column: 1 / -1;
@@ -2407,7 +2744,12 @@ body.season-moon .game-subtitle {
     grid-template-columns: 1fr;
   }
   .summary-actions {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #btn-play-again {
+    grid-column: 1 / -1;
   }
   .summary-actions .btn {
     width: 100%;

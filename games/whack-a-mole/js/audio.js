@@ -179,6 +179,49 @@ window.SoundFX = (function () {
     playTone(540, 680, 0.05, 'sine', 0.07);
   }
 
+  function playBossAppear() {
+    // Dramatic royal trumpet fanfare
+    const notes = [261.6, 329.6, 392, 523.25];
+    notes.forEach((f, i) => {
+      playTone(f, f * 1.01, 0.22, 'sawtooth', 0.1, i * 0.085);
+      playTone(f * 0.5, f * 0.5, 0.24, 'triangle', 0.09, i * 0.085);
+    });
+  }
+
+  function playBossHit(hammerId, hpRatio) {
+    // Chunky escalating pitch as boss HP gets lower
+    playHitMole(hammerId);
+    const base = 220 + (1 - hpRatio) * 320;
+    playTone(base, base * 1.45, 0.14, 'square', 0.09);
+  }
+
+  function playBossDefeat() {
+    // Grand jackpot victory fanfare!
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+    notes.forEach((f, i) => {
+      playTone(f, f * 1.03, i === 5 ? 0.45 : 0.16, 'triangle', 0.15, i * 0.065);
+    });
+    playTone(130.8, 261.6, 0.35, 'sawtooth', 0.1, 0);
+  }
+
+  function playShuffle() {
+    // Playful whoosh sweep when bushes shuffle in Chaos mode
+    playTone(220, 680, 0.2, 'sine', 0.11);
+    playTone(620, 260, 0.22, 'triangle', 0.09, 0.12);
+  }
+
+  function playFeverStart() {
+    // Energetic fever siren chime
+    [440, 554.4, 659.3, 880, 1108.7].forEach((f, i) => {
+      playTone(f, f * 1.04, 0.16, 'triangle', 0.12, i * 0.055);
+    });
+  }
+
+  function playHeartLost() {
+    playTone(280, 110, 0.28, 'sawtooth', 0.14);
+    playTone(190, 82, 0.32, 'triangle', 0.12, 0.08);
+  }
+
   return {
     isMuted,
     toggleMute,
@@ -192,5 +235,11 @@ window.SoundFX = (function () {
     playTick,
     playRoundEnd,
     playClick,
+    playBossAppear,
+    playBossHit,
+    playBossDefeat,
+    playShuffle,
+    playFeverStart,
+    playHeartLost,
   };
 })();

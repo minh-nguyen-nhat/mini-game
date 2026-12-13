@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=8" />
 </head>
 <body>
   <!-- Global Ambient Meadow Background -->
@@ -99,12 +99,16 @@
       <main class="hub-main">
         <div class="hub-hero panel-card">
           <div class="hub-hero-left">
-            <span class="pill-badge pill-green">⏱️ Mỗi màn 1 phút</span>
+            <span id="hub-mode-pill" class="pill-badge pill-green">🎮 6 chế độ chơi</span>
             <h1 class="hub-title">Sẵn sàng bảo vệ đồng cỏ!</h1>
-            <p class="hub-desc">
-              Các khóm cỏ mọc ngẫu nhiên mỗi màn. Chuột thường ở lại <strong>3 – 4 giây</strong>, còn Chuột Hoàng Kim siêu hiếm chỉ <strong>2 giây</strong>!
-              Cẩn thận <strong>Gấu nâu (-2 vàng)</strong>, <strong>Chim sẻ vàng (phịch phân che màn hình 2s)</strong>, và về sau là <strong>Nhím nâu, Ong vàng</strong>!
-            </p>
+
+            <div class="mode-picker-wrap">
+              <div class="mode-picker-head">
+                <span class="equipped-label">Chọn chế độ chơi</span>
+              </div>
+              <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
+              <p id="mode-desc-text" class="mode-desc-text">Màn chuẩn 60 giây, độ khó tăng dần theo 3 giai đoạn quen thuộc.</p>
+            </div>
 
             <div class="equipped-preview">
               <div id="hub-hammer-icon" class="equipped-hammer-icon"></div>
@@ -118,7 +122,7 @@
 
             <div class="hub-cta-row">
               <button id="btn-start-game" class="btn btn-play btn-lg">
-                <span>🔨</span> Bắt Đầu Chơi (01:00)
+                <span>🌿</span> Chơi Cổ Điển (01:00)
               </button>
               <button id="btn-open-shop" class="btn btn-gold">
                 <span>🛍️</span> Cửa Hàng
@@ -207,9 +211,13 @@
           <div class="round-delta-pill" id="game-round-gold">Màn này: +0</div>
         </div>
 
-        <div class="timer-pill" id="game-timer-pill">
-          <span class="timer-icon">⏱️</span>
-          <span id="game-timer">01:00</span>
+        <div class="hud-center-group">
+          <div class="mode-hud-chip" id="game-mode-chip">🌿 Cổ Điển</div>
+          <div class="timer-pill" id="game-timer-pill">
+            <span class="timer-icon">⏱️</span>
+            <span id="game-timer">01:00</span>
+          </div>
+          <div class="lives-pill hidden" id="game-lives-pill" aria-label="Số mạng còn lại">❤️❤️❤️</div>
         </div>
 
         <div class="hud-group">
@@ -234,8 +242,9 @@
           <div class="flower-cluster fc-6">🌸🌼</div>
         </div>
 
-        <!-- Combo Pill & Stun Pill floating inside board -->
+        <!-- Combo Pill, Mode Event Pill & Stun Pill floating inside board -->
         <div id="combo-badge" class="combo-badge hidden"><span id="combo-text" class="combo-text">Combo x2</span></div>
+        <div id="mode-event-badge" class="mode-event-badge hidden"></div>
         <div id="stun-badge" class="stun-badge hidden">🦔 Búa đang choáng!</div>
 
         <!-- Partial-screen bird poop splat & bear claw overlay layer -->
@@ -252,7 +261,7 @@
     <div class="modal-card modal-shop-card">
       <div class="modal-header">
         <div>
-          <h2 id="shop-modal-title">🛍️ Cửa Hàng Đồng Cỏ</h2>
+          <h2 id="shop-modal-title">🛍️ Cửa Hàng</h2>
           <p class="modal-sub">Tích vàng mua búa hiệu ứng hoành tráng hoặc đổi 8 khung cảnh tuyệt đẹp!</p>
         </div>
         <div class="modal-header-right">
@@ -290,7 +299,10 @@
 
       <div id="stats-numbers-grid" class="stats-numbers-grid"></div>
 
-      <h3 class="section-subhead">🎖️ Huy Hiệu Đạt Được</h3>
+      <div class="section-subhead-row">
+        <h3 class="section-subhead">🎖️ Huy Hiệu Đạt Được</h3>
+        <span id="ach-count-pill" class="pill-badge">0 / 22</span>
+      </div>
       <div id="achievements-grid" class="achievements-grid"></div>
     </div>
   </div>
@@ -299,42 +311,36 @@
   <div id="modal-summary" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
     <div class="modal-card modal-summary-card">
       <div class="summary-banner">
-        <div class="summary-trophy">🎉</div>
-        <h2 id="summary-title">Hết Giờ!</h2>
-        <div id="summary-record-badge" class="record-badge hidden">🌟 KỶ LỤC MỚI!</div>
+        <div id="summary-mode-tag" class="summary-mode-tag">🌿 Cổ Điển</div>
+        <h2 id="summary-title">🎉 Hết Giờ!</h2>
+        <div id="summary-record-badge" class="record-badge hidden">🌟 Kỷ lục mới!</div>
       </div>
 
       <div class="summary-gold-hero">
-        <span class="summary-gold-label">Vàng kiếm được màn này</span>
         <div id="summary-round-gold" class="summary-gold-value">+0 🪙</div>
-        <div id="summary-total-gold" class="summary-total-note">Tổng vàng hiện có: 0 🪙</div>
+        <div id="summary-total-gold" class="summary-total-note">Tổng vàng: 0 🪙</div>
       </div>
 
-      <div class="summary-breakdown">
-        <div class="breakdown-cell">
-          <span class="bd-label">🐹 Chuột thường</span>
+      <div class="summary-stats-row">
+        <div class="summary-stat">
+          <span class="summary-stat-label">🐹 Chuột</span>
           <strong id="sum-moles">0</strong>
         </div>
-        <div class="breakdown-cell">
-          <span class="bd-label">👑 Chuột đặc biệt (2s)</span>
-          <strong id="sum-special">0</strong>
+        <div class="summary-stat">
+          <span class="summary-stat-label">🔥 Combo</span>
+          <strong id="sum-best-combo">x0</strong>
         </div>
-        <div class="breakdown-cell">
-          <span class="bd-label">⚡ Thưởng Combo</span>
-          <strong id="sum-combo-gold">+0 🪙</strong>
-        </div>
-        <div class="breakdown-cell">
-          <span class="bd-label">🐾 Đập nhầm thú bạn</span>
+        <div class="summary-stat">
+          <span id="sum-stat3-label" class="summary-stat-label">🐾 Nhầm</span>
           <strong id="sum-wrong">0</strong>
         </div>
       </div>
-      <div id="sum-best-combo-line" class="summary-combo-note">🔥 Chuỗi Combo cao nhất: x0</div>
 
       <div id="summary-new-ach" class="summary-new-ach hidden"></div>
 
       <div class="summary-actions">
         <button id="btn-play-again" class="btn btn-play">🔄 Chơi Lại</button>
-        <button id="btn-summary-shop" class="btn btn-gold">🛍️ Cửa Hàng Búa</button>
+        <button id="btn-summary-shop" class="btn btn-gold">🛍️ Cửa Hàng</button>
         <button id="btn-summary-hub" class="btn btn-soft">🏡 Về Sảnh</button>
       </div>
     </div>
@@ -343,11 +349,11 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/sprites.js"></script>
-  <script src="js/particles.js"></script>
-  <script src="js/game.js"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/storage.js?v=8"></script>
+  <script src="js/audio.js?v=8"></script>
+  <script src="js/sprites.js?v=8"></script>
+  <script src="js/particles.js?v=8"></script>
+  <script src="js/game.js?v=8"></script>
 </body>
 </html>

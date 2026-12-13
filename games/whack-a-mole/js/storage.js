@@ -32,6 +32,24 @@ window.ProfileStorage = (function () {
       : ['wood'];
     const equipped = owned.includes(p.equippedHammer) ? p.equippedHammer : 'wood';
 
+    const validCosmicSkins = ['indigo', 'obsidian'];
+    let ownedCosmicSkins = [];
+    if (owned.includes('cosmic')) {
+      if (Array.isArray(p.ownedCosmicSkins) && p.ownedCosmicSkins.length > 0) {
+        ownedCosmicSkins = Array.from(
+          new Set(p.ownedCosmicSkins.filter((id) => validCosmicSkins.includes(id)))
+        );
+      }
+      if (ownedCosmicSkins.length === 0) {
+        ownedCosmicSkins = [p.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo'];
+      }
+    }
+    const preferredCosmic = p.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo';
+    const cosmicStyle =
+      ownedCosmicSkins.length > 0 && !ownedCosmicSkins.includes(preferredCosmic)
+        ? ownedCosmicSkins[0]
+        : preferredCosmic;
+
     const ownedSeasons = Array.isArray(p.ownedSeasons) && p.ownedSeasons.length > 0
       ? Array.from(new Set(['summer', ...p.ownedSeasons]))
       : ['summer'];
@@ -44,6 +62,8 @@ window.ProfileStorage = (function () {
       gold: Math.max(0, Number(p.gold) || 0),
       ownedHammers: owned,
       equippedHammer: equipped,
+      ownedCosmicSkins,
+      cosmicStyle,
       ownedSeasons,
       equippedSeason,
       createdAt: p.createdAt || Date.now(),
@@ -57,6 +77,14 @@ window.ProfileStorage = (function () {
         totalWrongHit: Number(p.stats?.totalWrongHit) || 0,
         bestCombo: Number(p.stats?.bestCombo) || 0,
         perfectRounds: Number(p.stats?.perfectRounds) || 0,
+        bestBlitzGold: Number(p.stats?.bestBlitzGold) || 0,
+        bestSurvivalSec: Number(p.stats?.bestSurvivalSec) || 0,
+        bestGoldenHuntGold: Number(p.stats?.bestGoldenHuntGold) || 0,
+        bossesDefeated: Number(p.stats?.bossesDefeated) || 0,
+        stormSurvivorRounds: Number(p.stats?.stormSurvivorRounds) || 0,
+        modesPlayed: Array.isArray(p.stats?.modesPlayed)
+          ? Array.from(new Set(p.stats.modesPlayed))
+          : [],
       },
     };
   }
@@ -102,7 +130,7 @@ window.ProfileStorage = (function () {
     return loadAll().find((p) => p.id === profileId) || null;
   }
 
-  function buyHammer(profileId, hammerId) {
+  function buyHammer(profileId, hammerId, initialSkinId = 'indigo') {
     const hammer = HAMMERS.find((h) => h.id === hammerId);
     if (!hammer) return { ok: false, error: 'Không tìm thấy búa.' };
     const profile = getProfile(profileId);
@@ -117,7 +145,43 @@ window.ProfileStorage = (function () {
     profile.gold -= hammer.price;
     profile.ownedHammers.push(hammerId);
     profile.equippedHammer = hammerId;
+    if (hammerId === 'cosmic') {
+      const chosenSkin = initialSkinId === 'obsidian' ? 'obsidian' : 'indigo';
+      profile.ownedCosmicSkins = [chosenSkin];
+      profile.cosmicStyle = chosenSkin;
+    }
     return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function buyCosmicSkin(profileId, skinId) {
+    const cosmic = HAMMERS.find((h) => h.id === 'cosmic');
+    const validSkin = skinId === 'obsidian' ? 'obsidian' : 'indigo';
+    const price = cosmic?.extraSkinPrice || 1100;
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    if (!profile.ownedHammers.includes('cosmic')) {
+      return { ok: false, error: 'Bạn cần sở hữu Búa Vũ Trụ trước!' };
+    }
+    if (profile.ownedCosmicSkins.includes(validSkin)) {
+      profile.cosmicStyle = validSkin;
+      return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+    }
+    if (profile.gold < price) {
+      return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
+    }
+    profile.gold -= price;
+    profile.ownedCosmicSkins.push(validSkin);
+    profile.cosmicStyle = validSkin;
+    return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function equipCosmicSkin(profileId, skinId) {
+    const validSkin = skinId === 'obsidian' ? 'obsidian' : 'indigo';
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    if (!profile.ownedCosmicSkins.includes(validSkin)) return { ok: false };
+    profile.cosmicStyle = validSkin;
+    return { ok: true, profile: updateProfile(profile) };
   }
 
   function equipHammer(profileId, hammerId) {
@@ -161,6 +225,8 @@ window.ProfileStorage = (function () {
     deleteProfile,
     getProfile,
     buyHammer,
+    buyCosmicSkin,
+    equipCosmicSkin,
     equipHammer,
     buySeason,
     equipSeason,
