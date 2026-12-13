@@ -15,6 +15,7 @@
     COMBO_TIERS,
     AVATARS,
     HAMMERS,
+    SEASONS,
     CRITTERS,
     ACHIEVEMENTS,
   } = window.GAME_CONFIG;
@@ -22,15 +23,16 @@
   // ==================== STATE ====================
   let currentProfile = null;
   let selectedAvatarId = AVATARS[0].id;
+  let currentShopTab = 'hammers';
+  let activeSeasonId = 'summer';
   let isPlaying = false;
   let timeLeftSec = ROUND_DURATION_SEC;
   let timerIntervalId = null;
   let spawnerTimeoutId = null;
   let toastTimeoutId = null;
-  let phaseBannerTimeoutId = null;
   let stunTimeoutId = null;
+  let touchHammerHideId = null;
   let stunnedUntil = 0;
-  let lastAnnouncedPhaseId = null;
 
   // Per-round stats
   let roundStats = {
@@ -79,6 +81,7 @@
     hubHammerIcon: document.getElementById('hub-hammer-icon'),
     hubHammerName: document.getElementById('hub-hammer-name'),
     hubHammerFx: document.getElementById('hub-hammer-fx'),
+    hubSeasonTag: document.getElementById('hub-season-tag'),
     shopAffordDot: document.getElementById('shop-afford-dot'),
     btnHubSound: document.getElementById('btn-hub-sound'),
     btnSwitchPlayer: document.getElementById('btn-switch-player'),
@@ -101,14 +104,16 @@
     meadowBoard: document.getElementById('meadow-board'),
     bushGrid: document.getElementById('bush-grid'),
     comboBadge: document.getElementById('combo-badge'),
+    comboText: document.getElementById('combo-text'),
     stunBadge: document.getElementById('stun-badge'),
-    phaseBanner: document.getElementById('phase-banner'),
     splatLayer: document.getElementById('splat-layer'),
 
     // Modals
     modalShop: document.getElementById('modal-shop'),
     shopGold: document.getElementById('shop-gold'),
     shopGrid: document.getElementById('shop-grid'),
+    tabShopHammers: document.getElementById('tab-shop-hammers'),
+    tabShopSeasons: document.getElementById('tab-shop-seasons'),
     btnCloseShop: document.getElementById('btn-close-shop'),
 
     modalStats: document.getElementById('modal-stats'),
@@ -141,6 +146,30 @@
     return HAMMERS.find((h) => h.id === hammerId) || HAMMERS[0];
   }
 
+  function getSeason(seasonId) {
+    return SEASONS.find((s) => s.id === seasonId) || SEASONS[0];
+  }
+
+  function applySeasonTheme(seasonId) {
+    const season = getSeason(seasonId);
+    activeSeasonId = season.id;
+    SEASONS.forEach((s) => document.body.classList.remove(`season-${s.id}`));
+    document.body.classList.add(`season-${season.id}`);
+    window.FXEngine.setSeason(season.id);
+
+    const clusters = document.querySelectorAll('.meadow-decor .flower-cluster');
+    clusters.forEach((node, idx) => {
+      node.textContent = season.decorEmojis[idx % season.decorEmojis.length];
+    });
+
+    bushStates.forEach((bush, idx) => {
+      const front = bush.slotEl.querySelector('.bush-front');
+      if (front) {
+        front.innerHTML = window.GameSprites.getBushFrontSVG(idx, season.id);
+      }
+    });
+  }
+
   function getCurrentPhase() {
     const elapsed = ROUND_DURATION_SEC - timeLeftSec;
     let activePhase = DIFFICULTY_PHASES[0];
@@ -166,16 +195,6 @@
     toastTimeoutId = setTimeout(() => {
       els.toast.classList.add('hidden');
     }, 2600);
-  }
-
-  function showPhaseBanner(text) {
-    if (!text) return;
-    els.phaseBanner.textContent = text;
-    els.phaseBanner.classList.remove('hidden');
-    clearTimeout(phaseBannerTimeoutId);
-    phaseBannerTimeoutId = setTimeout(() => {
-      els.phaseBanner.classList.add('hidden');
-    }, 4200);
   }
 
   function switchScreen(name) {
@@ -206,6 +225,7 @@
     populateLegendSprites();
     buildAvatarPicker();
     buildMeadowBushes();
+    applySeasonTheme('summer');
     bindEvents();
     renderProfilesScreen();
   }
@@ -271,7 +291,7 @@
       slot.addEventListener('pointerdown', (e) => {
         if (!isPlaying) return;
         e.stopPropagation();
-        handleBoardClick(e.clientX, e.clientY, state);
+        handleBoardClick(e.clientX, e.clientY, state, e.pointerType === 'touch');
       });
 
       bushStates.push(state);
@@ -284,21 +304,24 @@
   // Rule 4: Place grass bushes organically & randomly across the meadow with no grid pattern!
   function randomizeBushLayout() {
     const positions = [];
-    const minX = 11;
-    const maxX = 89;
-    const minY = 22;
-    const maxY = 85;
+    const boardWidth = els.meadowBoard ? els.meadowBoard.clientWidth : window.innerWidth;
+    const isNarrow = boardWidth < 560;
 
-    // Elliptical minimum clearance (% of board width/height) so bushes look wild & scattered without overlapping
-    let rx = 18.5;
-    let ry = 23.5;
+    const minX = isNarrow ? 15 : 11;
+    const maxX = isNarrow ? 85 : 89;
+    const minY = isNarrow ? 16 : 22;
+    const maxY = isNarrow ? 88 : 85;
+
+    // Elliptical minimum clearance (% of board width/height) tuned for both desktop & portrait mobile
+    const rx = isNarrow ? 23.5 : 18.5;
+    const ry = isNarrow ? 16.5 : 23.5;
 
     for (let i = 0; i < BUSH_COUNT; i++) {
       let placed = null;
 
       for (let relax = 0; relax < 4 && !placed; relax++) {
-        const curRx = rx - relax * 2.2;
-        const curRy = ry - relax * 2.4;
+        const curRx = rx - relax * 2.3;
+        const curRy = ry - relax * 2.0;
 
         for (let attempt = 0; attempt < 180; attempt++) {
           const x = minX + Math.random() * (maxX - minX);
@@ -318,7 +341,6 @@
       }
 
       if (!placed) {
-        // Fallback random point with slight jitter if space was super tight
         placed = {
           x: minX + Math.random() * (maxX - minX),
           y: minY + Math.random() * (maxY - minY),
@@ -330,8 +352,8 @@
 
     bushStates.forEach((bush, idx) => {
       const pos = positions[idx];
-      const depthRatio = (pos.y - minY) / (maxY - minY); // 0 (back) -> 1 (front)
-      const naturalScale = (0.85 + depthRatio * 0.21 + (Math.random() - 0.5) * 0.05).toFixed(3);
+      const depthRatio = (pos.y - minY) / (maxY - minY);
+      const naturalScale = (0.86 + depthRatio * 0.18 + (Math.random() - 0.5) * 0.04).toFixed(3);
 
       bush.slotEl.style.left = `${pos.x.toFixed(2)}%`;
       bush.slotEl.style.top = `${pos.y.toFixed(2)}%`;
@@ -428,6 +450,7 @@
   function selectProfile(profileId) {
     currentProfile = window.ProfileStorage.getProfile(profileId);
     if (!currentProfile) return;
+    applySeasonTheme(currentProfile.equippedSeason || 'summer');
     renderHubScreen();
     switchScreen('hub');
   }
@@ -438,6 +461,9 @@
     currentProfile = window.ProfileStorage.getProfile(currentProfile.id) || currentProfile;
     const av = getAvatar(currentProfile.avatarId);
     const hammer = getHammer(currentProfile.equippedHammer);
+    const season = getSeason(currentProfile.equippedSeason);
+
+    applySeasonTheme(season.id);
 
     els.hubAvatar.textContent = av.emoji;
     els.hubAvatar.style.background = av.bg;
@@ -448,11 +474,15 @@
     els.hubHammerIcon.innerHTML = window.GameSprites.getHammerSVG(hammer.id);
     els.hubHammerName.textContent = hammer.name;
     els.hubHammerFx.textContent = `Hiệu ứng: ${hammer.effectLabel}`;
+    els.hubSeasonTag.textContent = `${season.icon} Cảnh vật: ${season.shortName}`;
 
-    const canAffordNew = HAMMERS.some(
+    const canAffordHammer = HAMMERS.some(
       (h) => !currentProfile.ownedHammers.includes(h.id) && currentProfile.gold >= h.price
     );
-    els.shopAffordDot.classList.toggle('hidden', !canAffordNew);
+    const canAffordSeason = SEASONS.some(
+      (s) => !currentProfile.ownedSeasons.includes(s.id) && currentProfile.gold >= s.price
+    );
+    els.shopAffordDot.classList.toggle('hidden', !(canAffordHammer || canAffordSeason));
   }
 
   // ==================== GAMEPLAY ====================
@@ -463,7 +493,6 @@
 
     isPlaying = true;
     timeLeftSec = ROUND_DURATION_SEC;
-    lastAnnouncedPhaseId = DIFFICULTY_PHASES[0].id;
     clearHammerStun();
     clearSplats();
     roundStats = {
@@ -478,7 +507,6 @@
     };
 
     resetAllBushes();
-    randomizeBushLayout();
 
     const av = getAvatar(currentProfile.avatarId);
     const hammer = getHammer(currentProfile.equippedHammer);
@@ -491,25 +519,17 @@
 
     updateGameHUD();
     updateComboBadge();
-    els.phaseBanner.classList.add('hidden');
     els.gameTimerPill.classList.remove('urgent');
 
     switchScreen('game');
+    // Randomize bush layout AFTER game screen is visible so clientWidth reflects mobile/desktop accurately
+    randomizeBushLayout();
 
     clearInterval(timerIntervalId);
     timerIntervalId = setInterval(() => {
       if (!isPlaying) return;
       timeLeftSec -= 1;
       updateGameHUD();
-
-      const phase = getCurrentPhase();
-      if (phase.id !== lastAnnouncedPhaseId) {
-        lastAnnouncedPhaseId = phase.id;
-        if (phase.banner) {
-          showPhaseBanner(phase.banner);
-          window.SoundFX.playTick();
-        }
-      }
 
       if (timeLeftSec <= 10 && timeLeftSec > 0) {
         els.gameTimerPill.classList.add('urgent');
@@ -539,19 +559,22 @@
 
   function updateComboBadge() {
     const combo = roundStats.combo;
-    els.comboBadge.classList.remove('tier-1', 'tier-2', 'tier-3', 'tier-4');
+    els.comboBadge.classList.remove('tier-0', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'combo-pop');
     if (combo < 2) {
       els.comboBadge.classList.add('hidden');
       return;
     }
     const tier = getComboTier(combo);
     if (tier) {
-      els.comboBadge.textContent = `${tier.icon} ${tier.label} x${combo} (+${tier.bonusGold} 🪙/chuột)`;
+      els.comboText.textContent = `${tier.icon} Combo x${combo}`;
       els.comboBadge.classList.add(tier.tierClass);
     } else {
-      els.comboBadge.textContent = `🔥 Combo x${combo} (Đập thêm để nhận thưởng vàng!)`;
+      els.comboText.textContent = `Combo x${combo}`;
+      els.comboBadge.classList.add('tier-0');
     }
     els.comboBadge.classList.remove('hidden');
+    void els.comboBadge.offsetWidth;
+    els.comboBadge.classList.add('combo-pop');
   }
 
   function bumpGoldHUD() {
@@ -680,12 +703,21 @@
     });
   }
 
-  function triggerHammerSwing(clientX, clientY) {
+  function triggerHammerSwing(clientX, clientY, isTouch = false) {
     els.hammerCursor.style.left = `${clientX}px`;
     els.hammerCursor.style.top = `${clientY}px`;
     els.hammerCursor.classList.remove('hidden', 'swing');
     void els.hammerCursor.offsetWidth;
     els.hammerCursor.classList.add('swing');
+
+    clearTimeout(touchHammerHideId);
+    if (isTouch) {
+      touchHammerHideId = setTimeout(() => {
+        if (Date.now() >= stunnedUntil) {
+          els.hammerCursor.classList.add('hidden');
+        }
+      }, 260);
+    }
   }
 
   function applyHammerStun(durationMs) {
@@ -749,7 +781,7 @@
     }
   }
 
-  function handleBoardClick(clientX, clientY, bushState = null) {
+  function handleBoardClick(clientX, clientY, bushState = null, isTouch = false) {
     if (!isPlaying) return;
 
     // If hammer is stunned by Hedgehog spikes, block whacking until stun wears off!
@@ -760,7 +792,7 @@
     }
 
     const hammerId = currentProfile.equippedHammer;
-    triggerHammerSwing(clientX, clientY);
+    triggerHammerSwing(clientX, clientY, isTouch);
 
     if (bushState && bushState.active && !bushState.whacked && bushState.critterType) {
       bushState.whacked = true;
@@ -785,7 +817,7 @@
         roundStats.goldDelta += totalGain;
         roundStats.comboBonusGold += comboBonus;
 
-        const fxScale = (critter.id === 'special_mole' ? 1.4 : 1.05) + Math.min(0.45, comboBonus * 0.1);
+        const fxScale = (critter.id === 'special_mole' ? 1.15 : 0.95) + Math.min(0.18, comboBonus * 0.05);
         if (critter.id === 'special_mole') {
           roundStats.specialHit += 1;
           window.SoundFX.playHitSpecial(hammerId);
@@ -796,7 +828,7 @@
         window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, fxScale);
 
         const subLabel = comboBonus > 0
-          ? `${comboTier.icon} Combo x${roundStats.combo} (+${comboBonus} thưởng)!`
+          ? `${comboTier.icon} Combo x${roundStats.combo}`
           : critter.subText;
 
         window.FXEngine.spawnFloatingText(
@@ -881,12 +913,11 @@
     isPlaying = false;
     clearInterval(timerIntervalId);
     clearTimeout(spawnerTimeoutId);
-    clearTimeout(phaseBannerTimeoutId);
+    clearTimeout(touchHammerHideId);
     resetAllBushes();
     clearHammerStun();
     clearSplats();
     els.hammerCursor.classList.add('hidden');
-    els.phaseBanner.classList.add('hidden');
 
     if (!completedFullRound) {
       currentProfile = window.ProfileStorage.updateProfile(currentProfile);
@@ -952,17 +983,39 @@
     renderHubScreen();
   }
 
-  // ==================== SHOP MODAL ====================
-  function openShop() {
+  // ==================== SHOP MODAL (HAMMERS + 4 SEASONS) ====================
+  function openShop(initialTab = 'hammers') {
     if (!currentProfile) return;
     currentProfile = window.ProfileStorage.getProfile(currentProfile.id) || currentProfile;
+    currentShopTab = initialTab;
+    syncShopTabs();
     renderShopContent();
     els.modalShop.classList.remove('hidden');
+  }
+
+  function closeShop() {
+    els.modalShop.classList.add('hidden');
+    if (currentProfile) {
+      applySeasonTheme(currentProfile.equippedSeason || 'summer');
+    }
+  }
+
+  function syncShopTabs() {
+    const isHammers = currentShopTab === 'hammers';
+    els.tabShopHammers.classList.toggle('active', isHammers);
+    els.tabShopHammers.setAttribute('aria-selected', String(isHammers));
+    els.tabShopSeasons.classList.toggle('active', !isHammers);
+    els.tabShopSeasons.setAttribute('aria-selected', String(!isHammers));
   }
 
   function renderShopContent() {
     els.shopGold.textContent = currentProfile.gold;
     els.shopGrid.innerHTML = '';
+
+    if (currentShopTab === 'seasons') {
+      renderSeasonShopItems();
+      return;
+    }
 
     HAMMERS.forEach((h) => {
       const owned = currentProfile.ownedHammers.includes(h.id);
@@ -1044,6 +1097,85 @@
           rect.top + rect.height / 2,
           1.35
         );
+      });
+
+      els.shopGrid.appendChild(card);
+    });
+  }
+
+  function renderSeasonShopItems() {
+    SEASONS.forEach((s) => {
+      const owned = currentProfile.ownedSeasons.includes(s.id);
+      const equipped = currentProfile.equippedSeason === s.id;
+      const canAfford = currentProfile.gold >= s.price;
+
+      const card = document.createElement('div');
+      card.className = 'shop-item' + (equipped ? ' equipped' : '');
+
+      let actionBtnHTML = '';
+      if (equipped) {
+        actionBtnHTML = `<button class="btn btn-play" disabled>✅ Đang áp dụng</button>`;
+      } else if (owned) {
+        actionBtnHTML = `<button class="btn btn-primary btn-equip-season" data-season="${s.id}">Áp dụng</button>`;
+      } else {
+        actionBtnHTML = `<button class="btn ${canAfford ? 'btn-gold' : 'btn-soft'} btn-buy-season" data-season="${s.id}" ${canAfford ? '' : 'disabled'}>🪙 Mua (${s.price})</button>`;
+      }
+
+      card.innerHTML = `
+        <div class="season-banner-preview" style="background:${s.previewBg}">
+          <span>${s.icon}</span>
+          <span class="season-banner-emojis">${s.decorEmojis[0]} ${s.decorEmojis[1]}</span>
+        </div>
+        <div>
+          <div class="shop-item-title">${s.name}</div>
+          <span class="shop-fx-tag">🌿 ${s.ambientLabel}</span>
+          <div style="margin-top:5px; font-weight:900; font-size:0.86rem; color:${owned ? '#16a34a' : '#b45309'}">
+            ${owned ? 'Đã sở hữu' : s.price === 0 ? 'Miễn phí' : `🪙 ${s.price} vàng`}
+          </div>
+        </div>
+        <p class="shop-item-desc">${s.description}</p>
+        <div class="shop-item-actions">
+          ${actionBtnHTML}
+          <button class="btn btn-preview-fx btn-preview-season" data-season="${s.id}" title="Xem thử cảnh vật mùa này">Xem thử ✨</button>
+        </div>
+      `;
+
+      const buyBtn = card.querySelector('.btn-buy-season');
+      if (buyBtn) {
+        buyBtn.addEventListener('click', () => {
+          const res = window.ProfileStorage.buySeason(currentProfile.id, s.id);
+          if (!res.ok) {
+            showToast(res.error);
+            return;
+          }
+          currentProfile = res.profile;
+          window.SoundFX.playBuySuccess();
+          applySeasonTheme(s.id);
+          showToast(`Đã mở khóa cảnh vật ${s.shortName} ${s.icon}!`);
+          renderShopContent();
+          renderHubScreen();
+        });
+      }
+
+      const equipBtn = card.querySelector('.btn-equip-season');
+      if (equipBtn) {
+        equipBtn.addEventListener('click', () => {
+          const res = window.ProfileStorage.equipSeason(currentProfile.id, s.id);
+          if (res.ok) {
+            currentProfile = res.profile;
+            window.SoundFX.playClick();
+            applySeasonTheme(s.id);
+            showToast(`Đã đổi cảnh vật sang ${s.shortName} ${s.icon}!`);
+            renderShopContent();
+            renderHubScreen();
+          }
+        });
+      }
+
+      card.querySelector('.btn-preview-season').addEventListener('click', () => {
+        window.SoundFX.playClick();
+        applySeasonTheme(s.id);
+        showToast(`Đang xem thử cảnh vật ${s.shortName} ${s.icon}`);
       });
 
       els.shopGrid.appendChild(card);
@@ -1157,22 +1289,35 @@
     });
     els.meadowBoard.addEventListener('pointerdown', (e) => {
       if (!isPlaying) return;
-      handleBoardClick(e.clientX, e.clientY, null);
+      handleBoardClick(e.clientX, e.clientY, null, e.pointerType === 'touch');
     });
 
     els.btnCloseShop.addEventListener('click', () => {
       window.SoundFX.playClick();
-      els.modalShop.classList.add('hidden');
+      closeShop();
+    });
+    els.tabShopHammers.addEventListener('click', () => {
+      window.SoundFX.playClick();
+      currentShopTab = 'hammers';
+      syncShopTabs();
+      renderShopContent();
+    });
+    els.tabShopSeasons.addEventListener('click', () => {
+      window.SoundFX.playClick();
+      currentShopTab = 'seasons';
+      syncShopTabs();
+      renderShopContent();
     });
     els.btnCloseStats.addEventListener('click', () => {
       window.SoundFX.playClick();
       els.modalStats.classList.add('hidden');
     });
 
-    [els.modalShop, els.modalStats].forEach((backdrop) => {
-      backdrop.addEventListener('click', (e) => {
-        if (e.target === backdrop) backdrop.classList.add('hidden');
-      });
+    els.modalShop.addEventListener('click', (e) => {
+      if (e.target === els.modalShop) closeShop();
+    });
+    els.modalStats.addEventListener('click', (e) => {
+      if (e.target === els.modalStats) els.modalStats.classList.add('hidden');
     });
 
     els.btnPlayAgain.addEventListener('click', startRound);
@@ -1180,7 +1325,7 @@
       window.SoundFX.playClick();
       els.modalSummary.classList.add('hidden');
       switchScreen('hub');
-      openShop();
+      openShop('hammers');
     });
     els.btnSummaryHub.addEventListener('click', () => {
       window.SoundFX.playClick();
@@ -1191,7 +1336,7 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        els.modalShop.classList.add('hidden');
+        if (!els.modalShop.classList.contains('hidden')) closeShop();
         els.modalStats.classList.add('hidden');
       }
     });

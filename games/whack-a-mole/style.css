@@ -19,6 +19,7 @@
   padding: 0;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -135,6 +136,269 @@ html, body {
   width: 130%;
   height: 55%;
   background: radial-gradient(ellipse at 50% 0%, #4ade80 0%, #22c55e 45%, #15803d 100%);
+}
+
+/* ==================== 4-SEASON ENVIRONMENT THEMES ==================== */
+/* Spring (Mùa Xuân — Vườn Hoa Anh Đào) */
+body.season-spring .sky-backdrop {
+  background: linear-gradient(180deg, #f9a8d4 0%, #fce7f3 38%, #dcfce7 56%, #86efac 68%, #22c55e 100%);
+}
+body.season-spring .sun-orb {
+  background: radial-gradient(circle, #fff1f2 0%, #fde68a 55%, rgba(251, 207, 232, 0) 76%);
+  box-shadow: 0 0 60px rgba(249, 168, 212, 0.8);
+}
+body.season-spring .hill-back {
+  background: linear-gradient(180deg, #bbf7d0 0%, #86efac 100%);
+}
+body.season-spring .hill-mid {
+  background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
+}
+body.season-spring .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #86efac 0%, #4ade80 48%, #16a34a 100%);
+}
+body.season-spring .meadow-board {
+  background:
+    radial-gradient(circle at 22% 18%, rgba(252, 231, 243, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 82% 30%, rgba(249, 168, 212, 0.28) 0%, transparent 44%),
+    linear-gradient(180deg, #bbf7d0 0%, #86efac 28%, #4ade80 72%, #22c55e 100%);
+}
+
+/* Autumn (Mùa Thu — Rừng Lá Đỏ Hoàng Hôn) */
+body.season-autumn .sky-backdrop {
+  background: linear-gradient(180deg, #ea580c 0%, #fb923c 26%, #fde68a 48%, #f59e0b 66%, #92400e 100%);
+}
+body.season-autumn .sun-orb {
+  background: radial-gradient(circle, #fef3c7 0%, #f97316 58%, rgba(234, 88, 12, 0) 76%);
+  box-shadow: 0 0 65px rgba(251, 146, 60, 0.9);
+}
+body.season-autumn .cloud {
+  background: rgba(255, 247, 237, 0.85);
+}
+body.season-autumn .hill-back {
+  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+}
+body.season-autumn .hill-mid {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+}
+body.season-autumn .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #f59e0b 0%, #b45309 48%, #78350f 100%);
+}
+body.season-autumn .meadow-board {
+  background:
+    radial-gradient(circle at 24% 20%, rgba(254, 243, 199, 0.34) 0%, transparent 46%),
+    radial-gradient(circle at 78% 36%, rgba(251, 146, 60, 0.3) 0%, transparent 45%),
+    linear-gradient(180deg, #fcd34d 0%, #f59e0b 32%, #d97706 72%, #92400e 100%);
+}
+body.season-autumn .bush-back {
+  background: radial-gradient(ellipse at center, #451a03 0%, #78350f 62%, #92400e 100%);
+}
+body.season-autumn .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #b45309 0%, #78350f 100%);
+}
+
+/* Winter (Mùa Đông — Đồng Tuyết Lung Linh) */
+body.season-winter .sky-backdrop {
+  background: linear-gradient(180deg, #0369a1 0%, #38bdf8 32%, #bae6fd 52%, #e0f2fe 70%, #cbd5e1 100%);
+}
+body.season-winter .sun-orb {
+  background: radial-gradient(circle, #ffffff 0%, #e0f2fe 58%, rgba(186, 230, 253, 0) 76%);
+  box-shadow: 0 0 60px rgba(224, 242, 254, 0.95);
+}
+body.season-winter .hill-back {
+  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+}
+body.season-winter .hill-mid {
+  background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%);
+}
+body.season-winter .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e0f2fe 48%, #93c5fd 100%);
+}
+body.season-winter .meadow-board {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 46%),
+    radial-gradient(circle at 80% 35%, rgba(186, 230, 253, 0.52) 0%, transparent 45%),
+    linear-gradient(180deg, #f8fafc 0%, #e0f2fe 34%, #bae6fd 74%, #7dd3fc 100%);
+  box-shadow:
+    inset 0 12px 30px rgba(255, 255, 255, 0.8),
+    inset 0 -18px 34px rgba(14, 116, 144, 0.22),
+    0 18px 40px rgba(14, 116, 144, 0.22);
+}
+body.season-winter .bush-back {
+  background: radial-gradient(ellipse at center, #083344 0%, #155e75 62%, #0e7490 100%);
+}
+body.season-winter .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #0e7490 0%, #164e63 100%);
+}
+
+/* Mù Cang Chải (Cánh Đồng Lúa Bậc Thang Vàng Óng) */
+body.season-mucangchai .sky-backdrop {
+  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 30%, #fef9c3 50%, #eab308 66%, #65a30d 100%);
+}
+body.season-mucangchai .sun-orb {
+  background: radial-gradient(circle, #fffbeb 0%, #fde047 55%, rgba(250, 204, 21, 0) 76%);
+  box-shadow: 0 0 70px rgba(254, 240, 138, 0.92);
+}
+body.season-mucangchai .hill-back {
+  background: repeating-linear-gradient(
+    180deg,
+    #84cc16 0px, #84cc16 20px,
+    #facc15 20px, #facc15 38px,
+    #65a30d 38px, #65a30d 42px
+  );
+}
+body.season-mucangchai .hill-mid {
+  background: repeating-linear-gradient(
+    180deg,
+    #facc15 0px, #facc15 22px,
+    #eab308 22px, #eab308 40px,
+    #4d7c0f 40px, #4d7c0f 45px
+  );
+}
+body.season-mucangchai .hill-front {
+  background: repeating-linear-gradient(
+    180deg,
+    #fde047 0px, #eab308 28px,
+    #ca8a04 28px, #84cc16 54px,
+    #4d7c0f 54px, #4d7c0f 58px
+  );
+}
+body.season-mucangchai .meadow-board {
+  background:
+    repeating-linear-gradient(
+      176deg,
+      rgba(254, 240, 138, 0.24) 0px,
+      rgba(254, 240, 138, 0.24) 36px,
+      rgba(101, 163, 13, 0.16) 36px,
+      rgba(101, 163, 13, 0.16) 44px
+    ),
+    linear-gradient(180deg, #fde047 0%, #eab308 38%, #ca8a04 72%, #65a30d 100%);
+}
+body.season-mucangchai .bush-back {
+  background: radial-gradient(ellipse at center, #365314 0%, #4d7c0f 62%, #65a30d 100%);
+}
+body.season-mucangchai .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #a16207 0%, #4d7c0f 100%);
+}
+
+/* Sa Mạc Sahara (Đồi Cát Nắng Vàng Rực) */
+body.season-sahara .sky-backdrop {
+  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 22%, #fb923c 44%, #fbbf24 66%, #b45309 100%);
+}
+body.season-sahara .sun-orb {
+  width: 112px;
+  height: 112px;
+  background: radial-gradient(circle, #ffffff 0%, #fde047 45%, #f97316 70%, rgba(234, 88, 12, 0) 80%);
+  box-shadow: 0 0 80px rgba(251, 146, 60, 0.95);
+}
+body.season-sahara .cloud {
+  opacity: 0.35;
+}
+body.season-sahara .hill-back {
+  background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
+}
+body.season-sahara .hill-mid {
+  background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
+}
+body.season-sahara .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #f59e0b 0%, #d97706 48%, #92400e 100%);
+}
+body.season-sahara .meadow-board {
+  background:
+    radial-gradient(ellipse at 25% 24%, rgba(254, 243, 199, 0.42) 0%, transparent 50%),
+    radial-gradient(ellipse at 78% 68%, rgba(180, 83, 9, 0.25) 0%, transparent 52%),
+    linear-gradient(180deg, #fde68a 0%, #fbbf24 32%, #f59e0b 68%, #b45309 100%);
+}
+body.season-sahara .bush-back {
+  background: radial-gradient(ellipse at center, #451a03 0%, #78350f 62%, #92400e 100%);
+}
+body.season-sahara .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #92400e 0%, #78350f 100%);
+}
+
+/* Đại Dương Xanh Thẳm (Lòng Biển & San Hô) */
+body.season-ocean .sky-backdrop {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 26%, #0369a1 54%, #0c4a6e 78%, #082f49 100%);
+}
+body.season-ocean .sun-orb {
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(125, 211, 252, 0.5) 48%, rgba(56, 189, 248, 0) 76%);
+  box-shadow: 0 0 85px rgba(125, 211, 252, 0.85);
+}
+body.season-ocean .cloud {
+  background: rgba(186, 230, 253, 0.28);
+  filter: blur(4px);
+}
+body.season-ocean .hill-back {
+  background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
+}
+body.season-ocean .hill-mid {
+  background: linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%);
+}
+body.season-ocean .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #14b8a6 0%, #0f766e 46%, #082f49 100%);
+}
+body.season-ocean .meadow-board {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.42) 0%, transparent 52%),
+    radial-gradient(circle at 18% 82%, rgba(45, 212, 191, 0.28) 0%, transparent 46%),
+    linear-gradient(180deg, #0ea5e9 0%, #0284c7 34%, #0369a1 72%, #0c4a6e 100%);
+  box-shadow:
+    inset 0 14px 36px rgba(186, 230, 253, 0.45),
+    inset 0 -18px 34px rgba(8, 47, 73, 0.45),
+    0 18px 40px rgba(8, 47, 73, 0.4);
+}
+body.season-ocean .bush-back {
+  background: radial-gradient(ellipse at center, #042f2e 0%, #115e59 62%, #0f766e 100%);
+}
+body.season-ocean .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #0d9488 0%, #134e4a 100%);
+}
+
+/* Bề Mặt Mặt Trăng (Vũ Trụ & Trái Đất Xanh) */
+body.season-moon .sky-backdrop {
+  background: linear-gradient(180deg, #020617 0%, #0f172a 32%, #1e1b4b 54%, #334155 74%, #1e293b 100%);
+}
+body.season-moon .sun-orb {
+  /* Rising Blue Planet Earth in the lunar sky! */
+  width: 104px;
+  height: 104px;
+  background:
+    radial-gradient(circle at 38% 36%, #4ade80 0%, #22c55e 18%, transparent 22%),
+    radial-gradient(circle at 64% 58%, #4ade80 0%, #16a34a 16%, transparent 21%),
+    radial-gradient(circle at 35% 32%, #93c5fd 0%, #2563eb 52%, #1e3a8a 88%);
+  box-shadow: 0 0 55px rgba(96, 165, 250, 0.8), inset -16px -14px 26px rgba(2, 6, 23, 0.65);
+}
+body.season-moon .cloud {
+  display: none;
+}
+body.season-moon .hill-back {
+  background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+}
+body.season-moon .hill-mid {
+  background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
+}
+body.season-moon .hill-front {
+  background: radial-gradient(ellipse at 50% 0%, #cbd5e1 0%, #64748b 48%, #334155 100%);
+}
+body.season-moon .meadow-board {
+  background:
+    radial-gradient(ellipse at 22% 28%, rgba(51, 65, 85, 0.35) 0%, transparent 16%),
+    radial-gradient(ellipse at 74% 34%, rgba(51, 65, 85, 0.32) 0%, transparent 14%),
+    radial-gradient(ellipse at 48% 72%, rgba(51, 65, 85, 0.3) 0%, transparent 18%),
+    linear-gradient(180deg, #cbd5e1 0%, #94a3b8 34%, #64748b 74%, #475569 100%);
+  box-shadow:
+    inset 0 12px 30px rgba(248, 250, 252, 0.45),
+    inset 0 -18px 34px rgba(15, 23, 42, 0.45),
+    0 18px 40px rgba(2, 6, 23, 0.45);
+}
+body.season-moon .bush-back {
+  background: radial-gradient(ellipse at center, #0f172a 0%, #1e293b 62%, #334155 100%);
+}
+body.season-moon .bush-back-leaves {
+  background: radial-gradient(circle at 50% 80%, #475569 0%, #1e293b 100%);
+}
+body.season-moon .game-subtitle {
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.55);
 }
 
 /* ==================== FX CANVAS & CUSTOM HAMMER CURSOR ==================== */
@@ -821,6 +1085,19 @@ html, body {
   color: #4b5563;
 }
 
+.equipped-season-tag {
+  margin-top: 4px;
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #bbf7d0;
+  color: #166534;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
 .hub-cta-row {
   margin-top: 22px;
   display: flex;
@@ -845,15 +1122,15 @@ html, body {
 .critter-legend {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 16px;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 15px;
   background: #ffffff;
   border: 2px solid #e2e8f0;
 }
@@ -874,8 +1151,8 @@ html, body {
 }
 
 .legend-sprite {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   flex-shrink: 0;
 }
 
@@ -1055,6 +1332,7 @@ html, body {
   justify-content: center;
   overflow: hidden;
   cursor: none;
+  touch-action: manipulation;
 }
 
 .meadow-board.shake-bad {
@@ -1225,60 +1503,115 @@ html, body {
   50% { transform: rotate(6deg); }
 }
 
+/* Compact sparkling Combo Badge (only shows Combo xN, escalating glittering text color per tier!) */
 .combo-badge {
   position: absolute;
-  top: 14px;
+  top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 7px 20px;
+  padding: 5px 18px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  font-weight: 700;
-  border: 2.5px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.4);
-  z-index: 120;
-  pointer-events: none;
-  animation: popIn 0.2s ease;
-}
-
-.combo-badge.tier-2 {
-  background: linear-gradient(135deg, #fb923c 0%, #ef4444 100%);
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.45);
-}
-
-.combo-badge.tier-3 {
-  background: linear-gradient(135deg, #ec4899 0%, #8b5cf6 100%);
-  box-shadow: 0 6px 24px rgba(139, 92, 246, 0.55);
-  font-size: 1.12rem;
-}
-
-.combo-badge.tier-4 {
-  background: linear-gradient(135deg, #facc15 0%, #ec4899 50%, #6366f1 100%);
-  box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
-  font-size: 1.18rem;
-}
-
-.phase-banner {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 8px 20px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.84);
-  color: #fef08a;
-  font-family: var(--font-display);
-  font-size: 0.96rem;
-  font-weight: 600;
-  border: 2px solid rgba(254, 240, 138, 0.65);
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.35);
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(8px);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
   z-index: 120;
   pointer-events: none;
   white-space: nowrap;
-  animation: popIn 0.28s ease;
+}
+
+.combo-badge.combo-pop {
+  animation: comboPop 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes comboPop {
+  0% { transform: translateX(-50%) scale(0.84); }
+  55% { transform: translateX(-50%) scale(1.14); }
+  100% { transform: translateX(-50%) scale(1); }
+}
+
+.combo-text {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+}
+
+/* Tier 0 (x2): warm sunlit cream */
+.combo-badge.tier-0 .combo-text {
+  color: #fef9c3;
+  text-shadow: 0 0 8px rgba(254, 240, 138, 0.55);
+}
+
+/* Tier 1 (x3–x5): shimmering bright gold */
+.combo-badge.tier-1 {
+  border-color: rgba(253, 224, 71, 0.85);
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
+}
+.combo-badge.tier-1 .combo-text {
+  background: linear-gradient(90deg, #fef08a 0%, #ffffff 35%, #facc15 65%, #fef08a 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
+  animation: comboShimmer 1.8s linear infinite;
+}
+
+/* Tier 2 (x6–x9): blazing golden-coral fire */
+.combo-badge.tier-2 {
+  border-color: rgba(251, 146, 60, 0.95);
+  box-shadow: 0 0 22px rgba(249, 115, 22, 0.65);
+}
+.combo-badge.tier-2 .combo-text {
+  font-size: 1.15rem;
+  background: linear-gradient(90deg, #fde047 0%, #ffffff 28%, #fb923c 55%, #f43f5e 80%, #fde047 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 10px rgba(251, 146, 60, 0.95));
+  animation: comboShimmer 1.35s linear infinite;
+}
+
+/* Tier 3 (x10–x14): electric neon magenta-cyan starlight */
+.combo-badge.tier-3 {
+  border-color: rgba(232, 121, 249, 0.95);
+  box-shadow: 0 0 26px rgba(192, 132, 252, 0.8), inset 0 0 12px rgba(232, 121, 249, 0.3);
+}
+.combo-badge.tier-3 .combo-text {
+  font-size: 1.22rem;
+  background: linear-gradient(90deg, #38bdf8 0%, #ffffff 25%, #f472b6 50%, #c084fc 75%, #38bdf8 100%);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 12px rgba(232, 121, 249, 0.95));
+  animation: comboShimmer 1.05s linear infinite;
+}
+
+/* Tier 4 (x15+): dazzling prismatic rainbow diamond sparkle! */
+.combo-badge.tier-4 {
+  border-color: #fde047;
+  background: rgba(30, 27, 75, 0.86);
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.9), 0 0 46px rgba(236, 72, 153, 0.65);
+}
+.combo-badge.tier-4 .combo-text {
+  font-size: 1.28rem;
+  background: linear-gradient(90deg, #fda4af, #fde047, #ffffff, #6ee7b7, #7dd3fc, #e879f9, #fda4af);
+  background-size: 280% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(254, 240, 138, 1));
+  animation: comboShimmer 0.85s linear infinite;
+}
+
+@keyframes comboShimmer {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
 }
 
 @keyframes popIn {
@@ -1305,6 +1638,7 @@ html, body {
   align-items: flex-end;
   justify-content: center;
   cursor: none;
+  touch-action: manipulation;
   transition: left 0.35s ease, top 0.35s ease;
 }
 
@@ -1514,7 +1848,57 @@ html, body {
   gap: 10px;
 }
 
-/* Shop Grid */
+/* Shop Tabs & Grid */
+.shop-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 5px;
+  border-radius: 16px;
+  background: #f1f5f9;
+  margin-bottom: 16px;
+}
+
+.shop-tab {
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.shop-tab.active {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.28);
+}
+
+.season-banner-preview {
+  width: 100%;
+  height: 82px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.45);
+  font-size: 2.2rem;
+}
+
+.season-banner-emojis {
+  font-size: 1.35rem;
+  letter-spacing: 3px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
 .shop-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
@@ -1818,34 +2202,214 @@ html, body {
   animation: fadeSlideIn 0.22s ease;
 }
 
-/* Responsive */
+/* Responsive & Mobile-Friendly Optimization */
 @media (max-width: 820px) {
+  .app-shell {
+    padding: 14px 12px 22px;
+  }
   .hub-hero {
     grid-template-columns: 1fr;
-    padding: 22px;
-  }
-  .bush-row {
-    gap: 10px;
+    padding: 20px;
+    gap: 20px;
   }
   .meadow-board {
-    padding: 24px 10px 22px;
-    min-height: 440px;
+    padding: 18px 8px 16px;
+    min-height: 460px;
   }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 10px 10px 16px;
+  }
+
+  /* Profiles & Hub on Mobile */
+  .profiles-panel {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .profiles-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .profile-slot {
+    padding: 14px 10px 12px;
+    border-radius: 18px;
+  }
+  .profile-slot.empty-slot {
+    min-height: 185px;
+  }
+  .avatar-circle {
+    width: 52px;
+    height: 52px;
+    font-size: 1.65rem;
+  }
+
+  .top-bar {
+    padding: 8px 12px;
+    gap: 8px;
+    border-radius: 18px;
+    margin-bottom: 12px;
+  }
+  .player-chip .avatar-circle {
+    width: 40px;
+    height: 40px;
+    font-size: 1.35rem;
+  }
+  .player-name {
+    font-size: 1rem;
+  }
+  .player-sub {
+    font-size: 0.74rem;
+  }
+  .gold-pill {
+    padding: 6px 12px;
+    font-size: 1rem;
+  }
+  .btn-circle {
+    width: 36px;
+    height: 36px;
+    font-size: 1rem;
+  }
+
+  .hub-hero {
+    padding: 16px;
+    border-radius: 22px;
+  }
+  .hub-hero-right {
+    padding: 14px;
+    border-radius: 18px;
+  }
+  .hub-cta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  #btn-start-game {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.08rem;
+  }
+  .hub-cta-row .btn {
+    width: 100%;
+    padding: 11px 10px;
+    font-size: 0.92rem;
+  }
+  .legend-sprite {
+    width: 38px;
+    height: 38px;
+  }
+  .legend-text strong {
+    font-size: 0.9rem;
+  }
+  .legend-text span {
+    font-size: 0.75rem;
+  }
+
+  /* Slim Mobile Game HUD + Full-Height Playable Meadow */
+  .game-hud {
+    padding: 8px 10px;
+    gap: 6px;
+    border-radius: 18px;
+    margin-bottom: 10px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+  .game-hud .hud-group:first-child {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .game-hud .hud-group:last-child {
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .hud-player-mini,
+  .round-delta-pill,
+  .hud-hammer-badge {
+    display: none;
+  }
+  .timer-pill {
+    padding: 5px 14px;
+    font-size: 1.15rem;
+    gap: 5px;
+    border-width: 2px;
+  }
+  #btn-quit-game {
+    padding: 7px 10px;
+    font-size: 0.82rem;
+  }
+
+  .meadow-board {
+    border-radius: 24px;
+    border-width: 3px;
+    min-height: calc(100dvh - 96px);
+    padding: 14px 6px 12px;
+  }
+  .bush-grid {
+    min-height: calc(100dvh - 126px);
+  }
   .bush-slot {
-    width: 84px;
-    height: 92px;
+    width: 96px;
+    height: 102px;
   }
   .critter-stage {
-    height: 82px;
-    bottom: 16px;
+    height: 92px;
+    bottom: 18px;
   }
   .critter-wrap {
-    height: 78px;
+    height: 86px;
   }
   .bush-front {
-    height: 46px;
+    height: 50px;
+  }
+  .flower-cluster {
+    font-size: 1.1rem;
+  }
+
+  .combo-badge {
+    top: 8px;
+    padding: 4px 14px;
+  }
+  .combo-text {
+    font-size: 0.98rem;
+  }
+  .combo-badge.tier-2 .combo-text { font-size: 1.04rem; }
+  .combo-badge.tier-3 .combo-text { font-size: 1.08rem; }
+  .combo-badge.tier-4 .combo-text { font-size: 1.14rem; }
+
+  .stun-badge {
+    top: 48px;
+    font-size: 0.86rem;
+    padding: 5px 13px;
+  }
+  .bird-splat {
+    width: clamp(220px, 64vw, 310px);
+  }
+  .bear-claw {
+    width: clamp(240px, 70vw, 340px);
+  }
+
+  /* Modals on Mobile */
+  .modal-card {
+    padding: 18px 16px;
+    border-radius: 22px;
+  }
+  .modal-header {
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .modal-header h2 {
+    font-size: 1.32rem;
+  }
+  .shop-grid {
+    grid-template-columns: 1fr;
+  }
+  .summary-actions {
+    flex-direction: column;
+  }
+  .summary-actions .btn {
+    width: 100%;
   }
 }

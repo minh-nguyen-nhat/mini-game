@@ -21,6 +21,42 @@ window.GameSprites = (function () {
         return hedgehogSVG(whacked);
       case 'bee':
         return beeSVG(whacked);
+      case 'diamond':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="30%" stop-color="#bae6fd"/>
+                <stop offset="65%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#6366f1"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="50%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Royal Solid Gold Scepter Handle -->
+              <rect x="49" y="47" width="12" height="53" rx="6" fill="url(#${handleId})" stroke="#92400e" stroke-width="2.2"/>
+              <polygon points="55,105 47,96 55,89 63,96" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <!-- Golden Crown Collar -->
+              <path d="M40 50 L44 42 L50 47 L55 40 L60 47 L66 42 L70 50 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Giant Faceted Royal Diamond Head -->
+              <polygon points="28,12 82,12 96,29 55,54 14,29" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Diamond Cut Facets -->
+              <polygon points="28,12 82,12 70,29 40,29" fill="#ffffff" opacity="0.65"/>
+              <polygon points="40,29 70,29 55,54" fill="#e0f2fe" opacity="0.5"/>
+              <line x1="14" y1="29" x2="96" y2="29" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+              <line x1="40" y1="29" x2="28" y2="12" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+              <line x1="70" y1="29" x2="82" y2="12" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+              <!-- Brilliant Star Glint -->
+              <path d="M31 19 L33 13 L35 19 L41 21 L35 23 L33 29 L31 23 L25 21 Z" fill="#fef08a"/>
+            </g>
+          </svg>
+        `;
+
       default:
         return moleSVG(whacked);
     }
@@ -430,6 +466,47 @@ window.GameSprites = (function () {
           </svg>
         `;
 
+      case 'sakura':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fdf2f8"/>
+                <stop offset="50%" stop-color="#f9a8d4"/>
+                <stop offset="100%" stop-color="#ec4899"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#a16207"/>
+                <stop offset="50%" stop-color="#713f12"/>
+                <stop offset="100%" stop-color="#451a03"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Cherry-wood lacquer handle with silk tassel -->
+              <rect x="49" y="45" width="12" height="54" rx="6" fill="url(#${handleId})" stroke="#451a03" stroke-width="2"/>
+              <path d="M55 96 L48 106 M55 96 L55 107 M55 96 L62 106" stroke="#f472b6" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="55" cy="95" r="5" fill="#fbcfe8" stroke="#db2777" stroke-width="1.8"/>
+              <!-- Sakura Blossom Mallet Head -->
+              <rect x="17" y="15" width="76" height="36" rx="16" fill="url(#${headId})" stroke="#be185d" stroke-width="2.4"/>
+              <!-- Gold sakura rim bands -->
+              <rect x="24" y="15" width="5" height="36" fill="#fde68a" opacity="0.85"/>
+              <rect x="81" y="15" width="5" height="36" fill="#fde68a" opacity="0.85"/>
+              <!-- 5-petal Sakura emblem in center -->
+              <g transform="translate(55, 33)">
+                <ellipse cx="0" cy="-8" rx="4.6" ry="7.2" fill="#ffffff"/>
+                <ellipse cx="0" cy="-8" rx="4.6" ry="7.2" transform="rotate(72)" fill="#ffffff"/>
+                <ellipse cx="0" cy="-8" rx="4.6" ry="7.2" transform="rotate(144)" fill="#ffffff"/>
+                <ellipse cx="0" cy="-8" rx="4.6" ry="7.2" transform="rotate(216)" fill="#ffffff"/>
+                <ellipse cx="0" cy="-8" rx="4.6" ry="7.2" transform="rotate(288)" fill="#ffffff"/>
+                <circle cx="0" cy="0" r="3.8" fill="#facc15"/>
+              </g>
+              <!-- Tiny floating petals -->
+              <ellipse cx="14" cy="18" rx="4.5" ry="2.6" transform="rotate(-30 14 18)" fill="#fbcfe8" stroke="#f472b6" stroke-width="1"/>
+              <ellipse cx="96" cy="46" rx="4" ry="2.4" transform="rotate(25 96 46)" fill="#fbcfe8" stroke="#f472b6" stroke-width="1"/>
+            </g>
+          </svg>
+        `;
+
       case 'heart':
         return `
           <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
@@ -453,6 +530,41 @@ window.GameSprites = (function () {
               <path d="M55 56 C55 56, 20 40, 20 23 C20 12, 31 6, 41 11 C48 14, 53 20, 55 24 C57 20, 62 14, 69 11 C79 6, 90 12, 90 23 C90 40, 55 56, 55 56 Z" fill="url(#${headId})" stroke="#9d174d" stroke-width="2.6"/>
               <path d="M31 20 C31 15, 38 14, 42 18" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
               <circle cx="74" cy="21" r="3" fill="#ffffff" opacity="0.7"/>
+            </g>
+          </svg>
+        `;
+
+      case 'frost':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="35%" stop-color="#a5f3fc"/>
+                <stop offset="75%" stop-color="#06b6d4"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#e0f2fe"/>
+                <stop offset="50%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Frosted Ice Crystal Handle -->
+              <rect x="48" y="45" width="14" height="54" rx="6" fill="url(#${handleId})" stroke="#0c4a6e" stroke-width="2.2"/>
+              <polygon points="55,104 47,94 55,88 63,94" fill="#cffafe" stroke="#0284c7" stroke-width="1.8"/>
+              <!-- Faceted Ice Crystal Head -->
+              <polygon points="24,14 86,14 96,32 86,50 24,50 14,32" fill="url(#${headId})" stroke="#0284c7" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Crystal facet highlight -->
+              <polygon points="26,16 84,16 74,28 36,28" fill="#ffffff" opacity="0.55"/>
+              <!-- 6-point Snowflake core -->
+              <g stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" transform="translate(55, 32)">
+                <line x1="0" y1="-11" x2="0" y2="11"/>
+                <line x1="-9.5" y1="-5.5" x2="9.5" y2="5.5"/>
+                <line x1="-9.5" y1="5.5" x2="9.5" y2="-5.5"/>
+                <circle cx="0" cy="0" r="3" fill="#ecfeff" stroke="none"/>
+              </g>
             </g>
           </svg>
         `;
@@ -483,6 +595,36 @@ window.GameSprites = (function () {
               <path d="M29 22 Q55 17 81 22" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.85"/>
               <circle cx="14" cy="14" r="4" fill="#bae6fd" stroke="#38bdf8" stroke-width="1.2"/>
               <circle cx="96" cy="18" r="3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2"/>
+            </g>
+          </svg>
+        `;
+
+      case 'thunder':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#60a5fa"/>
+                <stop offset="45%" stop-color="#1d4ed8"/>
+                <stop offset="100%" stop-color="#1e1b4b"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="50%" stop-color="#eab308"/>
+                <stop offset="100%" stop-color="#a16207"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Lightning Gold Handle -->
+              <rect x="48" y="45" width="14" height="54" rx="5" fill="url(#${handleId})" stroke="#713f12" stroke-width="2.2"/>
+              <rect x="46" y="74" width="18" height="16" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5"/>
+              <!-- Mjolnir Storm Block Head -->
+              <polygon points="22,13 88,13 94,21 94,43 88,51 22,51 16,43 16,21" fill="url(#${headId})" stroke="#fde047" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Glowing Lightning Bolt Emblem -->
+              <polygon points="58,18 44,33 54,33 50,47 67,30 57,30" fill="#fef08a" stroke="#f59e0b" stroke-width="1.4" stroke-linejoin="round"/>
+              <!-- Electric Sparks around head -->
+              <path d="M10 26 L15 22 L12 31" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M98 24 L103 29 L96 34" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
             </g>
           </svg>
         `;
@@ -519,6 +661,38 @@ window.GameSprites = (function () {
           </svg>
         `;
 
+      case 'phoenix':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="38%" stop-color="#f97316"/>
+                <stop offset="80%" stop-color="#dc2626"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#fde047"/>
+                <stop offset="55%" stop-color="#ea580c"/>
+                <stop offset="100%" stop-color="#7f1d1d"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Fiery Gold Handle -->
+              <rect x="49" y="45" width="12" height="55" rx="6" fill="url(#${handleId})" stroke="#7f1d1d" stroke-width="2.2"/>
+              <circle cx="55" cy="96" r="7" fill="#facc15" stroke="#b91c1c" stroke-width="2"/>
+              <!-- Blazing Phoenix Flame Wings -->
+              <path d="M20 26 C4 14, 4 38, 18 44 C10 34, 14 30, 22 33 Z" fill="#f97316" stroke="#fde047" stroke-width="1.6"/>
+              <path d="M90 26 C106 14, 106 38, 92 44 C100 34, 96 30, 88 33 Z" fill="#f97316" stroke="#fde047" stroke-width="1.6"/>
+              <!-- Phoenix Flame Head -->
+              <rect x="18" y="14" width="74" height="36" rx="14" fill="url(#${headId})" stroke="#fef08a" stroke-width="2.5"/>
+              <!-- Rising flame crest in center -->
+              <path d="M55 17 C62 24, 65 30, 62 38 C60 43, 50 43, 48 38 C45 30, 48 24, 55 17 Z" fill="#fef08a"/>
+              <path d="M55 24 C59 29, 60 33, 58 38 C56 41, 54 41, 52 38 C50 33, 51 29, 55 24 Z" fill="#ffffff" opacity="0.9"/>
+            </g>
+          </svg>
+        `;
+
       case 'cosmic':
         return `
           <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
@@ -550,31 +724,129 @@ window.GameSprites = (function () {
           </svg>
         `;
 
+      case 'diamond':
+        return `
+          <svg viewBox="0 0 110 110" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="30%" stop-color="#bae6fd"/>
+                <stop offset="65%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#6366f1"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="50%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#b45309"/>
+              </linearGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Royal Solid Gold Scepter Handle -->
+              <rect x="49" y="47" width="12" height="53" rx="6" fill="url(#${handleId})" stroke="#92400e" stroke-width="2.2"/>
+              <polygon points="55,105 47,96 55,89 63,96" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <!-- Golden Crown Collar -->
+              <path d="M40 50 L44 42 L50 47 L55 40 L60 47 L66 42 L70 50 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Giant Faceted Royal Diamond Head -->
+              <polygon points="28,12 82,12 96,29 55,54 14,29" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
+              <!-- Diamond Cut Facets -->
+              <polygon points="28,12 82,12 70,29 40,29" fill="#ffffff" opacity="0.65"/>
+              <polygon points="40,29 70,29 55,54" fill="#e0f2fe" opacity="0.5"/>
+              <line x1="14" y1="29" x2="96" y2="29" stroke="#ffffff" stroke-width="1.8" opacity="0.85"/>
+              <line x1="40" y1="29" x2="28" y2="12" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+              <line x1="70" y1="29" x2="82" y2="12" stroke="#ffffff" stroke-width="1.5" opacity="0.8"/>
+              <!-- Brilliant Star Glint -->
+              <path d="M31 19 L33 13 L35 19 L41 21 L35 23 L33 29 L31 23 L25 21 Z" fill="#fef08a"/>
+            </g>
+          </svg>
+        `;
+
       default:
         return getHammerSVG('wood', sizeClass);
     }
   }
 
-  function getBushFrontSVG(variant = 0) {
+  function getBushFrontSVG(variant = 0, seasonId = 'summer') {
     const grassId = nextId('grassFront');
-    const flowerPalettes = [
-      { c1: '#fb7185', c2: '#fde047', c3: '#ffffff' },
-      { c1: '#facc15', c2: '#ffffff', c3: '#c084fc' },
-      { c1: '#f472b6', c2: '#38bdf8', c3: '#fef08a' },
-      { c1: '#ffffff', c2: '#fb923c', c3: '#fde047' },
-    ];
-    const p = flowerPalettes[variant % flowerPalettes.length];
+    const seasonThemes = {
+      summer: {
+        g1: '#4ade80', g2: '#22c55e', g3: '#15803d', hi: '#86efac',
+        palettes: [
+          { c1: '#fb7185', c2: '#fde047', c3: '#ffffff' },
+          { c1: '#facc15', c2: '#ffffff', c3: '#c084fc' },
+          { c1: '#f472b6', c2: '#38bdf8', c3: '#fef08a' },
+          { c1: '#ffffff', c2: '#fb923c', c3: '#fde047' },
+        ],
+      },
+      spring: {
+        g1: '#86efac', g2: '#4ade80', g3: '#16a34a', hi: '#dcfce7',
+        palettes: [
+          { c1: '#fbcfe8', c2: '#f472b6', c3: '#ffffff' },
+          { c1: '#f9a8d4', c2: '#fef08a', c3: '#fbcfe8' },
+          { c1: '#ffffff', c2: '#f472b6', c3: '#fda4af' },
+        ],
+      },
+      autumn: {
+        g1: '#f59e0b', g2: '#d97706', g3: '#92400e', hi: '#fde68a',
+        palettes: [
+          { c1: '#ef4444', c2: '#fde047', c3: '#fb923c' },
+          { c1: '#fb923c', c2: '#dc2626', c3: '#fef08a' },
+          { c1: '#facc15', c2: '#ea580c', c3: '#ffffff' },
+        ],
+      },
+      winter: {
+        g1: '#e0f2fe', g2: '#67e8f9', g3: '#0e7490', hi: '#ffffff',
+        palettes: [
+          { c1: '#ffffff', c2: '#bae6fd', c3: '#e0f2fe' },
+          { c1: '#cffafe', c2: '#ffffff', c3: '#7dd3fc' },
+          { c1: '#ffffff', c2: '#a5f3fc', c3: '#ffffff' },
+        ],
+      },
+      mucangchai: {
+        g1: '#fde047', g2: '#eab308', g3: '#65a30d', hi: '#fef9c3',
+        palettes: [
+          { c1: '#fef08a', c2: '#ffffff', c3: '#facc15' },
+          { c1: '#facc15', c2: '#fb923c', c3: '#fef9c3' },
+          { c1: '#ffffff', c2: '#fde047', c3: '#84cc16' },
+        ],
+      },
+      sahara: {
+        g1: '#84cc16', g2: '#ca8a04', g3: '#92400e', hi: '#fde68a',
+        palettes: [
+          { c1: '#fb7185', c2: '#fde047', c3: '#f97316' },
+          { c1: '#facc15', c2: '#f43f5e', c3: '#fef08a' },
+          { c1: '#fb923c', c2: '#ffffff', c3: '#facc15' },
+        ],
+      },
+      ocean: {
+        g1: '#2dd4bf', g2: '#0d9488', g3: '#115e59', hi: '#99f6e4',
+        palettes: [
+          { c1: '#fb7185', c2: '#fde047', c3: '#f472b6' },
+          { c1: '#f97316', c2: '#e879f9', c3: '#bae6fd' },
+          { c1: '#f472b6', c2: '#38bdf8', c3: '#fef08a' },
+        ],
+      },
+      moon: {
+        g1: '#cbd5e1', g2: '#64748b', g3: '#334155', hi: '#e2e8f0',
+        palettes: [
+          { c1: '#38bdf8', c2: '#e879f9', c3: '#fef08a' },
+          { c1: '#c084fc', c2: '#7dd3fc', c3: '#ffffff' },
+          { c1: '#fde047', c2: '#a78bfa', c3: '#38bdf8' },
+        ],
+      },
+    };
+    const theme = seasonThemes[seasonId] || seasonThemes.summer;
+    const p = theme.palettes[variant % theme.palettes.length];
     return `
       <svg viewBox="0 0 180 78" class="bush-front-svg" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="${grassId}" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#4ade80"/>
-            <stop offset="55%" stop-color="#22c55e"/>
-            <stop offset="100%" stop-color="#15803d"/>
+            <stop offset="0%" stop-color="${theme.g1}"/>
+            <stop offset="55%" stop-color="${theme.g2}"/>
+            <stop offset="100%" stop-color="${theme.g3}"/>
           </linearGradient>
         </defs>
         <path d="M6 76 C4 48, 12 24, 24 18 C22 36, 26 44, 34 46 C34 28, 45 14, 56 12 C52 32, 58 44, 68 46 C72 24, 84 12, 94 10 C92 30, 98 44, 108 46 C114 26, 124 14, 134 15 C132 34, 138 44, 146 46 C152 28, 162 20, 170 22 C168 42, 176 54, 174 76 Z" fill="url(#${grassId})"/>
-        <path d="M20 74 C22 50, 32 34, 42 30 C40 48, 46 54, 56 54 C62 36, 74 26, 86 24 C84 44, 92 54, 104 54 C112 36, 124 28, 136 30 C134 48, 142 56, 156 54 C162 60, 164 68, 162 74 Z" fill="#86efac" opacity="0.35"/>
+        <path d="M20 74 C22 50, 32 34, 42 30 C40 48, 46 54, 56 54 C62 36, 74 26, 86 24 C84 44, 92 54, 104 54 C112 36, 124 28, 136 30 C134 48, 142 56, 156 54 C162 60, 164 68, 162 74 Z" fill="${theme.hi}" opacity="${seasonId === 'winter' ? '0.68' : '0.35'}"/>
         <g transform="translate(28, 49)">
           <circle cx="-4" cy="0" r="3.6" fill="${p.c1}"/>
           <circle cx="4" cy="0" r="3.6" fill="${p.c1}"/>

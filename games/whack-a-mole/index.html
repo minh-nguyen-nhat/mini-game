@@ -109,9 +109,10 @@
             <div class="equipped-preview">
               <div id="hub-hammer-icon" class="equipped-hammer-icon"></div>
               <div class="equipped-info">
-                <span class="equipped-label">Búa đang trang bị</span>
+                <span class="equipped-label">Đang trang bị</span>
                 <strong id="hub-hammer-name">Búa Gỗ Cơ Bản</strong>
                 <span id="hub-hammer-fx" class="equipped-fx">Tia sao & mùn gỗ</span>
+                <span id="hub-season-tag" class="equipped-season-tag">☀️ Cảnh vật: Mùa Hạ</span>
               </div>
             </div>
 
@@ -120,8 +121,8 @@
                 <span>🔨</span> Bắt Đầu Chơi (01:00)
               </button>
               <button id="btn-open-shop" class="btn btn-gold">
-                <span>🛍️</span> Cửa Hàng Búa
-                <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua búa mới!"></span>
+                <span>🛍️</span> Cửa Hàng
+                <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua vật phẩm mới!"></span>
               </button>
               <button id="btn-open-stats" class="btn btn-soft">
                 <span>🏆</span> Thành Tích
@@ -169,13 +170,19 @@
               </div>
 
               <div class="legend-item legend-tricky">
-                <div class="legend-friends">
-                  <div class="legend-sprite mini" data-sprite="hedgehog"></div>
-                  <div class="legend-sprite mini" data-sprite="bee"></div>
-                </div>
+                <div class="legend-sprite" data-sprite="hedgehog"></div>
                 <div class="legend-text">
-                  <strong>Nhím Nâu & Ong Vàng</strong>
-                  <span>Xuất hiện sau: Choáng 1.5s / Mất 2s!</span>
+                  <strong>Nhím Nâu</strong>
+                  <span>Đập nhầm dính gai choáng búa 1.5s!</span>
+                </div>
+                <span class="score-tag tag-minus">-1 🪙</span>
+              </div>
+
+              <div class="legend-item legend-tricky">
+                <div class="legend-sprite" data-sprite="bee"></div>
+                <div class="legend-text">
+                  <strong>Ong Vàng</strong>
+                  <span>Đập nhầm bị ong đốt mất 2s thời gian!</span>
                 </div>
                 <span class="score-tag tag-minus">-1 🪙</span>
               </div>
@@ -227,12 +234,11 @@
           <div class="flower-cluster fc-6">🌸🌼</div>
         </div>
 
-        <!-- Combo Pill, Stun Pill & Phase Alert Banner floating inside board -->
-        <div id="combo-badge" class="combo-badge hidden">✨ Combo x3 (+1 🪙)</div>
-        <div id="stun-badge" class="stun-badge hidden">🦔 Búa bị gai đâm choáng!</div>
-        <div id="phase-banner" class="phase-banner hidden">⚠️ Nhím Nâu & Ong Vàng xuất hiện!</div>
+        <!-- Combo Pill & Stun Pill floating inside board -->
+        <div id="combo-badge" class="combo-badge hidden"><span id="combo-text" class="combo-text">Combo x2</span></div>
+        <div id="stun-badge" class="stun-badge hidden">🦔 Búa đang choáng!</div>
 
-        <!-- Partial-screen bird poop splat overlay layer (2s duration) -->
+        <!-- Partial-screen bird poop splat & bear claw overlay layer -->
         <div id="splat-layer" class="splat-layer" aria-hidden="true"></div>
 
         <!-- 10 Randomly Scattered Organic Grass Bushes populated by JS -->
@@ -241,13 +247,13 @@
     </section>
   </div>
 
-  <!-- ==================== MODAL: HAMMER SHOP ==================== -->
+  <!-- ==================== MODAL: SHOP (HAMMERS + 4 SEASONS) ==================== -->
   <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
     <div class="modal-card modal-shop-card">
       <div class="modal-header">
         <div>
-          <h2 id="shop-modal-title">🛍️ Cửa Hàng Búa</h2>
-          <p class="modal-sub">Tích vàng để sưu tầm búa đẹp và mở khóa hiệu ứng đập siêu lung linh!</p>
+          <h2 id="shop-modal-title">🛍️ Cửa Hàng Đồng Cỏ</h2>
+          <p class="modal-sub">Tích vàng mua búa hiệu ứng hoành tráng hoặc đổi 8 khung cảnh tuyệt đẹp!</p>
         </div>
         <div class="modal-header-right">
           <div class="gold-pill">
@@ -256,6 +262,15 @@
           </div>
           <button id="btn-close-shop" class="btn-icon-close" title="Đóng">✕</button>
         </div>
+      </div>
+
+      <div class="shop-tabs" role="tablist">
+        <button id="tab-shop-hammers" class="shop-tab active" data-tab="hammers" role="tab" aria-selected="true">
+          🔨 Búa Đập (10)
+        </button>
+        <button id="tab-shop-seasons" class="shop-tab" data-tab="seasons" role="tab" aria-selected="false">
+          🗺️ Cảnh Vật (8)
+        </button>
       </div>
 
       <div id="shop-grid" class="shop-grid"></div>
