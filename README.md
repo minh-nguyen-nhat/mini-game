@@ -26,7 +26,7 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - **8 khung cảnh** kèm khóm cỏ và hiệu ứng thời tiết 60fps: *Mùa Hạ* (0), *Mùa Xuân* (300), *Mùa Thu* (450), *Mùa Đông* (600), *Cánh Đồng Lúa Mù Cang Chải* (800), *Sa Mạc Sahara* (1000), *Đại Dương Xanh Thẳm* (1200), *Bề Mặt Mặt Trăng* (1500).
 - **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **22 huy hiệu** và bảng thống kê **12 chỉ số**.
 
-### 2. 👑 Đường Đua Tứ Quý — Giải Cứu Công Chúa (`games/nam-vuong-tu-quy/`)
+### 2. 👑 Đường Đua Tứ Quý — Giải Cứu Công Chúa (`games/duong-dua-tu-quy/`)
 - **Thể loại:** 1 người chơi / Đấu Bot AI / 2 người chơi chia màn hình · Đua vượt chướng ngại 4 mùa
 - **Bố cục màn hình linh hoạt:** Mặc định **chia ngang 50/50 (Trên / Dưới)** với HUD 1 hàng gọn cho tầm nhìn ngang rộng gấp đôi, đi kèm nút chuyển nhanh **`⬓ Ngang` ↔ `◫ Dọc`** ngay trên thanh công cụ.
 - **3 kiểu chơi:**
@@ -68,7 +68,7 @@ mini-game/
     │       ├── audio.js        # Âm thanh tổng hợp Web Audio API
     │       ├── storage.js      # Quản lý 5 hồ sơ người chơi (localStorage)
     │       └── game.js         # Vòng lặp game, AI spawn, UI & Cửa Hàng
-    └── nam-vuong-tu-quy/       # Game 2: Đường Đua Tứ Quý
+    └── duong-dua-tu-quy/       # Game 2: Đường Đua Tứ Quý
         ├── index.html
         ├── styles.css
         └── js/

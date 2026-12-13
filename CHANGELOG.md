@@ -9,7 +9,7 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 ## [1.4.0] - 2026-12-13 — Đường Đua Tứ Quý: Giao diện Sáng, Trượt Tiến, Vật phẩm Trái Tim & Chia Ngang 50/50
 
 ### Thêm mới
-- **Đổi tên thương hiệu sang `Đường Đua Tứ Quý`** kèm **huy hiệu SVG 4 mùa + vương miện vàng** (hiển thị trên thanh tiêu đề, màn hình giới thiệu, favicon trình duyệt và thẻ Dashboard `games-catalog.js`).
+- **Đổi tên thương hiệu sang `Đường Đua Tứ Quý`** và chuyển đường dẫn sang `games/duong-dua-tu-quy/` (tự động giữ lại kỷ lục Solo cũ từ `localStorage`), kèm **huy hiệu SVG 4 mùa + vương miện vàng** (hiển thị trên thanh tiêu đề, màn hình giới thiệu, favicon trình duyệt và thẻ Dashboard `games-catalog.js`).
 - **Chia màn hình ngang 50/50 (Trên / Dưới) làm mặc định** cho chế độ *2 Người* & *Đấu Bot*, kèm **nút chuyển nhanh `⬓ Ngang` ↔ `◫ Dọc`** ngay trên thanh trên cùng (tự đồng bộ lại độ rộng đường chạy `worldWidth` mượt mà kể cả giữa trận).
 - **Khung cảnh 4 mùa động trên từng thẻ chọn nhân vật:** Mỗi thẻ hiển thị trực tiếp bầu trời, mây, đồi parallax, mặt đất và hạt thời tiết theo đúng mùa (*Xuân*, *Hạ*, *Thu*, *Đông*) của nhân vật đó.
 - **Mục hướng dẫn chi tiết dạng thu gọn / mở rộng (`📖 Chi tiết`)**, mặc định thu gọn để màn hình giới thiệu gọn trong 1 khung nhìn không cần cuộn.

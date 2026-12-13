@@ -79,10 +79,10 @@ window.MINI_GAMES = [
     `,
   },
   {
-    id: 'nam-vuong-tu-quy',
+    id: 'duong-dua-tu-quy',
     title: 'Đường Đua Tứ Quý',
     subtitle: '4 linh thú 4 mùa · Solo · Đấu Bot · 2 Người',
-    path: 'games/nam-vuong-tu-quy/index.html',
+    path: 'games/duong-dua-tu-quy/index.html',
     playersMode: '2p',
     playersLabel: '👥 1–2 Người · 🤖 Bot',
     genreLabel: '🏁 Đua tốc độ · Đối kháng',
