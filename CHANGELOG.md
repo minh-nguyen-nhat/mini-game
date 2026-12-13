@@ -1,0 +1,91 @@
+# Changelog
+
+Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nhộn** đều được ghi nhận tại tệp này.
+
+Định dạng dựa trên [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).
+
+---
+
+## [Unreleased]
+
+### Tài liệu
+- Cập nhật `README.md` phản ánh đầy đủ 6 chế độ chơi, 10 loại búa, 8 khung cảnh và 22 huy hiệu của **Đập Chuột Chũi Đồng Cỏ** cùng các chế độ Solo / Đấu Bot / Đua 60s / Đua Đích 500m của **Nấm Vương Tứ Quý**.
+- Khởi tạo `CHANGELOG.md` tổng hợp toàn bộ lịch sử phát triển của repository.
+
+---
+
+## [1.3.0] - 2026-12-13 — Nâng cấp lớn Đập Chuột Chũi (`#3`, `ea71e7d`)
+
+### Thêm mới
+- **6 chế độ chơi cho Đập Chuột Chũi Đồng Cỏ** (đặt **Cổ Điển** làm mặc định khi mở game và khi đổi hồ sơ):
+  - **Cổ Điển (60s):** Màn chuẩn 60 giây tăng độ khó theo 3 giai đoạn.
+  - **Siêu Tốc / Blitz (30s):** Nhịp độ gấp đôi, chuột ra liên tục, Chuột Hoàng Kim chỉ ở lại `1.4s`.
+  - **Sinh Tồn / Survival (3 ❤️):** Chơi vô tận với 3 tim, đập nhầm thú bạn mất tim (Gấu Nâu `-2 ❤️`), tốc độ tăng dần.
+  - **Săn Vàng / Golden Hunt (45s):** Mật độ Chuột Hoàng Kim cao xen lẫn Chim Sẻ Vàng & Ong Vàng đánh lừa mắt.
+  - **Biến Ảo / Chaos (60s):** Xáo trộn vị trí toàn bộ 10 khóm cỏ mỗi `15s` và kích hoạt **Cơn Bão Chuột Fever** ở `10s` cuối.
+  - **Đấu Trùm / Boss (60s):** **Chuột Vua** (`7 HP`) xuất hiện trong `20s` cuối kèm thanh máu Boss và thưởng nổ hũ `+25 vàng`.
+- Thêm sprite SVG **Chuột Vua**, thanh máu Boss và âm thanh tổng hợp Web Audio cho Boss, xáo cỏ, Fever và mất tim.
+- Mở rộng hệ thống thành tích từ `6` lên **22 huy hiệu** (thành thạo, combo, sưu tầm búa/cảnh vật và cột mốc từng chế độ) kèm **12 ô thống kê** chi tiết, tương thích ngược hoàn toàn với dữ liệu `localStorage` cũ.
+- Thêm **2 ngoại trang mở khóa** cho **Búa Vũ Trụ** (*🌌 Đêm Chàm* & *🕳️ Hắc Tinh*): chọn 1 ngoại trang khi mua lần đầu (`2200 vàng`), mở khóa ngoại trang thứ hai với `1100 vàng`.
+
+### Thay đổi & Cải tiến
+- **Thiết kế lại toàn bộ 9 loại búa trong Cửa Hàng** với cánh/huy hiệu trung tâm và đuôi cán riêng biệt (tối ưu `viewBox="-8 -8 126 126"` không bị cắt mép).
+- Đổi tên *Búa Bong Bóng Nước* thành **Búa Thủy Tinh** (giữ nguyên id `bubble` để bảo toàn dữ liệu đã lưu).
+- Nâng cấp hiệu ứng đập Canvas:
+  - **Búa Thủy Tinh (350):** Vòng sóng thủy tinh uốn lượn kết hợp hạt ngọc trai & bong bóng óng ánh.
+  - **Búa Băng Giá (500):** Mandala tuyết 6 cánh xoay cùng bão tuyết pha lê.
+  - **Búa Phượng Hoàng (1600):** 2 tuyệt kỹ kích hoạt ngẫu nhiên (*Phượng Hoàng Lưu Tinh Vũ* & *Phượng Hoàng Niết Bàn*).
+  - **Búa Vũ Trụ (2200):** 3 tuyệt kỹ kích hoạt ngẫu nhiên (*Thiên Hà Quỹ Đạo*, *Hố Đen Gargantua*, *Siêu Tân Tinh Pulsar*).
+- **Tối ưu giao diện tổng kết & Cửa Hàng:**
+  - Thu gọn modal tổng kết màn chơi thành bố cục không cần cuộn (vàng kiếm được, tổng vàng, 3 chỉ số nổi bật, thông báo huy hiệu 1 dòng, lưới nút `1+2` trên mobile).
+  - Thống nhất tên gọi **Cửa Hàng** (thay cho *Cửa Hàng Búa*).
+  - Thay emoji đồng xu phụ thuộc hệ điều hành bằng biểu tượng đồng xu vàng vector đồng nhất trên cả DOM (SVG) và chữ điểm bay trên Canvas.
+- Cập nhật mô tả nổi bật trên Dashboard (`games-catalog.js`) và nâng cache-buster tài nguyên tĩnh (`?v=8`).
+
+---
+
+## [1.2.0] - 2026-12-13 — Nâng cấp Nấm Vương Tứ Quý (`#2`, `ea90946`)
+
+### Thêm mới
+- **3 kiểu chơi:** Hỗ trợ thêm **🤖 Đấu Bot AI** (`games/nam-vuong-tu-quy/js/ai.js`) với 3 cấp độ (**Dễ**, **Vừa**, **Khó**) và **👤 1 Người chơi (Solo)** bên cạnh chế độ **👥 2 Người chơi** chia đôi màn hình.
+- **3 chế độ thi đấu:**
+  - **⚔️ Sinh Tồn:** 3 tim, trụ lại lâu nhất để thắng.
+  - **⏱️ Đua 60s:** Không bị loại, chạm chướng ngại vật trừ món ăn & chậm nhẹ — đua điểm cao nhất trong 60 giây.
+  - **🏰 Đua Đích 500m:** Thêm thanh tiến độ trực tiếp trên màn hình, chạm Lâu Đài `500m` trước để giải cứu Công Chúa.
+- **Lưu kỷ lục Solo cục bộ** (`games/nam-vuong-tu-quy/js/storage.js`) tự động lưu và hiển thị thành tích cao nhất cho từng chế độ qua `localStorage`.
+
+### Thay đổi & Cải tiến
+- Mở rộng khung nhìn thế giới (`WIDTH: 768`, `SOLO_WIDTH: 700`) cho tầm quan sát chướng ngại vật thoáng hơn.
+- Tinh chỉnh vật lý nhảy & nhảy kép (`GRAVITY`, `JUMP_VELOCITY`, `DOUBLE_JUMP_VELOCITY`, `MOVE_SPEED`) và nhịp tăng tốc theo 4 cấp độ (`0s / 15s / 30s / 46s`).
+- Làm gọn HUD, màn hình chọn nhân vật và giao diện kết quả cho cả 3 kiểu chơi (`2p`, `bot`, `solo`).
+- Bổ sung thưởng tăng tốc khi giậm địch ở chế độ *Đua 60s* / *Đua 500m* và thưởng `+5 món` + tăng tốc khi nạp đầy thanh 15 món ở chế độ Solo.
+
+---
+
+## [1.1.0] - 2026-12-13 — Nâng cấp UX Mobile, 10 Búa & 8 Khung Cảnh cho Đập Chuột Chũi (`#1`, `7e03cad`)
+
+### Thêm mới
+- **Mở rộng Cửa Hàng lên 10 loại búa** với SVG, âm thanh và hiệu ứng Canvas riêng: *Gỗ* (0), *Hoa Anh Đào* (100), *Trái Tim* (200), *Bong Bóng Nước* (350), *Băng Giá* (500), *Kim Cương Hoàng Gia* (700), *Sấm Sét* (900), *Cầu Vồng* (1200), *Phượng Hoàng* (1600), *Vũ Trụ* (2200).
+- **Tab Cảnh Vật (8 khung cảnh)** lưu riêng theo từng hồ sơ người chơi, đi kèm ảnh xem trước, khóm cỏ theo mùa và hiệu ứng môi trường 60fps: *Mùa Hạ*, *Mùa Xuân*, *Mùa Thu*, *Mùa Đông*, *Ruộng Bậc Thang Mù Cang Chải*, *Sa Mạc Sahara*, *Đại Dương Xanh Thẳm*, và *Bề Mặt Mặt Trăng*.
+
+### Thay đổi & Cải tiến
+- **Tối ưu trải nghiệm Mobile:** HUD gọn 1 hàng, bố cục khóm cỏ thân thiện màn hình cảm ứng, tự ẩn con trỏ búa sau khi chạm.
+- Thiết kế lại huy hiệu **Combo** nhỏ gọn (`Combo xN`) kèm màu chữ ánh kim theo từng cấp.
+- Chuyển giai đoạn độ khó mượt không hiện banner che màn hình, cân bằng lại tỷ lệ xuất hiện chuột cuối trận (`62% → 47% → 38%`).
+- Tách riêng **Nhím Nâu** và **Ong Vàng** thành 2 dòng độc lập trong bảng chú thích tại màn hình Hub.
+- Tinh chỉnh quy mô hiệu ứng đập cho *Búa Vũ Trụ* (tinh vân + 4 hành tinh quay trên 3 quỹ đạo), *Búa Phượng Hoàng* (*Lưu Tinh Vũ* 4 thiên thạch) và *Búa Cầu Vồng* (vòng cầu vồng 7 sắc rộng hơn 30%).
+
+### Sửa lỗi
+- Sửa lỗi kích thước viewport và vùng xóa `clearRect` của FX Canvas khiến hạt thời tiết rơi bị kéo vệt khi cuộn trang.
+
+---
+
+## [1.0.0] - 2026-12-13 — Ra mắt Kho Mini Game (`c37ff03`, `d1b54f7`, `6109777`)
+
+### Thêm mới
+- Khởi tạo **Dashboard Kho Mini Game** (`index.html`, `styles.css`, `games-catalog.js`) hỗ trợ lọc theo chế độ `Tất cả / 1 Người chơi / 2 Người chơi` với ảnh bìa SVG trực quan.
+- Ra mắt game **Đập Chuột Chũi Đồng Cỏ** (`games/whack-a-mole/`): lối chơi 60s, Chuột Chũi & Chuột Hoàng Kim, 4 thú bạn (Gấu Nâu, Chim Sẻ Vàng, Nhím Nâu, Ong Vàng), hệ thống Combo, 5 loại búa ban đầu, lưu tối đa 5 hồ sơ người chơi và âm thanh Web Audio API.
+- Ra mắt game **Nấm Vương Tứ Quý — Đại Chiến Giải Cứu Công Chúa** (`games/nam-vuong-tu-quy/`): chế độ đối kháng 2 người chia đôi màn hình, 4 nhân vật 4 mùa (*Thỏ*, *Vịt*, *Sóc*, *Cánh cụt*), 4 cấp độ, chu kỳ Ngày/Đêm, chướng ngại vật kiểu Mario và cơ chế nạp 15 món ăn bắn Tên Lửa sang màn hình đối thủ.
+
+### Thay đổi
+- Chuyển font tiêu đề từ `Fredoka` sang **`Baloo 2`** trên toàn bộ Dashboard và các game để hiển thị đầy đủ dấu tiếng Việt (`6109777`).
