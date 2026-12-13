@@ -14,16 +14,24 @@ function mulberry32(seed) {
 }
 
 class RunnerInstance {
-  constructor(playerIndex, charDef, seed, onSendAttack = null) {
+  constructor(playerIndex, charDef, seed, onSendAttack = null, options = {}) {
     this.playerIndex = playerIndex; // 1 or 2
     this.charDef = charDef;
     this.rand = mulberry32(seed);
     this.onSendAttack = onSendAttack;
 
+    this.mode = options.mode || 'survival'; // 'survival' | 'time60' | 'race500'
+    this.solo = !!options.solo;
+    this.worldWidth = options.worldWidth || (this.solo ? WORLD.SOLO_WIDTH : WORLD.WIDTH);
+    this.maxPlayerX = this.worldWidth - 95;
+    this.raceGoalM = WORLD.RACE_GOAL_M;
+
     this.alive = true;
     this.koReason = '';
     this.elapsed = 0;
     this.koTime = null;
+    this.finishedRace = false;
+    this.finishTime = null;
     this.animTime = 0;
     this.scrollOffset = 0;
     this.distance = 0;
@@ -33,6 +41,8 @@ class RunnerInstance {
     this.stage = 1;
     this.speed = WORLD.BASE_SCROLL_SPEED;
     this.speedMult = 1.0;
+    this.stumbleTimer = 0;
+    this.boostTimer = 0;
 
     // Day / Night cycle activates in Stage 4 (52s+)
     this.isNight = false;
@@ -46,13 +56,13 @@ class RunnerInstance {
 
     this.player = {
       x: WORLD.START_PLAYER_X,
-      y: WORLD.GROUND_Y - 52,
-      w: 34,
-      h: 52,
-      standW: 34,
-      standH: 52,
-      crouchW: 40,
-      crouchH: 26,
+      y: WORLD.GROUND_Y - 64,
+      w: 42,
+      h: 64,
+      standW: 42,
+      standH: 64,
+      crouchW: 48,
+      crouchH: 32,
       vx: 0,
       vy: 0,
       onGround: true,
@@ -78,19 +88,29 @@ class RunnerInstance {
     this.popups = [];
     this.weather = this._initWeather();
 
-    this.nextSpawnDist = 290; // Calm start so players settle in
+    this.nextSpawnDist = 340; // Calm, spacious start so players settle in
     this.patternCount = 0;
     this.shakeTime = 0;
     this.damageFlash = 0;
     this.attackWarningTimer = 0;
   }
 
+  getTimeAttackScore() {
+    return this.coins * 10 + this.distance;
+  }
+
+  getFinishLineX() {
+    if (this.mode !== 'race500') return null;
+    const goalPx = this.raceGoalM * WORLD.PIXELS_PER_METER;
+    return this.player.x + this.player.w / 2 + (goalPx - this.scrollOffset);
+  }
+
   _initWeather() {
     const arr = [];
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 26; i++) {
       arr.push({
-        x: Math.random() * WORLD.WIDTH,
-        y: Math.random() * WORLD.GROUND_Y,
+        x: Math.random() * this.worldWidth,
+        y: -260 + Math.random() * (WORLD.GROUND_Y + 260),
         size: 3 + Math.random() * 4,
         vx: -25 - Math.random() * 45,
         vy: 18 + Math.random() * 34,
@@ -103,21 +123,21 @@ class RunnerInstance {
   }
 
   receiveAttack() {
-    if (!this.alive) return;
+    if (!this.alive || this.finishedRace) return;
     this.attackWarningTimer = 1.4;
     this.shakeTime = Math.max(this.shakeTime, 0.16);
     sound.playAttack();
-    this._addPopup(WORLD.WIDTH / 2, 110, '⚠️ ĐỐI THỦ BẮN TÊN LỬA!', '#ff4d6d', 19);
+    this._addPopup(this.worldWidth / 2, 126, '🚀 TÊN LỬA!', '#ff4d6d', 17);
 
     const lowShot = Math.random() < 0.45;
     this.obstacles.push({
       type: 'bullet',
       isPvpAttack: true,
       damageHalf: 2, // 1 full heart
-      x: WORLD.WIDTH + 150,
-      y: lowShot ? WORLD.GROUND_Y - 34 : WORLD.GROUND_Y - 62,
-      w: 58,
-      h: 28,
+      x: this.worldWidth + 150,
+      y: lowShot ? WORLD.GROUND_Y - 40 : WORLD.GROUND_Y - 76,
+      w: 68,
+      h: 34,
       extraSpeed: 175 + this.speedMult * 40,
     });
   }
@@ -133,14 +153,26 @@ class RunnerInstance {
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 3.0);
     if (this.milestoneFlashTimer > 0) this.milestoneFlashTimer = Math.max(0, this.milestoneFlashTimer - dt);
     if (this.attackWarningTimer > 0) this.attackWarningTimer = Math.max(0, this.attackWarningTimer - dt);
+    if (this.stumbleTimer > 0) this.stumbleTimer = Math.max(0, this.stumbleTimer - dt);
+    if (this.boostTimer > 0) this.boostTimer = Math.max(0, this.boostTimer - dt);
 
-    if (!this.alive) return;
+    if (!this.alive || this.finishedRace) return;
 
     this.elapsed += dt;
-    this.speed = Math.min(
+    let baseSpeed = Math.min(
       WORLD.MAX_SCROLL_SPEED,
       WORLD.BASE_SCROLL_SPEED + this.elapsed * WORLD.SPEED_RAMP_PER_SEC
     );
+    if (this.mode === 'race500' || this.mode === 'time60') {
+      if (this.stumbleTimer > 0) {
+        baseSpeed *= 0.68;
+      } else if (this.player.starTimer > 0) {
+        baseSpeed *= 1.18;
+      } else if (this.boostTimer > 0) {
+        baseSpeed *= 1.12;
+      }
+    }
+    this.speed = baseSpeed;
     this.speedMult = this.speed / WORLD.BASE_SCROLL_SPEED;
 
     // Progressive Stage Transition (Stage 1 -> 2 -> 3 -> 4)
@@ -152,7 +184,7 @@ class RunnerInstance {
       this.stage = newStage;
       const stDef = STAGES[newStage - 1];
       sound.playSpeedUp();
-      this._addPopup(WORLD.WIDTH / 2, 132, stDef.banner, '#ffd166', 18);
+      this._addPopup(this.worldWidth / 2, 138, stDef.banner, '#ffd166', 18);
     }
 
     // Day <-> Night Cycle activates only in Stage 4!
@@ -163,15 +195,6 @@ class RunnerInstance {
       if (shouldBeNight !== this.isNight) {
         this.isNight = shouldBeNight;
         sound.playNightShift(this.isNight);
-        if (cycleIdx > 0) {
-          this._addPopup(
-            WORLD.WIDTH / 2,
-            154,
-            this.isNight ? '🌙 ĐÊM BOWSER TRỞ LẠI!' : '☀️ BÌNH MINH · TĂNG TỐC!',
-            this.isNight ? '#c77dff' : '#ffd166',
-            19
-          );
-        }
       }
     } else {
       this.isNight = false;
@@ -181,15 +204,25 @@ class RunnerInstance {
 
     const dx = this.speed * dt;
     this.scrollOffset += dx;
-    this.distance = Math.floor(this.scrollOffset / 22);
+    this.distance = Math.floor(this.scrollOffset / WORLD.PIXELS_PER_METER);
 
-    // Classic Chrome Dino 100m milestone beep + flash
+    // Race 500m Goal check!
+    if (this.mode === 'race500' && this.distance >= this.raceGoalM) {
+      this.distance = this.raceGoalM;
+      this.finishedRace = true;
+      this.finishTime = this.elapsed;
+      sound.playVictory();
+      this._spawnBurst(this.player.x + this.player.w / 2, this.player.y, '#ffe066', 24);
+      this._addPopup(this.worldWidth / 2, 140, '👑 VỀ ĐÍCH!', '#ffe066', 22);
+      return;
+    }
+
+    // Classic Chrome Dino 100m milestone beep + HUD flash
     const current100 = Math.floor(this.distance / 100);
     if (current100 > this.lastMilestone100) {
       this.lastMilestone100 = current100;
       this.milestoneFlashTimer = 1.2;
       sound.playMilestone();
-      this._addPopup(WORLD.WIDTH / 2, 178, `🏁 ${current100 * 100}m!`, '#ffe066', 20);
     }
 
     this._updateWorldEntities(dt, dx);
@@ -231,9 +264,13 @@ class RunnerInstance {
     // Horizontal movement (A/D or Left/Right)
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
     p.vx = moveDir * WORLD.MOVE_SPEED;
+    const prevX = p.x;
     p.x += p.vx * dt;
-    if (p.x < WORLD.MIN_PLAYER_X) p.x = WORLD.MIN_PLAYER_X;
-    if (p.x > WORLD.MAX_PLAYER_X) p.x = WORLD.MAX_PLAYER_X;
+    // Voluntary walking stops at MIN_PLAYER_X, but solid pipes CAN push player past it off-screen!
+    if (p.x < WORLD.MIN_PLAYER_X && prevX >= WORLD.MIN_PLAYER_X) {
+      p.x = WORLD.MIN_PLAYER_X;
+    }
+    if (p.x > this.maxPlayerX) p.x = this.maxPlayerX;
 
     // Crouch / Duck & Fast-fall (S or Down)
     const wantsCrouch = !!input.down;
@@ -305,12 +342,13 @@ class RunnerInstance {
 
     let landed = false;
 
-    // Solid Standable Green Pipes! (Players can jump onto and run across normal pipes with ZERO damage!)
+    // Solid Pipes! Green pipes can be jumped onto; failing to jump blocks & pushes player off-screen (KO)!
     for (const obs of this.obstacles) {
-      if (obs.defeated || obs.type !== 'pipe') continue;
-      const horizOverlap = p.x + p.w - 5 > obs.x && p.x + 5 < obs.x + obs.w;
-      // Landing on top of pipe
-      if (horizOverlap && p.vy >= 0 && prevBottom <= obs.y + 18 && p.y + p.h >= obs.y) {
+      if (obs.defeated || (obs.type !== 'pipe' && obs.type !== 'piranha')) continue;
+      const horizOverlap = p.x + p.w - 6 > obs.x && p.x + 6 < obs.x + obs.w;
+
+      // Landing on top of normal green pipe
+      if (obs.type === 'pipe' && horizOverlap && p.vy >= 0 && prevBottom <= obs.y + 20 && p.y + p.h >= obs.y) {
         p.y = obs.y - p.h;
         p.vy = 0;
         p.onGround = true;
@@ -318,15 +356,38 @@ class RunnerInstance {
         landed = true;
         break;
       }
-      // Front side gentle push (never damages, never traps at left edge!)
+
+      // Solid front-wall block: pushes player backward with the scrolling pipe!
       if (
-        p.y + p.h > obs.y + 14 &&
+        p.y + p.h > obs.y + 12 &&
         p.y < obs.y + obs.h &&
         p.x + p.w > obs.x &&
-        p.x < obs.x + 18 &&
-        p.x > WORLD.MIN_PLAYER_X + 2
+        p.x < obs.x + obs.w * 0.65
       ) {
-        p.x = Math.max(WORLD.MIN_PLAYER_X, obs.x - p.w);
+        if (p.starTimer > 0) {
+          obs.defeated = true;
+          sound.playStomp();
+          this._spawnBurst(obs.x + obs.w / 2, obs.y + obs.h / 2, '#ffe066', 14);
+          continue;
+        }
+        p.x = obs.x - p.w;
+        // Pushed completely off the left edge of the screen -> eliminated!
+        if (p.x + p.w <= 6) {
+          if (this.mode === 'time60') {
+            const lost = Math.min(4, this.coins);
+            this.coins -= lost;
+            this.stumbleTimer = 1.0;
+            p.x = WORLD.START_PLAYER_X;
+            p.y = WORLD.GROUND_Y - p.h - 90;
+            p.vy = -260;
+            p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
+            sound.playHit();
+            this._addPopup(p.x + p.w / 2, p.y - 12, lost > 0 ? `-${lost} ${this.charDef.food.icon}` : 'CHẬM!', '#ff6b7b', 16);
+          } else {
+            this._instantKO('Bị kẹt ống cống!', '#43b047');
+          }
+          return;
+        }
       }
     }
 
@@ -382,46 +443,56 @@ class RunnerInstance {
   }
 
   _updateSpawning(dx) {
+    // Clear final runway approach before 500m Princess Castle
+    if (this.mode === 'race500' && this.distance >= this.raceGoalM - 24) {
+      return;
+    }
     this.nextSpawnDist -= dx;
     if (this.nextSpawnDist > 0) return;
 
     this.patternCount++;
-    const spawnX = WORLD.WIDTH + 55;
+    const spawnX = this.worldWidth + 60;
     const st = this.stage;
 
-    // Build obstacle pool strictly by progressive stage!
-    // Stage 1 (0-16s): Easy warmup! Standable pipes, clear ? reward blocks, stompable Goomba & Bee
-    const pool = ['pipe_platform', 'goomba_stomp', 'qblock_clear', 'bee_stomp', 'pipe_and_bee'];
+    // Gradual progression:
+    // Stage 1 (0-15s): Calm intro! Static Pipe (jump), Low Beam (crouch), ? Block, and ONLY Bee as moving enemy.
+    // Stage 2 (15-30s): Add Goomba (Nấm) + tall Piranha Pipe (must double-jump!).
+    // Stage 3 (30-46s): Add Spiked Ball (Cầu Gai), Paratroopa, Pipe + Bee combo.
+    // Stage 4 (46s+): Add Bullet Rocket (Tên Lửa), Walking Bomb, Fireball, Lava Pit & Bowser Night!
+    let pick;
+    if (this.patternCount === 1) {
+      pick = 'pipe_platform';
+    } else if (this.patternCount === 2) {
+      pick = 'beam_duck';
+    } else if (this.patternCount === 3) {
+      pick = 'bee_stomp';
+    } else {
+      const pool = ['pipe_platform', 'beam_duck', 'qblock_clear', 'bee_stomp'];
 
-    // Stage 2 (16-34s): Add 1/2-heart hazards (Spiked Ball, Piranha Plant, Low Beam, Paratroopa)
-    if (st >= 2) {
-      pool.push('spiked_ball', 'piranha_pipe', 'beam_duck', 'paratroopa_wave');
+      if (st >= 2) {
+        pool.push('goomba_stomp', 'piranha_pipe', 'piranha_pipe');
+      }
+      if (st >= 3) {
+        pool.push('spiked_ball', 'spiked_ball', 'paratroopa_wave', 'pipe_and_bee');
+      }
+      if (st >= 4) {
+        pool.push('bullet_rocket', 'bullet_rocket', 'bomb_walk', 'fireball_drop', 'lava_pit', 'jump_duck_combo');
+      }
+      pick = pool[Math.floor(this.rand() * pool.length)];
     }
-
-    // Stage 3 (34-52s): Add heavy 1-full-heart hazards (Bullet Rocket, Walking Bomb, Fireball)
-    if (st >= 3) {
-      pool.push('bullet_rocket', 'bomb_walk', 'fireball_drop', 'pipe_then_rocket');
-    }
-
-    // Stage 4 (52s+): Add Lava Pits + intense Dino combos & Night Bowser chaos!
-    if (st >= 4) {
-      pool.push('lava_pit', 'double_rocket_bomb', 'jump_duck_combo', 'spiked_and_bomb');
-    }
-
-    const pick = pool[Math.floor(this.rand() * pool.length)];
 
     // Periodic bonus Mushroom or rare Star
-    const shouldDropBonus = this.patternCount % 8 === 0;
-    const bonusIsStar = this.patternCount % 24 === 0;
+    const shouldDropBonus = this.patternCount % 9 === 0;
+    const bonusIsStar = this.patternCount % 27 === 0;
 
     let extraPatternWidth = 0;
 
     switch (pick) {
-      // ===== STAGE 1: FRIENDLY WARMUP (Standable Pipes + Stompable Goomba & Bee) =====
+      // ===== STAGE 1: PIPE (JUMP), BEAM (CROUCH), ? BLOCK, BEE =====
       case 'pipe_platform': {
-        // Standable wide green pipe! Players can jump right on top & double-jump to high coins!
-        const pipeH = 48 + Math.floor(this.rand() * 24);
-        const pipeW = 54 + Math.floor(this.rand() * 24);
+        // Solid green pipe! Must jump onto/over or get pushed off screen!
+        const pipeH = 56 + Math.floor(this.rand() * 22);
+        const pipeW = 60 + Math.floor(this.rand() * 20);
         this.obstacles.push({
           type: 'pipe',
           x: spawnX,
@@ -431,68 +502,143 @@ class RunnerInstance {
           harmlessPlatform: true,
         });
         extraPatternWidth = pipeW;
-        // Coins right above the pipe + high arc rewarding double-jump!
-        this._spawnCoinArc(spawnX + pipeW / 2, WORLD.GROUND_Y - pipeH - 58, 4, 26, 18);
+        this._spawnCoinArc(spawnX + pipeW / 2, WORLD.GROUND_Y - pipeH - 72, 4, 30, 18);
         break;
       }
 
-      case 'goomba_stomp': {
-        // Goomba walks in clear space (NEVER directly under a ? block!)
+      case 'beam_duck': {
+        // Hanging brick beam! Must crouch (S / Down) to slide cleanly underneath!
+        const beamW = 118 + Math.floor(this.rand() * 44);
         this.obstacles.push({
-          type: 'goomba',
+          type: 'beam',
           x: spawnX,
-          y: WORLD.GROUND_Y - 34,
-          w: 36,
-          h: 34,
-          extraSpeed: 32,
-          stompable: true,
-          damageHalf: 1, // -0.5 heart if hit from side
+          y: WORLD.GROUND_Y - 72,
+          w: beamW,
+          h: 30,
+          damageHalf: 1, // -0.5 heart
         });
-        this._spawnCoinArc(spawnX + 18, WORLD.GROUND_Y - 94, 3, 28, 14);
+        extraPatternWidth = beamW;
+        for (let i = 0; i < 4; i++) {
+          this.items.push({ type: 'coin', x: spawnX + 18 + i * 30, y: WORLD.GROUND_Y - 18, r: 13, phase: i * 0.5 });
+        }
         break;
       }
 
       case 'qblock_clear': {
-        // Dedicated ? Reward Block over completely clear flat ground so head-bumping is smooth!
+        // Dedicated ? Reward Block over clear flat ground
         this.qblocks.push({
-          x: spawnX + 35,
-          y: WORLD.GROUND_Y - 122,
-          size: 38,
+          x: spawnX + 40,
+          y: WORLD.GROUND_Y - 144,
+          size: 44,
           used: false,
           bumpOffset: 0,
           bumpVel: 0,
-          reward: this.rand() < 0.42 ? 'mushroom' : 'coins',
+          reward: this.rand() < 0.45 ? 'mushroom' : 'coins',
         });
-        // Flanking treats on either side of the ? block
-        this.items.push({ type: 'coin', x: spawnX - 10, y: WORLD.GROUND_Y - 46, r: 12, phase: 0 });
-        this.items.push({ type: 'coin', x: spawnX + 112, y: WORLD.GROUND_Y - 46, r: 12, phase: 0.7 });
-        extraPatternWidth = 100;
+        this.items.push({ type: 'coin', x: spawnX - 12, y: WORLD.GROUND_Y - 54, r: 13, phase: 0 });
+        this.items.push({ type: 'coin', x: spawnX + 128, y: WORLD.GROUND_Y - 54, r: 13, phase: 0.7 });
+        extraPatternWidth = 110;
         break;
       }
 
       case 'bee_stomp': {
-        // Cute yellow/black Bee hovering at jump-stomp height!
-        const beeY = WORLD.GROUND_Y - (this.rand() < 0.5 ? 58 : 82);
+        // First moving enemy: Bee hovering at jump-stomp height!
+        const beeY = WORLD.GROUND_Y - (this.rand() < 0.5 ? 66 : 94);
         this.obstacles.push({
           type: 'bee',
           x: spawnX + 10,
           y: beeY,
           baseY: beeY,
-          w: 38,
-          h: 30,
-          extraSpeed: 48,
+          w: 46,
+          h: 36,
+          extraSpeed: 46,
           phase: this.rand() * 6,
           stompable: true,
-          damageHalf: 1, // -0.5 heart on side hit, stomp from top for +3 coins!
+          damageHalf: 1,
         });
-        this._spawnCoinArc(spawnX + 26, beeY - 42, 3, 26, 10);
+        this._spawnCoinArc(spawnX + 30, beeY - 48, 3, 30, 12);
+        break;
+      }
+
+      // ===== STAGE 2: GOOMBA (NẤM) & TALL DOUBLE-JUMP PIRANHA PIPE =====
+      case 'goomba_stomp': {
+        this.obstacles.push({
+          type: 'goomba',
+          x: spawnX,
+          y: WORLD.GROUND_Y - 42,
+          w: 44,
+          h: 42,
+          extraSpeed: 34,
+          stompable: true,
+          damageHalf: 1,
+        });
+        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 110, 3, 30, 14);
+        break;
+      }
+
+      case 'piranha_pipe': {
+        // Tall Pipe with biting Piranha Plant on top -> requires DOUBLE JUMP (×2)!
+        const pipeH = 74;
+        this.obstacles.push({
+          type: 'piranha',
+          x: spawnX,
+          y: WORLD.GROUND_Y - pipeH,
+          w: 54,
+          h: pipeH,
+          topDangerExtra: 48,
+          damageHalf: 1,
+        });
+        extraPatternWidth = 54;
+        this._spawnCoinArc(spawnX + 27, WORLD.GROUND_Y - 196, 3, 32, 16);
+        break;
+      }
+
+      // ===== STAGE 3: SPIKED BALL (CẦU GAI), PARATROOPA & COMBOS =====
+      case 'spiked_ball': {
+        const count = st >= 4 && this.rand() < 0.4 ? 2 : 1;
+        for (let i = 0; i < count; i++) {
+          this.obstacles.push({
+            type: 'spiked_ball',
+            x: spawnX + i * 62,
+            y: WORLD.GROUND_Y - 44,
+            w: 44,
+            h: 44,
+            extraSpeed: 65 + this.speedMult * 18,
+            damageHalf: 1,
+          });
+        }
+        extraPatternWidth = (count - 1) * 62;
+        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 118, 4, 28, 16);
+        break;
+      }
+
+      case 'paratroopa_wave': {
+        const roll = this.rand();
+        const alt = roll < 0.4 ? 'low' : roll < 0.78 ? 'mid' : 'high';
+        const yPos = alt === 'low'
+          ? WORLD.GROUND_Y - 48
+          : alt === 'mid'
+            ? WORLD.GROUND_Y - 76
+            : WORLD.GROUND_Y - 124;
+        this.obstacles.push({
+          type: 'paratroopa',
+          alt,
+          x: spawnX + 25,
+          y: yPos,
+          baseY: yPos,
+          w: 52,
+          h: 34,
+          extraSpeed: 80 + this.speedMult * 26,
+          phase: this.rand() * 6,
+          stompable: true,
+          damageHalf: 1,
+        });
         break;
       }
 
       case 'pipe_and_bee': {
-        // Stand on green pipe -> jump off to stomp the Bee or double-jump for high coins!
-        const pipeH = 50;
-        const pipeW = 58;
+        const pipeH = 58;
+        const pipeW = 64;
         this.obstacles.push({
           type: 'pipe',
           x: spawnX,
@@ -503,204 +649,79 @@ class RunnerInstance {
         });
         this.obstacles.push({
           type: 'bee',
-          x: spawnX + pipeW + 68,
-          y: WORLD.GROUND_Y - 86,
-          baseY: WORLD.GROUND_Y - 86,
-          w: 38,
-          h: 30,
+          x: spawnX + pipeW + 78,
+          y: WORLD.GROUND_Y - 96,
+          baseY: WORLD.GROUND_Y - 96,
+          w: 46,
+          h: 36,
           extraSpeed: 35,
           phase: 1.2,
           stompable: true,
           damageHalf: 1,
         });
-        extraPatternWidth = pipeW + 90;
-        this._spawnCoinArc(spawnX + pipeW + 30, WORLD.GROUND_Y - 148, 3, 28, 12);
+        extraPatternWidth = pipeW + 105;
+        this._spawnCoinArc(spawnX + pipeW + 34, WORLD.GROUND_Y - 164, 3, 30, 12);
         break;
       }
 
-      // ===== STAGE 2: HALF-HEART HAZARDS (-1/2 tim) =====
-      case 'spiked_ball': {
-        // Rolling metallic Spiked Ball (cannot stomp, deals -0.5 heart!)
-        const count = st >= 3 && this.rand() < 0.4 ? 2 : 1;
-        for (let i = 0; i < count; i++) {
-          this.obstacles.push({
-            type: 'spiked_ball',
-            x: spawnX + i * 52,
-            y: WORLD.GROUND_Y - 36,
-            w: 36,
-            h: 36,
-            extraSpeed: 65 + this.speedMult * 18,
-            damageHalf: 1, // -0.5 heart
-          });
-        }
-        extraPatternWidth = (count - 1) * 52;
-        this._spawnCoinArc(spawnX + 20, WORLD.GROUND_Y - 102, 4, 24, 16);
-        break;
-      }
-
-      case 'piranha_pipe': {
-        // Pipe with biting Piranha Plant on top! Touching plant deals -0.5 heart!
-        const pipeH = 52;
-        this.obstacles.push({
-          type: 'piranha',
-          x: spawnX,
-          y: WORLD.GROUND_Y - pipeH,
-          w: 44,
-          h: pipeH,
-          topDangerExtra: 30,
-          damageHalf: 1, // -0.5 heart
-        });
-        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 144, 3, 28, 14);
-        break;
-      }
-
-      case 'beam_duck': {
-        const beamW = 104 + Math.floor(this.rand() * 38);
-        this.obstacles.push({
-          type: 'beam',
-          x: spawnX,
-          y: WORLD.GROUND_Y - 64,
-          w: beamW,
-          h: 26,
-          damageHalf: 1, // -0.5 heart
-        });
-        extraPatternWidth = beamW;
-        for (let i = 0; i < 4; i++) {
-          this.items.push({ type: 'coin', x: spawnX + 14 + i * 26, y: WORLD.GROUND_Y - 15, r: 10, phase: i * 0.5 });
-        }
-        break;
-      }
-
-      case 'paratroopa_wave': {
-        const roll = this.rand();
-        const alt = roll < 0.4 ? 'low' : roll < 0.78 ? 'mid' : 'high';
-        const yPos = alt === 'low'
-          ? WORLD.GROUND_Y - 40
-          : alt === 'mid'
-            ? WORLD.GROUND_Y - 66
-            : WORLD.GROUND_Y - 110;
-        this.obstacles.push({
-          type: 'paratroopa',
-          alt,
-          x: spawnX + 25,
-          y: yPos,
-          baseY: yPos,
-          w: 44,
-          h: 28,
-          extraSpeed: 80 + this.speedMult * 26,
-          phase: this.rand() * 6,
-          stompable: true,
-          damageHalf: 1, // -0.5 heart
-        });
-        break;
-      }
-
-      // ===== STAGE 3: HEAVY FULL-HEART HAZARDS (-1 tim liền!) =====
+      // ===== STAGE 4: BULLET ROCKET (TÊN LỬA), BOMB, FIREBALL & LAVA PIT =====
       case 'bullet_rocket': {
-        // Fast Rocket Bullet Bill (-1 full heart!)
-        const yPos = this.rand() < 0.65 ? WORLD.GROUND_Y - 62 : WORLD.GROUND_Y - 34;
+        const yPos = this.rand() < 0.65 ? WORLD.GROUND_Y - 76 : WORLD.GROUND_Y - 40;
         this.obstacles.push({
           type: 'bullet',
           x: spawnX + 95,
           y: yPos,
-          w: 58,
-          h: 28,
+          w: 68,
+          h: 34,
           extraSpeed: 175 + this.speedMult * 42,
-          damageHalf: 2, // -1 full heart!
+          damageHalf: 2,
         });
-        if (yPos < WORLD.GROUND_Y - 45) {
+        if (yPos < WORLD.GROUND_Y - 52) {
           for (let i = 0; i < 3; i++) {
-            this.items.push({ type: 'coin', x: spawnX + i * 28, y: WORLD.GROUND_Y - 15, r: 10, phase: i * 0.4 });
+            this.items.push({ type: 'coin', x: spawnX + i * 32, y: WORLD.GROUND_Y - 18, r: 13, phase: i * 0.4 });
           }
         }
         break;
       }
 
       case 'bomb_walk': {
-        // Walking ticking Bob-omb (-1 full heart explosion!)
         this.obstacles.push({
           type: 'bomb',
           x: spawnX,
-          y: WORLD.GROUND_Y - 38,
-          w: 36,
-          h: 38,
+          y: WORLD.GROUND_Y - 46,
+          w: 44,
+          h: 46,
           extraSpeed: 58 + this.speedMult * 15,
-          damageHalf: 2, // -1 full heart!
+          damageHalf: 2,
         });
-        this._spawnCoinArc(spawnX + 18, WORLD.GROUND_Y - 112, 4, 26, 16);
+        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 128, 4, 30, 16);
         break;
       }
 
       case 'fireball_drop': {
-        const count = st >= 4 ? 3 : 2;
+        const count = 2;
+        const spread = Math.max(360, this.worldWidth - 190);
         for (let i = 0; i < count; i++) {
-          const zoneX = 90 + ((i * 160 + Math.floor(this.rand() * 90)) % 410);
+          const zoneX = 90 + ((i * 195 + Math.floor(this.rand() * 105)) % spread);
           this.obstacles.push({
             type: 'fireball',
             x: zoneX,
-            y: -45 - i * 105,
-            w: 26,
-            h: 26,
+            y: -45 - i * 115,
+            w: 32,
+            h: 32,
             vy: 230 + this.speedMult * 50,
             stationaryX: true,
-            damageHalf: 2, // -1 full heart!
+            damageHalf: 2,
           });
         }
         break;
       }
 
-      case 'pipe_then_rocket': {
-        // Jump onto safe green pipe, then immediately duck/double-jump over Rocket!
-        this.obstacles.push({
-          type: 'pipe',
-          x: spawnX,
-          y: WORLD.GROUND_Y - 48,
-          w: 56,
-          h: 48,
-          harmlessPlatform: true,
-        });
-        this.obstacles.push({
-          type: 'bullet',
-          x: spawnX + 340,
-          y: WORLD.GROUND_Y - 62,
-          w: 58,
-          h: 28,
-          extraSpeed: 160,
-          damageHalf: 2,
-        });
-        extraPatternWidth = 140;
-        break;
-      }
-
-      // ===== STAGE 4: BOWSER NIGHT & EXTREME COMBOS =====
       case 'lava_pit': {
-        const pitW = Math.min(130, Math.floor(84 + this.speedMult * 18));
+        const pitW = Math.min(138, Math.floor(90 + this.speedMult * 18));
         this.pits.push({ x: spawnX, w: pitW });
-        extraPatternWidth = pitW + 30;
-        this._spawnCoinArc(spawnX + pitW / 2, WORLD.GROUND_Y - 102, 4, 26, 18);
-        break;
-      }
-
-      case 'double_rocket_bomb': {
-        this.obstacles.push({
-          type: 'bomb',
-          x: spawnX,
-          y: WORLD.GROUND_Y - 38,
-          w: 36,
-          h: 38,
-          extraSpeed: 45,
-          damageHalf: 2,
-        });
-        this.obstacles.push({
-          type: 'bullet',
-          x: spawnX + 330,
-          y: WORLD.GROUND_Y - 62,
-          w: 58,
-          h: 28,
-          extraSpeed: 165,
-          damageHalf: 2,
-        });
-        extraPatternWidth = 200;
+        extraPatternWidth = pitW + 36;
+        this._spawnCoinArc(spawnX + pitW / 2, WORLD.GROUND_Y - 118, 4, 30, 18);
         break;
       }
 
@@ -708,45 +729,22 @@ class RunnerInstance {
         this.obstacles.push({
           type: 'spiked_ball',
           x: spawnX,
-          y: WORLD.GROUND_Y - 36,
-          w: 36,
-          h: 36,
+          y: WORLD.GROUND_Y - 44,
+          w: 44,
+          h: 44,
           extraSpeed: 50,
           damageHalf: 1,
         });
-        const gap = Math.floor(195 + this.speedMult * 35);
+        const gap = Math.floor(225 + this.speedMult * 38);
         this.obstacles.push({
           type: 'beam',
           x: spawnX + gap,
-          y: WORLD.GROUND_Y - 64,
-          w: 105,
-          h: 26,
+          y: WORLD.GROUND_Y - 72,
+          w: 118,
+          h: 30,
           damageHalf: 1,
         });
-        extraPatternWidth = gap + 105;
-        break;
-      }
-
-      case 'spiked_and_bomb': {
-        this.obstacles.push({
-          type: 'spiked_ball',
-          x: spawnX,
-          y: WORLD.GROUND_Y - 36,
-          w: 36,
-          h: 36,
-          extraSpeed: 45,
-          damageHalf: 1,
-        });
-        this.obstacles.push({
-          type: 'bomb',
-          x: spawnX + 185,
-          y: WORLD.GROUND_Y - 38,
-          w: 36,
-          h: 38,
-          extraSpeed: 45,
-          damageHalf: 2,
-        });
-        extraPatternWidth = 210;
+        extraPatternWidth = gap + 118;
         break;
       }
     }
@@ -754,17 +752,17 @@ class RunnerInstance {
     if (shouldDropBonus) {
       this.items.push({
         type: bonusIsStar ? 'star' : 'mushroom',
-        x: spawnX + extraPatternWidth + 80,
-        y: WORLD.GROUND_Y - 118, // Rewards double-jump!
-        r: 14,
+        x: spawnX + extraPatternWidth + 95,
+        y: WORLD.GROUND_Y - 134,
+        r: 17,
         phase: 0,
       });
     }
 
-    // Gradual spacing: generous in Stage 1, steadily tighter in Stages 2 -> 3 -> 4!
-    const stageTighten = st === 1 ? 1.25 : st === 2 ? 1.05 : st === 3 ? 0.92 : 0.82;
-    const baseGap = (230 + this.speedMult * 68) * stageTighten;
-    const variance = (45 + this.rand() * 90) * stageTighten;
+    // Gradual spacing: extra generous & calm early on, steadily tighter in Stages 2 -> 3 -> 4!
+    const stageTighten = st === 1 ? 1.48 : st === 2 ? 1.22 : st === 3 ? 1.02 : 0.88;
+    const baseGap = (255 + this.speedMult * 72) * stageTighten;
+    const variance = (55 + this.rand() * 100) * stageTighten;
     this.nextSpawnDist = extraPatternWidth + baseGap + variance;
   }
 
@@ -776,7 +774,7 @@ class RunnerInstance {
         type: 'coin',
         x: centerX + (i - mid) * spacing,
         y: peakY + norm * norm * arcDepth,
-        r: 10,
+        r: 13,
         phase: i * 0.45,
       });
     }
@@ -818,13 +816,27 @@ class RunnerInstance {
     this.qblocks = this.qblocks.filter((qb) => qb.x + qb.size > -60);
 
     for (const item of this.items) {
-      item.x -= dx * (item.type === 'mushroom' ? 0.92 : 1.0);
-      if (item.vy !== undefined) {
-        item.vy += 950 * dt;
-        item.y += item.vy * dt;
-        if (item.y > WORLD.GROUND_Y - item.r) {
-          item.y = WORLD.GROUND_Y - item.r;
-          item.vy = item.type === 'star' ? -260 : 0;
+      if (item.fromQBlock) {
+        // Popped from ? block: arcs briskly ahead of the player so it drops right into their path!
+        item.x += (item.vx - this.speed) * dt;
+        if (item.vy !== undefined) {
+          item.vy += 1750 * dt;
+          item.y += item.vy * dt;
+          if (item.y >= WORLD.GROUND_Y - item.r) {
+            item.y = WORLD.GROUND_Y - item.r;
+            item.vy = 0;
+            item.vx = this.speed * 0.32;
+          }
+        }
+      } else {
+        item.x -= dx * (item.type === 'mushroom' ? 0.92 : 1.0);
+        if (item.vy !== undefined) {
+          item.vy += 1200 * dt;
+          item.y += item.vy * dt;
+          if (item.y > WORLD.GROUND_Y - item.r) {
+            item.y = WORLD.GROUND_Y - item.r;
+            item.vy = item.type === 'star' ? -260 : 0;
+          }
         }
       }
     }
@@ -855,13 +867,14 @@ class RunnerInstance {
           if (qb.reward === 'mushroom') {
             this.items.push({
               type: 'mushroom',
+              fromQBlock: true,
               x: qb.x + qb.size / 2,
-              y: qb.y - 12,
-              r: 14,
-              vy: -240,
+              y: qb.y - 10,
+              r: 17,
+              vx: this.speed * 0.85 + 75,
+              vy: -175,
               phase: 0,
             });
-            this._addPopup(qb.x + qb.size / 2, qb.y - 16, '🍄 NẤM!', '#ff6b6b', 16);
           } else {
             this._collectCoins(3, qb.x + qb.size / 2, qb.y - 12);
           }
@@ -885,7 +898,7 @@ class RunnerInstance {
           p.starTimer = WORLD.STAR_DURATION;
           sound.playStar();
           this._spawnBurst(item.x, item.y, '#ffe066', 14);
-          this._addPopup(p.x + p.w / 2, p.y - 14, '⭐ BẤT TỬ!', '#ffe066', 18);
+          this._addPopup(p.x + p.w / 2, p.y - 14, '⭐ BẤT TỬ', '#ffe066', 16);
         }
       }
     }
@@ -895,15 +908,16 @@ class RunnerInstance {
       if (obs.defeated) continue;
       // Normal green pipes are safe platforms — NEVER damage!
       if (obs.harmlessPlatform) continue;
-      if (obs.type === 'bullet' && obs.x > WORLD.WIDTH - 4) continue;
+      if (obs.type === 'bullet' && obs.x > this.worldWidth - 4) continue;
 
       let ox, oy, ow, oh;
       if (obs.type === 'piranha') {
-        // ONLY the biting Piranha Plant head on top hurts you!
+        // Tall biting Piranha Plant head rising above the pipe (requires double jump!)
+        const extra = obs.topDangerExtra || 48;
         ox = obs.x + 6;
-        oy = obs.y - 30;
+        oy = obs.y - extra;
         ow = obs.w - 12;
-        oh = 34;
+        oh = extra + 6;
       } else {
         ox = obs.x + 4;
         oy = obs.y + 3;
@@ -926,16 +940,13 @@ class RunnerInstance {
           obs.defeated = true;
           p.vy = WORLD.JUMP_VELOCITY * 0.72;
           p.jumpsLeft = Math.max(p.jumpsLeft, 1); // Bonus air jump after stomping!
+          if (this.mode === 'race500' || this.mode === 'time60') {
+            this.boostTimer = Math.max(this.boostTimer, 0.75);
+          }
           sound.playStomp();
-          const fIcon = this.charDef.food.icon;
           const burstColor = obs.type === 'bee' ? '#ffd43b' : '#c97a40';
-          const label = obs.type === 'bee'
-            ? `GIẬM ONG +3${fIcon}`
-            : obs.type === 'paratroopa'
-              ? `GIẬM RÙA +3${fIcon}`
-              : `GIẬM NẤM +3${fIcon}`;
           this._spawnBurst(obs.x + obs.w / 2, obs.y + obs.h / 2, burstColor, 12);
-          this._collectCoins(3, obs.x + obs.w / 2, obs.y - 10, label);
+          this._collectCoins(3, obs.x + obs.w / 2, obs.y - 10);
           continue;
         }
 
@@ -947,13 +958,12 @@ class RunnerInstance {
     }
   }
 
-  _collectCoins(amount, x, y, customLabel = null) {
+  _collectCoins(amount, x, y) {
     this.coins += amount;
     this.coinMeter += amount;
     const food = this.charDef.food;
     sound.playCoin();
     this._spawnBurst(x, y, food.color, 6);
-    this._addPopup(x, y - 10, customLabel || `+${amount} ${food.icon}`, '#ffe066', 15);
 
     if (this.coinMeter >= WORLD.COINS_FOR_POWER) {
       this.coinMeter -= WORLD.COINS_FOR_POWER;
@@ -962,26 +972,31 @@ class RunnerInstance {
   }
 
   _grantMushroomOrAttack(x, y) {
-    if (this.halfHearts < WORLD.MAX_HALF_HEARTS) {
+    if (this.mode !== 'time60' && this.halfHearts < WORLD.MAX_HALF_HEARTS) {
       // Restore up to +1 full heart (2 half-hearts)
       const gained = Math.min(2, WORLD.MAX_HALF_HEARTS - this.halfHearts);
       this.halfHearts += gained;
       sound.playMushroom();
       this._spawnBurst(x, y, '#69db7c', 12);
-      this._addPopup(x, y - 16, gained === 2 ? '🍄 +1 TIM!' : '🍄 +½ TIM!', '#69db7c', 18);
+      this._addPopup(x, y - 16, gained === 2 ? '+1 ❤️' : '+½ ❤️', '#69db7c', 16);
     } else if (!this.player.hasMushroomShield) {
       this.player.hasMushroomShield = true;
       sound.playMushroom();
       this._spawnBurst(x, y, '#ff4d6d', 12);
-      this._addPopup(x, y - 16, '🍄 SIÊU KHIÊN!', '#ffd43b', 18);
+      this._addPopup(x, y - 16, '🛡️ KHIÊN', '#ffd43b', 16);
+    } else if (this.solo || !this.onSendAttack) {
+      // Solo bonus: extra favorite food + speed boost!
+      this.coins += 5;
+      this.boostTimer = Math.max(this.boostTimer, 1.5);
+      sound.playStar();
+      this._spawnBurst(x, y, '#ffe066', 14);
+      this._addPopup(x, y - 16, `+5 ${this.charDef.food.icon}`, '#ffe066', 16);
     } else {
       this.attacksSent++;
       sound.playAttack();
       this._spawnBurst(x, y, '#ff2a44', 14);
-      this._addPopup(x, y - 16, '🚀 BẮN TÊN LỬA SANG ĐỐI THỦ!', '#ff6b7b', 17);
-      if (this.onSendAttack) {
-        this.onSendAttack(this.playerIndex);
-      }
+      this._addPopup(x, y - 16, '🚀 BẮN!', '#ff6b7b', 16);
+      this.onSendAttack(this.playerIndex);
     }
   }
 
@@ -991,13 +1006,27 @@ class RunnerInstance {
     this.damageFlash = 1.0;
     this._spawnBurst(p.x + p.w / 2, WORLD.GROUND_Y + 4, '#ff6d00', 18);
 
+    if (this.mode === 'time60') {
+      const lost = Math.min(3, this.coins);
+      this.coins -= lost;
+      this.stumbleTimer = 1.0;
+      p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
+      sound.playExplosion();
+      this._addPopup(p.x + p.w / 2, WORLD.GROUND_Y - 38, lost > 0 ? `-${lost} ${this.charDef.food.icon}` : 'CHẬM!', '#ff9f1c', 16);
+      return;
+    }
+
+    if (this.mode === 'race500') {
+      this.stumbleTimer = 0.9;
+    }
+
     this.halfHearts = Math.max(0, this.halfHearts - 2); // 1 full heart
     if (this.halfHearts <= 0) {
-      this._instantKO('Rơi xuống Hố Nham Thạch!', '#ff6d00');
+      this._instantKO('Hố Nham Thạch', '#ff6d00');
     } else {
       p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
       sound.playExplosion();
-      this._addPopup(p.x + p.w / 2, WORLD.GROUND_Y - 38, '🌋 -1 ❤️ NHẢY LÊN!', '#ff9f1c', 18);
+      this._addPopup(p.x + p.w / 2, WORLD.GROUND_Y - 38, '-1 ❤️', '#ff9f1c', 17);
     }
   }
 
@@ -1019,19 +1048,41 @@ class RunnerInstance {
       p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
       sound.playHit();
       this._spawnBurst(p.x + p.w / 2, p.y + p.h / 2, '#ffe066', 14);
-      this._addPopup(p.x + p.w / 2, p.y - 16, '💥 VỠ KHIÊN!', '#ffd166', 18);
+      this._addPopup(p.x + p.w / 2, p.y - 16, 'VỠ KHIÊN', '#ffd166', 16);
       return;
+    }
+
+    // Time Attack 60s: no KO — deduct favorite food & brief stumble slowdown
+    if (this.mode === 'time60') {
+      const penalty = dmgHalf >= 2 ? 4 : 2;
+      const lost = Math.min(penalty, this.coins);
+      this.coins -= lost;
+      this.stumbleTimer = 0.95;
+      p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
+      if (isExplosive) {
+        sound.playExplosion();
+        this._spawnBurst(obs.x + obs.w / 2, obs.y + obs.h / 2, '#ff8800', 18);
+      } else {
+        sound.playHit();
+        this._spawnBurst(p.x + p.w / 2, p.y + p.h / 2, '#ff5768', 12);
+      }
+      this._addPopup(p.x + p.w / 2, p.y - 16, lost > 0 ? `-${lost} ${this.charDef.food.icon}` : 'CHẬM!', '#ff6b7b', 16);
+      return;
+    }
+
+    if (this.mode === 'race500') {
+      this.stumbleTimer = dmgHalf >= 2 ? 1.0 : 0.7;
     }
 
     this.halfHearts = Math.max(0, this.halfHearts - dmgHalf);
     if (this.halfHearts <= 0) {
       const reason = obs.type === 'bomb'
-        ? 'Trúng Bom Nổ!'
+        ? 'Trúng Bom'
         : obs.type === 'bullet'
-          ? 'Trúng Tên Lửa!'
+          ? 'Trúng Tên Lửa'
           : obs.type === 'piranha'
-            ? 'Bị Hoa Ăn Thịt cắn!'
-            : 'Hết mạng do va chạm!';
+            ? 'Hoa Ăn Thịt'
+            : 'Hết mạng';
       this._instantKO(reason, isExplosive ? '#ff6d00' : '#ff4d6d');
     } else {
       p.invincibleTimer = WORLD.INVINCIBLE_AFTER_HIT;
@@ -1042,8 +1093,8 @@ class RunnerInstance {
         sound.playHit();
         this._spawnBurst(p.x + p.w / 2, p.y + p.h / 2, '#ff5768', 12);
       }
-      const dmgLabel = dmgHalf >= 2 ? '💥 -1 ❤️' : '-½ ❤️';
-      this._addPopup(p.x + p.w / 2, p.y - 16, dmgLabel, dmgHalf >= 2 ? '#ff4d6d' : '#ff9ebb', dmgHalf >= 2 ? 20 : 17);
+      const dmgLabel = dmgHalf >= 2 ? '-1 ❤️' : '-½ ❤️';
+      this._addPopup(p.x + p.w / 2, p.y - 16, dmgLabel, dmgHalf >= 2 ? '#ff4d6d' : '#ff9ebb', dmgHalf >= 2 ? 17 : 15);
     }
   }
 
@@ -1057,7 +1108,6 @@ class RunnerInstance {
     this.damageFlash = 1.0;
     sound.playKO();
     this._spawnBurst(p.x + p.w / 2, Math.min(p.y + p.h / 2, WORLD.GROUND_Y), color, 26);
-    this._addPopup(p.x + p.w / 2, Math.min(p.y - 12, WORLD.GROUND_Y - 30), '💀 BỊ LOẠI!', '#ff6b7b', 22);
   }
 
   _updateWeather(dt) {
@@ -1065,10 +1115,10 @@ class RunnerInstance {
       w.x += (w.vx - this.speed * 0.18) * dt;
       w.y += w.vy * dt;
       w.rot += w.vrot * dt;
-      if (w.x < -20) w.x = WORLD.WIDTH + 20;
+      if (w.x < -20) w.x = this.worldWidth + 20;
       if (w.y > WORLD.GROUND_Y + 10) {
-        w.y = -10;
-        w.x = Math.random() * WORLD.WIDTH;
+        w.y = -260;
+        w.x = Math.random() * this.worldWidth;
       }
     }
   }
@@ -1085,8 +1135,8 @@ class RunnerInstance {
     }
   }
 
-  _addPopup(x, y, text, color, size = 16) {
-    this.popups.push({ x, y, text, color, size, life: 1.0, maxLife: 1.0 });
+  _addPopup(x, y, text, color, size = 15) {
+    this.popups.push({ x, y, text, color, size, life: 0.78, maxLife: 0.78 });
   }
 
   _updateParticles(dt) {

@@ -39,15 +39,15 @@ html, body {
 
 /* Top Bar */
 .top-bar {
-  height: 62px;
+  height: 54px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 16px;
+  padding: 0 14px;
   background: linear-gradient(180deg, #252b54 0%, #171b36 100%);
-  border-bottom: 3px solid #3c4680;
+  border-bottom: 2px solid #3c4680;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   z-index: 10;
 }
@@ -131,6 +131,106 @@ html, body {
   font-size: 16px;
 }
 
+.record-pill {
+  border-color: #ffd166;
+}
+
+.record-pill .pill-value {
+  color: #ffe066;
+  font-size: 16px;
+}
+
+.timer-pill.timer-urgent {
+  border-color: #ff4d6d;
+  background: rgba(255, 59, 92, 0.22);
+  animation: dinoBlink 0.45s linear infinite;
+}
+
+.timer-pill.timer-urgent .pill-value {
+  color: #ff8fa3;
+}
+
+/* Race 500m Live Progress Strip */
+.race-bar {
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+  background: #141936;
+  border-bottom: 2px solid #303a6b;
+  z-index: 9;
+}
+
+.race-end-label {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.race-castle-label {
+  color: #ffe066;
+}
+
+.race-track {
+  position: relative;
+  flex: 1;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: visible;
+}
+
+.race-fill {
+  position: absolute;
+  left: 0;
+  height: 5px;
+  border-radius: 999px;
+  transition: width 0.1s linear;
+}
+
+.p1-race-fill {
+  top: 0;
+  background: linear-gradient(90deg, #ff416c, #ff8598);
+}
+
+.p2-race-fill {
+  bottom: 0;
+  background: linear-gradient(90deg, #0099f7, #56ccf2);
+}
+
+.race-marker {
+  position: absolute;
+  padding: 0 6px;
+  height: 16px;
+  line-height: 14px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #fff;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: left 0.1s linear;
+}
+
+.p1-marker {
+  top: -11px;
+  transform: translateX(-50%);
+  background: #ff416c;
+  border: 1.5px solid #fff;
+  z-index: 3;
+}
+
+.p2-marker {
+  bottom: -11px;
+  transform: translateX(-50%);
+  background: #0099f7;
+  border: 1.5px solid #fff;
+  z-index: 2;
+}
+
 .princess-banner {
   display: flex;
   align-items: center;
@@ -184,10 +284,19 @@ html, body {
 .arena-wrapper {
   flex: 1;
   display: grid;
-  grid-template-columns: 1fr 6px 1fr;
+  grid-template-columns: 1fr 4px 1fr;
   min-height: 0;
   position: relative;
   background: #0d1022;
+}
+
+.arena-wrapper.solo-mode {
+  grid-template-columns: 1fr;
+}
+
+.arena-wrapper.solo-mode .split-divider,
+.arena-wrapper.solo-mode .p2-pane {
+  display: none;
 }
 
 .player-pane {
@@ -220,17 +329,17 @@ html, body {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, #ff5768, #ffbe0b);
-  border: 3px solid #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+  border: 2.5px solid #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: 'Baloo 2', cursive;
-  font-size: 18px;
+  font-size: 15px;
   font-weight: 800;
   color: #161933;
 }
@@ -238,20 +347,20 @@ html, body {
 /* Per-Player HUD */
 .player-hud {
   position: absolute;
-  top: 10px;
-  left: 12px;
-  right: 12px;
+  top: 8px;
+  left: 10px;
+  right: 10px;
   z-index: 5;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  background: rgba(16, 20, 44, 0.76);
+  gap: 6px;
+  background: rgba(16, 20, 44, 0.72);
   backdrop-filter: blur(6px);
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 14px;
-  padding: 8px 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  padding: 6px 10px;
   pointer-events: none;
 }
 
@@ -291,7 +400,7 @@ html, body {
 .hud-stats {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .hearts-row {
@@ -313,15 +422,22 @@ html, body {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 999px;
-  padding: 2px 9px;
-  font-size: 13px;
+  padding: 2px 7px;
+  font-size: 12px;
   font-weight: 800;
   color: #fff;
+  white-space: nowrap;
 }
 
 .coin-chip {
   color: #ffe066;
   border-color: rgba(255, 224, 102, 0.45);
+}
+
+.score-chip {
+  color: #9bf6ff;
+  border-color: rgba(155, 246, 255, 0.5);
+  background: rgba(56, 189, 248, 0.18);
 }
 
 .stat-chip.milestone-flash {
@@ -496,25 +612,99 @@ kbd {
 
 .princess-story h2 {
   font-family: 'Baloo 2', cursive;
-  font-size: 28px;
-  line-height: 1.15;
+  font-size: 26px;
+  line-height: 1.1;
   color: #ffe26a;
   text-shadow: 0 3px 0 rgba(0, 0, 0, 0.35);
 }
 
-.princess-story p {
-  margin-top: 5px;
-  font-size: 13.5px;
+.mode-controls {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.seg-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(10, 14, 32, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+
+.seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 11px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seg-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.seg-btn.active {
+  background: linear-gradient(135deg, #ffbe0b, #fb5607);
+  color: #16141a;
+  box-shadow: 0 2px 8px rgba(251, 86, 7, 0.35);
+}
+
+.seg-sm {
+  padding: 5px 9px;
+  font-size: 11.5px;
+}
+
+.bot-diff-group .seg-btn.active {
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 153, 247, 0.35);
+}
+
+.mode-hint {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
   color: #d6dff7;
-  max-width: 780px;
-  margin-inline: auto;
-  line-height: 1.45;
 }
 
 .select-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px;
+}
+
+.select-grid.solo-select {
+  grid-template-columns: minmax(0, 820px);
+  justify-content: center;
+}
+
+.select-grid.solo-select .char-cards {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.select-grid.solo-select #p2PickerCol {
+  display: none;
+}
+
+.victory-scoreboard.solo-board {
+  grid-template-columns: 1fr;
+}
+
+.victory-scoreboard.solo-board #scoreCardP2 {
+  display: none;
 }
 
 .picker-column {
@@ -900,12 +1090,11 @@ kbd {
     white-space: nowrap;
   }
   .controls-strip {
-    max-width: 94%;
-    gap: 6px;
-    padding: 3px 8px;
+    max-width: 96%;
+    gap: 8px;
+    padding: 3px 10px;
     font-size: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
+    white-space: nowrap;
   }
   .select-grid,
   .mechanics-strip,
