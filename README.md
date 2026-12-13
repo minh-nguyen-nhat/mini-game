@@ -26,22 +26,24 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - **8 khung cảnh** kèm khóm cỏ và hiệu ứng thời tiết 60fps: *Mùa Hạ* (0), *Mùa Xuân* (300), *Mùa Thu* (450), *Mùa Đông* (600), *Cánh Đồng Lúa Mù Cang Chải* (800), *Sa Mạc Sahara* (1000), *Đại Dương Xanh Thẳm* (1200), *Bề Mặt Mặt Trăng* (1500).
 - **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **22 huy hiệu** và bảng thống kê **12 chỉ số**.
 
-### 2. 🍄 Nấm Vương Tứ Quý — Đại Chiến Giải Cứu Công Chúa (`games/nam-vuong-tu-quy/`)
-- **Thể loại:** 1 người chơi / Đấu Bot AI / 2 người chơi chia đôi màn hình · Endless Run lấy cảm hứng từ Mario
+### 2. 👑 Đường Đua Tứ Quý — Giải Cứu Công Chúa (`games/duong-dua-tu-quy/`)
+- **Thể loại:** 1 người chơi / Đấu Bot AI / 2 người chơi chia màn hình · Đua vượt chướng ngại 4 mùa
+- **Bố cục màn hình linh hoạt:** Mặc định **chia ngang 50/50 (Trên / Dưới)** với HUD 1 hàng gọn cho tầm nhìn ngang rộng gấp đôi, đi kèm nút chuyển nhanh **`⬓ Ngang` ↔ `◫ Dọc`** ngay trên thanh công cụ.
 - **3 kiểu chơi:**
   - **👥 2 Người chơi:** Đấu trực tiếp trên cùng bàn phím (`W/A/S/D` cho P1 và `↑/←/↓/→` cho P2).
-  - **🤖 Đấu Bot AI:** 3 cấp độ (**Dễ**, **Vừa**, **Khó**) biết né hố nham thạch, nhảy kép qua ống hoa ăn thịt, cúi chui dầm gạch, né cầu lửa rơi và chủ động ăn vật phẩm.
-  - **👤 1 Người chơi (Solo):** Chơi đơn góc nhìn rộng kèm lưu kỷ lục cá nhân theo từng chế độ.
+  - **🤖 Đấu Bot AI:** Người chơi điều khiển bằng **phím mũi tên** (`↑/←/↓/→`) đấu với Bot 3 cấp độ (**Dễ**, **Vừa**, **Khó**) biết né hố nham thạch, nhảy kép qua ống hoa ăn thịt, trượt chui dầm gạch, né cầu lửa rơi và chủ động nhặt vật phẩm.
+  - **👤 1 Người chơi (Solo):** Chơi đơn toàn màn hình kèm lưu kỷ lục cá nhân theo từng chế độ.
 - **3 chế độ thi đấu:**
   - **⚔️ Sinh Tồn:** 3 tim (hỗ trợ nửa tim), trụ lại lâu nhất để chiến thắng.
   - **⏱️ Đua 60s:** Không bị loại, chạm chướng ngại vật chỉ bị trừ món ăn và chậm nhẹ — ghi điểm cao nhất trong 60 giây.
-  - **🏰 Đua Đích 500m:** Kèm thanh tiến độ trực tiếp, chạm Lâu Đài `500m` trước để giải cứu Công Chúa.
-- **4 nhân vật theo 4 mùa:**
-  - 🌸 **Thỏ** (Mùa Xuân · 🥕 Cà rốt) · ☀️ **Vịt** (Mùa Hạ · 🌽 Bắp) · 🍁 **Sóc** (Mùa Thu · 🌰 Hạt dẻ) · ❄️ **Cánh cụt** (Mùa Đông · 🐟 Cá)
-- **Cơ chế nổi bật:**
-  - 4 cấp độ tăng tốc dần kèm chu kỳ **Ngày / Đêm**, nhảy kép (Double Jump), Coyote Time và Jump Buffer mượt mà.
-  - Chướng ngại vật phong phú: Ống cống, Dầm gạch (cúi chui), Ong, Nấm, Ống Hoa Ăn Thịt, Cầu Gai (`-½ ❤️`), Tên Lửa & Bom (`-1 ❤️`), Hố Nham Thạch và Cầu Lửa rơi.
-  - Gom đủ **15 món ăn yêu thích** để lần lượt nhận: **Hồi tim → Khiên Nấm → 🚀 Bắn Tên Lửa** sang màn hình đối thủ (hoặc thưởng `+5 món` + tăng tốc trong chế độ Solo).
+  - **🏰 Đua 500m:** Kèm thanh tiến độ trực tiếp, chạm Lâu Đài `500m` trước để giải cứu Công Chúa.
+- **4 linh thú theo 4 mùa** *(mỗi thẻ chọn hiển thị trực tiếp khung cảnh 4 mùa động)*:
+  - 🌸 **Thỏ** (Xuân · 🥕 Cà rốt) · ☀️ **Vịt** (Hạ · 🌽 Bắp) · 🍁 **Sóc** (Thu · 🌰 Hạt dẻ) · ❄️ **Cánh cụt** (Đông · 🐟 Cá)
+- **Cơ chế & Hiệu ứng nổi bật:**
+  - Giao diện sáng sủa, tối giản chữ kèm mục **📖 Chi tiết** thu gọn mặc định; nhân vật hoạt ảnh mượt (squash & stretch, bước chạy elip, chớp mắt, lộn vòng 360° khi nhảy kép).
+  - **Trượt tiến về phía trước (`S` / `↓`):** Nhân vật ngả người đá chân trượt lướt chui dầm gạch, để lại **vết trượt trên mặt cỏ/tuyết**, bụi bắn và vệt gió tốc độ.
+  - 4 cấp độ tăng tốc dần kèm chu kỳ **Ngày / Đêm**; ống cống rắn bắt buộc phải nhảy qua (bị kẹt đẩy ra khỏi màn hình là loại ngay).
+  - **Cân bằng vật phẩm:** Gom đủ **15 món yêu thích → 🛡️ Khiên**, đủ **30 món → 🚀 Bắn Tên Lửa** sang đối thủ (hoặc thưởng `+5 món` + tăng tốc ở chế độ Solo). Chỉ ăn **❤️ Trái Tim** rơi ra từ ô `?` (kèm hiệu ứng tim bay, nảy đất & đài phun tim) mới hồi máu!
   - Phím tắt: `P` / `Esc` tạm dừng, `M` bật/tắt âm thanh, `Enter` / `Space` bắt đầu hoặc đấu lại nhanh.
 
 ---
@@ -66,7 +68,7 @@ mini-game/
     │       ├── audio.js        # Âm thanh tổng hợp Web Audio API
     │       ├── storage.js      # Quản lý 5 hồ sơ người chơi (localStorage)
     │       └── game.js         # Vòng lặp game, AI spawn, UI & Cửa Hàng
-    └── nam-vuong-tu-quy/       # Game 2: Nấm Vương Tứ Quý
+    └── duong-dua-tu-quy/       # Game 2: Đường Đua Tứ Quý
         ├── index.html
         ├── styles.css
         └── js/

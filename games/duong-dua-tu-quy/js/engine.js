@@ -52,6 +52,7 @@ class RunnerInstance {
     this.halfHearts = WORLD.START_HALF_HEARTS;
     this.coins = 0;
     this.coinMeter = 0;
+    this.shieldGrantedThisCycle = false;
     this.attacksSent = 0;
 
     this.player = {
@@ -73,10 +74,20 @@ class RunnerInstance {
       jumpBufferTimer: 0,
       invincibleTimer: 0,
       starTimer: 0,
+      healGlowTimer: 0,
       hasMushroomShield: false,
       wasJumpHeld: false,
       wasCrouchHeld: false,
+      wasOnGround: true,
       fallingInPit: false,
+      // Smooth animation state (squash & stretch, stride cadence, body lean, slide momentum)
+      scaleX: 1,
+      scaleY: 1,
+      tilt: 0,
+      stridePhase: 0,
+      crouchBlend: 0,
+      slideBoostTimer: 0,
+      slideMarkTimer: 0,
     };
 
     this.obstacles = [];
@@ -84,6 +95,7 @@ class RunnerInstance {
     this.items = [];
     this.qblocks = [];
     this.particles = [];
+    this.slideMarks = []; // Ground skid marks left while sliding forward!
     this.rings = []; // Double-jump air rings
     this.popups = [];
     this.weather = this._initWeather();
@@ -93,6 +105,15 @@ class RunnerInstance {
     this.shakeTime = 0;
     this.damageFlash = 0;
     this.attackWarningTimer = 0;
+  }
+
+  setWorldWidth(w) {
+    if (!w || w === this.worldWidth) return;
+    this.worldWidth = w;
+    this.maxPlayerX = w - 95;
+    if (this.player.x > this.maxPlayerX) {
+      this.player.x = this.maxPlayerX;
+    }
   }
 
   getTimeAttackScore() {
@@ -205,6 +226,7 @@ class RunnerInstance {
     const dx = this.speed * dt;
     this.scrollOffset += dx;
     this.distance = Math.floor(this.scrollOffset / WORLD.PIXELS_PER_METER);
+    this._updateSlideMarks(dt, dx);
 
     // Race 500m Goal check!
     if (this.mode === 'race500' && this.distance >= this.raceGoalM) {
@@ -245,7 +267,19 @@ class RunnerInstance {
     const prevBottom = p.y + p.h;
 
     if (p.invincibleTimer > 0) p.invincibleTimer = Math.max(0, p.invincibleTimer - dt);
-    if (p.doubleJumpSpin > 0) p.doubleJumpSpin = Math.max(0, p.doubleJumpSpin - dt * 3.5);
+    if (p.healGlowTimer > 0) p.healGlowTimer = Math.max(0, p.healGlowTimer - dt);
+    if (p.doubleJumpSpin > 0) p.doubleJumpSpin = Math.max(0, p.doubleJumpSpin - dt * 2.9);
+
+    // Smoothly spring squash/stretch & crouch blend back toward rest
+    const springK = Math.min(1, dt * 15);
+    p.scaleX += (1 - p.scaleX) * springK;
+    p.scaleY += (1 - p.scaleY) * springK;
+    const targetCrouch = p.crouching ? 1 : 0;
+    p.crouchBlend += (targetCrouch - p.crouchBlend) * Math.min(1, dt * 18);
+
+    // Cadence synced to ground speed so feet glide smoothly without skating
+    const cadenceSpeed = Math.max(180, this.speed + p.vx * 0.45);
+    p.stridePhase += dt * (cadenceSpeed / 22.5);
     if (p.starTimer > 0) {
       p.starTimer = Math.max(0, p.starTimer - dt);
       if (Math.random() < 0.5) {
@@ -261,9 +295,16 @@ class RunnerInstance {
       }
     }
 
-    // Horizontal movement (A/D or Left/Right)
+    // Horizontal movement (A/D or Left/Right) + subtle forward slide momentum!
     const moveDir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    p.vx = moveDir * WORLD.MOVE_SPEED;
+    let slidePushVx = 0;
+    if (p.slideBoostTimer > 0) {
+      p.slideBoostTimer = Math.max(0, p.slideBoostTimer - dt);
+      if (p.crouching && p.onGround) {
+        slidePushVx = 145 * (p.slideBoostTimer / 0.22);
+      }
+    }
+    p.vx = moveDir * WORLD.MOVE_SPEED + slidePushVx;
     const prevX = p.x;
     p.x += p.vx * dt;
     // Voluntary walking stops at MIN_PLAYER_X, but solid pipes CAN push player past it off-screen!
@@ -272,7 +313,7 @@ class RunnerInstance {
     }
     if (p.x > this.maxPlayerX) p.x = this.maxPlayerX;
 
-    // Crouch / Duck & Fast-fall (S or Down)
+    // Forward Slide & Fast-fall (S or Down)
     const wantsCrouch = !!input.down;
     if (wantsCrouch && !p.crouching) {
       const bottom = p.y + p.h;
@@ -280,15 +321,35 @@ class RunnerInstance {
       p.w = p.crouchW;
       p.h = p.crouchH;
       p.y = bottom - p.h;
+      p.scaleX = 1.08;
+      p.scaleY = 0.94;
       if (p.onGround && !p.wasCrouchHeld) {
+        p.slideBoostTimer = 0.22;
+        p.slideMarkTimer = 0;
         sound.playCrouch();
+        // Initial skid kickoff dust burst behind heels!
+        const dustColor = this.charDef.id === 'dong' ? '#e8f7ff' : '#fff8e7';
+        for (let i = 0; i < 6; i++) {
+          this._spawnParticle(
+            p.x + p.w * 0.65 + (Math.random() - 0.5) * 10,
+            p.y + p.h - 2,
+            -110 - Math.random() * 120,
+            -35 - Math.random() * 75,
+            i % 2 === 0 ? dustColor : this.charDef.grassTop,
+            3.2 + Math.random() * 2.4,
+            0.34 + Math.random() * 0.14
+          );
+        }
       }
     } else if (!wantsCrouch && p.crouching) {
       const bottom = p.y + p.h;
       p.crouching = false;
+      p.slideBoostTimer = 0;
       p.w = p.standW;
       p.h = p.standH;
       p.y = bottom - p.h;
+      p.scaleX = 0.92;
+      p.scaleY = 1.1;
     }
     p.wasCrouchHeld = wantsCrouch;
 
@@ -315,6 +376,8 @@ class RunnerInstance {
       p.coyoteTimer = 0;
       p.jumpBufferTimer = 0;
       p.jumpsLeft = WORLD.MAX_JUMPS - 1;
+      p.scaleX = 0.82;
+      p.scaleY = 1.24;
       sound.playJump();
       this._spawnBurst(p.x + p.w / 2, p.y + p.h, '#ffffff', 6);
     } else if (jumpPressedNow && !p.onGround && p.jumpsLeft > 0 && !p.fallingInPit) {
@@ -324,6 +387,8 @@ class RunnerInstance {
       p.jumpsLeft--;
       p.jumpBufferTimer = 0;
       p.doubleJumpSpin = 1.0;
+      p.scaleX = 0.85;
+      p.scaleY = 1.2;
       sound.playDoubleJump();
       this.rings.push({ x: p.x + p.w / 2, y: p.y + p.h, r: 8, maxR: 32, life: 0.28, maxLife: 0.28 });
       this._spawnBurst(p.x + p.w / 2, p.y + p.h, '#a5f3fc', 8);
@@ -417,8 +482,54 @@ class RunnerInstance {
       }
     }
 
-    // Running trail particles
-    if (p.onGround && Math.random() < 0.24) {
+    // Landing squash & subtle dust puff when touching down
+    if (p.onGround && !p.wasOnGround) {
+      p.scaleX = 1.22;
+      p.scaleY = 0.8;
+      this._spawnBurst(p.x + p.w / 2, p.y + p.h, '#ffffff', 4);
+    }
+    p.wasOnGround = p.onGround;
+
+    // Smooth forward lean while running, gentle pitch while jumping/falling
+    const targetTilt = p.onGround
+      ? (p.crouching ? 0.08 : 0.04 + (p.vx / WORLD.MOVE_SPEED) * 0.08 + Math.min(0.06, (this.speedMult - 1) * 0.04))
+      : Math.max(-0.18, Math.min(0.2, p.vy * 0.00024));
+    p.tilt += (targetTilt - p.tilt) * Math.min(1, dt * 14);
+
+    // Continuous skid marks & heel spray while sliding on ground!
+    if (p.onGround && p.crouching) {
+      p.slideMarkTimer = (p.slideMarkTimer || 0) - dt;
+      if (p.slideMarkTimer <= 0) {
+        p.slideMarkTimer = 0.026;
+        const onMainGround = Math.abs((p.y + p.h) - WORLD.GROUND_Y) < 4;
+        if (onMainGround) {
+          this.slideMarks.push({
+            x: p.x + p.w - 14,
+            y: WORLD.GROUND_Y + 2,
+            w: 22 + this.speedMult * 8,
+            life: 0.62,
+            maxLife: 0.62,
+          });
+        }
+      }
+      // Kicked-up dust puffs & occasional friction sparks from sliding heels!
+      if (Math.random() < 0.72) {
+        const isWinter = this.charDef.id === 'dong';
+        const col = Math.random() < 0.22
+          ? '#ffe066'
+          : (Math.random() < 0.55 ? (isWinter ? '#ffffff' : 'rgba(255, 248, 232, 0.92)') : this.charDef.grassTop);
+        this._spawnParticle(
+          p.x + p.w - 4 + (Math.random() - 0.5) * 8,
+          p.y + p.h - 2,
+          -this.speed * 0.48 - Math.random() * 75,
+          -28 - Math.random() * 58,
+          col,
+          2.6 + Math.random() * 2.5,
+          0.26 + Math.random() * 0.14
+        );
+      }
+    } else if (p.onGround && Math.random() < 0.24) {
+      // Normal running trail particles
       this._spawnParticle(
         p.x + 6,
         p.y + p.h - 2,
@@ -533,7 +644,7 @@ class RunnerInstance {
           used: false,
           bumpOffset: 0,
           bumpVel: 0,
-          reward: this.rand() < 0.45 ? 'mushroom' : 'coins',
+          reward: this.rand() < 0.48 ? 'heart' : 'coins',
         });
         this.items.push({ type: 'coin', x: spawnX - 12, y: WORLD.GROUND_Y - 54, r: 13, phase: 0 });
         this.items.push({ type: 'coin', x: spawnX + 128, y: WORLD.GROUND_Y - 54, r: 13, phase: 0.7 });
@@ -751,7 +862,7 @@ class RunnerInstance {
 
     if (shouldDropBonus) {
       this.items.push({
-        type: bonusIsStar ? 'star' : 'mushroom',
+        type: bonusIsStar ? 'star' : 'heart',
         x: spawnX + extraPatternWidth + 95,
         y: WORLD.GROUND_Y - 134,
         r: 17,
@@ -817,19 +928,51 @@ class RunnerInstance {
 
     for (const item of this.items) {
       if (item.fromQBlock) {
-        // Popped from ? block: arcs briskly ahead of the player so it drops right into their path!
+        // Popped from ? block: arcs briskly ahead of the player with trailing mini-hearts & a cute bounce!
         item.x += (item.vx - this.speed) * dt;
         if (item.vy !== undefined) {
-          item.vy += 1750 * dt;
+          item.vy += 1720 * dt;
           item.y += item.vy * dt;
+          // Sparkling falling-heart trail while dropping
+          if (item.type === 'heart') {
+            item.trailTimer = (item.trailTimer || 0) - dt;
+            if (item.trailTimer <= 0) {
+              item.trailTimer = Math.abs(item.vy) > 40 ? 0.045 : 0.14;
+              this._spawnParticle(
+                item.x + (Math.random() - 0.5) * 10,
+                item.y + (Math.random() - 0.5) * 8,
+                -35 + (Math.random() - 0.5) * 30,
+                -35 - Math.random() * 25,
+                Math.random() < 0.5 ? '#ff4d79' : '#ff9ebb',
+                4.5 + Math.random() * 2,
+                0.42,
+                { shape: 'heart', gravity: -45, rot: (Math.random() - 0.5) * 0.5, vrot: (Math.random() - 0.5) * 2 }
+              );
+            }
+          }
           if (item.y >= WORLD.GROUND_Y - item.r) {
             item.y = WORLD.GROUND_Y - item.r;
-            item.vy = 0;
-            item.vx = this.speed * 0.32;
+            if (item.bouncesLeft && item.bouncesLeft > 0) {
+              item.bouncesLeft--;
+              item.vy = -215;
+              item.vx = this.speed * 0.58;
+              this.rings.push({
+                x: item.x,
+                y: WORLD.GROUND_Y - 2,
+                r: 6,
+                maxR: 28,
+                life: 0.26,
+                maxLife: 0.26,
+                color: '255, 92, 138',
+              });
+            } else {
+              item.vy = 0;
+              item.vx = this.speed * 0.34;
+            }
           }
         }
       } else {
-        item.x -= dx * (item.type === 'mushroom' ? 0.92 : 1.0);
+        item.x -= dx * (item.type === 'heart' ? 0.92 : 1.0);
         if (item.vy !== undefined) {
           item.vy += 1200 * dt;
           item.y += item.vy * dt;
@@ -864,17 +1007,33 @@ class RunnerInstance {
           qb.bumpVel = -220;
           p.vy = 60;
           sound.playBump();
-          if (qb.reward === 'mushroom') {
+          if (qb.reward === 'heart') {
+            const hx = qb.x + qb.size / 2;
+            const hy = qb.y - 10;
             this.items.push({
-              type: 'mushroom',
+              type: 'heart',
               fromQBlock: true,
-              x: qb.x + qb.size / 2,
-              y: qb.y - 10,
+              bouncesLeft: 1,
+              trailTimer: 0,
+              x: hx,
+              y: hy,
               r: 17,
               vx: this.speed * 0.85 + 75,
-              vy: -175,
+              vy: -205,
               phase: 0,
             });
+            // Joyful pop effect when the heart jumps out of the ? block!
+            this.rings.push({
+              x: hx,
+              y: hy,
+              r: 6,
+              maxR: 34,
+              life: 0.3,
+              maxLife: 0.3,
+              color: '255, 92, 138',
+              circle: true,
+            });
+            this._spawnHeartBurst(hx, hy, 7, false);
           } else {
             this._collectCoins(3, qb.x + qb.size / 2, qb.y - 12);
           }
@@ -892,8 +1051,8 @@ class RunnerInstance {
         item.collected = true;
         if (item.type === 'coin') {
           this._collectCoins(1, item.x, item.y);
-        } else if (item.type === 'mushroom') {
-          this._grantMushroomOrAttack(item.x, item.y);
+        } else if (item.type === 'heart') {
+          this._collectHeart(item.x, item.y);
         } else if (item.type === 'star') {
           p.starTimer = WORLD.STAR_DURATION;
           sound.playStar();
@@ -965,38 +1124,99 @@ class RunnerInstance {
     sound.playCoin();
     this._spawnBurst(x, y, food.color, 6);
 
-    if (this.coinMeter >= WORLD.COINS_FOR_POWER) {
-      this.coinMeter -= WORLD.COINS_FOR_POWER;
-      this._grantMushroomOrAttack(this.player.x + this.player.w / 2, this.player.y);
+    const px = this.player.x + this.player.w / 2;
+    const py = this.player.y;
+
+    const shieldTarget = WORLD.COINS_FOR_SHIELD || 15;
+    const rocketTarget = WORLD.COINS_FOR_ROCKET || 30;
+
+    // 15 favorite foods -> Shield; 30 favorite foods -> Rocket attack! (No auto heart healing)
+    while (
+      (!this.shieldGrantedThisCycle && this.coinMeter >= shieldTarget) ||
+      this.coinMeter >= rocketTarget
+    ) {
+      if (!this.shieldGrantedThisCycle && this.coinMeter >= shieldTarget) {
+        this.shieldGrantedThisCycle = true;
+        this._grantShieldReward(px, py);
+      }
+      if (this.coinMeter >= rocketTarget) {
+        this.coinMeter -= rocketTarget;
+        this.shieldGrantedThisCycle = false;
+        this._grantRocketReward(px, py);
+      }
     }
   }
 
-  _grantMushroomOrAttack(x, y) {
-    if (this.mode !== 'time60' && this.halfHearts < WORLD.MAX_HALF_HEARTS) {
-      // Restore up to +1 full heart (2 half-hearts)
-      const gained = Math.min(2, WORLD.MAX_HALF_HEARTS - this.halfHearts);
-      this.halfHearts += gained;
-      sound.playMushroom();
-      this._spawnBurst(x, y, '#69db7c', 12);
-      this._addPopup(x, y - 16, gained === 2 ? '+1 ❤️' : '+½ ❤️', '#69db7c', 16);
-    } else if (!this.player.hasMushroomShield) {
+  _grantShieldReward(x, y) {
+    if (!this.player.hasMushroomShield) {
       this.player.hasMushroomShield = true;
       sound.playMushroom();
-      this._spawnBurst(x, y, '#ff4d6d', 12);
-      this._addPopup(x, y - 16, '🛡️ KHIÊN', '#ffd43b', 16);
-    } else if (this.solo || !this.onSendAttack) {
-      // Solo bonus: extra favorite food + speed boost!
+      this._spawnBurst(x, y, '#ffd43b', 12);
+      this._addPopup(x, y - 16, '🛡️ KHIÊN!', '#ffd43b', 16);
+    } else {
+      // Already shielded: grant a brief speed boost without healing hearts
+      this.boostTimer = Math.max(this.boostTimer, 1.2);
+      sound.playStar();
+      this._spawnBurst(x, y, '#ffe066', 10);
+      this._addPopup(x, y - 16, '⚡ TĂNG TỐC', '#ffe066', 15);
+    }
+  }
+
+  _grantRocketReward(x, y) {
+    if (this.solo || !this.onSendAttack) {
+      // Solo 30-food milestone: bonus food + speed boost!
       this.coins += 5;
-      this.boostTimer = Math.max(this.boostTimer, 1.5);
+      this.boostTimer = Math.max(this.boostTimer, 1.8);
       sound.playStar();
       this._spawnBurst(x, y, '#ffe066', 14);
-      this._addPopup(x, y - 16, `+5 ${this.charDef.food.icon}`, '#ffe066', 16);
+      this._addPopup(x, y - 16, `⚡ +5 ${this.charDef.food.icon}`, '#ffe066', 16);
     } else {
       this.attacksSent++;
       sound.playAttack();
       this._spawnBurst(x, y, '#ff2a44', 14);
-      this._addPopup(x, y - 16, '🚀 BẮN!', '#ff6b7b', 16);
+      this._addPopup(x, y - 16, '🚀 TÊN LỬA!', '#ff6b7b', 17);
       this.onSendAttack(this.playerIndex);
+    }
+  }
+
+  _collectHeart(x, y) {
+    const p = this.player;
+    const cx = p.x + p.w / 2;
+    const cy = p.y + p.h * 0.45;
+
+    // Joyful heal glow + springy character pop + rising heart fountain + shockwave ring!
+    p.healGlowTimer = 0.82;
+    p.scaleX = 1.16;
+    p.scaleY = 1.16;
+    this.rings.push({
+      x: cx,
+      y: cy,
+      r: 10,
+      maxR: 54,
+      life: 0.38,
+      maxLife: 0.38,
+      color: '255, 77, 130',
+      circle: true,
+    });
+    this._spawnHeartBurst(cx, cy, 12, true);
+
+    // Only Heart items restore hearts!
+    if (this.mode !== 'time60' && this.halfHearts < WORLD.MAX_HALF_HEARTS) {
+      const gained = Math.min(2, WORLD.MAX_HALF_HEARTS - this.halfHearts);
+      this.halfHearts += gained;
+      sound.playMushroom();
+      this._spawnBurst(x, y, '#ff5c8a', 8);
+      this._addPopup(cx, p.y - 16, gained === 2 ? '+1 ❤️' : '+½ ❤️', '#ff4d79', 18);
+    } else if (!p.hasMushroomShield) {
+      p.hasMushroomShield = true;
+      sound.playMushroom();
+      this._spawnBurst(x, y, '#ffd43b', 10);
+      this._addPopup(cx, p.y - 16, '🛡️ KHIÊN!', '#ffd43b', 16);
+    } else {
+      this.boostTimer = Math.max(this.boostTimer, 1.4);
+      sound.playStar();
+      this._spawnBurst(x, y, '#ffe066', 10);
+      this._addPopup(cx, p.y - 16, '⚡ TĂNG TỐC', '#ffe066', 15);
     }
   }
 
@@ -1123,8 +1343,46 @@ class RunnerInstance {
     }
   }
 
-  _spawnParticle(x, y, vx, vy, color, size, life) {
-    this.particles.push({ x, y, vx, vy, color, size, life, maxLife: life });
+  _spawnParticle(x, y, vx, vy, color, size, life, opts = {}) {
+    this.particles.push({
+      x,
+      y,
+      vx,
+      vy,
+      color,
+      size,
+      life,
+      maxLife: life,
+      shape: opts.shape || 'circle',
+      gravity: opts.gravity !== undefined ? opts.gravity : 280,
+      rot: opts.rot || 0,
+      vrot: opts.vrot || 0,
+    });
+  }
+
+  _spawnHeartBurst(x, y, count, riseUp = true) {
+    const palette = ['#ff2e63', '#ff5c8a', '#ff85a1', '#ffd6e0'];
+    for (let i = 0; i < count; i++) {
+      const ang = riseUp
+        ? -Math.PI * 0.92 + (Math.PI * 0.84 * i) / Math.max(1, count - 1) + (Math.random() - 0.5) * 0.25
+        : (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const spd = riseUp ? 75 + Math.random() * 115 : 55 + Math.random() * 90;
+      this._spawnParticle(
+        x + (Math.random() - 0.5) * 14,
+        y + (Math.random() - 0.5) * 10,
+        Math.cos(ang) * spd,
+        Math.sin(ang) * spd - (riseUp ? 55 : 40),
+        palette[i % palette.length],
+        5.5 + Math.random() * 3.5,
+        riseUp ? 0.68 + Math.random() * 0.25 : 0.48,
+        {
+          shape: 'heart',
+          gravity: riseUp ? -35 : 160,
+          rot: (Math.random() - 0.5) * 0.5,
+          vrot: (Math.random() - 0.5) * 2.6,
+        }
+      );
+    }
   }
 
   _spawnBurst(x, y, color, count) {
@@ -1143,10 +1401,19 @@ class RunnerInstance {
     for (const p of this.particles) {
       p.x += p.vx * dt;
       p.y += p.vy * dt;
-      p.vy += 280 * dt;
+      p.vy += (p.gravity !== undefined ? p.gravity : 280) * dt;
+      if (p.vrot) p.rot += p.vrot * dt;
       p.life -= dt;
     }
     this.particles = this.particles.filter((p) => p.life > 0);
+  }
+
+  _updateSlideMarks(dt, dx) {
+    for (const m of this.slideMarks) {
+      m.x -= dx;
+      m.life -= dt;
+    }
+    this.slideMarks = this.slideMarks.filter((m) => m.life > 0 && m.x + m.w > -40);
   }
 
   _updateRings(dt) {

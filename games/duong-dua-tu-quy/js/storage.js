@@ -1,9 +1,16 @@
 (function () {
-const STORAGE_KEY = 'nam_vuong_tu_quy_records_v1';
+const STORAGE_KEY = 'duong_dua_tu_quy_records_v1';
+const LEGACY_STORAGE_KEY = 'nam_vuong_tu_quy_records_v1';
 
 function loadRecords() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+      if (raw) {
+        localStorage.setItem(STORAGE_KEY, raw);
+      }
+    }
     if (!raw) return {};
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : {};
