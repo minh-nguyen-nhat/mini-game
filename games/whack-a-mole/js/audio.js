@@ -50,7 +50,13 @@ window.SoundFX = (function () {
     // Soft whoosh / hammer signature sound on click
     if (hammerId === 'bubble') {
       playTone(340, 620, 0.09, 'sine', 0.08);
-    } else if (hammerId === 'cosmic') {
+    } else if (hammerId === 'thunder') {
+      playTone(520, 180, 0.08, 'sawtooth', 0.07);
+    } else if (hammerId === 'frost') {
+      playTone(980, 1340, 0.08, 'sine', 0.06);
+    } else if (hammerId === 'phoenix') {
+      playTone(220, 420, 0.1, 'sawtooth', 0.07);
+    } else if (hammerId === 'cosmic' || hammerId === 'diamond') {
       playTone(220, 140, 0.12, 'triangle', 0.09);
     } else {
       playTone(260, 130, 0.08, 'triangle', 0.07);
@@ -62,20 +68,46 @@ window.SoundFX = (function () {
     playTone(240, 520, 0.11, 'triangle', 0.18);
     playTone(880, 1180, 0.14, 'sine', 0.13, 0.05);
 
-    if (hammerId === 'heart') {
+    if (hammerId === 'sakura') {
+      // Gentle pentatonic spring wind-chime
+      [587.3, 784, 1046.5].forEach((f, i) => {
+        playTone(f, f * 1.02, 0.18, 'sine', 0.08, 0.02 + i * 0.04);
+      });
+    } else if (hammerId === 'heart') {
       playTone(660, 990, 0.16, 'sine', 0.1, 0.04);
       playTone(1320, 1560, 0.14, 'sine', 0.08, 0.09);
+    } else if (hammerId === 'frost') {
+      // Crisp icy crystal tinkle
+      [1318, 1760, 2093].forEach((f, i) => {
+        playTone(f, f * 0.98, 0.16, 'sine', 0.065, 0.02 + i * 0.035);
+      });
     } else if (hammerId === 'bubble') {
       playTone(460, 920, 0.09, 'sine', 0.11, 0.03);
       playTone(700, 1280, 0.08, 'sine', 0.09, 0.09);
+    } else if (hammerId === 'thunder') {
+      // Electric snap + thunderous punch
+      playTone(160, 75, 0.2, 'sawtooth', 0.13);
+      playTone(1240, 420, 0.08, 'square', 0.075, 0.02);
+      playTone(1580, 620, 0.09, 'sawtooth', 0.06, 0.07);
     } else if (hammerId === 'rainbow') {
       [523, 659, 784, 1046].forEach((f, i) => {
         playTone(f, f * 1.04, 0.14, 'sine', 0.075, i * 0.035);
+      });
+    } else if (hammerId === 'phoenix') {
+      // Blazing flame whoosh + warm heroic brass chord
+      playTone(190, 480, 0.18, 'sawtooth', 0.09);
+      [440, 554.4, 659.3, 880].forEach((f, i) => {
+        playTone(f, f * 1.03, 0.2, 'triangle', 0.075, 0.03 + i * 0.035);
       });
     } else if (hammerId === 'cosmic') {
       playTone(180, 540, 0.24, 'sine', 0.11, 0.01);
       [784, 1175, 1568].forEach((f, i) => {
         playTone(f, f * 1.12, 0.22, 'triangle', 0.06, 0.04 + i * 0.045);
+      });
+    } else if (hammerId === 'diamond') {
+      // Shimmering royal diamond sparkle cascade
+      [1046.5, 1318.5, 1568, 2093, 2637].forEach((f, i) => {
+        playTone(f, f * 1.02, 0.22, 'sine', 0.07, i * 0.032);
       });
     }
   }

@@ -1,7 +1,7 @@
 // Player Profile Persistence (up to 5 players saved in localStorage)
 
 window.ProfileStorage = (function () {
-  const { STORAGE_KEY, MAX_PLAYERS, HAMMERS, AVATARS } = window.GAME_CONFIG;
+  const { STORAGE_KEY, MAX_PLAYERS, HAMMERS, SEASONS, AVATARS } = window.GAME_CONFIG;
 
   function loadAll() {
     try {
@@ -32,6 +32,11 @@ window.ProfileStorage = (function () {
       : ['wood'];
     const equipped = owned.includes(p.equippedHammer) ? p.equippedHammer : 'wood';
 
+    const ownedSeasons = Array.isArray(p.ownedSeasons) && p.ownedSeasons.length > 0
+      ? Array.from(new Set(['summer', ...p.ownedSeasons]))
+      : ['summer'];
+    const equippedSeason = ownedSeasons.includes(p.equippedSeason) ? p.equippedSeason : 'summer';
+
     return {
       id: p.id || ('player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
       name: String(p.name || 'Người chơi').trim().slice(0, 18) || 'Người chơi',
@@ -39,6 +44,8 @@ window.ProfileStorage = (function () {
       gold: Math.max(0, Number(p.gold) || 0),
       ownedHammers: owned,
       equippedHammer: equipped,
+      ownedSeasons,
+      equippedSeason,
       createdAt: p.createdAt || Date.now(),
       lastPlayedAt: p.lastPlayedAt || Date.now(),
       stats: {
@@ -121,6 +128,32 @@ window.ProfileStorage = (function () {
     return { ok: true, profile: updateProfile(profile) };
   }
 
+  function buySeason(profileId, seasonId) {
+    const season = SEASONS.find((s) => s.id === seasonId);
+    if (!season) return { ok: false, error: 'Không tìm thấy cảnh vật mùa này.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    if (profile.ownedSeasons.includes(seasonId)) {
+      profile.equippedSeason = seasonId;
+      return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+    }
+    if (profile.gold < season.price) {
+      return { ok: false, error: `Bạn cần thêm ${season.price - profile.gold} vàng nữa!` };
+    }
+    profile.gold -= season.price;
+    profile.ownedSeasons.push(seasonId);
+    profile.equippedSeason = seasonId;
+    return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function equipSeason(profileId, seasonId) {
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    if (!profile.ownedSeasons.includes(seasonId)) return { ok: false };
+    profile.equippedSeason = seasonId;
+    return { ok: true, profile: updateProfile(profile) };
+  }
+
   return {
     loadAll,
     createProfile,
@@ -129,5 +162,7 @@ window.ProfileStorage = (function () {
     getProfile,
     buyHammer,
     equipHammer,
+    buySeason,
+    equipSeason,
   };
 })();

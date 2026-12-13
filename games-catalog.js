@@ -11,9 +11,9 @@ window.MINI_GAMES = [
     playersLabel: '👤 1 Người chơi',
     genreLabel: '⚡ Phản xạ · 60 giây',
     description:
-      'Đập những chú chuột chũi dễ thương và chuột hoàng kim ẩn hiện ngẫu nhiên trong các khóm cỏ xanh để tích vàng mua 5 loại búa hiệu ứng lung linh. Cẩn thận tránh Gấu nâu, Chim sẻ vàng, Nhím nâu và Ong vàng!',
+      'Đập những chú chuột chũi dễ thương và chuột hoàng kim ẩn hiện ngẫu nhiên trong các khóm cỏ xanh để tích vàng mua 10 loại búa hiệu ứng lung linh. Cẩn thận tránh Gấu nâu, Chim sẻ vàng, Nhím nâu và Ong vàng!',
     highlights: [
-      '🔨 5 loại búa & hiệu ứng riêng',
+      '🔨 10 loại búa & hiệu ứng riêng',
       '🔥 Thưởng vàng theo chuỗi Combo',
       '💾 Lưu tối đa 5 nhân vật',
     ],
