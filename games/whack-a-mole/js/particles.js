@@ -568,7 +568,7 @@ window.FXEngine = (function () {
         ctx.scale(ft.scale, ft.scale);
         ctx.globalAlpha = alpha;
         ctx.textAlign = 'center';
-        ctx.font = '900 28px "Fredoka", "Nunito", system-ui, sans-serif';
+        ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
         ctx.lineWidth = 6;
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.75)';
         ctx.strokeText(ft.text, 0, 0);

@@ -105,7 +105,7 @@ window.MINI_GAMES = [
         <!-- Center VS divider -->
         <line x1="210" y1="12" x2="210" y2="198" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6" opacity="0.7"/>
         <circle cx="210" cy="96" r="22" fill="#facc15" stroke="#ffffff" stroke-width="3"/>
-        <text x="210" y="102" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="16" fill="#7c2d12">VS</text>
+        <text x="210" y="102" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="16" fill="#7c2d12">VS</text>
         <!-- Left ground & Mario pipe + P1 Bunny -->
         <rect x="0" y="164" width="208" height="46" fill="#22c55e"/>
         <rect x="0" y="164" width="208" height="9" fill="#86efac"/>
