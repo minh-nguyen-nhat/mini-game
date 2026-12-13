@@ -1,0 +1,164 @@
+// Procedural Web Audio API Sound Effects (Zero external audio files needed)
+
+window.SoundFX = (function () {
+  let ctx = null;
+  let muted = false;
+
+  function ensureCtx() {
+    if (muted) return null;
+    if (!ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) ctx = new AudioCtx();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  function toggleMute() {
+    muted = !muted;
+    return muted;
+  }
+
+  function playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.16, delay = 0) {
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freqStart, now);
+    if (freqEnd !== freqStart) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+    }
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playSwing(hammerId) {
+    // Soft whoosh / hammer signature sound on click
+    if (hammerId === 'bubble') {
+      playTone(340, 620, 0.09, 'sine', 0.08);
+    } else if (hammerId === 'cosmic') {
+      playTone(220, 140, 0.12, 'triangle', 0.09);
+    } else {
+      playTone(260, 130, 0.08, 'triangle', 0.07);
+    }
+  }
+
+  function playHitMole(hammerId) {
+    // Satisfying cartoon bonk + coin ding + hammer accent
+    playTone(240, 520, 0.11, 'triangle', 0.18);
+    playTone(880, 1180, 0.14, 'sine', 0.13, 0.05);
+
+    if (hammerId === 'heart') {
+      playTone(660, 990, 0.16, 'sine', 0.1, 0.04);
+      playTone(1320, 1560, 0.14, 'sine', 0.08, 0.09);
+    } else if (hammerId === 'bubble') {
+      playTone(460, 920, 0.09, 'sine', 0.11, 0.03);
+      playTone(700, 1280, 0.08, 'sine', 0.09, 0.09);
+    } else if (hammerId === 'rainbow') {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        playTone(f, f * 1.04, 0.14, 'sine', 0.075, i * 0.035);
+      });
+    } else if (hammerId === 'cosmic') {
+      playTone(180, 540, 0.24, 'sine', 0.11, 0.01);
+      [784, 1175, 1568].forEach((f, i) => {
+        playTone(f, f * 1.12, 0.22, 'triangle', 0.06, 0.04 + i * 0.045);
+      });
+    }
+  }
+
+  function playHitSpecial(hammerId) {
+    // Sparkly royal arpeggio (+3 gold!)
+    playHitMole(hammerId);
+    const notes = [659.25, 880, 1174.66, 1567.98];
+    notes.forEach((n, idx) => {
+      playTone(n, n * 1.03, 0.18, 'triangle', 0.12, idx * 0.055);
+    });
+  }
+
+  function playHitWrong(animalType) {
+    if (animalType === 'bear') {
+      // Deep fierce bear growl (-2 gold!)
+      playTone(150, 72, 0.34, 'sawtooth', 0.16);
+      playTone(110, 58, 0.36, 'square', 0.08, 0.05);
+    } else if (animalType === 'sparrow') {
+      // Startled yellow sparrow chirp + comical wet "phịch!" splat
+      playTone(1480, 920, 0.09, 'sine', 0.11);
+      playTone(260, 75, 0.16, 'sawtooth', 0.13, 0.08);
+      playTone(180, 55, 0.14, 'triangle', 0.12, 0.11);
+    } else if (animalType === 'hedgehog') {
+      // Sharp prickly sting + dizzy stun wobble
+      playTone(980, 420, 0.1, 'sawtooth', 0.11);
+      playTone(540, 260, 0.18, 'triangle', 0.11, 0.09);
+      playTone(420, 200, 0.22, 'sine', 0.09, 0.2);
+    } else if (animalType === 'bee') {
+      // Angry bee buzz + sting (-2s!)
+      playTone(340, 290, 0.16, 'sawtooth', 0.11);
+      playTone(380, 240, 0.18, 'sawtooth', 0.1, 0.09);
+      playTone(820, 310, 0.14, 'square', 0.08, 0.18);
+    } else {
+      // Rabbit oops
+      playTone(320, 160, 0.22, 'sawtooth', 0.09);
+      playTone(210, 120, 0.18, 'triangle', 0.1, 0.1);
+    }
+  }
+
+  function playStunBlocked() {
+    playTone(180, 110, 0.08, 'triangle', 0.08);
+  }
+
+  function playPopUp() {
+    playTone(260, 420, 0.07, 'sine', 0.04);
+  }
+
+  function playBuySuccess() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((f, i) => {
+      playTone(f, f, 0.18, 'triangle', 0.14, i * 0.07);
+    });
+  }
+
+  function playTick() {
+    playTone(880, 660, 0.06, 'sine', 0.07);
+  }
+
+  function playRoundEnd() {
+    const melody = [523.25, 659.25, 783.99, 659.25, 1046.5];
+    const times = [0, 0.1, 0.2, 0.32, 0.44];
+    melody.forEach((f, i) => {
+      playTone(f, f * 1.01, i === 4 ? 0.38 : 0.14, 'triangle', 0.14, times[i]);
+    });
+  }
+
+  function playClick() {
+    playTone(540, 680, 0.05, 'sine', 0.07);
+  }
+
+  return {
+    isMuted,
+    toggleMute,
+    playSwing,
+    playHitMole,
+    playHitSpecial,
+    playHitWrong,
+    playStunBlocked,
+    playPopUp,
+    playBuySuccess,
+    playTick,
+    playRoundEnd,
+    playClick,
+  };
+})();

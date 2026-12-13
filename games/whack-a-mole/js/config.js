@@ -1,0 +1,251 @@
+// Game Configuration & Definitions
+
+window.GAME_CONFIG = {
+  ROUND_DURATION_SEC: 60,
+  MAX_PLAYERS: 5,
+  STORAGE_KEY: 'dap_chuot_chui_profiles_v1',
+
+  // Normal critters stay 3.0s - 4.0s; Special Golden Mole only stays 2.0s!
+  STAY_DURATION_MIN_MS: 3000,
+  STAY_DURATION_MAX_MS: 4000,
+  SPECIAL_MOLE_STAY_MS: 2000,
+
+  // Penalty durations
+  SPARROW_SPLAT_DURATION_MS: 2000,
+  BEAR_CLAW_DURATION_MS: 1000,
+  HEDGEHOG_STUN_MS: 1500,
+  BEE_TIME_PENALTY_SEC: 2,
+
+  // Number of organically scattered grass bushes in the meadow
+  BUSH_COUNT: 10,
+
+  // Progressive difficulty phases across the 60s round:
+  // - Golden mole ratio ~1 per 4-5 normal moles (48:10, 28:7, 18:4)
+  // - Rabbit removed; fewer moles later & Nhím Nâu + Ong Vàng join in mid/late phases
+  DIFFICULTY_PHASES: [
+    {
+      id: 'early',
+      startSec: 0,
+      label: 'Giai đoạn 1: Khởi động',
+      banner: null,
+      spawnDelayMin: 540,
+      spawnDelayMax: 920,
+      maxSimultaneous: 3,
+      weights: {
+        mole: 48,
+        special_mole: 10,
+        bear: 18,
+        sparrow: 18,
+        hedgehog: 0,
+        bee: 0,
+      },
+    },
+    {
+      id: 'mid',
+      startSec: 18,
+      label: 'Giai đoạn 2: Nhím Nâu & Ong Vàng xuất hiện',
+      banner: '⚠️ Nhím Nâu (choáng búa) & Ong Vàng (-2s) đã xuất hiện!',
+      spawnDelayMin: 560,
+      spawnDelayMax: 960,
+      maxSimultaneous: 4,
+      weights: {
+        mole: 28,
+        special_mole: 7,
+        bear: 14,
+        sparrow: 14,
+        hedgehog: 20,
+        bee: 17,
+      },
+    },
+    {
+      id: 'late',
+      startSec: 38,
+      label: 'Giai đoạn 3: Thử thách cao độ',
+      banner: '🔥 Giai đoạn cuối: Chuột hiếm dần, bẫy Nhím & Ong dày đặc!',
+      spawnDelayMin: 620,
+      spawnDelayMax: 1060,
+      maxSimultaneous: 4,
+      weights: {
+        mole: 18,
+        special_mole: 4,
+        bear: 13,
+        sparrow: 13,
+        hedgehog: 28,
+        bee: 24,
+      },
+    },
+  ],
+
+  // Combo bonus tiers: higher combo = more bonus gold per mole hit!
+  COMBO_TIERS: [
+    { minCombo: 15, bonusGold: 4, icon: '👑', label: 'Siêu Combo', tierClass: 'tier-4' },
+    { minCombo: 10, bonusGold: 3, icon: '⚡', label: 'Combo Cháy', tierClass: 'tier-3' },
+    { minCombo: 6, bonusGold: 2, icon: '🔥', label: 'Combo Nóng', tierClass: 'tier-2' },
+    { minCombo: 3, bonusGold: 1, icon: '✨', label: 'Combo', tierClass: 'tier-1' },
+  ],
+
+  AVATARS: [
+    { id: 'farmer', name: 'Nông dân', emoji: '🧑‍🌾', bg: '#fde68a' },
+    { id: 'bear', name: 'Gấu nhỏ', emoji: '🐻', bg: '#fed7aa' },
+    { id: 'fox', name: 'Cáo cam', emoji: '🦊', bg: '#fecaca' },
+    { id: 'panda', name: 'Gấu trúc', emoji: '🐼', bg: '#e2e8f0' },
+    { id: 'bee', name: 'Ong vàng', emoji: '🐝', bg: '#fef08a' },
+    { id: 'frog', name: 'Ếch xanh', emoji: '🐸', bg: '#bbf7d0' },
+  ],
+
+  HAMMERS: [
+    {
+      id: 'wood',
+      name: 'Búa Gỗ Cơ Bản',
+      shortName: 'Búa Gỗ',
+      price: 0,
+      description: 'Chiếc búa gỗ sồi chắc chắn được phát sẵn đầu game. Đập trúng tạo tia sao vui nhộn!',
+      effectLabel: 'Tia sao & mùn gỗ',
+      accent: '#b45309',
+      badgeBg: 'linear-gradient(135deg, #fde68a, #f59e0b)',
+    },
+    {
+      id: 'heart',
+      name: 'Búa Trái Tim',
+      shortName: 'Trái Tim',
+      price: 100,
+      description: 'Chiếc búa hồng ngọt ngào có cánh thiên thần. Mỗi cú đập bung tỏa hàng loạt trái tim lung linh!',
+      effectLabel: 'Hiệu ứng trái tim bay',
+      accent: '#ec4899',
+      badgeBg: 'linear-gradient(135deg, #fbcfe8, #ec4899)',
+    },
+    {
+      id: 'bubble',
+      name: 'Búa Bong Bóng Nước',
+      shortName: 'Bong Bóng',
+      price: 200,
+      description: 'Búa pha lê trong suốt chứa dòng nước mát. Khi đập sẽ thả ra vô vàn bong bóng óng ánh bay lên!',
+      effectLabel: 'Bong bóng nước bay lên',
+      accent: '#0ea5e9',
+      badgeBg: 'linear-gradient(135deg, #bae6fd, #0284c7)',
+    },
+    {
+      id: 'rainbow',
+      name: 'Búa Cầu Vồng',
+      shortName: 'Cầu Vồng',
+      price: 500,
+      description: 'Búa lăng kính kỳ diệu kết tinh từ 7 sắc cầu vồng. Khi đập tỏa ra ánh cầu vồng rực rỡ nhiều màu sắc!',
+      effectLabel: 'Ánh cầu vồng 7 sắc',
+      accent: '#8b5cf6',
+      badgeBg: 'linear-gradient(135deg, #fda4af, #fde047, #6ee7b7, #93c5fd, #c4b5fd)',
+    },
+    {
+      id: 'cosmic',
+      name: 'Búa Vũ Trụ',
+      shortName: 'Vũ Trụ',
+      price: 1000,
+      description: 'Báu vật huyền thoại chứa lõi thiên hà. Mỗi cú đập khai mở tinh vân huyền ảo và muôn vàn sao trời!',
+      effectLabel: 'Tinh vân & sao trời',
+      accent: '#6366f1',
+      badgeBg: 'linear-gradient(135deg, #312e81, #7c3aed, #ec4899)',
+    },
+  ],
+
+  CRITTERS: {
+    mole: {
+      id: 'mole',
+      name: 'Chuột Chũi',
+      goldDelta: 1,
+      isTarget: true,
+      subText: 'Chuẩn!',
+      textColor: '#facc15',
+    },
+    special_mole: {
+      id: 'special_mole',
+      name: 'Chuột Hoàng Kim',
+      goldDelta: 3,
+      isTarget: true,
+      stayDurationMs: 2000,
+      subText: 'HOÀNG KIM!',
+      textColor: '#fde047',
+    },
+    bear: {
+      id: 'bear',
+      name: 'Gấu Nâu',
+      goldDelta: -2,
+      isTarget: false,
+      heavyShake: true,
+      triggersClaw: true,
+      subText: 'Gầm!! Gấu cào dữ quá!',
+      textColor: '#ef4444',
+    },
+    sparrow: {
+      id: 'sparrow',
+      name: 'Chim Sẻ Vàng',
+      goldDelta: -1,
+      isTarget: false,
+      triggersSplat: true,
+      subText: 'Phịch!! Dính phân chim!',
+      textColor: '#f87171',
+    },
+    hedgehog: {
+      id: 'hedgehog',
+      name: 'Nhím Nâu',
+      goldDelta: -1,
+      isTarget: false,
+      stunMs: 1500,
+      subText: 'Ái!! Gai đâm choáng 1.5s!',
+      textColor: '#fb923c',
+    },
+    bee: {
+      id: 'bee',
+      name: 'Ong Vàng',
+      goldDelta: -1,
+      timePenaltySec: 2,
+      isTarget: false,
+      heavyShake: true,
+      subText: 'Vo ve!! Ong đốt -2s!',
+      textColor: '#facc15',
+    },
+  },
+
+  ACHIEVEMENTS: [
+    {
+      id: 'first_round',
+      icon: '🌱',
+      title: 'Khởi đầu trên đồng cỏ',
+      desc: 'Hoàn thành màn chơi đầu tiên',
+      check: (p) => p.stats.gamesPlayed >= 1,
+    },
+    {
+      id: 'mole_hunter',
+      icon: '🐹',
+      title: 'Thợ săn chuột chũi',
+      desc: 'Đập trúng tổng cộng 50 con chuột',
+      check: (p) => (p.stats.totalMolesHit + p.stats.totalSpecialHit) >= 50,
+    },
+    {
+      id: 'golden_eye',
+      icon: '👑',
+      title: 'Mắt tinh chuột vàng',
+      desc: 'Đập trúng 10 chuột đặc biệt (siêu hiếm, 2 giây)',
+      check: (p) => p.stats.totalSpecialHit >= 10,
+    },
+    {
+      id: 'combo_king',
+      icon: '⚡',
+      title: 'Vua chuỗi Combo',
+      desc: 'Đạt chuỗi Combo từ x10 trở lên trong 1 màn',
+      check: (p) => p.stats.bestCombo >= 10,
+    },
+    {
+      id: 'animal_friend',
+      icon: '🐾',
+      title: 'Người bạn động vật',
+      desc: 'Hoàn thành 1 màn (≥15 vàng) mà không đập nhầm thú khác',
+      check: (p) => p.stats.perfectRounds >= 1,
+    },
+    {
+      id: 'hammer_master',
+      icon: '🌌',
+      title: 'Bậc thầy sưu tầm búa',
+      desc: 'Sở hữu đầy đủ cả 5 loại búa trong cửa hàng',
+      check: (p) => p.ownedHammers.length >= 5,
+    },
+  ],
+};

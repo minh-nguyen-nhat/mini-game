@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đập Chuột Chũi Đồng Cỏ 🐹✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Global Ambient Meadow Background -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-orb"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div class="hill hill-back"></div>
+    <div class="hill hill-mid"></div>
+    <div class="hill hill-front"></div>
+  </div>
+
+  <!-- Global FX Canvas Overlay (runs over arena & shop previews) -->
+  <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+  <!-- Custom Hammer Cursor (shown when hovering playfield) -->
+  <div id="hammer-cursor" class="hammer-cursor hidden" aria-hidden="true">
+    <div id="hammer-cursor-inner" class="hammer-cursor-inner"></div>
+    <div id="hammer-stun-icon" class="hammer-stun-icon hidden">💫</div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== SCREEN 1: PROFILE SELECT (MAX 5 PLAYERS) ==================== -->
+    <section id="screen-profiles" class="screen active">
+      <div class="portal-nav-bar">
+        <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link">← Kho Mini Game</a>
+      </div>
+      <div class="brand-header">
+        <div class="brand-badge">🌿 ĐỒNG CỎ XANH VUI NHỘN</div>
+        <h1 class="game-title">Đập Chuột Chũi</h1>
+        <p class="game-subtitle">Chọn nhân vật để tiếp tục hành trình hoặc tạo mới (lưu tối đa 5 người chơi)</p>
+      </div>
+
+      <div class="panel-card profiles-panel">
+        <div class="panel-top-row">
+          <h2 class="panel-title">👤 Chọn Nhân Vật</h2>
+          <span id="profile-count-badge" class="pill-badge">0 / 5 người chơi</span>
+        </div>
+
+        <div id="profiles-grid" class="profiles-grid"></div>
+
+        <!-- Create Player Inline Form -->
+        <div id="create-player-box" class="create-player-box hidden">
+          <div class="create-header">
+            <h3>✨ Tạo Nhân Vật Mới</h3>
+            <button id="btn-cancel-create" class="btn-icon-close" title="Đóng">✕</button>
+          </div>
+          <div class="create-body">
+            <div class="form-group">
+              <label for="input-player-name">Tên nhân vật</label>
+              <input id="input-player-name" type="text" maxlength="18" placeholder="Ví dụ: Bé Na, Minh Pro..." autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label>Chọn ảnh đại diện</label>
+              <div id="avatar-picker" class="avatar-picker"></div>
+            </div>
+            <p id="create-error" class="form-error hidden"></p>
+            <div class="create-actions">
+              <button id="btn-confirm-create" class="btn btn-primary">Tạo & Bắt đầu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: PLAYER HUB / LOBBY ==================== -->
+    <section id="screen-hub" class="screen">
+      <header class="top-bar">
+        <div class="player-chip">
+          <div id="hub-avatar" class="avatar-circle">🧑‍🌾</div>
+          <div class="player-chip-info">
+            <div id="hub-player-name" class="player-name">Người chơi</div>
+            <div id="hub-player-best" class="player-sub">Kỷ lục: 0 vàng/màn</div>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="gold-pill" title="Tổng vàng tích lũy">
+            <span class="coin-icon">🪙</span>
+            <span id="hub-gold">0</span>
+          </div>
+          <button id="btn-hub-sound" class="btn-circle" title="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-switch-player" class="btn btn-soft btn-sm">Đổi người chơi</button>
+          <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link">← Kho Game</a>
+        </div>
+      </header>
+
+      <main class="hub-main">
+        <div class="hub-hero panel-card">
+          <div class="hub-hero-left">
+            <span class="pill-badge pill-green">⏱️ Mỗi màn 1 phút</span>
+            <h1 class="hub-title">Sẵn sàng bảo vệ đồng cỏ!</h1>
+            <p class="hub-desc">
+              Các khóm cỏ mọc ngẫu nhiên mỗi màn. Chuột thường ở lại <strong>3 – 4 giây</strong>, còn Chuột Hoàng Kim siêu hiếm chỉ <strong>2 giây</strong>!
+              Cẩn thận <strong>Gấu nâu (-2 vàng)</strong>, <strong>Chim sẻ vàng (phịch phân che màn hình 2s)</strong>, và về sau là <strong>Nhím nâu, Ong vàng</strong>!
+            </p>
+
+            <div class="equipped-preview">
+              <div id="hub-hammer-icon" class="equipped-hammer-icon"></div>
+              <div class="equipped-info">
+                <span class="equipped-label">Búa đang trang bị</span>
+                <strong id="hub-hammer-name">Búa Gỗ Cơ Bản</strong>
+                <span id="hub-hammer-fx" class="equipped-fx">Tia sao & mùn gỗ</span>
+              </div>
+            </div>
+
+            <div class="hub-cta-row">
+              <button id="btn-start-game" class="btn btn-play btn-lg">
+                <span>🔨</span> Bắt Đầu Chơi (01:00)
+              </button>
+              <button id="btn-open-shop" class="btn btn-gold">
+                <span>🛍️</span> Cửa Hàng Búa
+                <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua búa mới!"></span>
+              </button>
+              <button id="btn-open-stats" class="btn btn-soft">
+                <span>🏆</span> Thành Tích
+              </button>
+            </div>
+          </div>
+
+          <div class="hub-hero-right">
+            <h3 class="legend-title">Bảng Điểm Đồng Cỏ</h3>
+            <div class="critter-legend">
+              <div class="legend-item legend-good">
+                <div class="legend-sprite" data-sprite="mole"></div>
+                <div class="legend-text">
+                  <strong>Chuột Chũi</strong>
+                  <span>3 – 4 giây • +Combo thưởng vàng</span>
+                </div>
+                <span class="score-tag tag-plus">+1 🪙</span>
+              </div>
+
+              <div class="legend-item legend-special">
+                <div class="legend-sprite" data-sprite="special_mole"></div>
+                <div class="legend-text">
+                  <strong>Chuột Hoàng Kim</strong>
+                  <span>Siêu hiếm • Chỉ ở lại 2 giây!</span>
+                </div>
+                <span class="score-tag tag-gold">+3 🪙</span>
+              </div>
+
+              <div class="legend-item legend-bad">
+                <div class="legend-sprite" data-sprite="bear"></div>
+                <div class="legend-text">
+                  <strong>Gấu Nâu</strong>
+                  <span>Gấu rất dữ! Cào 3 vuốt giữa màn hình (1s)</span>
+                </div>
+                <span class="score-tag tag-danger">-2 🪙</span>
+              </div>
+
+              <div class="legend-item legend-bad">
+                <div class="legend-sprite" data-sprite="sparrow"></div>
+                <div class="legend-text">
+                  <strong>Chim Sẻ Vàng</strong>
+                  <span>Phịch phân to vào giữa màn hình (2s)!</span>
+                </div>
+                <span class="score-tag tag-minus">-1 🪙</span>
+              </div>
+
+              <div class="legend-item legend-tricky">
+                <div class="legend-friends">
+                  <div class="legend-sprite mini" data-sprite="hedgehog"></div>
+                  <div class="legend-sprite mini" data-sprite="bee"></div>
+                </div>
+                <div class="legend-text">
+                  <strong>Nhím Nâu & Ong Vàng</strong>
+                  <span>Xuất hiện sau: Choáng 1.5s / Mất 2s!</span>
+                </div>
+                <span class="score-tag tag-minus">-1 🪙</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== SCREEN 3: ACTIVE GAMEPLAY ARENA ==================== -->
+    <section id="screen-game" class="screen">
+      <header class="game-hud">
+        <div class="hud-group">
+          <div class="hud-player-mini">
+            <span id="game-avatar" class="avatar-mini">🧑‍🌾</span>
+            <span id="game-player-name" class="hud-name">Người chơi</span>
+          </div>
+          <div class="gold-pill hud-gold-pill" id="hud-gold-pill">
+            <span class="coin-icon">🪙</span>
+            <span id="game-total-gold">0</span>
+          </div>
+          <div class="round-delta-pill" id="game-round-gold">Màn này: +0</div>
+        </div>
+
+        <div class="timer-pill" id="game-timer-pill">
+          <span class="timer-icon">⏱️</span>
+          <span id="game-timer">01:00</span>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-hammer-badge" id="game-hammer-badge" title="Búa đang dùng">
+            <div id="game-hammer-mini" class="hud-hammer-mini"></div>
+            <span id="game-hammer-label">Búa Gỗ</span>
+          </div>
+          <button id="btn-game-sound" class="btn-circle" title="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-quit-game" class="btn btn-danger-soft btn-sm">Dừng</button>
+        </div>
+      </header>
+
+      <!-- Lush Sunlit Meadow Playfield -->
+      <div id="meadow-board" class="meadow-board">
+        <!-- Decorative background fence & extra wildflowers -->
+        <div class="meadow-decor" aria-hidden="true">
+          <div class="flower-cluster fc-1">🌼🌸</div>
+          <div class="flower-cluster fc-2">🌷🌼</div>
+          <div class="flower-cluster fc-3">🌸🍀</div>
+          <div class="flower-cluster fc-4">🌼🌻</div>
+          <div class="flower-cluster fc-5">🍀🌷</div>
+          <div class="flower-cluster fc-6">🌸🌼</div>
+        </div>
+
+        <!-- Combo Pill, Stun Pill & Phase Alert Banner floating inside board -->
+        <div id="combo-badge" class="combo-badge hidden">✨ Combo x3 (+1 🪙)</div>
+        <div id="stun-badge" class="stun-badge hidden">🦔 Búa bị gai đâm choáng!</div>
+        <div id="phase-banner" class="phase-banner hidden">⚠️ Nhím Nâu & Ong Vàng xuất hiện!</div>
+
+        <!-- Partial-screen bird poop splat overlay layer (2s duration) -->
+        <div id="splat-layer" class="splat-layer" aria-hidden="true"></div>
+
+        <!-- 10 Randomly Scattered Organic Grass Bushes populated by JS -->
+        <div id="bush-grid" class="bush-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: HAMMER SHOP ==================== -->
+  <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <div class="modal-card modal-shop-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="shop-modal-title">🛍️ Cửa Hàng Búa</h2>
+          <p class="modal-sub">Tích vàng để sưu tầm búa đẹp và mở khóa hiệu ứng đập siêu lung linh!</p>
+        </div>
+        <div class="modal-header-right">
+          <div class="gold-pill">
+            <span class="coin-icon">🪙</span>
+            <span id="shop-gold">0</span>
+          </div>
+          <button id="btn-close-shop" class="btn-icon-close" title="Đóng">✕</button>
+        </div>
+      </div>
+
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ACHIEVEMENTS & STATS ==================== -->
+  <div id="modal-stats" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="modal-card modal-stats-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stats-modal-title">🏆 Thành Tích & Kỷ Lục</h2>
+          <p id="stats-player-subtitle" class="modal-sub">Hồ sơ người chơi</p>
+        </div>
+        <button id="btn-close-stats" class="btn-icon-close" title="Đóng">✕</button>
+      </div>
+
+      <div id="stats-numbers-grid" class="stats-numbers-grid"></div>
+
+      <h3 class="section-subhead">🎖️ Huy Hiệu Đạt Được</h3>
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ROUND SUMMARY ==================== -->
+  <div id="modal-summary" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="modal-card modal-summary-card">
+      <div class="summary-banner">
+        <div class="summary-trophy">🎉</div>
+        <h2 id="summary-title">Hết Giờ!</h2>
+        <div id="summary-record-badge" class="record-badge hidden">🌟 KỶ LỤC MỚI!</div>
+      </div>
+
+      <div class="summary-gold-hero">
+        <span class="summary-gold-label">Vàng kiếm được màn này</span>
+        <div id="summary-round-gold" class="summary-gold-value">+0 🪙</div>
+        <div id="summary-total-gold" class="summary-total-note">Tổng vàng hiện có: 0 🪙</div>
+      </div>
+
+      <div class="summary-breakdown">
+        <div class="breakdown-cell">
+          <span class="bd-label">🐹 Chuột thường</span>
+          <strong id="sum-moles">0</strong>
+        </div>
+        <div class="breakdown-cell">
+          <span class="bd-label">👑 Chuột đặc biệt (2s)</span>
+          <strong id="sum-special">0</strong>
+        </div>
+        <div class="breakdown-cell">
+          <span class="bd-label">⚡ Thưởng Combo</span>
+          <strong id="sum-combo-gold">+0 🪙</strong>
+        </div>
+        <div class="breakdown-cell">
+          <span class="bd-label">🐾 Đập nhầm thú bạn</span>
+          <strong id="sum-wrong">0</strong>
+        </div>
+      </div>
+      <div id="sum-best-combo-line" class="summary-combo-note">🔥 Chuỗi Combo cao nhất: x0</div>
+
+      <div id="summary-new-ach" class="summary-new-ach hidden"></div>
+
+      <div class="summary-actions">
+        <button id="btn-play-again" class="btn btn-play">🔄 Chơi Lại</button>
+        <button id="btn-summary-shop" class="btn btn-gold">🛍️ Cửa Hàng Búa</button>
+        <button id="btn-summary-hub" class="btn btn-soft">🏡 Về Sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/sprites.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
