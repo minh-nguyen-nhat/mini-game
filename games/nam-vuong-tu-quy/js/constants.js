@@ -1,24 +1,25 @@
 window.MarioDuel = window.MarioDuel || {};
 
 const WORLD = {
-  WIDTH: 640,
+  WIDTH: 768,
+  SOLO_WIDTH: 700,
   HEIGHT: 480,
   GROUND_Y: 396,
-  // Responsive Mario jump + Double-Jump Combo physics
-  GRAVITY: 2250,
-  FAST_FALL_GRAVITY: 5200,
-  JUMP_VELOCITY: -700,
-  DOUBLE_JUMP_VELOCITY: -670,
+  // Responsive Mario jump + Double-Jump Combo physics (tuned for bold 64px character!)
+  GRAVITY: 2350,
+  FAST_FALL_GRAVITY: 5500,
+  JUMP_VELOCITY: -755,
+  DOUBLE_JUMP_VELOCITY: -720,
   JUMP_CUT_MULTIPLIER: 0.5,
   MAX_JUMPS: 2,
-  MOVE_SPEED: 310,
+  MOVE_SPEED: 340,
   // Gentle, welcoming start -> steadily ramps up over time!
-  BASE_SCROLL_SPEED: 235,
+  BASE_SCROLL_SPEED: 240,
   MAX_SCROLL_SPEED: 740,
-  SPEED_RAMP_PER_SEC: 6.2,
-  MIN_PLAYER_X: 46,
-  MAX_PLAYER_X: 545,
-  START_PLAYER_X: 138,
+  SPEED_RAMP_PER_SEC: 5.8,
+  MIN_PLAYER_X: 48,
+  MAX_PLAYER_X: 668,
+  START_PLAYER_X: 162,
   COYOTE_TIME: 0.09,
   JUMP_BUFFER_TIME: 0.11,
   INVINCIBLE_AFTER_HIT: 1.25,
@@ -28,13 +29,43 @@ const WORLD = {
   START_HALF_HEARTS: 6,
   MAX_HALF_HEARTS: 6,
   NIGHT_CYCLE_SEC: 18,
+  TIME_ATTACK_SEC: 60,
+  RACE_GOAL_M: 500,
+  PIXELS_PER_METER: 22,
+};
+
+const GAME_MODES = {
+  survival: {
+    id: 'survival',
+    name: 'Sinh Tồn',
+    shortLabel: '⚔️ Sinh Tồn',
+    desc: '3 mạng · Trụ lâu nhất thắng',
+  },
+  time60: {
+    id: 'time60',
+    name: 'Đua 60s',
+    shortLabel: '⏱️ Đua 60s',
+    desc: 'Không bị loại · Gom món ghi điểm cao nhất trong 60s',
+  },
+  race500: {
+    id: 'race500',
+    name: 'Đua Đích 500m',
+    shortLabel: '🏰 Đua 500m',
+    desc: 'Chạm Lâu Đài 500m trước để giải cứu Công Chúa',
+  },
+};
+
+const BOT_LEVELS = {
+  easy:   { id: 'easy',   label: 'Dễ',  reactionMult: 0.72, mistakeChance: 0.24, crouchSkill: 0.55, dodgeFireball: false, chaseItems: false },
+  medium: { id: 'medium', label: 'Vừa', reactionMult: 0.94, mistakeChance: 0.10, crouchSkill: 0.85, dodgeFireball: true,  chaseItems: true  },
+  hard:   { id: 'hard',   label: 'Khó', reactionMult: 1.15, mistakeChance: 0.02, crouchSkill: 0.98, dodgeFireball: true,  chaseItems: true  },
 };
 
 const STAGES = [
-  { id: 1, minSec: 0,  label: 'Cấp 1 · Khởi Động',      banner: '🌱 CẤP 1: KHỞI ĐỘNG · GIẬM NẤM & ONG!' },
-  { id: 2, minSec: 16, label: 'Cấp 2 · Gai & Ăn Thịt',   banner: '🌵 CẤP 2: CẦU GAI & HOA ĂN THỊT (-½ ❤️)!' },
-  { id: 3, minSec: 34, label: 'Cấp 3 · Tên Lửa & Bom',   banner: '💣 CẤP 3: TÊN LỬA & BOM NỔ (-1 ❤️)!' },
-  { id: 4, minSec: 52, label: 'Cấp 4 · Đêm Bowser',      banner: '🌙 CẤP 4: ĐÊM BOWSER & HỐ NHAM THẠCH!' },
+  { id: 1, minSec: 0,  label: 'Cấp 1', banner: 'CẤP 1' },
+  { id: 2, minSec: 15, label: 'Cấp 2', banner: 'CẤP 2!' },
+  { id: 3, minSec: 30, label: 'Cấp 3', banner: 'CẤP 3!' },
+  { id: 4, minSec: 46, label: 'Cấp 4', banner: '🌙 CẤP 4!' },
 ];
 
 const CHARACTERS = [
@@ -136,16 +167,8 @@ const CHARACTERS = [
   },
 ];
 
-const PRINCESS_LINES = [
-  'Công Chúa: "Nhấn W / ↑ 2 lần để nhảy combo cao lên nhé!"',
-  'Công Chúa: "Ăn món yêu thích & tung đầu ô ? lấy phần thưởng!"',
-  'Công Chúa: "Nhảy lên ống cống xanh an toàn — giậm Nấm & Ong!"',
-  'Công Chúa: "Coi chừng Cầu Gai & Hoa Ăn Thịt (mất ½ tim)!"',
-  'Công Chúa: "Tên Lửa & Bom cực nguy hiểm — mất nguyên 1 tim đó!"',
-  'Công Chúa: "Đủ 3 tim & Khiên rồi ăn 15 món sẽ BẮN TÊN LỬA sang đối thủ!"',
-];
-
 window.MarioDuel.WORLD = WORLD;
 window.MarioDuel.STAGES = STAGES;
 window.MarioDuel.CHARACTERS = CHARACTERS;
-window.MarioDuel.PRINCESS_LINES = PRINCESS_LINES;
+window.MarioDuel.GAME_MODES = GAME_MODES;
+window.MarioDuel.BOT_LEVELS = BOT_LEVELS;

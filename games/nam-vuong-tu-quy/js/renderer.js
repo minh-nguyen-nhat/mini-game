@@ -2,8 +2,10 @@
 const { WORLD } = window.MarioDuel;
 
 function renderRunnerCanvas(ctx, runner, timeSec) {
-  const W = WORLD.WIDTH;
+  const W = runner.worldWidth || WORLD.WIDTH;
   const H = WORLD.HEIGHT;
+  const topY = ctx._viewTopY || 0;
+  const bottomY = Math.max(H, ctx._viewBottomY || H);
   const charDef = runner.charDef;
 
   ctx.save();
@@ -15,34 +17,46 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
   }
 
   // 1. Sky Gradient + Smooth Day/Night (Bowser Night) Cycle
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD.GROUND_Y);
+  const skyGrad = ctx.createLinearGradient(0, topY, 0, WORLD.GROUND_Y);
   skyGrad.addColorStop(0, charDef.skyTop);
   skyGrad.addColorStop(1, charDef.skyBottom);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, W, H);
+  ctx.fillRect(0, topY, W, bottomY - topY);
 
   if (runner.nightFactor > 0.01) {
-    drawNightSkyOverlay(ctx, runner.nightFactor, timeSec);
+    drawNightSkyOverlay(ctx, runner.nightFactor, timeSec, topY, W);
   }
 
   // Subtle Sun / Crescent Moon Glow
-  drawSunOrMoon(ctx, charDef, runner.nightFactor, timeSec);
+  drawSunOrMoon(ctx, charDef, runner.nightFactor, timeSec, topY);
 
   // 2. Parallax Clouds
-  drawClouds(ctx, runner.scrollOffset * 0.14, W, runner.nightFactor);
+  drawClouds(ctx, runner.scrollOffset * 0.14, W, runner.nightFactor, topY);
 
-  // 3. Distant Princess Castle (always visible ahead on the horizon!)
-  drawPrincessCastle(ctx, W - 118, WORLD.GROUND_Y - 122, timeSec, runner.alive);
+  // 3. Distant Princess Castle (bigger & prouder on horizon!)
+  const finishX = runner.getFinishLineX ? runner.getFinishLineX() : null;
+  if (runner.mode !== 'race500' || (finishX !== null && finishX > W + 160)) {
+    ctx.save();
+    ctx.translate(W - 134, WORLD.GROUND_Y);
+    ctx.scale(1.24, 1.24);
+    drawPrincessCastle(ctx, 0, -122, timeSec, runner.alive);
+    ctx.restore();
+  }
 
-  // 4. Parallax Mario Hills
-  drawHills(ctx, runner.scrollOffset * 0.25, charDef.hillBack, 115, 195, WORLD.GROUND_Y, runner.nightFactor);
-  drawHills(ctx, runner.scrollOffset * 0.45, charDef.hillFront, 68, 145, WORLD.GROUND_Y, runner.nightFactor);
+  // 4. Parallax Mario Hills (taller, filling the middle screen richly!)
+  drawHills(ctx, runner.scrollOffset * 0.25, charDef.hillBack, 152, 225, WORLD.GROUND_Y, runner.nightFactor, W);
+  drawHills(ctx, runner.scrollOffset * 0.45, charDef.hillFront, 92, 168, WORLD.GROUND_Y, runner.nightFactor, W);
 
   // 5. Ambient Seasonal Particles (petals, sparks, leaves, snow)
   drawWeather(ctx, runner.weather, charDef, runner.nightFactor);
 
-  // 6. Ground & Brick Floor + Lethal Lava Pits
-  drawGroundWithPits(ctx, runner.scrollOffset, charDef, runner.pits, timeSec, runner.nightFactor);
+  // 6. Ground & Brick Floor + Lethal Lava Pits (fills all the way down to bottomY!)
+  drawGroundWithPits(ctx, runner.scrollOffset, charDef, runner.pits, timeSec, runner.nightFactor, W, bottomY);
+
+  // 6b. Race 500m Real Finish Line Gate & Grand Princess Castle!
+  if (finishX !== null && finishX < W + 220 && finishX > -220) {
+    drawRaceFinishGate(ctx, finishX, WORLD.GROUND_Y, timeSec, runner.alive || runner.finishedRace);
+  }
 
   // 7. Question Blocks
   for (const qb of runner.qblocks) {
@@ -59,7 +73,7 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
 
   // 9. Obstacles & Warnings
   for (const obs of runner.obstacles) {
-    drawObstacle(ctx, obs, timeSec);
+    drawObstacle(ctx, obs, timeSec, W);
   }
 
   // 10. Double-Jump Air Rings & Player Character
@@ -71,53 +85,57 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
   drawPopups(ctx, runner.popups);
 
   // 12. Speed lines when moving fast!
-  if (runner.speedMult > 1.45 && runner.alive) {
-    drawSpeedLines(ctx, runner.speedMult, timeSec);
+  if ((runner.speedMult > 1.45 || runner.boostTimer > 0) && runner.alive) {
+    drawSpeedLines(ctx, Math.max(runner.speedMult, 1.65), timeSec, W);
   }
 
   // 13. Damage flash tint & PvP attack danger border
   if (runner.damageFlash > 0) {
     ctx.fillStyle = `rgba(255, 50, 70, ${runner.damageFlash * 0.42})`;
-    ctx.fillRect(0, 0, W, H);
+    ctx.fillRect(0, topY, W, bottomY - topY);
   }
   if (runner.attackWarningTimer > 0) {
     const pulse = 0.35 + Math.abs(Math.sin(timeSec * 16)) * 0.55;
     ctx.strokeStyle = `rgba(255, 42, 68, ${pulse})`;
     ctx.lineWidth = 8;
-    ctx.strokeRect(4, 4, W - 8, H - 8);
+    ctx.strokeRect(4, topY + 4, W - 8, bottomY - topY - 8);
   }
 
   ctx.restore();
 }
 
-function drawNightSkyOverlay(ctx, nightFactor, timeSec) {
+function drawNightSkyOverlay(ctx, nightFactor, timeSec, topY = 0, W = WORLD.WIDTH) {
   ctx.save();
   ctx.globalAlpha = nightFactor * 0.9;
-  const nightGrad = ctx.createLinearGradient(0, 0, 0, WORLD.GROUND_Y);
+  const nightGrad = ctx.createLinearGradient(0, topY, 0, WORLD.GROUND_Y);
   nightGrad.addColorStop(0, '#0b0924');
   nightGrad.addColorStop(0.65, '#1d1445');
   nightGrad.addColorStop(1, '#3b1847');
   ctx.fillStyle = nightGrad;
-  ctx.fillRect(0, 0, WORLD.WIDTH, WORLD.GROUND_Y);
+  ctx.fillRect(0, topY, W, WORLD.GROUND_Y - topY);
 
   // Twinkling Chrome Dino night stars
   ctx.fillStyle = '#fff9db';
+  const starBaseY = topY + 60;
   const stars = [
-    [55, 65], [140, 95], [210, 52], [295, 86], [370, 58],
-    [445, 92], [515, 60], [585, 84], [175, 132], [335, 128], [485, 138],
+    [55, 45], [140, 85], [210, 32], [295, 76], [370, 40],
+    [445, 82], [515, 48], [585, 74], [660, 42], [728, 80],
+    [820, 46], [910, 82], [990, 52],
+    [175, 148], [335, 138], [485, 152], [630, 132], [860, 140],
   ];
   stars.forEach(([sx, sy], i) => {
+    if (sx > W) return;
     const twinkle = 0.4 + 0.6 * Math.abs(Math.sin(timeSec * 3.5 + i * 1.4));
     ctx.globalAlpha = nightFactor * twinkle;
     const sz = i % 3 === 0 ? 3 : 2;
-    ctx.fillRect(sx, sy, sz, sz);
+    ctx.fillRect(sx, starBaseY + sy, sz, sz);
   });
   ctx.restore();
 }
 
-function drawSunOrMoon(ctx, charDef, nightFactor, timeSec) {
-  const x = 92;
-  const y = 88;
+function drawSunOrMoon(ctx, charDef, nightFactor, timeSec, topY = 0) {
+  const x = 96;
+  const y = Math.min(132, topY + 185);
   const pulse = Math.sin(timeSec * 2.2) * 4;
 
   // Sun fades out at night
@@ -157,12 +175,14 @@ function drawSunOrMoon(ctx, charDef, nightFactor, timeSec) {
   }
 }
 
-function drawClouds(ctx, offset, W, nightFactor = 0) {
+function drawClouds(ctx, offset, W, nightFactor = 0, topY = 0) {
   const spacing = 220;
   const start = -(offset % spacing) - 80;
-  for (let i = 0; i < 5; i++) {
+  const baseCloudY = Math.min(140, topY + 195);
+  const count = Math.ceil((W + spacing * 2) / spacing);
+  for (let i = 0; i < count; i++) {
     const cx = start + i * spacing;
-    const cy = 92 + (i % 2) * 34;
+    const cy = baseCloudY + (i % 2) * 42;
     ctx.save();
     ctx.fillStyle = nightFactor > 0.5 ? 'rgba(130, 120, 175, 0.42)' : 'rgba(255, 255, 255, 0.92)';
     ctx.beginPath();
@@ -276,11 +296,57 @@ function drawRoof(ctx, x, y, w, h) {
   ctx.fill();
 }
 
-function drawHills(ctx, offset, color, height, spacing, groundY, nightFactor = 0) {
+function drawRaceFinishGate(ctx, x, groundY, timeSec, alive) {
+  ctx.save();
+  // Real Princess Castle right behind the checkered finish line!
+  drawPrincessCastle(ctx, x + 28, groundY - 122, timeSec, alive);
+
+  // Checkered Finish Pole
+  const poleH = 152;
+  ctx.fillStyle = '#f8f9fa';
+  ctx.strokeStyle = '#1b1d30';
+  ctx.lineWidth = 2.5;
+  ctx.fillRect(x - 4, groundY - poleH, 8, poleH);
+  ctx.strokeRect(x - 4, groundY - poleH, 8, poleH);
+
+  // Golden orb finial on top
+  ctx.fillStyle = '#ffd166';
+  ctx.beginPath();
+  ctx.arc(x, groundY - poleH - 6, 8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Checkered pennant banner
+  const wave = Math.sin(timeSec * 8) * 3;
+  const bx = x + 4;
+  const by = groundY - poleH + 6;
+  const cell = 8;
+  for (let r = 0; r < 3; r++) {
+    for (let c = 0; c < 6; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? '#111827' : '#ffffff';
+      ctx.fillRect(bx + c * cell, by + r * cell + (c > 2 ? wave * 0.4 : 0), cell, cell);
+    }
+  }
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(bx, by, 48, 24);
+
+  // Floating "500m" badge above gate
+  ctx.fillStyle = '#ffd166';
+  ctx.strokeStyle = '#1b1d30';
+  ctx.lineWidth = 3;
+  ctx.font = '800 16px "Baloo 2", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.strokeText('🏁 500m', x + 16, groundY - poleH - 22);
+  ctx.fillText('🏁 500m', x + 16, groundY - poleH - 22);
+  ctx.restore();
+}
+
+function drawHills(ctx, offset, color, height, spacing, groundY, nightFactor = 0, W = WORLD.WIDTH) {
   const start = -(offset % spacing) - spacing;
   ctx.save();
   ctx.fillStyle = color;
-  for (let x = start; x < WORLD.WIDTH + spacing; x += spacing) {
+  for (let x = start; x < W + spacing; x += spacing) {
     ctx.beginPath();
     ctx.moveTo(x, groundY);
     ctx.quadraticCurveTo(x + spacing * 0.5, groundY - height * 1.4, x + spacing, groundY);
@@ -297,7 +363,7 @@ function drawHills(ctx, offset, color, height, spacing, groundY, nightFactor = 0
   }
   if (nightFactor > 0.05) {
     ctx.fillStyle = `rgba(18, 12, 42, ${nightFactor * 0.48})`;
-    ctx.fillRect(0, groundY - height, WORLD.WIDTH, height);
+    ctx.fillRect(0, groundY - height, W, height);
   }
   ctx.restore();
 }
@@ -335,40 +401,50 @@ function drawWeather(ctx, weather, charDef, nightFactor = 0) {
   ctx.restore();
 }
 
-function drawGroundWithPits(ctx, scrollOffset, charDef, pits, timeSec, nightFactor = 0) {
+function drawGroundWithPits(ctx, scrollOffset, charDef, pits, timeSec, nightFactor = 0, W = WORLD.WIDTH, H = WORLD.HEIGHT) {
   const y = WORLD.GROUND_Y;
-  const H = WORLD.HEIGHT;
-  const tileW = 40;
+  const tileW = 44;
+  const rowH = 26;
 
-  // Underground Mario brick base
+  // Underground Mario brick base filling cleanly all the way to bottom of viewport!
   ctx.fillStyle = nightFactor > 0.5 ? '#59291e' : '#b55628';
-  ctx.fillRect(0, y + 14, WORLD.WIDTH, H - y - 14);
+  ctx.fillRect(0, y + 14, W, H - y - 14);
 
   const startX = -(scrollOffset % tileW);
   ctx.strokeStyle = nightFactor > 0.5 ? '#2e120d' : '#6e2d10';
   ctx.lineWidth = 2;
-  for (let row = 0; row < 3; row++) {
-    const ry = y + 16 + row * 24;
+  const totalRows = Math.ceil((H - y) / rowH) + 1;
+  for (let row = 0; row < totalRows; row++) {
+    const ry = y + 16 + row * rowH;
     const rowShift = (row % 2) * (tileW / 2);
-    for (let x = startX - tileW; x < WORLD.WIDTH + tileW; x += tileW) {
+    for (let x = startX - tileW; x < W + tileW; x += tileW) {
       const alt = (Math.floor((x + scrollOffset) / tileW) + row) % 2 === 0;
       ctx.fillStyle = nightFactor > 0.5
         ? (alt ? '#6c3428' : '#59291e')
         : (alt ? '#c46231' : '#b25325');
-      ctx.fillRect(x + rowShift, ry, tileW - 2, 22);
-      ctx.strokeRect(x + rowShift, ry, tileW - 2, 22);
+      ctx.fillRect(x + rowShift, ry, tileW - 2, rowH - 2);
+      ctx.strokeRect(x + rowShift, ry, tileW - 2, rowH - 2);
     }
+  }
+
+  // Subtle underground depth vignette toward the bottom edge
+  if (H - y > 110) {
+    const depthGrad = ctx.createLinearGradient(0, y + 70, 0, H);
+    depthGrad.addColorStop(0, 'rgba(18, 10, 22, 0)');
+    depthGrad.addColorStop(1, 'rgba(14, 10, 26, 0.52)');
+    ctx.fillStyle = depthGrad;
+    ctx.fillRect(0, y + 70, W, H - y - 70);
   }
 
   // Top seasonal grass / snow strip
   ctx.fillStyle = charDef.grassTop;
-  ctx.fillRect(0, y, WORLD.WIDTH, 14);
+  ctx.fillRect(0, y, W, 15);
   ctx.fillStyle = charDef.grassEdge;
-  ctx.fillRect(0, y + 12, WORLD.WIDTH, 5);
+  ctx.fillRect(0, y + 13, W, 5);
 
   ctx.fillStyle = 'rgba(255,255,255,0.28)';
-  for (let x = startX; x < WORLD.WIDTH + tileW; x += tileW) {
-    ctx.fillRect(x + 6, y + 3, 14, 3);
+  for (let x = startX; x < W + tileW; x += tileW) {
+    ctx.fillRect(x + 6, y + 3, 16, 3);
   }
 
   // Carve lethal glowing Lava Pits cleanly through the ground!
@@ -461,6 +537,7 @@ function drawFavoriteFood(ctx, item, charDef, timeSec) {
 
   ctx.save();
   ctx.translate(cx, cy);
+  ctx.scale(1.24, 1.24);
   ctx.rotate(tilt);
 
   // Soft warm sparkle glow behind treat
@@ -710,37 +787,46 @@ function drawStar(ctx, item, timeSec) {
   ctx.restore();
 }
 
-function drawObstacle(ctx, obs, timeSec) {
+function drawObstacle(ctx, obs, timeSec, W = WORLD.WIDTH) {
   if (obs.defeated) return;
 
   if (obs.type === 'pipe' || obs.type === 'piranha') {
     const { x, y, w, h } = obs;
-    // Piranha plant head emerging above pipe
+    // Tall Piranha plant head emerging high above pipe (double-jump cue!)
     if (obs.type === 'piranha') {
       const bite = Math.abs(Math.sin(timeSec * 8)) * 0.45;
       const headX = x + w / 2;
-      const headY = y - 16;
-      // Stem
+      const headY = y - 28;
+      // Tall thorny stem + leaves
       ctx.fillStyle = '#2d9e38';
-      ctx.fillRect(headX - 6, headY + 6, 12, 20);
-      // Red spotted head
+      ctx.strokeStyle = '#0d3b13';
+      ctx.lineWidth = 2;
+      ctx.fillRect(headX - 7, headY + 8, 14, 30);
+      ctx.strokeRect(headX - 7, headY + 8, 14, 30);
+      ctx.beginPath();
+      ctx.ellipse(headX - 13, headY + 20, 8, 4.5, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(headX + 13, headY + 20, 8, 4.5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Big red spotted chomping head
       ctx.save();
       ctx.translate(headX, headY);
       ctx.fillStyle = '#e52521';
       ctx.strokeStyle = '#4a0c0a';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(0, 0, 15, -Math.PI * 0.5 + bite, Math.PI * 1.5 - bite);
+      ctx.arc(0, 0, 19, -Math.PI * 0.5 + bite, Math.PI * 1.5 - bite);
       ctx.lineTo(0, 0);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
-      // White spots
+      // White lips & spots
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.arc(-6, 4, 3, 0, Math.PI * 2);
-      ctx.arc(6, 5, 3, 0, Math.PI * 2);
-      ctx.arc(0, -6, 2.8, 0, Math.PI * 2);
+      ctx.arc(-7, 5, 3.6, 0, Math.PI * 2);
+      ctx.arc(7, 6, 3.6, 0, Math.PI * 2);
+      ctx.arc(0, -8, 3.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -829,19 +915,19 @@ function drawObstacle(ctx, obs, timeSec) {
     ctx.closePath();
     ctx.fill();
 
-    // Plump yellow body
+    // Plump yellow body (scaled cleanly to obs.w / obs.h)
     ctx.fillStyle = '#ffd43b';
     ctx.strokeStyle = '#1b1d30';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.ellipse(x + w * 0.48, y + h * 0.58, 16, 11, 0, 0, Math.PI * 2);
+    ctx.ellipse(x + w * 0.48, y + h * 0.58, w * 0.42, h * 0.36, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
     // Black bee stripes
     ctx.fillStyle = '#1b1d30';
-    ctx.fillRect(x + w * 0.36, y + h * 0.24, 5, h * 0.68);
-    ctx.fillRect(x + w * 0.58, y + h * 0.26, 5, h * 0.64);
+    ctx.fillRect(x + w * 0.36, y + h * 0.24, 6, h * 0.68);
+    ctx.fillRect(x + w * 0.58, y + h * 0.26, 6, h * 0.64);
 
     // Cute eye looking left
     ctx.fillStyle = '#fff';
@@ -1061,18 +1147,18 @@ function drawObstacle(ctx, obs, timeSec) {
     const { x, y, w, h } = obs;
     const isPvp = !!obs.isPvpAttack;
     // Edge warning indicator while off-screen right
-    if (x > WORLD.WIDTH - 8) {
+    if (x > W - 8) {
       const blink = Math.floor(timeSec * 16) % 2 === 0;
       if (blink) {
         ctx.save();
         ctx.fillStyle = isPvp ? '#ff0054' : '#ff2a44';
-        roundRect(ctx, WORLD.WIDTH - (isPvp ? 54 : 36), y + h / 2 - 16, isPvp ? 48 : 30, 32, 8);
+        roundRect(ctx, W - (isPvp ? 54 : 36), y + h / 2 - 16, isPvp ? 48 : 30, 32, 8);
         ctx.fill();
         ctx.fillStyle = '#fff';
         ctx.font = `bold ${isPvp ? 13 : 20}px "Baloo 2", sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(isPvp ? '🚀!' : '!', WORLD.WIDTH - (isPvp ? 30 : 21), y + h / 2 + 1);
+        ctx.fillText(isPvp ? '🚀!' : '!', W - (isPvp ? 30 : 21), y + h / 2 + 1);
         ctx.restore();
       }
       return;
@@ -1141,11 +1227,11 @@ function drawObstacle(ctx, obs, timeSec) {
     ctx.fillStyle = '#ffbe0b';
     ctx.fillRect(x + 3, y + h - 7, w - 6, 5);
 
-    // Subtle "CÚI ↓" hint arrows underneath
+    // Subtle duck cue arrow underneath
     ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-    ctx.font = 'bold 11px "Be Vietnam Pro", sans-serif';
+    ctx.font = 'bold 12px "Be Vietnam Pro", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('↓ CÚI ↓', x + w / 2, y + h + 13);
+    ctx.fillText('↓', x + w / 2, y + h + 13);
     ctx.restore();
   } else if (obs.type === 'fireball') {
     const { x, y, w, h } = obs;
@@ -1193,10 +1279,10 @@ function drawPlayerEntity(ctx, runner, timeSec) {
   ctx.save();
 
   // Ground shadow
-  const shadowScale = Math.max(0.35, 1 - (WORLD.GROUND_Y - (p.y + p.h)) / 240);
+  const shadowScale = Math.max(0.35, 1 - (WORLD.GROUND_Y - (p.y + p.h)) / 260);
   ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
   ctx.beginPath();
-  ctx.ellipse(p.x + p.w / 2, WORLD.GROUND_Y + 2, 22 * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.x + p.w / 2, WORLD.GROUND_Y + 2, 28 * shadowScale, 7 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   const cx = p.x + p.w / 2;
@@ -1224,7 +1310,7 @@ function drawPlayerEntity(ctx, runner, timeSec) {
   drawCharacterSprite(ctx, runner.charDef, {
     cx,
     bottomY,
-    scale: p.hasMushroomShield ? 1.12 : 1.0,
+    scale: p.hasMushroomShield ? 1.38 : 1.24,
     crouching: p.crouching,
     onGround: p.onGround,
     vy: p.vy,
@@ -1677,14 +1763,14 @@ function drawPopups(ctx, popups) {
   ctx.restore();
 }
 
-function drawSpeedLines(ctx, speedMult, timeSec) {
+function drawSpeedLines(ctx, speedMult, timeSec, W = WORLD.WIDTH) {
   const intensity = Math.min(0.45, (speedMult - 1.45) * 0.45);
   ctx.save();
   ctx.strokeStyle = `rgba(255, 255, 255, ${intensity})`;
   ctx.lineWidth = 2;
   for (let i = 0; i < 6; i++) {
     const y = 75 + ((i * 58 + timeSec * 140) % (WORLD.GROUND_Y - 100));
-    const x = WORLD.WIDTH - (((timeSec * 900 + i * 173) % (WORLD.WIDTH + 160)) - 60);
+    const x = W - (((timeSec * 900 + i * 173) % (W + 160)) - 60);
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x + 48 + speedMult * 15, y);
