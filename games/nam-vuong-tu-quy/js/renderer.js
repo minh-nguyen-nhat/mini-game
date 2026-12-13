@@ -53,6 +53,9 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
   // 6. Ground & Brick Floor + Lethal Lava Pits (fills all the way down to bottomY!)
   drawGroundWithPits(ctx, runner.scrollOffset, charDef, runner.pits, timeSec, runner.nightFactor, W, bottomY);
 
+  // 6a. Ground Skid Marks carved while sliding forward!
+  drawSlideMarks(ctx, runner.slideMarks, charDef, runner.nightFactor);
+
   // 6b. Race 500m Real Finish Line Gate & Grand Princess Castle!
   if (finishX !== null && finishX < W + 220 && finishX > -220) {
     drawRaceFinishGate(ctx, finishX, WORLD.GROUND_Y, timeSec, runner.alive || runner.finishedRace);
@@ -63,11 +66,11 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
     drawQuestionBlock(ctx, qb, timeSec);
   }
 
-  // 8. Collectibles (Character Favorite Food, Super Mushrooms, Stars)
+  // 8. Collectibles (Character Favorite Food, Healing Hearts, Stars)
   for (const item of runner.items) {
     if (item.collected) continue;
     if (item.type === 'coin') drawFavoriteFood(ctx, item, charDef, timeSec);
-    else if (item.type === 'mushroom') drawMushroom(ctx, item, timeSec);
+    else if (item.type === 'heart') drawHeartItem(ctx, item, timeSec);
     else if (item.type === 'star') drawStar(ctx, item, timeSec);
   }
 
@@ -705,46 +708,65 @@ function drawFavoriteFood(ctx, item, charDef, timeSec) {
   ctx.restore();
 }
 
-function drawMushroom(ctx, item, timeSec) {
+function drawHeartPath(ctx, r) {
+  ctx.beginPath();
+  ctx.moveTo(0, r * 0.92);
+  ctx.bezierCurveTo(-r * 1.18, r * 0.25, -r * 1.25, -r * 0.78, -r * 0.55, -r * 0.92);
+  ctx.bezierCurveTo(-r * 0.14, -r * 1.0, 0, -r * 0.62, 0, -r * 0.44);
+  ctx.bezierCurveTo(0, -r * 0.62, r * 0.14, -r * 1.0, r * 0.55, -r * 0.92);
+  ctx.bezierCurveTo(r * 1.25, -r * 0.78, r * 1.18, r * 0.25, 0, r * 0.92);
+  ctx.closePath();
+}
+
+function drawHeartItem(ctx, item, timeSec) {
+  const bob = item.fromQBlock && Math.abs(item.vy || 0) > 20 ? 0 : Math.sin(timeSec * 7 + (item.phase || 0)) * 3;
+  const beat = 1 + Math.sin(timeSec * 9.5) * 0.085;
+  const tilt = Math.sin(timeSec * 5 + (item.phase || 0)) * 0.12;
   const x = item.x;
-  const y = item.y + Math.sin(timeSec * 8) * 2;
-  const r = item.r;
+  const y = item.y + bob;
+  const r = item.r * 0.96;
 
   ctx.save();
-  // Glow aura
-  ctx.fillStyle = 'rgba(255, 70, 70, 0.25)';
+  ctx.translate(x, y);
+  ctx.rotate(tilt);
+
+  // Soft pulsing rosy halo glow behind heart
+  const haloGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, r + 11);
+  haloGrad.addColorStop(0, 'rgba(255, 77, 130, 0.5)');
+  haloGrad.addColorStop(0.55, 'rgba(255, 133, 161, 0.22)');
+  haloGrad.addColorStop(1, 'rgba(255, 133, 161, 0)');
+  ctx.fillStyle = haloGrad;
   ctx.beginPath();
-  ctx.arc(x, y, r + 6, 0, Math.PI * 2);
+  ctx.arc(0, 0, r + 11, 0, Math.PI * 2);
   ctx.fill();
 
-  // Stem
-  ctx.fillStyle = '#ffe5c4';
-  ctx.strokeStyle = '#5c2b0e';
-  ctx.lineWidth = 2;
-  roundRect(ctx, x - r * 0.52, y, r * 1.04, r * 0.85, 4);
+  ctx.scale(beat, beat);
+
+  // Glossy ruby-to-rose heart body
+  const heartGrad = ctx.createLinearGradient(-r * 0.5, -r, r * 0.6, r);
+  heartGrad.addColorStop(0, '#ff6b98');
+  heartGrad.addColorStop(0.45, '#ff2e63');
+  heartGrad.addColorStop(1, '#c90d42');
+  ctx.fillStyle = heartGrad;
+  ctx.strokeStyle = '#6b0824';
+  ctx.lineWidth = 2.2;
+  drawHeartPath(ctx, r);
   ctx.fill();
   ctx.stroke();
 
-  // Eyes on stem
-  ctx.fillStyle = '#222';
-  ctx.fillRect(x - 4, y + 3, 2.5, 5);
-  ctx.fillRect(x + 1.5, y + 3, 2.5, 5);
-
-  // Red cap
-  ctx.fillStyle = '#e52521';
+  // Glossy white highlight on upper-left lobe
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
   ctx.beginPath();
-  ctx.arc(x, y + 2, r, Math.PI, 0);
-  ctx.closePath();
+  ctx.ellipse(-r * 0.42, -r * 0.42, r * 0.24, r * 0.14, -0.55, 0, Math.PI * 2);
   ctx.fill();
-  ctx.stroke();
 
-  // White spots
-  ctx.fillStyle = '#fff';
+  // Tiny sparkling glint dot on right lobe
+  const glint = 0.55 + Math.abs(Math.sin(timeSec * 8)) * 0.45;
+  ctx.fillStyle = `rgba(255, 250, 220, ${glint})`;
   ctx.beginPath();
-  ctx.arc(x, y - r * 0.48, r * 0.3, 0, Math.PI * 2);
-  ctx.arc(x - r * 0.62, y - r * 0.12, r * 0.22, 0, Math.PI * 2);
-  ctx.arc(x + r * 0.62, y - r * 0.12, r * 0.22, 0, Math.PI * 2);
+  ctx.arc(r * 0.48, -r * 0.45, 2.2, 0, Math.PI * 2);
   ctx.fill();
+
   ctx.restore();
 }
 
@@ -1288,6 +1310,20 @@ function drawPlayerEntity(ctx, runner, timeSec) {
   const cx = p.x + p.w / 2;
   const bottomY = p.y + p.h;
 
+  // Heart-collect rosy healing aura around character!
+  if (p.healGlowTimer > 0) {
+    const t = p.healGlowTimer / 0.82;
+    const rad = Math.max(p.w, p.h) * (0.78 + (1 - t) * 0.25);
+    const healGrad = ctx.createRadialGradient(cx, p.y + p.h / 2, 6, cx, p.y + p.h / 2, rad);
+    healGrad.addColorStop(0, `rgba(255, 110, 155, ${t * 0.48})`);
+    healGrad.addColorStop(0.65, `rgba(255, 180, 205, ${t * 0.25})`);
+    healGrad.addColorStop(1, 'rgba(255, 180, 205, 0)');
+    ctx.fillStyle = healGrad;
+    ctx.beginPath();
+    ctx.arc(cx, p.y + p.h / 2, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   // Star invincibility rainbow ring
   if (p.starTimer > 0) {
     const hue = (timeSec * 420) % 360;
@@ -1311,10 +1347,15 @@ function drawPlayerEntity(ctx, runner, timeSec) {
     cx,
     bottomY,
     scale: p.hasMushroomShield ? 1.38 : 1.24,
+    scaleX: p.scaleX || 1,
+    scaleY: p.scaleY || 1,
+    tilt: p.tilt || 0,
+    doubleJumpSpin: p.doubleJumpSpin || 0,
     crouching: p.crouching,
     onGround: p.onGround,
     vy: p.vy,
-    runPhase: runner.alive ? runner.animTime * 15 : 0,
+    runPhase: runner.alive ? (p.stridePhase || runner.animTime * 12) : 0,
+    idle: !runner.alive,
     rainbow: p.starTimer > 0,
     timeSec,
   });
@@ -1323,401 +1364,861 @@ function drawPlayerEntity(ctx, runner, timeSec) {
 }
 
 /**
- * Reusable adorable animal sprite renderer (used in gameplay + Character Select previews!)
+ * Reusable high-detail animated animal sprite renderer
+ * (used in gameplay + Character Select previews!)
  */
 function drawCharacterSprite(ctx, charDef, state) {
   const {
     cx,
     bottomY,
     scale = 1,
+    scaleX = 1,
+    scaleY = 1,
+    tilt = 0,
+    doubleJumpSpin = 0,
     crouching = false,
     onGround = true,
     vy = 0,
     runPhase = 0,
+    idle = false,
+    excited = false,
     rainbow = false,
     timeSec = 0,
   } = state;
+
+  const outlineColor = '#1c2340';
+  const blinkSeed = charDef.animal === 'bunny' ? 0.3 : charDef.animal === 'duck' ? 1.4 : charDef.animal === 'squirrel' ? 2.5 : 3.1;
+  const blinkCycle = (timeSec + blinkSeed) % 3.7;
+  const isBlinking = !crouching && blinkCycle > 3.55;
 
   ctx.save();
   ctx.translate(cx, bottomY);
   ctx.scale(scale, scale);
 
   if (rainbow) {
-    ctx.filter = `hue-rotate(${(timeSec * 360) % 360}deg) saturate(1.4)`;
+    ctx.filter = `hue-rotate(${(timeSec * 360) % 360}deg) saturate(1.45)`;
   }
 
-  const legSwing = onGround ? Math.sin(runPhase) * 7 : 5;
-  const bob = onGround && !crouching ? Math.abs(Math.cos(runPhase)) * 3 : 0;
+  // Smooth double-jump 360° tuck somersault
+  if (doubleJumpSpin > 0.01 && !onGround) {
+    const spinT = 1 - doubleJumpSpin;
+    const easedSpin = 1 - Math.pow(1 - spinT, 2.2);
+    ctx.translate(0, -28);
+    ctx.rotate(easedSpin * Math.PI * 2);
+    ctx.translate(0, 28);
+  }
+
+  // Apply dynamic squash & stretch + subtle forward lean around foot pivot
+  ctx.scale(scaleX, scaleY);
+  if (!crouching && Math.abs(tilt) > 0.001) {
+    ctx.rotate(tilt);
+  }
+
+  // Smooth breathing / running bob & secondary head lag
+  const breathe = idle ? Math.sin(timeSec * 3.4 + blinkSeed) * 1.15 : 0;
+  const strideBob = (!idle && onGround && !crouching) ? Math.abs(Math.sin(runPhase)) * 3.4 : 0;
+  const headLag = (!idle && onGround && !crouching) ? Math.sin(runPhase - 0.55) * 1.3 : breathe * 0.55;
+  const yOff = -strideBob - (idle ? Math.max(0, breathe) : 0);
 
   if (crouching) {
-    // Low sleek crouch / slide silhouette (visibly ~55% height!)
+    // Dynamic Forward Dash-Slide! Character reclines sleekly & kicks both legs forward (not squashed!)
     ctx.save();
-    // Tail behind
-    drawTail(ctx, charDef, -22, -13, true, runPhase);
+    const slideJitter = onGround ? Math.sin(timeSec * 36) * 0.65 : 0;
 
-    // Body squashed horizontally
-    ctx.fillStyle = charDef.bodyPrimary;
-    ctx.strokeStyle = '#1b1d30';
-    ctx.lineWidth = 2.4;
+    // 1. Sleek aerodynamic wind streaks whipping over the sliding character
+    ctx.save();
+    const windAlpha = onGround ? 0.65 : 0.45;
+    ctx.strokeStyle = `rgba(255, 255, 255, ${windAlpha})`;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.2;
+    const wShift = (timeSec * 140) % 26;
     ctx.beginPath();
-    ctx.ellipse(0, -13, 23, 12, 0, 0, Math.PI * 2);
+    ctx.moveTo(-14 - wShift * 0.5, -31 + slideJitter);
+    ctx.lineTo(-34 - wShift * 0.5, -31 + slideJitter);
+    ctx.moveTo(4 - wShift * 0.4, -22 + slideJitter);
+    ctx.lineTo(-18 - wShift * 0.4, -22 + slideJitter);
+    ctx.moveTo(-6 - wShift * 0.6, -7);
+    ctx.lineTo(-28 - wShift * 0.6, -7);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Tail streaming straight backward in the slipstream
+    drawTail(ctx, charDef, -19, -12 + slideJitter, true, runPhase * 1.4, timeSec, outlineColor);
+
+    // 3. Back arm braced low behind torso for sliding balance
+    drawLimb(ctx, charDef, {
+      x: -14,
+      y: -12 + slideJitter,
+      crouching: true,
+      onGround,
+      idle: false,
+      vy,
+      runPhase,
+      timeSec,
+      isBack: true,
+      outlineColor,
+    });
+
+    // 4. Back leg kicked forward (behind front leg)
+    drawFoot(ctx, charDef, 14, -5.5 + slideJitter * 0.5, -0.42, 0.94, outlineColor, true);
+
+    // 5. Full-proportion reclined torso (leaning back ~52°, NOT squashed!)
+    ctx.save();
+    ctx.translate(-2, -13 + slideJitter);
+    ctx.rotate(-0.92);
+    const bodyGrad = ctx.createLinearGradient(-10, -16, 10, 14);
+    bodyGrad.addColorStop(0, lightenHex(charDef.bodyPrimary, 16));
+    bodyGrad.addColorStop(0.65, charDef.bodyPrimary);
+    bodyGrad.addColorStop(1, darkenHex(charDef.bodyPrimary, 14));
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 13.5, 16.2, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
 
-    // Belly
+    // Belly facing upward-forward while sliding
     ctx.fillStyle = charDef.bellyColor;
     ctx.beginPath();
-    ctx.ellipse(3, -10, 14, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(3.5, 1, 8.2, 11.2, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Tucked arms / wings / flippers while crouching & sliding
-    drawLimb(ctx, charDef, { x: -3, y: -13, crouching: true, onGround: true, runPhase, isBack: false });
+    // Soft rim highlight along reclined chest
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(5, -5, 3.2, 7.5, 0.12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
 
-    // Folded ears / head forward
-    drawEars(ctx, charDef, 6, -21, true);
+    // 6. Leading front foot kicked straight out in front, carving the ground!
+    drawFoot(ctx, charDef, 21.5, -7.5 + slideJitter * 0.4, -0.68, 1.02, outlineColor, false);
 
-    // Face forward
-    drawFace(ctx, charDef, 12, -15);
+    // 7. Full-size Head tucked sleekly back (~top at y=-36, clears beams cleanly!)
+    ctx.save();
+    ctx.translate(-9.5, -22.5 + slideJitter);
+    ctx.rotate(-0.14);
 
-    // Mario Cap tucked low
-    drawMarioCap(ctx, charDef, 8, -24, 0.86);
+    // Ears / crest swept backward by wind
+    drawEars(ctx, charDef, -2, -3, true, vy, runPhase, timeSec, outlineColor);
+
+    const headGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 15);
+    headGrad.addColorStop(0, lightenHex(charDef.bodyPrimary, 20));
+    headGrad.addColorStop(0.75, charDef.bodyPrimary);
+    headGrad.addColorStop(1, darkenHex(charDef.bodyPrimary, 12));
+    ctx.fillStyle = headGrad;
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(0, 0, 13.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (charDef.animal === 'penguin') {
+      ctx.fillStyle = '#f8fcff';
+      ctx.beginPath();
+      ctx.ellipse(5.2, 2.2, 8.2, 9, -0.06, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(-5, -5, 3.8, 2.2, -0.55, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Focused determined expression looking forward along slide!
+    drawFace(ctx, charDef, 6, 0.2, { blinking: false, crouching: true, happy: false, timeSec, outlineColor });
+
+    // Mario Cap tilted sleekly back by wind
+    drawMarioCap(ctx, charDef, -1, -10.2, 0.96, -0.08, outlineColor);
+    ctx.restore();
+
+    // 8. Flowing winter scarf for Penguin streaming straight back!
+    if (charDef.animal === 'penguin') {
+      drawPenguinScarf(ctx, -6, -15 + slideJitter, runPhase * 1.4, timeSec, true, outlineColor);
+    }
+
+    // 9. Front arm angled dynamically for balance
+    drawLimb(ctx, charDef, {
+      x: -2,
+      y: -17 + slideJitter,
+      crouching: true,
+      onGround,
+      idle: false,
+      vy,
+      runPhase,
+      timeSec,
+      isBack: false,
+      outlineColor,
+    });
+
     ctx.restore();
     ctx.restore();
     return;
   }
 
-  // Standing / Running / Jumping Pose
-  const yOff = -bob;
+  // ---- STANDING / IDLE / RUNNING / JUMPING POSE ----
+  // 1. Tail behind torso (with smooth springy sway)
+  drawTail(ctx, charDef, -15, -20 + yOff, false, idle ? timeSec * 3.2 : runPhase, timeSec, outlineColor);
 
-  // Tail behind
-  drawTail(ctx, charDef, -16, -20 + yOff, false, runPhase);
+  // 2. Back arm / wing / flipper
+  drawLimb(ctx, charDef, {
+    x: 8.5,
+    y: -23 + yOff,
+    crouching: false,
+    onGround,
+    idle,
+    vy,
+    runPhase,
+    timeSec,
+    isBack: true,
+    outlineColor,
+  });
 
-  // Back arm / flipper peeking forward behind torso
-  drawLimb(ctx, charDef, { x: 9, y: -22 + yOff, crouching: false, onGround, vy, runPhase, isBack: true });
+  // 3. Back foot with true elliptical stride lift & ankle pitch
+  const backStride = computeFootPose(runPhase + Math.PI, onGround, idle, vy, true);
+  drawFoot(ctx, charDef, -4.5 + backStride.x, -4.5 + backStride.y, backStride.rot, 0.94, outlineColor, true);
 
-  // Back foot
-  ctx.fillStyle = charDef.bodySecondary;
-  ctx.strokeStyle = '#1b1d30';
-  ctx.lineWidth = 2.2;
+  // 4. Sculpted Torso (with top highlight & lower shadow)
+  const bodyGrad = ctx.createLinearGradient(-8, -36 + yOff, 10, -4 + yOff);
+  bodyGrad.addColorStop(0, lightenHex(charDef.bodyPrimary, 16));
+  bodyGrad.addColorStop(0.65, charDef.bodyPrimary);
+  bodyGrad.addColorStop(1, darkenHex(charDef.bodyPrimary, 14));
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2.1;
   ctx.beginPath();
-  ctx.ellipse(-5 - legSwing * 0.65, -5, 7, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -21 + yOff, 15.2, 16.4, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
-  // Body torso
-  ctx.fillStyle = charDef.bodyPrimary;
+  // Soft body rim light on upper-left
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
   ctx.beginPath();
-  ctx.ellipse(0, -21 + yOff, 15, 16, 0, 0, Math.PI * 2);
+  ctx.ellipse(-6.5, -27 + yOff, 4.2, 7.5, 0.25, 0, Math.PI * 2);
   ctx.fill();
-  ctx.stroke();
 
-  // Cute belly patch
+  // Cute sculpted belly patch
   ctx.fillStyle = charDef.bellyColor;
   ctx.beginPath();
-  ctx.ellipse(4, -20 + yOff, 9, 11, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Front foot
-  ctx.fillStyle = charDef.bodySecondary;
-  ctx.beginPath();
-  ctx.ellipse(6 + legSwing * 0.75, -5, 7.5, 5, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Ears behind head
-  drawEars(ctx, charDef, 0, -44 + yOff, false, vy);
-
-  // Head
-  ctx.fillStyle = charDef.bodyPrimary;
-  ctx.beginPath();
-  ctx.arc(2, -41 + yOff, 14, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.stroke();
-
-  // Face details
-  drawFace(ctx, charDef, 8, -41 + yOff);
-
-  // Mario-style seasonal cap!
-  drawMarioCap(ctx, charDef, 1, -52 + yOff, 1);
-
-  // Cute winter scarf for Penguin Đông
   if (charDef.animal === 'penguin') {
-    ctx.fillStyle = '#ff4d6d';
-    ctx.fillRect(-10, -31 + yOff, 22, 5);
-    ctx.beginPath();
-    ctx.moveTo(-8, -28 + yOff);
-    ctx.lineTo(-18, -21 + yOff + Math.sin(runPhase) * 2);
-    ctx.lineTo(-12, -18 + yOff + Math.sin(runPhase) * 2);
-    ctx.closePath();
-    ctx.fill();
+    // Crisp snowy penguin apron
+    ctx.ellipse(3.5, -19.5 + yOff, 10.2, 12.6, 0, 0, Math.PI * 2);
+  } else {
+    ctx.ellipse(4.2, -20 + yOff, 9.2, 11.2, 0, 0, Math.PI * 2);
   }
+  ctx.fill();
 
-  // Front arm / wing / flipper layered cleanly over body & scarf!
-  drawLimb(ctx, charDef, { x: -2, y: -22 + yOff, crouching: false, onGround, vy, runPhase, isBack: false });
-
-  ctx.restore();
-}
-
-function drawLimb(ctx, charDef, opts) {
-  const { x, y, crouching, onGround, vy = 0, runPhase = 0, isBack = false } = opts;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.strokeStyle = '#1b1d30';
-  ctx.lineWidth = 2;
-
-  const swing = onGround ? Math.sin(runPhase) * 0.55 : (vy < 0 ? -0.75 : -0.3);
-
-  if (charDef.animal === 'duck') {
-    if (isBack) {
-      // Far wing peeking forward when jumping/running
-      ctx.rotate(onGround ? -swing * 0.5 : -0.6);
-      ctx.fillStyle = '#f4c400';
-      ctx.beginPath();
-      ctx.ellipse(4, 1, 7.5, 4, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.rotate(crouching ? -0.15 : (onGround ? swing * 0.45 : -0.75));
-      ctx.fillStyle = '#ffd000';
-      ctx.beginPath();
-      ctx.ellipse(crouching ? -2 : -4, 2, 10, 5.5, -0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
-  } else if (charDef.animal === 'penguin') {
-    // Sleek penguin flippers / wings!
-    if (isBack) {
-      ctx.rotate(onGround ? -swing * 0.65 - 0.15 : -0.85);
-      ctx.fillStyle = charDef.bodySecondary;
-      ctx.beginPath();
-      ctx.ellipse(5, 2, 9.5, 4.2, 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.rotate(crouching ? -0.25 : (onGround ? swing * 0.7 : -0.95));
-      ctx.fillStyle = charDef.bodyPrimary;
-      ctx.beginPath();
-      ctx.ellipse(crouching ? -3 : -3, 3, 11, 4.8, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Subtle icy highlight on flipper
-      ctx.fillStyle = 'rgba(200, 235, 255, 0.25)';
-      ctx.beginPath();
-      ctx.ellipse(crouching ? -3 : -3, 1.5, 6.5, 1.8, -0.35, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (charDef.animal === 'bunny') {
-    // Cute pink bunny arms with rosy paws!
-    if (isBack) {
-      ctx.rotate(onGround ? -swing * 0.85 - 0.1 : -0.85);
-      ctx.fillStyle = charDef.bodySecondary;
-      ctx.beginPath();
-      ctx.ellipse(5, 2, 7.5, 3.8, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.rotate(crouching ? 0.25 : (onGround ? swing * 0.85 : -0.75));
-      ctx.fillStyle = charDef.bodyPrimary;
-      ctx.beginPath();
-      ctx.ellipse(crouching ? 4 : 3, 3, 8.5, 4.2, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Rosy paw tip
-      ctx.fillStyle = charDef.bodySecondary;
-      ctx.beginPath();
-      ctx.arc(crouching ? 10 : 9.5, 4.8, 2.7, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else if (charDef.animal === 'squirrel') {
-    // Cute agile chestnut-brown squirrel arms with dark paws!
-    if (isBack) {
-      ctx.rotate(onGround ? -swing * 0.85 - 0.15 : -0.8);
-      ctx.fillStyle = charDef.bodySecondary;
-      ctx.beginPath();
-      ctx.ellipse(5, 2, 7.5, 3.8, 0.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.rotate(crouching ? 0.2 : (onGround ? swing * 0.85 : -0.75));
-      ctx.fillStyle = charDef.bodyPrimary;
-      ctx.beginPath();
-      ctx.ellipse(crouching ? 4 : 3, 3, 8.5, 4.2, 0.22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Cute dark paw tip
-      ctx.fillStyle = charDef.bodySecondary;
-      ctx.beginPath();
-      ctx.arc(crouching ? 10 : 9.5, 4.6, 2.6, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-
-  ctx.restore();
-}
-
-function drawTail(ctx, charDef, x, y, crouching, runPhase) {
-  const wag = Math.sin(runPhase * 0.8) * 3;
-  ctx.save();
-  ctx.strokeStyle = '#1b1d30';
-  ctx.lineWidth = 2;
-  if (charDef.animal === 'bunny') {
-    ctx.fillStyle = '#ffe5ec';
-    ctx.beginPath();
-    ctx.arc(x, y + 3, 7, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  } else if (charDef.animal === 'duck') {
-    // Perky little yellow duck tail feathers!
-    ctx.fillStyle = charDef.bodyPrimary;
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y + 4);
-    ctx.lineTo(x - 10, y - 5 + wag * 0.4);
-    ctx.lineTo(x - 5, y + 3);
-    ctx.lineTo(x - 11, y + 5 + wag * 0.4);
-    ctx.lineTo(x + 4, y + 9);
-    ctx.closePath();
-    ctx.fill();
-    ctx.stroke();
-  } else if (charDef.animal === 'squirrel') {
-    ctx.fillStyle = charDef.bodyPrimary;
-    ctx.beginPath();
-    ctx.arc(x - 6, y - (crouching ? 2 : 10) + wag * 0.4, crouching ? 9 : 13, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+  // Subtle fluffy chest tuft for Bunny & Squirrel
+  if (charDef.animal === 'bunny' || charDef.animal === 'squirrel') {
     ctx.fillStyle = charDef.bellyColor;
     ctx.beginPath();
-    ctx.arc(x - 5, y - (crouching ? 2 : 10) + wag * 0.4, crouching ? 4 : 6, 0, Math.PI * 2);
-    ctx.fill();
-  } else {
-    // Penguin little wing/tail
-    ctx.fillStyle = charDef.bodySecondary;
-    ctx.beginPath();
-    ctx.ellipse(x + 2, y + 2, 7, 4, 0.3, 0, Math.PI * 2);
+    ctx.arc(4, -29.5 + yOff, 3.6, 0, Math.PI * 2);
+    ctx.arc(8, -28 + yOff, 3, 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.restore();
-}
 
-function drawEars(ctx, charDef, x, y, crouching, vy = 0) {
+  // 5. Front foot with true elliptical stride lift & ankle pitch
+  const frontStride = computeFootPose(runPhase, onGround, idle, vy, false);
+  drawFoot(ctx, charDef, 5.5 + frontStride.x, -4.5 + frontStride.y, frontStride.rot, 1.0, outlineColor, false);
+
+  // 6. Head group (subtle secondary lag + micro-nod for lively animation!)
+  const headY = -41 + yOff + headLag;
+  const headRot = idle
+    ? Math.sin(timeSec * 2.2 + blinkSeed) * 0.045
+    : onGround
+      ? Math.sin(runPhase - 0.3) * 0.04
+      : Math.max(-0.1, Math.min(0.12, vy * 0.00014));
+
   ctx.save();
-  ctx.strokeStyle = '#1b1d30';
-  ctx.lineWidth = 2;
-  if (charDef.animal === 'bunny') {
-    const tilt = crouching ? -1.25 : Math.max(-0.35, Math.min(0.25, vy * 0.0004));
-    for (const dx of [-5, 4]) {
-      ctx.save();
-      ctx.translate(x + dx, y);
-      ctx.rotate(tilt);
-      ctx.fillStyle = charDef.bodyPrimary;
-      ctx.beginPath();
-      ctx.ellipse(0, -11, 4.5, 13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#ff5c8a';
-      ctx.beginPath();
-      ctx.ellipse(0, -10, 2.5, 8.8, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  } else if (charDef.animal === 'duck') {
-    // Cute little yellow head feather tuft poking behind cap
-    ctx.fillStyle = charDef.bodyPrimary;
+  ctx.translate(2, headY);
+  ctx.rotate(headRot);
+
+  // Ears / feather crest behind head
+  drawEars(ctx, charDef, -2, -3, false, vy, idle ? timeSec * 3 : runPhase, timeSec, outlineColor);
+
+  // Head with smooth radial cel-shading
+  const headGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 16);
+  headGrad.addColorStop(0, lightenHex(charDef.bodyPrimary, 20));
+  headGrad.addColorStop(0.75, charDef.bodyPrimary);
+  headGrad.addColorStop(1, darkenHex(charDef.bodyPrimary, 12));
+  ctx.fillStyle = headGrad;
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2.1;
+  ctx.beginPath();
+  ctx.arc(0, 0, 14.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Penguin cute snow-white face cheek patch
+  if (charDef.animal === 'penguin') {
+    ctx.fillStyle = '#f8fcff';
     ctx.beginPath();
-    ctx.ellipse(x - 11, y - 2, 5, 3, -0.5, 0, Math.PI * 2);
+    ctx.ellipse(5.5, 2.5, 8.8, 9.6, -0.06, 0, Math.PI * 2);
     ctx.fill();
-    ctx.stroke();
-  } else if (charDef.animal === 'squirrel') {
-    ctx.fillStyle = charDef.bodyPrimary;
-    for (const dx of [-7, 5]) {
-      ctx.beginPath();
-      ctx.arc(x + dx, y - 5, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
   }
+
+  // Subtle top-left gloss highlight on head
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
+  ctx.beginPath();
+  ctx.ellipse(-5.5, -5.5, 4.2, 2.5, -0.55, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Expressive face (blinking, catchlights, happy jump expression!)
+  const isHappy = excited || (!onGround && vy < -120);
+  drawFace(ctx, charDef, 6.2, 0.2, {
+    blinking: isBlinking,
+    crouching: false,
+    happy: isHappy,
+    timeSec,
+    outlineColor,
+  });
+
+  // Mario-style seasonal cap with slight bounce!
+  const capLift = (!idle && !onGround && vy > 80) ? -1.4 : 0;
+  drawMarioCap(ctx, charDef, -1, -10.8 + capLift, 1.02, -headRot * 0.35, outlineColor);
+  ctx.restore();
+
+  // 7. Flowing winter scarf for Penguin Đông
+  if (charDef.animal === 'penguin') {
+    drawPenguinScarf(ctx, 1, -30 + yOff, idle ? timeSec * 4 : runPhase, timeSec, false, outlineColor);
+  }
+
+  // 8. Front arm / wing / flipper layered cleanly over body & scarf
+  drawLimb(ctx, charDef, {
+    x: -2.5,
+    y: -22.5 + yOff,
+    crouching: false,
+    onGround,
+    idle,
+    vy,
+    runPhase,
+    timeSec,
+    isBack: false,
+    outlineColor,
+  });
+
   ctx.restore();
 }
 
-function drawFace(ctx, charDef, x, y) {
-  // Bright eye
-  ctx.fillStyle = '#161a2e';
-  ctx.beginPath();
-  ctx.arc(x, y - 2, 3, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#fff';
-  ctx.beginPath();
-  ctx.arc(x + 1, y - 3, 1.1, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Rosy cheek
-  ctx.fillStyle = charDef.animal === 'bunny' ? 'rgba(255, 71, 126, 0.65)' : 'rgba(255, 110, 145, 0.55)';
-  ctx.beginPath();
-  ctx.ellipse(x - 3, y + 3, 3.4, 2.2, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Duck bill, Penguin beak, or cute nose
-  if (charDef.animal === 'duck') {
-    // Wide friendly rounded orange duck bill!
-    ctx.fillStyle = '#ff8800';
-    ctx.strokeStyle = '#1b1d30';
-    ctx.lineWidth = 1.8;
-    ctx.beginPath();
-    ctx.ellipse(x + 9, y + 3, 7.5, 4, 0.06, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    // Smile line on bill
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y + 4);
-    ctx.lineTo(x + 15, y + 3.5);
-    ctx.stroke();
-  } else if (charDef.animal === 'penguin') {
-    ctx.fillStyle = '#ff9f1c';
-    ctx.beginPath();
-    ctx.moveTo(x + 4, y - 1);
-    ctx.lineTo(x + 12, y + 2);
-    ctx.lineTo(x + 4, y + 5);
-    ctx.closePath();
-    ctx.fill();
-  } else {
-    ctx.fillStyle = charDef.animal === 'bunny' ? '#ff477e' : '#261812';
-    ctx.beginPath();
-    ctx.arc(x + 6, y + 2, 2.4, 0, Math.PI * 2);
-    ctx.fill();
+function computeFootPose(phase, onGround, idle, vy, isBack) {
+  if (idle) {
+    return { x: 0, y: 0, rot: 0 };
   }
+  if (!onGround) {
+    // Expressive mid-air tuck pose: front foot lifts forward, back foot trails smoothly
+    const airFactor = Math.max(-1, Math.min(1, vy / 550));
+    if (isBack) {
+      return { x: -4.5, y: -2.5 - airFactor * 2.5, rot: 0.38 + airFactor * 0.15 };
+    }
+    return { x: 4.5, y: -5.5 + airFactor * 2, rot: -0.35 + airFactor * 0.2 };
+  }
+  // Smooth elliptical running gait with genuine step-lift
+  const sinP = Math.sin(phase);
+  const cosP = Math.cos(phase);
+  const lift = Math.max(0, cosP) * 6.2;
+  return {
+    x: sinP * 8.2,
+    y: -lift,
+    rot: -cosP * 0.28 + sinP * 0.14,
+  };
 }
 
-function drawMarioCap(ctx, charDef, x, y, s = 1) {
+function drawFoot(ctx, charDef, x, y, rot, s, outlineColor, isBack) {
   ctx.save();
   ctx.translate(x, y);
+  ctx.rotate(rot);
   ctx.scale(s, s);
-  ctx.fillStyle = charDef.capColor;
-  ctx.strokeStyle = '#1b1d30';
+  const footColor = (charDef.animal === 'duck' || charDef.animal === 'penguin')
+    ? (isBack ? '#e07a00' : '#ff9800')
+    : (isBack ? darkenHex(charDef.bodySecondary, 10) : charDef.bodySecondary);
+  ctx.fillStyle = footColor;
+  ctx.strokeStyle = outlineColor;
   ctx.lineWidth = 2;
-
-  // Dome
   ctx.beginPath();
-  ctx.arc(0, 3, 13, Math.PI, 0);
+  ctx.ellipse(0.5, 0, 7.6, 4.6, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Tiny sole highlight
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(2, -1.6, 3.2, 1.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPenguinScarf(ctx, x, y, runPhase, timeSec, crouching, outlineColor) {
+  ctx.save();
+  const wave1 = Math.sin(runPhase * 0.9 + timeSec * 4) * 2.8;
+  const wave2 = Math.cos(runPhase * 0.9 + timeSec * 4.5) * 2.2;
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 1.7;
+
+  // Flowing back ribbon tail
+  ctx.fillStyle = '#e63956';
+  ctx.beginPath();
+  ctx.moveTo(x - 7, y + 1);
+  ctx.quadraticCurveTo(x - 16, y + 3 + wave1 * 0.5, x - (crouching ? 25 : 22), y + 7 + wave1);
+  ctx.lineTo(x - (crouching ? 21 : 18), y + 12 + wave2);
+  ctx.quadraticCurveTo(x - 13, y + 7 + wave1 * 0.4, x - 5, y + 5);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
 
-  // Visor pointing right
+  // Secondary golden stripe on scarf tail
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 1.6;
   ctx.beginPath();
-  ctx.ellipse(10, 3, 9, 3.5, 0.08, 0, Math.PI * 2);
+  ctx.moveTo(x - (crouching ? 21 : 18), y + 6.5 + wave1 * 0.85);
+  ctx.lineTo(x - (crouching ? 18 : 15), y + 10.5 + wave2 * 0.85);
+  ctx.stroke();
+
+  // Main neck wrap
+  ctx.fillStyle = '#ff4d6d';
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 1.8;
+  roundRect(ctx, x - 11.5, y - 1.5, 23, 6.2, 3);
   ctx.fill();
   ctx.stroke();
 
-  // White emblem badge on cap
-  ctx.fillStyle = '#fff';
+  // Golden knit stripe on wrap
+  ctx.fillStyle = '#ffe066';
+  ctx.fillRect(x + 2, y - 0.5, 3, 4.2);
+  ctx.restore();
+}
+
+function drawLimb(ctx, charDef, opts) {
+  const { x, y, crouching, onGround, idle = false, vy = 0, runPhase = 0, timeSec = 0, isBack = false, outlineColor = '#1c2340' } = opts;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2;
+
+  const swing = idle
+    ? Math.sin(timeSec * 3.4) * 0.16
+    : onGround
+      ? Math.sin(runPhase) * 0.65
+      : (vy < 0 ? -0.82 : -0.25);
+
+  if (charDef.animal === 'duck') {
+    const flap = !onGround ? Math.sin(timeSec * 22) * 0.35 : 0;
+    if (isBack) {
+      ctx.rotate(onGround ? -swing * 0.55 : -0.65 + flap);
+      ctx.fillStyle = '#f5be00';
+      ctx.beginPath();
+      ctx.ellipse(4, 1, 8, 4.2, 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.rotate(crouching ? -0.16 : (onGround ? swing * 0.48 : -0.78 - flap));
+      ctx.fillStyle = '#ffd60a';
+      ctx.beginPath();
+      ctx.ellipse(crouching ? -2 : -3.5, 2, 10.5, 5.6, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      // Feather detail crease
+      ctx.strokeStyle = 'rgba(180, 110, 0, 0.55)';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(-5, 3, 4.2, 0.2, 1.9);
+      ctx.stroke();
+    }
+  } else if (charDef.animal === 'penguin') {
+    const flap = !onGround ? Math.sin(timeSec * 18) * 0.28 : 0;
+    if (isBack) {
+      ctx.rotate(onGround ? -swing * 0.65 - 0.12 : -0.88 + flap);
+      ctx.fillStyle = charDef.bodySecondary;
+      ctx.beginPath();
+      ctx.ellipse(5, 2, 9.8, 4.2, 0.32, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.rotate(crouching ? -0.25 : (onGround ? swing * 0.72 : -0.95 - flap));
+      ctx.fillStyle = charDef.bodyPrimary;
+      ctx.beginPath();
+      ctx.ellipse(-3, 3, 11.4, 4.8, -0.34, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(200, 238, 255, 0.3)';
+      ctx.beginPath();
+      ctx.ellipse(-3, 1.4, 6.8, 1.8, -0.34, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (charDef.animal === 'bunny') {
+    if (isBack) {
+      ctx.rotate(onGround ? -swing * 0.85 - 0.08 : -0.88);
+      ctx.fillStyle = charDef.bodySecondary;
+      ctx.beginPath();
+      ctx.ellipse(5, 2, 7.6, 3.8, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.rotate(crouching ? 0.24 : (onGround ? swing * 0.85 : -0.78));
+      ctx.fillStyle = charDef.bodyPrimary;
+      ctx.beginPath();
+      ctx.ellipse(crouching ? 4 : 3, 3, 8.6, 4.2, 0.24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ffe5ec';
+      ctx.beginPath();
+      ctx.arc(crouching ? 9.8 : 9.4, 4.6, 2.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (charDef.animal === 'squirrel') {
+    if (isBack) {
+      ctx.rotate(onGround ? -swing * 0.85 - 0.12 : -0.84);
+      ctx.fillStyle = charDef.bodySecondary;
+      ctx.beginPath();
+      ctx.ellipse(5, 2, 7.6, 3.8, 0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.rotate(crouching ? 0.2 : (onGround ? swing * 0.85 : -0.78));
+      ctx.fillStyle = charDef.bodyPrimary;
+      ctx.beginPath();
+      ctx.ellipse(crouching ? 4 : 3, 3, 8.6, 4.2, 0.22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = charDef.bodySecondary;
+      ctx.beginPath();
+      ctx.arc(crouching ? 9.8 : 9.4, 4.5, 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawTail(ctx, charDef, x, y, crouching, runPhase, timeSec = 0, outlineColor = '#1c2340') {
+  const wag = Math.sin(runPhase * 0.85 + timeSec * 1.5) * 3.4;
+  ctx.save();
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2;
+  if (charDef.animal === 'bunny') {
+    // Fluffy cotton-puff bunny tail!
+    ctx.fillStyle = '#fff0f5';
+    ctx.beginPath();
+    ctx.arc(x - 1, y + 3 + wag * 0.25, 7.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x - 2.5, y + 1 + wag * 0.25, 3.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (charDef.animal === 'duck') {
+    // Perky layered duck tail feathers
+    ctx.fillStyle = charDef.bodyPrimary;
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y + 3);
+    ctx.quadraticCurveTo(x - 6, y - 7 + wag * 0.4, x - 12, y - 5 + wag * 0.45);
+    ctx.lineTo(x - 6, y + 2);
+    ctx.lineTo(x - 13, y + 5 + wag * 0.4);
+    ctx.quadraticCurveTo(x - 4, y + 10, x + 4, y + 9);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (charDef.animal === 'squirrel') {
+    // Iconic big curled S-shape fluffy squirrel tail!
+    ctx.save();
+    ctx.translate(x + 1, y + 3);
+    ctx.rotate((crouching ? -0.35 : 0) + wag * 0.045);
+    const tailGrad = ctx.createLinearGradient(-22, -24, 2, 6);
+    tailGrad.addColorStop(0, lightenHex(charDef.bodyPrimary, 20));
+    tailGrad.addColorStop(0.7, charDef.bodyPrimary);
+    tailGrad.addColorStop(1, charDef.bodySecondary);
+    ctx.fillStyle = tailGrad;
+    ctx.beginPath();
+    ctx.moveTo(2, 4);
+    ctx.bezierCurveTo(-18, 6, -24, -14, -14, -24);
+    ctx.bezierCurveTo(-4, -33, 8, -22, 1, -13);
+    ctx.bezierCurveTo(-5, -6, 0, -2, 4, 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Soft cream highlight swirl inside squirrel tail
+    ctx.fillStyle = charDef.bellyColor;
+    ctx.beginPath();
+    ctx.ellipse(-9, -15, 5.2, 8.2, 0.35, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  } else {
+    // Sleek little penguin tail feather
+    ctx.fillStyle = charDef.bodySecondary;
+    ctx.beginPath();
+    ctx.ellipse(x + 2, y + 3, 7.2, 4, 0.32 + wag * 0.03, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawEars(ctx, charDef, x, y, crouching, vy = 0, runPhase = 0, timeSec = 0, outlineColor = '#1c2340') {
+  ctx.save();
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2;
+  if (charDef.animal === 'bunny') {
+    const baseTilt = crouching ? -1.28 : Math.max(-0.42, Math.min(0.28, vy * 0.00042));
+    const bounce = Math.sin(runPhase - 0.8) * 0.1;
+    const earConfigs = [
+      { dx: -4.5, extra: -0.14 + bounce },
+      { dx: 4.2, extra: 0.06 - bounce * 0.7 },
+    ];
+    for (const ear of earConfigs) {
+      ctx.save();
+      ctx.translate(x + ear.dx, y);
+      ctx.rotate(baseTilt + ear.extra);
+      ctx.fillStyle = charDef.bodyPrimary;
+      ctx.beginPath();
+      ctx.ellipse(0, -12, 4.7, 13.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#ff5c8a';
+      ctx.beginPath();
+      ctx.ellipse(0.4, -11, 2.5, 9.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  } else if (charDef.animal === 'duck') {
+    // Bouncy 2-feather sunny crest poking behind cap
+    const bob = Math.sin(runPhase + timeSec * 3) * 0.14;
+    ctx.save();
+    ctx.translate(x - 10, y - 2);
+    ctx.rotate(-0.45 + bob);
+    ctx.fillStyle = '#ffea56';
+    ctx.beginPath();
+    ctx.ellipse(-2, -1, 6, 3.2, -0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(-4, 3, 4.8, 2.6, 0.25, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  } else if (charDef.animal === 'squirrel') {
+    // Rounded tufted squirrel ears with cream inner ear
+    const wiggle = Math.sin(timeSec * 5 + runPhase * 0.4) * 0.06;
+    for (const dx of [-7, 5]) {
+      ctx.save();
+      ctx.translate(x + dx, y - 5);
+      ctx.rotate(dx < 0 ? -0.15 + wiggle : 0.15 - wiggle);
+      ctx.fillStyle = charDef.bodyPrimary;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 5.2, 6.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = charDef.bellyColor;
+      ctx.beginPath();
+      ctx.ellipse(0.4, 0.5, 2.8, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+  ctx.restore();
+}
+
+function drawFace(ctx, charDef, x, y, opts = {}) {
+  const { blinking = false, crouching = false, happy = false, outlineColor = '#1c2340' } = opts;
+
+  // Expressive Eye
+  if (blinking) {
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x - 3, y - 1.5);
+    ctx.quadraticCurveTo(x, y + 0.8, x + 3, y - 1.5);
+    ctx.stroke();
+  } else if (happy) {
+    // Joyful curved anime happy eye!
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(x, y - 0.5, 3.2, Math.PI * 1.15, Math.PI * 1.88);
+    ctx.stroke();
+  } else {
+    // Glossy dual-catchlight eye
+    ctx.fillStyle = '#15192e';
+    ctx.beginPath();
+    ctx.ellipse(x, y - 2, 3.1, crouching ? 2.5 : 3.4, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Main sparkle catchlight
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x + 1.1, y - 3.3, 1.25, 0, Math.PI * 2);
+    ctx.fill();
+    // Tiny secondary lower sparkle
+    ctx.beginPath();
+    ctx.arc(x - 0.9, y - 0.9, 0.65, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Determined little brow when crouching/sliding
+    if (crouching) {
+      ctx.strokeStyle = outlineColor;
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(x - 3.2, y - 5.2);
+      ctx.lineTo(x + 3.2, y - 3.8);
+      ctx.stroke();
+    }
+  }
+
+  // Soft rosy cheek blush
+  ctx.fillStyle = charDef.animal === 'bunny' ? 'rgba(255, 71, 126, 0.62)' : 'rgba(255, 105, 145, 0.54)';
   ctx.beginPath();
-  ctx.arc(4, -3, 5.2, 0, Math.PI * 2);
+  ctx.ellipse(x - 3.2, y + 3.2, 3.8, 2.3, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Duck bill, Penguin beak, or cute Bunny/Squirrel nose + smile!
+  if (charDef.animal === 'duck') {
+    const billGrad = ctx.createLinearGradient(x + 4, y - 1, x + 14, y + 7);
+    billGrad.addColorStop(0, '#ffa928');
+    billGrad.addColorStop(1, '#f76b00');
+    ctx.fillStyle = billGrad;
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.ellipse(x + 9, y + 3, 7.8, 4.2, 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Gloss highlight on upper bill
+    ctx.fillStyle = 'rgba(255, 245, 200, 0.5)';
+    ctx.beginPath();
+    ctx.ellipse(x + 8.5, y + 1.2, 3.8, 1.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    // Friendly curved smile line
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + 4.5, y + 3.8);
+    ctx.quadraticCurveTo(x + 10, y + 5.2, x + 15.2, y + 3.2);
+    ctx.stroke();
+  } else if (charDef.animal === 'penguin') {
+    const beakGrad = ctx.createLinearGradient(x + 4, y - 2, x + 13, y + 6);
+    beakGrad.addColorStop(0, '#ffb703');
+    beakGrad.addColorStop(1, '#fb8500');
+    ctx.fillStyle = beakGrad;
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(x + 4, y - 1.2);
+    ctx.quadraticCurveTo(x + 12.5, y + 0.5, x + 12.2, y + 2.4);
+    ctx.quadraticCurveTo(x + 9, y + 5.6, x + 4, y + 4.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else {
+    // Cute nose + tiny smile
+    ctx.fillStyle = charDef.animal === 'bunny' ? '#ff477e' : '#2b1912';
+    ctx.beginPath();
+    ctx.ellipse(x + 6, y + 1.8, 2.6, 2.0, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cute tiny tooth/smile under nose
+    ctx.strokeStyle = outlineColor;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(x + 4.2, y + 4.4);
+    ctx.quadraticCurveTo(x + 6.4, y + 6.2, x + 8.6, y + 4.2);
+    ctx.stroke();
+  }
+}
+
+function drawMarioCap(ctx, charDef, x, y, s = 1, rot = 0, outlineColor = '#1c2340') {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(s, s);
+  ctx.strokeStyle = outlineColor;
+  ctx.lineWidth = 2;
+
+  // Dome with subtle highlight gradient
+  const capGrad = ctx.createLinearGradient(-8, -12, 8, 4);
+  capGrad.addColorStop(0, lightenHex(charDef.capColor, 26));
+  capGrad.addColorStop(1, charDef.capColor);
+  ctx.fillStyle = capGrad;
+  ctx.beginPath();
+  ctx.arc(0, 3, 13.4, Math.PI, 0);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Visor pointing right with crisp edge
+  ctx.fillStyle = darkenHex(charDef.capColor, 14);
+  ctx.beginPath();
+  ctx.ellipse(10.2, 3.2, 9.2, 3.6, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Subtle shine on cap dome
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+  ctx.beginPath();
+  ctx.ellipse(-4.5, -5, 4.2, 2.2, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Crisp white emblem badge on cap
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(4, -3.2, 5.4, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.fillStyle = charDef.capColor;
-  ctx.font = 'bold 8px sans-serif';
+  ctx.font = 'bold 8.5px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(charDef.capEmblem, 4, -2.5);
+  ctx.fillText(charDef.capEmblem, 4, -2.7);
+  ctx.restore();
+}
+
+function lightenHex(hex, amt) {
+  return shiftHex(hex, amt);
+}
+
+function darkenHex(hex, amt) {
+  return shiftHex(hex, -amt);
+}
+
+function shiftHex(hex, delta) {
+  if (!hex || hex[0] !== '#' || hex.length !== 7) return hex || '#ffffff';
+  const num = parseInt(hex.slice(1), 16);
+  const r = Math.max(0, Math.min(255, (num >> 16) + delta));
+  const g = Math.max(0, Math.min(255, ((num >> 8) & 0xff) + delta));
+  const b = Math.max(0, Math.min(255, (num & 0xff) + delta));
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function drawSlideMarks(ctx, slideMarks, charDef, nightFactor = 0) {
+  if (!slideMarks || slideMarks.length === 0) return;
+  ctx.save();
+  const isWinter = charDef.id === 'dong';
+  const isAutumn = charDef.id === 'thu';
+  const grooveColor = isWinter
+    ? '110, 178, 224'
+    : isAutumn
+      ? '112, 54, 14'
+      : nightFactor > 0.5
+        ? '25, 62, 32'
+        : '28, 102, 42';
+  const rimColor = isWinter ? '255, 255, 255' : '255, 245, 210';
+
+  for (const m of slideMarks) {
+    const alpha = Math.max(0, m.life / m.maxLife);
+    // Main twin carved ground skid groove
+    ctx.fillStyle = `rgba(${grooveColor}, ${alpha * 0.72})`;
+    roundRect(ctx, m.x - m.w, m.y, m.w, 4.5, 2.2);
+    ctx.fill();
+
+    // Secondary parallel heel track
+    ctx.fillStyle = `rgba(${grooveColor}, ${alpha * 0.45})`;
+    roundRect(ctx, m.x - m.w * 0.85, m.y + 5.5, m.w * 0.85, 2.6, 1.3);
+    ctx.fill();
+
+    // Crisp rim/snow highlight along top edge of skid mark
+    ctx.fillStyle = `rgba(${rimColor}, ${alpha * 0.5})`;
+    ctx.fillRect(m.x - m.w + 2, m.y - 1, m.w - 4, 1.5);
+  }
   ctx.restore();
 }
 
@@ -1726,10 +2227,15 @@ function drawAirRings(ctx, rings) {
   ctx.save();
   for (const ring of rings) {
     const alpha = Math.max(0, ring.life / ring.maxLife);
-    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
+    const rgb = ring.color || '255, 255, 255';
+    ctx.strokeStyle = `rgba(${rgb}, ${alpha * 0.9})`;
     ctx.lineWidth = 3 * alpha + 1;
     ctx.beginPath();
-    ctx.ellipse(ring.x, ring.y, ring.r, ring.r * 0.34, 0, 0, Math.PI * 2);
+    if (ring.circle) {
+      ctx.arc(ring.x, ring.y, ring.r, 0, Math.PI * 2);
+    } else {
+      ctx.ellipse(ring.x, ring.y, ring.r, ring.r * 0.34, 0, 0, Math.PI * 2);
+    }
     ctx.stroke();
   }
   ctx.restore();
@@ -1738,11 +2244,26 @@ function drawAirRings(ctx, rings) {
 function drawParticles(ctx, particles) {
   for (const p of particles) {
     ctx.save();
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-    ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-    ctx.fill();
+    const alpha = Math.max(0, p.life / p.maxLife);
+    ctx.globalAlpha = alpha;
+    if (p.shape === 'heart') {
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot || 0);
+      const sz = p.size * (0.65 + 0.35 * alpha);
+      ctx.fillStyle = p.color;
+      drawHeartPath(ctx, sz);
+      ctx.fill();
+      // Tiny highlight on floating mini-heart
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(-sz * 0.35, -sz * 0.38, sz * 0.18, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 }

@@ -3,21 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nấm Vương Tứ Quý — Đại Chiến Giải Cứu Công Chúa</title>
+  <title>Đường Đua Tứ Quý — Giải Cứu Công Chúa</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='28'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect x='0' y='0' width='32' height='32' fill='%23ff7096'/%3E%3Crect x='32' y='0' width='32' height='32' fill='%23ffd000'/%3E%3Crect x='0' y='32' width='32' height='32' fill='%23e85d04'/%3E%3Crect x='32' y='32' width='32' height='32' fill='%2338bdf8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M18 41 L21 23 L29 31 L32 20 L35 31 L43 23 L46 41 Z' fill='%23ffe066' stroke='%2392400e' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=6" />
 </head>
 <body>
   <div id="app">
     <!-- Top Arcade Header Bar -->
     <header class="top-bar">
       <div class="brand">
-        <span class="brand-icon" aria-hidden="true">🍄</span>
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+          <defs>
+            <clipPath id="tqBrandClip"><circle cx="32" cy="32" r="27" /></clipPath>
+          </defs>
+          <g clip-path="url(#tqBrandClip)">
+            <rect x="0" y="0" width="32" height="32" fill="#ff7096" />
+            <rect x="32" y="0" width="32" height="32" fill="#ffd000" />
+            <rect x="0" y="32" width="32" height="32" fill="#e85d04" />
+            <rect x="32" y="32" width="32" height="32" fill="#38bdf8" />
+          </g>
+          <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4" />
+          <circle cx="32" cy="32" r="29" fill="none" stroke="#ffbe0b" stroke-width="2" />
+          <path d="M18 42 L21 24 L28.5 31.5 L32 20 L35.5 31.5 L43 24 L46 42 Z" fill="#ffe066" stroke="#8a3c00" stroke-width="2.4" stroke-linejoin="round" />
+          <circle cx="32" cy="35.5" r="2.8" fill="#ff3b6b" />
+        </svg>
         <div class="brand-text">
-          <h1>NẤM VƯƠNG TỨ QUÝ</h1>
-          <p>Đua Vô Tận 2 Người · Giải Cứu Công Chúa</p>
+          <h1>ĐƯỜNG ĐUA TỨ QUÝ</h1>
         </div>
       </div>
 
@@ -42,6 +56,7 @@
 
       <div class="top-actions">
         <a href="../../index.html" class="icon-btn" style="text-decoration:none;" title="Quay về Kho Mini Game">← Kho Game</a>
+        <button id="btnSplitLayout" class="icon-btn" title="Đổi kiểu chia màn hình Ngang / Dọc">⬓ Ngang</button>
         <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh">🔊 Âm thanh</button>
         <button id="btnMusic" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền">🎵 Nhạc</button>
         <button id="btnPause" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)">⏸ Tạm dừng</button>
@@ -61,14 +76,18 @@
       <span class="race-end-label race-castle-label">🏰 500m</span>
     </div>
 
-    <!-- Main Split-Screen Arena -->
-    <main class="arena-wrapper" id="arenaWrapper">
+    <!-- Main Split-Screen Arena (Defaults to Horizontal Top/Bottom Split) -->
+    <main class="arena-wrapper horizontal-split" id="arenaWrapper">
       <!-- Player 1 Half (Left) -->
       <section class="player-pane p1-pane" id="p1Pane">
         <div class="player-hud">
           <div class="hud-identity">
-            <span class="player-badge p1-badge" id="p1Badge">P1 · TRÁI</span>
+            <span class="player-badge p1-badge" id="p1Badge">P1 · TRÊN</span>
             <span class="char-name" id="p1CharName">Thỏ</span>
+          </div>
+          <div class="power-bar-wrap" title="Đủ 15 món: Khiên · Đủ 30 món: Bắn Tên Lửa">
+            <div class="power-bar-fill p1-fill" id="p1PowerFill"></div>
+            <span class="power-bar-label" id="p1PowerLabel">0/15 🥕 → 🛡️ Khiên</span>
           </div>
           <div class="hud-stats">
             <div class="hearts-row" id="p1Hearts" aria-label="Mạng người chơi 1"></div>
@@ -76,18 +95,14 @@
             <div class="stat-chip coin-chip"><span id="p1FoodIcon">🥕</span> <span id="p1Coins">0</span></div>
             <div class="stat-chip dist-chip">🏁 <span id="p1Dist">0m</span></div>
           </div>
-          <div class="power-bar-wrap" title="Đủ 15 món: Hồi tim → Khiên → Bắn Tên Lửa">
-            <div class="power-bar-fill p1-fill" id="p1PowerFill"></div>
-            <span class="power-bar-label" id="p1PowerLabel">0/15 🥕 → 🛡️ Khiên</span>
-          </div>
         </div>
 
         <canvas id="canvasP1" class="game-canvas"></canvas>
 
-        <div class="controls-strip">
+        <div class="controls-strip" id="p1ControlsStrip">
           <span><kbd>A</kbd><kbd>D</kbd> Di chuyển</span>
           <span><kbd>W</kbd> Nhảy ×2</span>
-          <span><kbd>S</kbd> Cúi</span>
+          <span><kbd>S</kbd> Trượt</span>
         </div>
 
         <div class="ko-overlay hidden" id="p1KoOverlay">
@@ -107,18 +122,18 @@
       <section class="player-pane p2-pane" id="p2Pane">
         <div class="player-hud">
           <div class="hud-identity">
-            <span class="player-badge p2-badge" id="p2Badge">P2 · PHẢI</span>
+            <span class="player-badge p2-badge" id="p2Badge">P2 · DƯỚI</span>
             <span class="char-name" id="p2CharName">Vịt</span>
+          </div>
+          <div class="power-bar-wrap" title="Đủ 15 món: Khiên · Đủ 30 món: Bắn Tên Lửa">
+            <div class="power-bar-fill p2-fill" id="p2PowerFill"></div>
+            <span class="power-bar-label" id="p2PowerLabel">0/15 🌽 → 🛡️ Khiên</span>
           </div>
           <div class="hud-stats">
             <div class="hearts-row" id="p2Hearts" aria-label="Mạng người chơi 2"></div>
             <div class="stat-chip score-chip hidden" id="p2ScoreChip">⭐ <span id="p2Score">0</span></div>
             <div class="stat-chip coin-chip"><span id="p2FoodIcon">🌽</span> <span id="p2Coins">0</span></div>
             <div class="stat-chip dist-chip">🏁 <span id="p2Dist">0m</span></div>
-          </div>
-          <div class="power-bar-wrap" title="Đủ 15 món: Hồi tim → Khiên → Bắn Tên Lửa">
-            <div class="power-bar-fill p2-fill" id="p2PowerFill"></div>
-            <span class="power-bar-label" id="p2PowerLabel">0/15 🌽 → 🛡️ Khiên</span>
           </div>
         </div>
 
@@ -127,7 +142,7 @@
         <div class="controls-strip" id="p2ControlsStrip">
           <span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span>
           <span><kbd>↑</kbd> Nhảy ×2</span>
-          <span><kbd>↓</kbd> Cúi</span>
+          <span><kbd>↓</kbd> Trượt</span>
         </div>
 
         <div class="ko-overlay hidden" id="p2KoOverlay">
@@ -144,7 +159,24 @@
       <div class="select-modal">
         <div class="modal-header">
           <div class="princess-story">
-            <h2>NẤM VƯƠNG TỨ QUÝ</h2>
+            <h2>
+              <svg class="title-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+                <defs>
+                  <clipPath id="tqTitleClip"><circle cx="32" cy="32" r="27" /></clipPath>
+                </defs>
+                <g clip-path="url(#tqTitleClip)">
+                  <rect x="0" y="0" width="32" height="32" fill="#ff7096" />
+                  <rect x="32" y="0" width="32" height="32" fill="#ffd000" />
+                  <rect x="0" y="32" width="32" height="32" fill="#e85d04" />
+                  <rect x="32" y="32" width="32" height="32" fill="#38bdf8" />
+                </g>
+                <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4" />
+                <circle cx="32" cy="32" r="29" fill="none" stroke="#ffbe0b" stroke-width="2" />
+                <path d="M18 42 L21 24 L28.5 31.5 L32 20 L35.5 31.5 L43 24 L46 42 Z" fill="#ffe066" stroke="#8a3c00" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="32" cy="35.5" r="2.8" fill="#ff3b6b" />
+              </svg>
+              <span class="title-text">ĐƯỜNG ĐUA TỨ QUÝ</span>
+            </h2>
           </div>
 
           <!-- Player Setup & Game Mode Selectors -->
@@ -168,45 +200,71 @@
             </div>
           </div>
 
-          <p class="mode-hint" id="modeHintText">3 mạng · Trụ lâu nhất thắng</p>
+          <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
         </div>
 
         <div class="select-grid" id="selectGrid">
           <!-- Player 1 Picker -->
           <div class="picker-column p1-col" id="p1PickerCol">
             <div class="picker-header">
-              <span class="player-badge p1-badge" id="p1PickerBadge">NGƯỜI CHƠI 1 (TRÁI)</span>
-              <span class="picker-hint"><kbd>A</kbd><kbd>D</kbd> chọn · <kbd>W</kbd> sẵn sàng</span>
+              <span class="player-badge p1-badge" id="p1PickerBadge">P1 · TRÁI</span>
+              <span class="picker-hint" id="p1PickerHint"><kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd></span>
             </div>
             <div class="char-cards" id="p1CharCards"></div>
-            <div class="ready-row">
-              <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Nhấn W để Sẵn sàng</button>
+            <div class="ready-row" id="p1ReadyRow">
+              <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Sẵn sàng (W)</button>
             </div>
           </div>
 
           <!-- Player 2 / Bot Picker -->
           <div class="picker-column p2-col" id="p2PickerCol">
             <div class="picker-header">
-              <span class="player-badge p2-badge" id="p2PickerBadge">NGƯỜI CHƠI 2 (PHẢI)</span>
-              <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> chọn · <kbd>↑</kbd> sẵn sàng</span>
+              <span class="player-badge p2-badge" id="p2PickerBadge">P2 · PHẢI</span>
+              <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd></span>
             </div>
             <div class="char-cards" id="p2CharCards"></div>
             <div class="ready-row" id="p2ReadyRow">
-              <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Nhấn ↑ để Sẵn sàng</button>
+              <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Sẵn sàng (↑)</button>
             </div>
           </div>
         </div>
 
-        <div class="mechanics-strip">
-          <div class="mech-item"><span>🟩</span><strong>Ống cống &amp; Gạch:</strong> Phải nhảy lên ống cống, cúi chui gạch</div>
-          <div class="mech-item"><span>🐝</span><strong>Cấp 1–2:</strong> Ong → Nấm &amp; Ống Hoa Ăn Thịt (Nhảy ×2)</div>
-          <div class="mech-item"><span>🌵</span><strong>Cấp 3–4:</strong> Cầu Gai (-½ ❤️) → Tên Lửa &amp; Bom (-1 ❤️)</div>
-          <div class="mech-item"><span>🛡️</span><strong>Đủ 15 món:</strong> Hồi tim → Khiên → 🚀 Bắn đối thủ</div>
+        <div class="quick-tips-wrap">
+          <div class="quick-tips">
+            <span class="tip-pill">⬆️⬆️ Nhảy kép</span>
+            <span class="tip-pill">⬇️ Trượt né</span>
+            <span class="tip-pill">🟩 Bắt buộc nhảy ống</span>
+            <span class="tip-pill">15 món → 🛡️ · 30 → 🚀</span>
+            <button type="button" class="guide-toggle-btn" id="btnToggleGuide" aria-expanded="false" aria-controls="guideDetails">
+              📖 Chi tiết <span class="guide-arrow">▾</span>
+            </button>
+          </div>
+
+          <div class="guide-details hidden" id="guideDetails">
+            <div class="guide-grid">
+              <div class="guide-item">
+                <span class="guide-icon">🟩</span>
+                <div><strong>Ống cống &amp; Gạch treo:</strong> Bắt buộc nhảy lên ống cống (bị kẹt đẩy ra khỏi màn hình là loại ngay); giữ <kbd>S</kbd>/<kbd>↓</kbd> để trượt chui dưới gạch.</div>
+              </div>
+              <div class="guide-item">
+                <span class="guide-icon">⬆️⬆️</span>
+                <div><strong>Nhảy kép &amp; Giậm đầu:</strong> Nhấn nhảy 2 lần để vượt ống Hoa Ăn Thịt cao; đạp đầu Ong &amp; Nấm để tiêu diệt.</div>
+              </div>
+              <div class="guide-item">
+                <span class="guide-icon">📈</span>
+                <div><strong>Cấp độ tăng dần:</strong> Cấp 1 (Ong, Ống, Gạch) → Cấp 2 (+ Nấm, Ống Hoa) → Cấp 3 (+ Cầu Gai -½ ❤️, Rùa bay) → Cấp 4 (+ Tên lửa, Bom -1 ❤️, Hố lửa).</div>
+              </div>
+              <div class="guide-item">
+                <span class="guide-icon">❤️</span>
+                <div><strong>Món ăn &amp; Trái tim:</strong> Đủ 15 món → <strong>Khiên</strong>, đủ 30 món → <strong>🚀 Tên lửa</strong>. Chỉ ăn <strong>❤️ Tim</strong> rơi ra mới hồi tim!</div>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div class="modal-footer" style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap; align-items:center;">
-          <a href="../../index.html" class="secondary-btn" style="text-decoration:none;">← Kho Mini Game</a>
-          <button id="btnStartGame" class="start-btn">🏁 BẮT ĐẦU ĐỐI KHÁNG! (Enter / Space)</button>
+        <div class="modal-footer">
+          <a href="../../index.html" class="secondary-btn" style="text-decoration:none;">← Kho Game</a>
+          <button id="btnStartGame" class="start-btn">▶ BẮT ĐẦU</button>
         </div>
       </div>
     </div>
@@ -275,12 +333,12 @@
     </div>
   </div>
 
-  <script src="js/constants.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/ai.js"></script>
-  <script src="js/audio.js"></script>
-  <script src="js/renderer.js"></script>
-  <script src="js/engine.js"></script>
-  <script src="js/main.js"></script>
+  <script src="js/constants.js?v=6"></script>
+  <script src="js/storage.js?v=6"></script>
+  <script src="js/ai.js?v=6"></script>
+  <script src="js/audio.js?v=6"></script>
+  <script src="js/renderer.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+  <script src="js/main.js?v=6"></script>
 </body>
 </html>

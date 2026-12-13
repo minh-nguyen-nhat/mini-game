@@ -2,6 +2,7 @@ window.MarioDuel = window.MarioDuel || {};
 
 const WORLD = {
   WIDTH: 768,
+  HORIZ_WIDTH: 1220,
   SOLO_WIDTH: 700,
   HEIGHT: 480,
   GROUND_Y: 396,
@@ -24,7 +25,8 @@ const WORLD = {
   JUMP_BUFFER_TIME: 0.11,
   INVINCIBLE_AFTER_HIT: 1.25,
   STAR_DURATION: 4.0,
-  COINS_FOR_POWER: 15,
+  COINS_FOR_SHIELD: 15,
+  COINS_FOR_ROCKET: 30,
   // 3 full hearts stored in half-heart units (6 = 3.0 hearts, 1 = 0.5 heart)
   START_HALF_HEARTS: 6,
   MAX_HALF_HEARTS: 6,
@@ -39,19 +41,19 @@ const GAME_MODES = {
     id: 'survival',
     name: 'Sinh Tồn',
     shortLabel: '⚔️ Sinh Tồn',
-    desc: '3 mạng · Trụ lâu nhất thắng',
+    desc: '3 ❤️ · Trụ lâu nhất',
   },
   time60: {
     id: 'time60',
     name: 'Đua 60s',
     shortLabel: '⏱️ Đua 60s',
-    desc: 'Không bị loại · Gom món ghi điểm cao nhất trong 60s',
+    desc: '60s · Gom món ghi điểm',
   },
   race500: {
     id: 'race500',
-    name: 'Đua Đích 500m',
+    name: 'Đua 500m',
     shortLabel: '🏰 Đua 500m',
-    desc: 'Chạm Lâu Đài 500m trước để giải cứu Công Chúa',
+    desc: 'Chạm 🏰 500m trước',
   },
 };
 
@@ -72,7 +74,7 @@ const CHARACTERS = [
   {
     id: 'xuan',
     season: 'Xuân',
-    seasonTag: '🌸 MÙA XUÂN',
+    seasonTag: '🌸 Xuân',
     name: 'Thỏ',
     animal: 'bunny',
     tagline: 'Nhanh nhẹn giữa mưa hoa anh đào',
@@ -96,7 +98,7 @@ const CHARACTERS = [
   {
     id: 'ha',
     season: 'Hạ',
-    seasonTag: '☀️ MÙA HẠ',
+    seasonTag: '☀️ Hạ',
     name: 'Vịt',
     animal: 'duck',
     tagline: 'Vàng rực năng động dưới nắng hè',
@@ -120,7 +122,7 @@ const CHARACTERS = [
   {
     id: 'thu',
     season: 'Thu',
-    seasonTag: '🍁 MÙA THU',
+    seasonTag: '🍁 Thu',
     name: 'Sóc',
     animal: 'squirrel',
     tagline: 'Khéo léo lướt qua rừng lá phong',
@@ -144,7 +146,7 @@ const CHARACTERS = [
   {
     id: 'dong',
     season: 'Đông',
-    seasonTag: '❄️ MÙA ĐÔNG',
+    seasonTag: '❄️ Đông',
     name: 'Cánh cụt',
     animal: 'penguin',
     tagline: 'Lướt tuyết cực mượt, lạnh lùng né đòn',

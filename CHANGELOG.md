@@ -6,11 +6,26 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
-## [Unreleased]
+## [1.4.0] - 2026-12-13 — Đường Đua Tứ Quý: Giao diện Sáng, Trượt Tiến, Vật phẩm Trái Tim & Chia Ngang 50/50
+
+### Thêm mới
+- **Đổi tên thương hiệu sang `Đường Đua Tứ Quý`** kèm **huy hiệu SVG 4 mùa + vương miện vàng** (hiển thị trên thanh tiêu đề, màn hình giới thiệu, favicon trình duyệt và thẻ Dashboard `games-catalog.js`).
+- **Chia màn hình ngang 50/50 (Trên / Dưới) làm mặc định** cho chế độ *2 Người* & *Đấu Bot*, kèm **nút chuyển nhanh `⬓ Ngang` ↔ `◫ Dọc`** ngay trên thanh trên cùng (tự đồng bộ lại độ rộng đường chạy `worldWidth` mượt mà kể cả giữa trận).
+- **Khung cảnh 4 mùa động trên từng thẻ chọn nhân vật:** Mỗi thẻ hiển thị trực tiếp bầu trời, mây, đồi parallax, mặt đất và hạt thời tiết theo đúng mùa (*Xuân*, *Hạ*, *Thu*, *Đông*) của nhân vật đó.
+- **Mục hướng dẫn chi tiết dạng thu gọn / mở rộng (`📖 Chi tiết`)**, mặc định thu gọn để màn hình giới thiệu gọn trong 1 khung nhìn không cần cuộn.
+- **Động tác trượt tiến về phía trước (`S` / `↓`) kèm vết trượt:** Thay thế trạng thái bóp dẹt bằng tư thế ngả người đá chân trượt lướt có đà tiến nhẹ, in **vết trượt đôi trên mặt cỏ/tuyết** (`slideMarks`), bụi bắn gót chân và vệt gió tốc độ.
+- **Vật phẩm Trái Tim ❤️ thay cho Nấm hồi máu** với hiệu ứng nảy 1 nhịp, đuôi tim nhỏ khi rơi ra từ ô `?`, vòng sóng hồng, hào quang hồi máu quanh nhân vật và đài phun tim bay lên khi ăn vào.
+
+### Thay đổi & Cải tiến
+- **Thiết kế lại toàn bộ giao diện theo tông màu sáng ban ngày:** Nền kính mờ trời xanh, modal kem sáng viền vàng, thanh top bar trắng sáng, HUD 1 dòng gọn gàng khi chia ngang và dải điều khiển đặt gọn góc dưới phải.
+- **Tối giản câu chữ trên màn hình giới thiệu:** Rút gọn thẻ nhân vật còn hình động + tên + 2 chip ngắn, cập nhật thanh gợi ý nhanh rõ nghĩa (`⬆️⬆️ Nhảy kép`, `⬇️ Trượt né`, `🟩 Bắt buộc nhảy ống`, `15 món → 🛡️ · 30 → 🚀`).
+- **Nâng cấp đồ họa & hoạt ảnh 4 nhân vật (*Thỏ*, *Vịt*, *Sóc*, *Cánh cụt*):** Tô khối cel-shading mềm, bước chạy quỹ đạo elip nhấc chân thật, co giãn squash & stretch khi bật nhảy/tiếp đất, lộn vòng 360° khi nhảy kép, mắt chớp tự nhiên & biểu cảm động, đuôi chữ S xù cho Sóc và khăn len bay cho Cánh cụt.
+- **Cân bằng lại cơ chế tích lũy món ăn & hồi tim:** Bỏ tự động hồi tim theo món yêu thích — chỉ ăn **❤️ Trái Tim** mới hồi máu; tích **15 món → 🛡️ Khiên** và **30 món → 🚀 Tên lửa** (có vạch mốc 50% trên thanh HUD).
+- **Điều khiển phím mũi tên khi Đấu Bot:** Chuyển điều khiển của người chơi ở chế độ *Đấu Bot* (cả lúc chọn nhân vật lẫn trong trận) sang các phím mũi tên `←` `→` `↑` `↓`.
 
 ### Tài liệu
-- Cập nhật `README.md` phản ánh đầy đủ 6 chế độ chơi, 10 loại búa, 8 khung cảnh và 22 huy hiệu của **Đập Chuột Chũi Đồng Cỏ** cùng các chế độ Solo / Đấu Bot / Đua 60s / Đua Đích 500m của **Nấm Vương Tứ Quý**.
-- Khởi tạo `CHANGELOG.md` tổng hợp toàn bộ lịch sử phát triển của repository.
+- Cập nhật `README.md` và `games-catalog.js` sang thương hiệu **Đường Đua Tứ Quý**, đồng thời tổng hợp đầy đủ các chế độ chơi của cả hai game trong repository.
+- Khởi tạo và duy trì `CHANGELOG.md` theo chuẩn Keep a Changelog.
 
 ---
 

@@ -53,6 +53,7 @@ const p1PowerFillEl = document.getElementById('p1PowerFill');
 const p2PowerFillEl = document.getElementById('p2PowerFill');
 const p1PowerLabelEl = document.getElementById('p1PowerLabel');
 const p2PowerLabelEl = document.getElementById('p2PowerLabel');
+const p1ControlsStripEl = document.getElementById('p1ControlsStrip');
 const p2ControlsStripEl = document.getElementById('p2ControlsStrip');
 
 const p1KoOverlay = document.getElementById('p1KoOverlay');
@@ -74,8 +75,10 @@ const gameModeGroupEl = document.getElementById('gameModeGroup');
 const modeHintTextEl = document.getElementById('modeHintText');
 
 const p1PickerBadgeEl = document.getElementById('p1PickerBadge');
+const p1PickerHintEl = document.getElementById('p1PickerHint');
 const p2PickerBadgeEl = document.getElementById('p2PickerBadge');
 const p2PickerHintEl = document.getElementById('p2PickerHint');
+const p1ReadyRowEl = document.getElementById('p1ReadyRow');
 const p2ReadyRowEl = document.getElementById('p2ReadyRow');
 const p1CharCardsEl = document.getElementById('p1CharCards');
 const p2CharCardsEl = document.getElementById('p2CharCards');
@@ -83,6 +86,9 @@ const p1ReadyBtn = document.getElementById('p1ReadyBtn');
 const p2ReadyBtn = document.getElementById('p2ReadyBtn');
 
 const btnStartGame = document.getElementById('btnStartGame');
+const btnToggleGuide = document.getElementById('btnToggleGuide');
+const guideDetailsEl = document.getElementById('guideDetails');
+const btnSplitLayout = document.getElementById('btnSplitLayout');
 const btnSound = document.getElementById('btnSound');
 const btnMusic = document.getElementById('btnMusic');
 const btnPause = document.getElementById('btnPause');
@@ -98,6 +104,7 @@ let gameState = 'SELECT'; // SELECT | COUNTDOWN | PLAYING | PAUSED | FINISHED
 let playerType = '2p';    // '2p' | 'bot' | 'solo'
 let botLevel = 'medium';  // 'easy' | 'medium' | 'hard'
 let gameMode = 'survival'; // 'survival' | 'time60' | 'race500'
+let splitLayout = 'horizontal'; // 'horizontal' (Top/Bottom default) | 'vertical' (Left/Right)
 
 let p1SelectedIdx = 0;
 let p2SelectedIdx = 1;
@@ -116,7 +123,8 @@ let lastFrameTime = performance.now();
 let previewAnimTime = 0;
 let previewCanvases = [];
 
-const P2_KEYS_HTML = '<span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span><span><kbd>↑</kbd> Nhảy ×2</span><span><kbd>↓</kbd> Cúi</span>';
+const P1_WASD_HTML = '<span><kbd>A</kbd><kbd>D</kbd> Di chuyển</span><span><kbd>W</kbd> Nhảy ×2</span><span><kbd>S</kbd> Trượt</span>';
+const P2_KEYS_HTML = '<span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span><span><kbd>↑</kbd> Nhảy ×2</span><span><kbd>↓</kbd> Trượt</span>';
 const BOT_CTRL_HTML = '<span>🤖 Bot AI tự điều khiển</span>';
 
 // Keyboard state keyed by physical e.code (works seamlessly with Vietnamese IME!)
@@ -130,8 +138,22 @@ function isBotMatch() {
   return playerType === 'bot';
 }
 
+function isHorizontalSplit() {
+  return !isSolo() && splitLayout === 'horizontal';
+}
+
 function activeWorldWidth() {
-  return isSolo() ? WORLD.SOLO_WIDTH : WORLD.WIDTH;
+  if (isSolo()) return WORLD.SOLO_WIDTH;
+  if (isHorizontalSplit()) {
+    const rect = canvasP1.getBoundingClientRect();
+    if (rect.width > 40 && rect.height > 40) {
+      // Target ~360 world units vertically so 1:1 uniform scale gives huge forward visibility & crisp characters!
+      const computed = Math.round(360 * (rect.width / rect.height));
+      return Math.max(960, Math.min(1480, computed));
+    }
+    return WORLD.HORIZ_WIDTH || 1220;
+  }
+  return WORLD.WIDTH;
 }
 
 function setupCanvasResolution(canvas, ctx, worldWidth) {
@@ -146,8 +168,16 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
   }
   const scaleX = canvas.width / worldWidth;
   const scaleY = canvas.height / WORLD.HEIGHT;
-  if (scaleY >= scaleX) {
-    // Uniform 1:1 scale with playfield raised into the center of the screen (~67% down)
+
+  if (isHorizontalSplit()) {
+    // Wide landscape split: uniform 1:1 aspect ratio, ground cleanly near 88% height leaving rich sky for double-jumps!
+    const groundPx = Math.min(canvas.height - 28 * dpr, canvas.height * 0.885);
+    const offsetY = groundPx - WORLD.GROUND_Y * scaleX;
+    ctx.setTransform(scaleX, 0, 0, scaleX, 0, offsetY);
+    ctx._viewTopY = -offsetY / scaleX;
+    ctx._viewBottomY = (canvas.height - offsetY) / scaleX;
+  } else if (scaleY >= scaleX) {
+    // Vertical split or Solo: uniform 1:1 scale with playfield raised into the center of the screen (~67% down)
     const idealGroundPx = canvas.height * 0.67;
     const minGroundPx = 88 * dpr + 235 * scaleX;
     const maxGroundPx = canvas.height - Math.max(76 * dpr, 74 * scaleX);
@@ -164,11 +194,12 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
 }
 
 function handleResize() {
-  const w1 = runner1 ? runner1.worldWidth : activeWorldWidth();
-  setupCanvasResolution(canvasP1, ctxP1, w1);
+  const targetW = activeWorldWidth();
+  if (runner1 && runner1.setWorldWidth) runner1.setWorldWidth(targetW);
+  if (!isSolo() && runner2 && runner2.setWorldWidth) runner2.setWorldWidth(targetW);
+  setupCanvasResolution(canvasP1, ctxP1, runner1 ? runner1.worldWidth : targetW);
   if (!isSolo()) {
-    const w2 = runner2 ? runner2.worldWidth : WORLD.WIDTH;
-    setupCanvasResolution(canvasP2, ctxP2, w2);
+    setupCanvasResolution(canvasP2, ctxP2, runner2 ? runner2.worldWidth : targetW);
   }
 }
 
@@ -188,8 +219,16 @@ function refreshModeUI() {
 
   botLevelGroupEl.classList.toggle('hidden', !isBotMatch());
   arenaWrapper.classList.toggle('solo-mode', isSolo());
+  arenaWrapper.classList.toggle('horizontal-split', isHorizontalSplit());
   selectGridEl.classList.toggle('solo-select', isSolo());
   recordPillEl.classList.toggle('hidden', !isSolo());
+  if (btnSplitLayout) {
+    btnSplitLayout.classList.toggle('hidden', isSolo());
+    btnSplitLayout.textContent = splitLayout === 'horizontal' ? '⬓ Ngang' : '◫ Dọc';
+    btnSplitLayout.title = splitLayout === 'horizontal'
+      ? 'Đang chia Ngang (Trên/Dưới) — Bấm để đổi sang chia Dọc'
+      : 'Đang chia Dọc (Trái/Phải) — Bấm để đổi sang chia Ngang';
+  }
 
   const modeDef = GAME_MODES[gameMode] || GAME_MODES.survival;
   let hint = modeDef.desc;
@@ -202,26 +241,36 @@ function refreshModeUI() {
   }
   modeHintTextEl.textContent = hint;
 
-  // Update badges & controls labels
+  // Update badges & controls labels (clean & concise)
   if (isSolo()) {
     p1BadgeEl.textContent = '👤 SOLO';
-    p1PickerBadgeEl.textContent = 'CHỌN NHÂN VẬT SOLO';
+    p1PickerBadgeEl.textContent = '👤 CHỌN NHÂN VẬT';
+    p1PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> chọn';
+    p1ReadyRowEl.classList.add('hidden');
+    p1ControlsStripEl.innerHTML = P2_KEYS_HTML;
   } else if (isBotMatch()) {
     const diffLabel = BOT_LEVELS[botLevel].label.toUpperCase();
     p1BadgeEl.textContent = 'P1 · BẠN';
     p2BadgeEl.textContent = `🤖 ${diffLabel}`;
-    p1PickerBadgeEl.textContent = 'NGƯỜI CHƠI 1 (BẠN)';
-    p2PickerBadgeEl.textContent = `🤖 BOT AI (${BOT_LEVELS[botLevel].label})`;
-    p2PickerHintEl.textContent = 'Chọn nhân vật cho Bot';
+    p1PickerBadgeEl.textContent = 'P1 · BẠN';
+    p1PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> chọn';
+    p1ReadyRowEl.classList.add('hidden');
+    p2PickerBadgeEl.textContent = `🤖 BOT · ${diffLabel}`;
+    p2PickerHintEl.textContent = 'Click chọn cho Bot';
     p2ReadyRowEl.classList.add('hidden');
+    p1ControlsStripEl.innerHTML = P2_KEYS_HTML;
     p2ControlsStripEl.innerHTML = BOT_CTRL_HTML;
   } else {
-    p1BadgeEl.textContent = 'P1 · TRÁI';
-    p2BadgeEl.textContent = 'P2 · PHẢI';
-    p1PickerBadgeEl.textContent = 'NGƯỜI CHƠI 1 (TRÁI)';
-    p2PickerBadgeEl.textContent = 'NGƯỜI CHƠI 2 (PHẢI)';
-    p2PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> chọn · <kbd>↑</kbd> sẵn sàng';
+    const horiz = splitLayout === 'horizontal';
+    p1BadgeEl.textContent = horiz ? 'P1 · TRÊN' : 'P1 · TRÁI';
+    p2BadgeEl.textContent = horiz ? 'P2 · DƯỚI' : 'P2 · PHẢI';
+    p1PickerBadgeEl.textContent = horiz ? 'P1 · TRÊN' : 'P1 · TRÁI';
+    p1PickerHintEl.innerHTML = '<kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd>';
+    p1ReadyRowEl.classList.remove('hidden');
+    p2PickerBadgeEl.textContent = horiz ? 'P2 · DƯỚI' : 'P2 · PHẢI';
+    p2PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd>';
     p2ReadyRowEl.classList.remove('hidden');
+    p1ControlsStripEl.innerHTML = P1_WASD_HTML;
     p2ControlsStripEl.innerHTML = P2_KEYS_HTML;
   }
 
@@ -245,10 +294,10 @@ function refreshModeUI() {
   }
 
   btnStartGame.textContent = isSolo()
-    ? '🏁 BẮT ĐẦU SOLO! (Enter / Space)'
+    ? '▶ BẮT ĐẦU SOLO'
     : isBotMatch()
-      ? '🤖 ĐẤU VỚI BOT! (Enter / Space)'
-      : '🏁 BẮT ĐẦU ĐỐI KHÁNG! (Enter / Space)';
+      ? '▶ ĐẤU VỚI BOT'
+      : '▶ BẮT ĐẦU';
 }
 
 playerTypeGroupEl.addEventListener('click', (e) => {
@@ -307,12 +356,19 @@ function createCharCard(ch, idx, playerNum) {
   card.type = 'button';
   card.className = 'char-card';
   card.dataset.idx = String(idx);
+  card.style.setProperty('--char-accent', ch.accent);
 
   const canvas = document.createElement('canvas');
-  canvas.width = 144;
-  canvas.height = 144;
+  canvas.width = 300;
+  canvas.height = 136;
   canvas.className = 'char-preview-canvas';
   previewCanvases.push({ canvas, charDef: ch, playerNum, idx });
+
+  const body = document.createElement('div');
+  body.className = 'char-card-body';
+
+  const metaRow = document.createElement('div');
+  metaRow.className = 'char-card-meta';
 
   const tag = document.createElement('span');
   tag.className = 'char-season-tag';
@@ -323,11 +379,13 @@ function createCharCard(ch, idx, playerNum) {
   title.className = 'char-card-title';
   title.textContent = ch.name;
 
-  const desc = document.createElement('div');
-  desc.className = 'char-card-desc';
-  desc.textContent = `${ch.tagline} · Thích ${ch.food.icon} ${ch.food.label}`;
+  const foodChip = document.createElement('span');
+  foodChip.className = 'char-food-chip';
+  foodChip.textContent = `${ch.food.icon} ${ch.food.label}`;
 
-  card.append(canvas, tag, title, desc);
+  metaRow.append(tag, foodChip);
+  body.append(title, metaRow);
+  card.append(canvas, body);
   card.addEventListener('click', () => {
     sound.ensureContext();
     sound.playSelect();
@@ -354,18 +412,14 @@ function refreshSelectionUI() {
   });
 
   p1ReadyBtn.classList.toggle('is-ready', p1Ready);
-  if (isSolo() || isBotMatch()) {
-    p1ReadyBtn.textContent = `▶ Bắt đầu ngay với ${CHARACTERS[p1SelectedIdx].name} (W)`;
-  } else {
-    p1ReadyBtn.textContent = p1Ready
-      ? `✅ Sẵn sàng (${CHARACTERS[p1SelectedIdx].name})`
-      : 'Nhấn W để Sẵn sàng';
-  }
+  p1ReadyBtn.textContent = p1Ready
+    ? `✅ Sẵn sàng · ${CHARACTERS[p1SelectedIdx].name}`
+    : 'Sẵn sàng (W)';
 
   p2ReadyBtn.classList.toggle('is-ready', p2Ready);
   p2ReadyBtn.textContent = p2Ready
-    ? `✅ Sẵn sàng (${CHARACTERS[p2SelectedIdx].name})`
-    : 'Nhấn ↑ để Sẵn sàng';
+    ? `✅ Sẵn sàng · ${CHARACTERS[p2SelectedIdx].name}`
+    : 'Sẵn sàng (↑)';
 
   p1CharNameEl.textContent = CHARACTERS[p1SelectedIdx].name;
   p2CharNameEl.textContent = CHARACTERS[p2SelectedIdx].name;
@@ -401,6 +455,25 @@ btnStartGame.addEventListener('click', () => {
   sound.ensureContext();
   startCountdownAndMatch();
 });
+
+if (btnToggleGuide && guideDetailsEl) {
+  btnToggleGuide.addEventListener('click', () => {
+    sound.ensureContext();
+    sound.playSelect();
+    const isHidden = guideDetailsEl.classList.toggle('hidden');
+    btnToggleGuide.setAttribute('aria-expanded', String(!isHidden));
+  });
+}
+
+if (btnSplitLayout) {
+  btnSplitLayout.addEventListener('click', () => {
+    sound.ensureContext();
+    sound.playSelect();
+    splitLayout = splitLayout === 'horizontal' ? 'vertical' : 'horizontal';
+    refreshModeUI();
+    handleResize();
+  });
+}
 
 btnSound.addEventListener('click', () => {
   sound.ensureContext();
@@ -591,27 +664,28 @@ window.addEventListener('keydown', (e) => {
   }
 
   if (gameState === 'SELECT') {
-    if (e.code === 'KeyA' || (isSolo() && e.code === 'ArrowLeft')) {
+    const p1UsesArrows = isSolo() || isBotMatch();
+    if ((!isBotMatch() && e.code === 'KeyA') || (p1UsesArrows && e.code === 'ArrowLeft')) {
       p1SelectedIdx = (p1SelectedIdx + CHARACTERS.length - 1) % CHARACTERS.length;
       p1Ready = false;
       sound.playSelect();
       refreshSelectionUI();
       initIdlePreviewRunners();
-    } else if (e.code === 'KeyD' || (isSolo() && e.code === 'ArrowRight')) {
+    } else if ((!isBotMatch() && e.code === 'KeyD') || (p1UsesArrows && e.code === 'ArrowRight')) {
       p1SelectedIdx = (p1SelectedIdx + 1) % CHARACTERS.length;
       p1Ready = false;
       sound.playSelect();
       refreshSelectionUI();
       initIdlePreviewRunners();
-    } else if (e.code === 'KeyW' || (isSolo() && e.code === 'ArrowUp')) {
+    } else if ((!isBotMatch() && e.code === 'KeyW') || (p1UsesArrows && e.code === 'ArrowUp')) {
       toggleReady(1);
-    } else if (!isSolo() && e.code === 'ArrowLeft') {
+    } else if (playerType === '2p' && e.code === 'ArrowLeft') {
       p2SelectedIdx = (p2SelectedIdx + CHARACTERS.length - 1) % CHARACTERS.length;
       p2Ready = false;
       sound.playSelect();
       refreshSelectionUI();
       initIdlePreviewRunners();
-    } else if (!isSolo() && e.code === 'ArrowRight') {
+    } else if (playerType === '2p' && e.code === 'ArrowRight') {
       p2SelectedIdx = (p2SelectedIdx + 1) % CHARACTERS.length;
       p2Ready = false;
       sound.playSelect();
@@ -653,12 +727,12 @@ function formatTime(sec) {
 function renderHeartSvg(state, idPrefix) {
   const heartPath = 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z';
   if (state === 'full') {
-    return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${heartPath}" fill="#ff3b5c" stroke="#66071d" stroke-width="1.6"/></svg>`;
+    return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${heartPath}" fill="#ff3b5c" stroke="#9f1239" stroke-width="1.5"/></svg>`;
   }
   if (state === 'half') {
-    return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="${idPrefix}"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path d="${heartPath}" fill="#2b2f4a" stroke="#66071d" stroke-width="1.6"/><path d="${heartPath}" fill="#ff3b5c" clip-path="url(#${idPrefix})"/></svg>`;
+    return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="${idPrefix}"><rect x="0" y="0" width="12" height="24"/></clipPath></defs><path d="${heartPath}" fill="#e2e8f4" stroke="#9f1239" stroke-width="1.5"/><path d="${heartPath}" fill="#ff3b5c" clip-path="url(#${idPrefix})"/></svg>`;
   }
-  return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${heartPath}" fill="#2b2f4a" stroke="#474e75" stroke-width="1.6"/></svg>`;
+  return `<svg class="heart-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${heartPath}" fill="#e2e8f4" stroke="#b6c5de" stroke-width="1.5"/></svg>`;
 }
 
 function updatePlayerHUD(runner, heartsEl, coinsEl, distEl, fillEl, labelEl, scoreEl) {
@@ -670,7 +744,7 @@ function updatePlayerHUD(runner, heartsEl, coinsEl, distEl, fillEl, labelEl, sco
     html += renderHeartSvg(st, `hh_${runner.playerIndex}_${i}`);
   }
   if (runner.alive && runner.player.hasMushroomShield) {
-    html += '<span title="Siêu Khiên Nấm">🛡️</span>';
+    html += '<span title="Khiên bảo vệ">🛡️</span>';
   }
   if (runner.alive && runner.player.starTimer > 0) {
     html += '<span title="Sao Bất Tử">⭐</span>';
@@ -689,19 +763,18 @@ function updatePlayerHUD(runner, heartsEl, coinsEl, distEl, fillEl, labelEl, sco
     scoreEl.textContent = `${runner.getTimeAttackScore()} đ`;
   }
 
-  const pct = Math.min(100, (runner.coinMeter / WORLD.COINS_FOR_POWER) * 100);
+  const shieldTarget = WORLD.COINS_FOR_SHIELD || 15;
+  const rocketTarget = WORLD.COINS_FOR_ROCKET || 30;
+  const pct = Math.min(100, (runner.coinMeter / rocketTarget) * 100);
   fillEl.style.width = `${pct}%`;
 
   const food = runner.charDef.food;
-  let nextReward = '❤️ Hồi tim';
-  if (gameMode === 'time60' || runner.halfHearts >= WORLD.MAX_HALF_HEARTS) {
-    if (!runner.player.hasMushroomShield) {
-      nextReward = '🛡️ Khiên';
-    } else {
-      nextReward = runner.solo ? `+5 ${food.icon}` : '🚀 Tên lửa';
-    }
+  if (!runner.shieldGrantedThisCycle && runner.coinMeter < shieldTarget) {
+    labelEl.textContent = `${runner.coinMeter}/${shieldTarget} ${food.icon} → 🛡️ Khiên`;
+  } else {
+    const topReward = runner.solo ? `⚡ +5 ${food.icon}` : '🚀 Tên lửa';
+    labelEl.textContent = `${runner.coinMeter}/${rocketTarget} ${food.icon} → ${topReward}`;
   }
-  labelEl.textContent = `${runner.coinMeter}/${WORLD.COINS_FOR_POWER} ${food.icon} → ${nextReward}`;
 }
 
 function updateRaceBar() {
@@ -765,7 +838,7 @@ function showVictoryScreen() {
       titleEl.textContent = isNewRecord ? '🎉 KỶ LỤC 60 GIÂY MỚI!' : '⏱️ HẾT GIỜ 60 GIÂY!';
       storyEl.textContent = `${runner1.charDef.name} ghi được ${runner1.getTimeAttackScore()} điểm!`;
     } else {
-      crownEl.textContent = isNewRecord ? '🎉🏆👑' : '🏁🍄';
+      crownEl.textContent = isNewRecord ? '🎉🏆👑' : '🏁👑';
       titleEl.textContent = isNewRecord ? '🎉 KỶ LỤC SINH TỒN MỚI!' : 'KẾT THÚC LƯỢT CHƠI!';
       storyEl.textContent = `${runner1.charDef.name} chạy được ${runner1.distance}m (${t1.toFixed(1)}s).`;
     }
@@ -808,8 +881,9 @@ function showVictoryScreen() {
 
   scoreCardP1.classList.toggle('winner-card', winner === 1);
   scoreCardP2.classList.toggle('winner-card', winner === 2);
-  resP1Badge.textContent = isBotMatch() ? 'P1 · BẠN' : 'P1 · TRÁI';
-  resP2Badge.textContent = isBotMatch() ? `🤖 BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}` : 'P2 · PHẢI';
+  const horiz = splitLayout === 'horizontal';
+  resP1Badge.textContent = isBotMatch() ? 'P1 · BẠN' : (horiz ? 'P1 · TRÊN' : 'P1 · TRÁI');
+  resP2Badge.textContent = isBotMatch() ? `🤖 BOT · ${BOT_LEVELS[botLevel].label.toUpperCase()}` : (horiz ? 'P2 · DƯỚI' : 'P2 · PHẢI');
   crownEl.textContent = '👑🏰💖';
 
   const p1Label = isBotMatch() ? 'BẠN' : 'NGƯỜI CHƠI 1';
@@ -851,22 +925,183 @@ function showVictoryScreen() {
   victoryOverlay.classList.remove('hidden');
 }
 
+function drawMiniSeasonBackdrop(ctx, ch, W, H, groundY, timeSec, isSel) {
+  const scroll = isSel ? timeSec * 42 : timeSec * 7;
+
+  // 1. Seasonal Sky Gradient
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundY);
+  skyGrad.addColorStop(0, ch.skyTop);
+  skyGrad.addColorStop(1, ch.skyBottom);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Soft Sun / Winter Orb Glow
+  const sunX = 44;
+  const sunY = 26;
+  const sunRad = ctx.createRadialGradient(sunX, sunY, 3, sunX, sunY, 32);
+  if (ch.id === 'dong') {
+    sunRad.addColorStop(0, 'rgba(255, 255, 255, 0.92)');
+    sunRad.addColorStop(0.55, 'rgba(210, 242, 255, 0.35)');
+    sunRad.addColorStop(1, 'rgba(210, 242, 255, 0)');
+  } else {
+    sunRad.addColorStop(0, 'rgba(255, 252, 215, 0.95)');
+    sunRad.addColorStop(0.5, 'rgba(255, 224, 128, 0.35)');
+    sunRad.addColorStop(1, 'rgba(255, 224, 128, 0)');
+  }
+  ctx.fillStyle = sunRad;
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, 32, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 3. Cute Drifting Mini Clouds
+  const cloudSpacing = 170;
+  const cloudStart = -((scroll * 0.22) % cloudSpacing) - 35;
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  for (let i = 0; i < 3; i++) {
+    const cx = cloudStart + i * cloudSpacing + 30;
+    const cy = 24 + (i % 2) * 14;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 10, 0, Math.PI * 2);
+    ctx.arc(cx + 11, cy - 4, 12, 0, Math.PI * 2);
+    ctx.arc(cx + 23, cy, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // 4. Layered Parallax Seasonal Hills
+  const drawHillLayer = (speedFactor, color, h, spacing) => {
+    const start = -((scroll * speedFactor) % spacing) - spacing;
+    ctx.fillStyle = color;
+    for (let x = start; x < W + spacing; x += spacing) {
+      ctx.beginPath();
+      ctx.moveTo(x, groundY);
+      ctx.quadraticCurveTo(x + spacing * 0.5, groundY - h * 1.45, x + spacing, groundY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(x + spacing * 0.45, groundY - h * 0.45, 3.5, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = color;
+    }
+  };
+  drawHillLayer(0.32, ch.hillBack, 46, 130);
+  drawHillLayer(0.58, ch.hillFront, 28, 96);
+
+  // 5. Seasonal Ambient Particles (petals, sparks, leaves, snow)
+  ctx.save();
+  for (let i = 0; i < 8; i++) {
+    const px = ((W + 24) - ((timeSec * (18 + (i % 3) * 8) + i * 47) % (W + 24))) - 12;
+    const py = ((timeSec * (14 + (i % 4) * 5) + i * 29) % (groundY - 6));
+    const sz = 2.6 + (i % 3) * 0.8;
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(timeSec * 1.4 + i);
+    ctx.globalAlpha = 0.78;
+    ctx.fillStyle = ch.particleColor;
+    if (ch.particleType === 'petal') {
+      ctx.beginPath();
+      ctx.ellipse(0, 0, sz * 1.35, sz * 0.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (ch.particleType === 'leaf') {
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 1.15, 0);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 1.15, 0);
+      ctx.closePath();
+      ctx.fill();
+    } else if (ch.particleType === 'snow') {
+      ctx.beginPath();
+      ctx.arc(0, 0, sz * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-sz * 0.35, -sz, sz * 0.7, sz * 2);
+      ctx.fillRect(-sz, -sz * 0.35, sz * 2, sz * 0.7);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  // 6. Seasonal Grass / Snow Strip + Subtle Terracotta Brick Edge
+  ctx.fillStyle = '#b95929';
+  ctx.fillRect(0, groundY + 8, W, H - groundY - 8);
+  const tileW = 24;
+  const bxStart = -(scroll % tileW);
+  ctx.strokeStyle = '#733012';
+  ctx.lineWidth = 1.2;
+  for (let x = bxStart - tileW; x < W + tileW; x += tileW) {
+    ctx.strokeRect(x, groundY + 9, tileW, H - groundY - 9);
+  }
+  ctx.fillStyle = ch.grassTop;
+  ctx.fillRect(0, groundY, W, 8);
+  ctx.fillStyle = ch.grassEdge;
+  ctx.fillRect(0, groundY + 7, W, 3);
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+  for (let x = bxStart; x < W + tileW; x += tileW) {
+    ctx.fillRect(x + 4, groundY + 2, 9, 2);
+  }
+}
+
 function renderCharacterSelectPreviews(timeSec) {
   if (gameState !== 'SELECT') return;
+  const W = 300;
+  const H = 136;
+  const groundY = 114;
+
   for (const item of previewCanvases) {
     const ctx = item.canvas.getContext('2d');
-    ctx.clearRect(0, 0, 144, 144);
+    ctx.clearRect(0, 0, W, H);
     const isSel =
       (item.playerNum === 1 && item.idx === p1SelectedIdx) ||
       (item.playerNum === 2 && item.idx === p2SelectedIdx);
+
+    // Paint character's signature seasonal world backdrop!
+    drawMiniSeasonBackdrop(ctx, item.charDef, W, H, groundY, timeSec, isSel);
+
+    // Periodic joyful mini-hop when selected
+    let hopY = 0;
+    let hopVy = 0;
+    let sx = 1;
+    let sy = 1;
+    let onGround = true;
+    if (isSel) {
+      const cycle = (timeSec + item.idx * 0.4) % 2.4;
+      if (cycle < 0.46) {
+        const u = cycle / 0.46;
+        hopY = Math.sin(u * Math.PI) * 16;
+        hopVy = (u < 0.5 ? -360 : 300);
+        onGround = false;
+        sx = 0.92 + Math.abs(u - 0.5) * 0.12;
+        sy = 1.12 - Math.abs(u - 0.5) * 0.14;
+      } else if (cycle < 0.58) {
+        const l = 1 - (cycle - 0.46) / 0.12;
+        sx = 1 + l * 0.14;
+        sy = 1 - l * 0.12;
+      }
+    }
+
+    // Ground shadow directly on seasonal grass
+    const shScale = Math.max(0.55, 1 - hopY / 42);
+    ctx.save();
+    ctx.fillStyle = 'rgba(20, 32, 60, 0.26)';
+    ctx.beginPath();
+    ctx.ellipse(W / 2, groundY + 1, 26 * shScale, 5.5 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
     drawCharacterSprite(ctx, item.charDef, {
-      cx: 72,
-      bottomY: 126,
-      scale: isSel ? 1.52 : 1.32,
+      cx: W / 2,
+      bottomY: groundY + 1 - hopY,
+      scale: isSel ? 1.38 : 1.24,
+      scaleX: sx,
+      scaleY: sy,
+      tilt: isSel ? 0.04 : 0,
       crouching: false,
-      onGround: true,
-      vy: 0,
-      runPhase: isSel ? timeSec * 12 : timeSec * 3,
+      onGround,
+      vy: hopVy,
+      runPhase: isSel ? timeSec * 11.5 : 0,
+      idle: !isSel,
+      excited: isSel && !onGround,
       timeSec,
     });
   }
@@ -881,19 +1116,26 @@ function tick(now) {
   handleResize();
 
   if (gameState === 'PLAYING' && runner1) {
-    const p1Input = isSolo()
+    const p1Input = isBotMatch()
       ? {
-          left: keysDown.has('KeyA') || keysDown.has('ArrowLeft'),
-          right: keysDown.has('KeyD') || keysDown.has('ArrowRight'),
-          up: keysDown.has('KeyW') || keysDown.has('ArrowUp'),
-          down: keysDown.has('KeyS') || keysDown.has('ArrowDown'),
+          left: keysDown.has('ArrowLeft'),
+          right: keysDown.has('ArrowRight'),
+          up: keysDown.has('ArrowUp'),
+          down: keysDown.has('ArrowDown'),
         }
-      : {
-          left: keysDown.has('KeyA'),
-          right: keysDown.has('KeyD'),
-          up: keysDown.has('KeyW'),
-          down: keysDown.has('KeyS'),
-        };
+      : isSolo()
+        ? {
+            left: keysDown.has('KeyA') || keysDown.has('ArrowLeft'),
+            right: keysDown.has('KeyD') || keysDown.has('ArrowRight'),
+            up: keysDown.has('KeyW') || keysDown.has('ArrowUp'),
+            down: keysDown.has('KeyS') || keysDown.has('ArrowDown'),
+          }
+        : {
+            left: keysDown.has('KeyA'),
+            right: keysDown.has('KeyD'),
+            up: keysDown.has('KeyW'),
+            down: keysDown.has('KeyS'),
+          };
 
     runner1.update(dt, p1Input);
 

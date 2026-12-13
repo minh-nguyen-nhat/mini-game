@@ -80,18 +80,18 @@ window.MINI_GAMES = [
   },
   {
     id: 'nam-vuong-tu-quy',
-    title: 'Nấm Vương Tứ Quý',
-    subtitle: 'Đại chiến 2 người · Giải cứu Công Chúa',
+    title: 'Đường Đua Tứ Quý',
+    subtitle: '4 linh thú 4 mùa · Solo · Đấu Bot · 2 Người',
     path: 'games/nam-vuong-tu-quy/index.html',
     playersMode: '2p',
-    playersLabel: '👥 2 Người chơi',
-    genreLabel: '🏃 Đối kháng · Endless Run',
+    playersLabel: '👥 1–2 Người · 🤖 Bot',
+    genreLabel: '🏁 Đua tốc độ · Đối kháng',
     description:
-      'Đua vô tận chia đôi màn hình đầy kịch tính lấy cảm hứng từ Mario! Chọn 1 trong 4 nhân vật 4 mùa (Thỏ, Vịt, Sóc, Cánh cụt), né chướng ngại vật, ăn món yêu thích và bắn Tên Lửa sang màn hình đối thủ để giải cứu Công Chúa.',
+      'Đường đua 4 mùa tươi sáng và kịch tính! Chọn 1 trong 4 linh thú (Thỏ Xuân, Vịt Hạ, Sóc Thu, Cánh cụt Đông), nhảy kép, trượt lướt né chướng ngại, ăn trái tim hồi máu và gom 30 món bắn Tên Lửa giải cứu Công Chúa.',
     highlights: [
-      '🌸☀️🍁❄️ 4 nhân vật theo 4 mùa',
-      '🚀 Bắn Tên Lửa đối kháng trực tiếp',
-      '👑 4 cấp độ & chu kỳ Ngày/Đêm',
+      '🌸☀️🍁❄️ 4 linh thú 4 mùa · Chia Ngang/Dọc',
+      '🎮 Solo, Đấu Bot AI & 2 Người · 3 chế độ',
+      '🛡️ 15 món Khiên · 🚀 30 món Tên lửa · ❤️ Hồi tim',
     ],
     accent: '#e11d48',
     ctaGradient: 'linear-gradient(135deg, #fb7185 0%, #e11d48 100%)',
@@ -106,7 +106,7 @@ window.MINI_GAMES = [
         <line x1="210" y1="12" x2="210" y2="198" stroke="#ffffff" stroke-width="3" stroke-dasharray="8 6" opacity="0.7"/>
         <circle cx="210" cy="96" r="22" fill="#facc15" stroke="#ffffff" stroke-width="3"/>
         <text x="210" y="102" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="16" fill="#7c2d12">VS</text>
-        <!-- Left ground & Mario pipe + P1 Bunny -->
+        <!-- Left ground & Pipe + P1 Bunny -->
         <rect x="0" y="164" width="208" height="46" fill="#22c55e"/>
         <rect x="0" y="164" width="208" height="9" fill="#86efac"/>
         <g transform="translate(132, 124)">
@@ -115,23 +115,22 @@ window.MINI_GAMES = [
         </g>
         <!-- P1 Cute Jumping Rabbit -->
         <g transform="translate(46, 92)">
-          <ellipse cx="20" cy="14" rx="5.5" ry="14" transform="rotate(-12 20 14)" fill="#ffffff"/>
-          <ellipse cx="34" cy="14" rx="5.5" ry="14" transform="rotate(10 34 14)" fill="#ffffff"/>
-          <circle cx="27" cy="36" r="18" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+          <ellipse cx="20" cy="14" rx="5.5" ry="14" transform="rotate(-12 20 14)" fill="#ff9ebb"/>
+          <ellipse cx="34" cy="14" rx="5.5" ry="14" transform="rotate(10 34 14)" fill="#ff9ebb"/>
+          <circle cx="27" cy="36" r="18" fill="#ff9ebb" stroke="#be185d" stroke-width="2"/>
           <circle cx="22" cy="33" r="2.8" fill="#1e293b"/>
           <circle cx="33" cy="33" r="2.8" fill="#1e293b"/>
-          <ellipse cx="28" cy="39" rx="3" ry="2" fill="#f472b6"/>
+          <ellipse cx="28" cy="39" rx="3" ry="2" fill="#f43f5e"/>
           <text x="52" y="24" font-size="20">🥕</text>
         </g>
-        <!-- Right ground & Mushroom + P2 Duck -->
+        <!-- Right ground & Glowing Healing Heart + P2 Duck -->
         <rect x="212" y="164" width="208" height="46" fill="#d97706"/>
         <rect x="212" y="164" width="208" height="9" fill="#fde047"/>
-        <!-- Iconic Red Mushroom -->
-        <g transform="translate(242, 122)">
-          <rect x="13" y="22" width="20" height="20" rx="5" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
-          <path d="M2 26 C2 4, 44 4, 44 26 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
-          <circle cx="15" cy="15" r="4.5" fill="#ffffff"/>
-          <circle cx="31" cy="16" r="4" fill="#ffffff"/>
+        <!-- Glowing Healing Heart -->
+        <g transform="translate(240, 122)">
+          <circle cx="22" cy="20" r="24" fill="#ff4d79" opacity="0.28"/>
+          <path d="M22 36 C8 26, 4 16, 10 9 C14 5, 20 7, 22 12 C24 7, 30 5, 34 9 C40 16, 36 26, 22 36 Z" fill="#ff2e63" stroke="#881337" stroke-width="2.2"/>
+          <ellipse cx="15" cy="14" rx="3.8" ry="2.2" transform="rotate(-30 15 14)" fill="#ffffff" opacity="0.72"/>
         </g>
         <!-- P2 Cute Running Duck -->
         <g transform="translate(316, 98)">
@@ -141,7 +140,7 @@ window.MINI_GAMES = [
           <ellipse cx="28" cy="38" rx="8" ry="4.5" fill="#f97316"/>
           <text x="-18" y="18" font-size="20">🌽</text>
         </g>
-        <!-- Flying Rocket & Crown at top -->
+        <!-- Flying Rocket & 4-Season Crown Emblem at top -->
         <text x="195" y="42" font-size="26">👑</text>
         <text x="278" y="64" font-size="24">🚀</text>
         <text x="92" y="54" font-size="20">🌸</text>

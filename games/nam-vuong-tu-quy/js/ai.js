@@ -170,7 +170,7 @@ class BotController {
         }
       }
 
-      // Opportunistically nudge toward nearby mushroom/star or jump for qblock
+      // Opportunistically nudge toward nearby heart/star or jump for qblock
       if (cfg.chaseItems && desiredX === baseHomeX) {
         for (const qb of runner.qblocks) {
           if (!qb.used && qb.x > p.x - 10 && qb.x < p.x + 68 && p.onGround && !wantsCrouch) {
@@ -180,7 +180,7 @@ class BotController {
         }
         for (const it of runner.items) {
           if (it.collected) continue;
-          if ((it.type === 'star' || it.type === 'mushroom') && it.x > p.x - 15 && it.x < p.x + 110) {
+          if ((it.type === 'star' || it.type === 'heart') && it.x > p.x - 15 && it.x < p.x + 110) {
             if (it.y < WORLD.GROUND_Y - 75 && p.onGround && !wantsCrouch) {
               wantsJump = true;
             }
