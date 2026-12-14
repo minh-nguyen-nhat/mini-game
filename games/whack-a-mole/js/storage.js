@@ -32,6 +32,42 @@ window.ProfileStorage = (function () {
       : ['wood'];
     const equipped = owned.includes(p.equippedHammer) ? p.equippedHammer : 'wood';
 
+    const validThunderSkins = ['storm', 'violet'];
+    let ownedThunderSkins = [];
+    if (owned.includes('thunder')) {
+      if (Array.isArray(p.ownedThunderSkins) && p.ownedThunderSkins.length > 0) {
+        ownedThunderSkins = Array.from(
+          new Set(p.ownedThunderSkins.filter((id) => validThunderSkins.includes(id)))
+        );
+      }
+      if (ownedThunderSkins.length === 0) {
+        ownedThunderSkins = [p.thunderStyle === 'violet' ? 'violet' : 'storm'];
+      }
+    }
+    const preferredThunder = p.thunderStyle === 'violet' ? 'violet' : 'storm';
+    const thunderStyle =
+      ownedThunderSkins.length > 0 && !ownedThunderSkins.includes(preferredThunder)
+        ? ownedThunderSkins[0]
+        : preferredThunder;
+
+    const validPhoenixSkins = ['crimson', 'azure'];
+    let ownedPhoenixSkins = [];
+    if (owned.includes('phoenix')) {
+      if (Array.isArray(p.ownedPhoenixSkins) && p.ownedPhoenixSkins.length > 0) {
+        ownedPhoenixSkins = Array.from(
+          new Set(p.ownedPhoenixSkins.filter((id) => validPhoenixSkins.includes(id)))
+        );
+      }
+      if (ownedPhoenixSkins.length === 0) {
+        ownedPhoenixSkins = [p.phoenixStyle === 'azure' ? 'azure' : 'crimson'];
+      }
+    }
+    const preferredPhoenix = p.phoenixStyle === 'azure' ? 'azure' : 'crimson';
+    const phoenixStyle =
+      ownedPhoenixSkins.length > 0 && !ownedPhoenixSkins.includes(preferredPhoenix)
+        ? ownedPhoenixSkins[0]
+        : preferredPhoenix;
+
     const validCosmicSkins = ['indigo', 'obsidian'];
     let ownedCosmicSkins = [];
     if (owned.includes('cosmic')) {
@@ -55,6 +91,18 @@ window.ProfileStorage = (function () {
       : ['summer'];
     const equippedSeason = ownedSeasons.includes(p.equippedSeason) ? p.equippedSeason : 'summer';
 
+    // Normalize owned hammer skills: every owned hammer with skills automatically unlocks its free default Skill 1
+    const rawSkills = p.ownedHammerSkills && typeof p.ownedHammerSkills === 'object' ? p.ownedHammerSkills : {};
+    const ownedHammerSkills = {};
+    owned.forEach((hId) => {
+      const hammerCfg = HAMMERS.find((h) => h.id === hId);
+      if (!hammerCfg || !Array.isArray(hammerCfg.skills) || hammerCfg.skills.length === 0) return;
+      const validIds = new Set(hammerCfg.skills.map((s) => s.id));
+      const freeIds = hammerCfg.skills.filter((s) => !s.price).map((s) => s.id);
+      const saved = Array.isArray(rawSkills[hId]) ? rawSkills[hId].filter((id) => validIds.has(id)) : [];
+      ownedHammerSkills[hId] = Array.from(new Set([...freeIds, ...saved]));
+    });
+
     return {
       id: p.id || ('player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
       name: String(p.name || 'Người chơi').trim().slice(0, 18) || 'Người chơi',
@@ -62,6 +110,11 @@ window.ProfileStorage = (function () {
       gold: Math.max(0, Number(p.gold) || 0),
       ownedHammers: owned,
       equippedHammer: equipped,
+      ownedHammerSkills,
+      ownedThunderSkins,
+      thunderStyle,
+      ownedPhoenixSkins,
+      phoenixStyle,
       ownedCosmicSkins,
       cosmicStyle,
       ownedSeasons,
@@ -145,12 +198,90 @@ window.ProfileStorage = (function () {
     profile.gold -= hammer.price;
     profile.ownedHammers.push(hammerId);
     profile.equippedHammer = hammerId;
+    if (hammerId === 'thunder') {
+      const chosenSkin = initialSkinId === 'violet' ? 'violet' : 'storm';
+      profile.ownedThunderSkins = [chosenSkin];
+      profile.thunderStyle = chosenSkin;
+    }
+    if (hammerId === 'phoenix') {
+      const chosenSkin = initialSkinId === 'azure' ? 'azure' : 'crimson';
+      profile.ownedPhoenixSkins = [chosenSkin];
+      profile.phoenixStyle = chosenSkin;
+    }
     if (hammerId === 'cosmic') {
       const chosenSkin = initialSkinId === 'obsidian' ? 'obsidian' : 'indigo';
       profile.ownedCosmicSkins = [chosenSkin];
       profile.cosmicStyle = chosenSkin;
     }
     return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function buyHammerSkin(profileId, hammerId, skinId) {
+    if (hammerId === 'cosmic') return buyCosmicSkin(profileId, skinId);
+    if (hammerId === 'thunder') {
+      const thunder = HAMMERS.find((h) => h.id === 'thunder');
+      const validSkin = skinId === 'violet' ? 'violet' : 'storm';
+      const price = thunder?.extraSkinPrice || 600;
+      const profile = getProfile(profileId);
+      if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+      if (!profile.ownedHammers.includes('thunder')) {
+        return { ok: false, error: 'Bạn cần sở hữu Búa Sấm Sét trước!' };
+      }
+      if (profile.ownedThunderSkins.includes(validSkin)) {
+        profile.thunderStyle = validSkin;
+        return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+      }
+      if (profile.gold < price) {
+        return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
+      }
+      profile.gold -= price;
+      profile.ownedThunderSkins.push(validSkin);
+      profile.thunderStyle = validSkin;
+      return { ok: true, profile: updateProfile(profile), purchased: true };
+    }
+    if (hammerId === 'phoenix') {
+      const phoenix = HAMMERS.find((h) => h.id === 'phoenix');
+      const validSkin = skinId === 'azure' ? 'azure' : 'crimson';
+      const price = phoenix?.extraSkinPrice || 800;
+      const profile = getProfile(profileId);
+      if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+      if (!profile.ownedHammers.includes('phoenix')) {
+        return { ok: false, error: 'Bạn cần sở hữu Búa Phượng Hoàng trước!' };
+      }
+      if (profile.ownedPhoenixSkins.includes(validSkin)) {
+        profile.phoenixStyle = validSkin;
+        return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+      }
+      if (profile.gold < price) {
+        return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
+      }
+      profile.gold -= price;
+      profile.ownedPhoenixSkins.push(validSkin);
+      profile.phoenixStyle = validSkin;
+      return { ok: true, profile: updateProfile(profile), purchased: true };
+    }
+    return { ok: false, error: 'Búa này không có skin mở thêm.' };
+  }
+
+  function equipHammerSkin(profileId, hammerId, skinId) {
+    if (hammerId === 'cosmic') return equipCosmicSkin(profileId, skinId);
+    if (hammerId === 'thunder') {
+      const validSkin = skinId === 'violet' ? 'violet' : 'storm';
+      const profile = getProfile(profileId);
+      if (!profile) return { ok: false };
+      if (!profile.ownedThunderSkins.includes(validSkin)) return { ok: false };
+      profile.thunderStyle = validSkin;
+      return { ok: true, profile: updateProfile(profile) };
+    }
+    if (hammerId === 'phoenix') {
+      const validSkin = skinId === 'azure' ? 'azure' : 'crimson';
+      const profile = getProfile(profileId);
+      if (!profile) return { ok: false };
+      if (!profile.ownedPhoenixSkins.includes(validSkin)) return { ok: false };
+      profile.phoenixStyle = validSkin;
+      return { ok: true, profile: updateProfile(profile) };
+    }
+    return { ok: false };
   }
 
   function buyCosmicSkin(profileId, skinId) {
@@ -192,9 +323,39 @@ window.ProfileStorage = (function () {
     return { ok: true, profile: updateProfile(profile) };
   }
 
+  function buyHammerSkill(profileId, hammerId, skillId) {
+    const hammer = HAMMERS.find((h) => h.id === hammerId);
+    if (!hammer || !Array.isArray(hammer.skills)) {
+      return { ok: false, error: 'Búa này không có kỹ năng.' };
+    }
+    const skill = hammer.skills.find((s) => s.id === skillId);
+    if (!skill) return { ok: false, error: 'Không tìm thấy kỹ năng.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    if (!profile.ownedHammers.includes(hammerId)) {
+      return { ok: false, error: `Bạn cần sở hữu ${hammer.name} trước!` };
+    }
+    const currentList = Array.isArray(profile.ownedHammerSkills?.[hammerId])
+      ? profile.ownedHammerSkills[hammerId]
+      : [];
+    if (currentList.includes(skillId)) {
+      return { ok: true, profile, alreadyOwned: true };
+    }
+    const price = Number(skill.price) || 0;
+    if (profile.gold < price) {
+      return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở kỹ năng này!` };
+    }
+    profile.gold -= price;
+    profile.ownedHammerSkills = {
+      ...(profile.ownedHammerSkills || {}),
+      [hammerId]: [...currentList, skillId],
+    };
+    return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
   function buySeason(profileId, seasonId) {
     const season = SEASONS.find((s) => s.id === seasonId);
-    if (!season) return { ok: false, error: 'Không tìm thấy cảnh vật mùa này.' };
+    if (!season) return { ok: false, error: 'Không tìm thấy môi trường này.' };
     const profile = getProfile(profileId);
     if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
     if (profile.ownedSeasons.includes(seasonId)) {
@@ -225,6 +386,9 @@ window.ProfileStorage = (function () {
     deleteProfile,
     getProfile,
     buyHammer,
+    buyHammerSkill,
+    buyHammerSkin,
+    equipHammerSkin,
     buyCosmicSkin,
     equipCosmicSkin,
     equipHammer,

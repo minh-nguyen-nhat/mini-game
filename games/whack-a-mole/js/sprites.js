@@ -752,58 +752,80 @@ window.GameSprites = (function () {
       case 'thunder': {
         const boltId = nextId('thunderBolt');
         const arcId = nextId('thunderArc');
+        const isViolet = variant === 'violet';
+        const pal = isViolet
+          ? {
+              h0: '#c084fc', h1: '#7c3aed', h2: '#3b0764', h3: '#0f0720',
+              s0: '#f5d0fe', s1: '#a855f7', s2: '#3b0764', sStroke: '#2e1065',
+              gripBg: '#2e1065', gripStroke: '#e879f9', gripWrap: '#f0abfc',
+              collarFill: '#e879f9', collarStroke: '#4c1d95',
+              b0: '#ffffff', b1: '#f5d0fe', b2: '#d946ef', bStroke: '#701a75',
+              a0: '#fae8ff', a1: '#e879f9', a2: '#7c3aed', aStroke: '#3b0764',
+              wingStroke: '#f5d0fe', headStroke: '#e879f9', bevelStroke: '#c084fc',
+              runeStroke: '#f0abfc', haloFill: '#e879f9',
+            }
+          : {
+              h0: '#38bdf8', h1: '#1d4ed8', h2: '#1e1b4b', h3: '#0f172a',
+              s0: '#fef08a', s1: '#eab308', s2: '#854d0e', sStroke: '#451a03',
+              gripBg: '#1e3a8a', gripStroke: '#60a5fa', gripWrap: '#fde047',
+              collarFill: '#fde047', collarStroke: '#713f12',
+              b0: '#ffffff', b1: '#fef08a', b2: '#f59e0b', bStroke: '#b45309',
+              a0: '#e0f2fe', a1: '#38bdf8', a2: '#2563eb', aStroke: '#1e3a8a',
+              wingStroke: '#fef08a', headStroke: '#fde047', bevelStroke: '#60a5fa',
+              runeStroke: '#38bdf8', haloFill: '#38bdf8',
+            };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="38%" stop-color="#1d4ed8"/>
-                <stop offset="78%" stop-color="#1e1b4b"/>
-                <stop offset="100%" stop-color="#0f172a"/>
+                <stop offset="0%" stop-color="${pal.h0}"/>
+                <stop offset="38%" stop-color="${pal.h1}"/>
+                <stop offset="78%" stop-color="${pal.h2}"/>
+                <stop offset="100%" stop-color="${pal.h3}"/>
               </linearGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="50%" stop-color="#eab308"/>
-                <stop offset="100%" stop-color="#854d0e"/>
+                <stop offset="0%" stop-color="${pal.s0}"/>
+                <stop offset="50%" stop-color="${pal.s1}"/>
+                <stop offset="100%" stop-color="${pal.s2}"/>
               </linearGradient>
               <linearGradient id="${boltId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="45%" stop-color="#fef08a"/>
-                <stop offset="100%" stop-color="#f59e0b"/>
+                <stop offset="0%" stop-color="${pal.b0}"/>
+                <stop offset="45%" stop-color="${pal.b1}"/>
+                <stop offset="100%" stop-color="${pal.b2}"/>
               </linearGradient>
               <linearGradient id="${arcId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e0f2fe"/>
-                <stop offset="50%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#2563eb"/>
+                <stop offset="0%" stop-color="${pal.a0}"/>
+                <stop offset="50%" stop-color="${pal.a1}"/>
+                <stop offset="100%" stop-color="${pal.a2}"/>
               </linearGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
               <!-- Armored Lightning Handle -->
-              <rect x="49" y="46" width="12" height="42" rx="4.5" fill="url(#${handleId})" stroke="#451a03" stroke-width="2"/>
+              <rect x="49" y="46" width="12" height="42" rx="4.5" fill="url(#${handleId})" stroke="${pal.sStroke}" stroke-width="2"/>
               <!-- Storm Grip Wraps -->
-              <rect x="48" y="61" width="14" height="18" rx="3" fill="#1e3a8a" stroke="#60a5fa" stroke-width="1.5"/>
-              <path d="M49 65 L61 69 M49 71 L61 75" stroke="#fde047" stroke-width="1.6" stroke-linecap="round"/>
-              <!-- Gold Storm Collar -->
-              <polygon points="45,83 65,83 62,89 48,89" fill="#fde047" stroke="#713f12" stroke-width="1.6" stroke-linejoin="round"/>
+              <rect x="48" y="61" width="14" height="18" rx="3" fill="${pal.gripBg}" stroke="${pal.gripStroke}" stroke-width="1.5"/>
+              <path d="M49 65 L61 69 M49 71 L61 75" stroke="${pal.gripWrap}" stroke-width="1.6" stroke-linecap="round"/>
+              <!-- Storm Collar -->
+              <polygon points="45,83 65,83 62,89 48,89" fill="${pal.collarFill}" stroke="${pal.collarStroke}" stroke-width="1.6" stroke-linejoin="round"/>
               <!-- 3-Pronged Lightning Tail Pommel -->
-              <polygon points="52,88 42,96 47,97 41,106 51,98 48,96" fill="url(#${arcId})" stroke="#1e3a8a" stroke-width="1.2" stroke-linejoin="round"/>
-              <polygon points="58,88 68,96 63,97 69,106 59,98 62,96" fill="url(#${arcId})" stroke="#1e3a8a" stroke-width="1.2" stroke-linejoin="round"/>
-              <polygon points="51,88 59,88 56,97 61,97 53,114 54,101 49,101" fill="url(#${boltId})" stroke="#b45309" stroke-width="1.4" stroke-linejoin="round"/>
+              <polygon points="52,88 42,96 47,97 41,106 51,98 48,96" fill="url(#${arcId})" stroke="${pal.aStroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon points="58,88 68,96 63,97 69,106 59,98 62,96" fill="url(#${arcId})" stroke="${pal.aStroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon points="51,88 59,88 56,97 61,97 53,114 54,101 49,101" fill="url(#${boltId})" stroke="${pal.bStroke}" stroke-width="1.4" stroke-linejoin="round"/>
 
               <!-- Twin Electric Wing-Blades Flanking Head -->
-              <polygon points="21,19 4,15 13,26 6,30 16,35 9,43 21,39" fill="url(#${arcId})" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/>
-              <polygon points="89,19 106,15 97,26 104,30 94,35 101,43 89,39" fill="url(#${arcId})" stroke="#fef08a" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="21,19 4,15 13,26 6,30 16,35 9,43 21,39" fill="url(#${arcId})" stroke="${pal.wingStroke}" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="89,19 106,15 97,26 104,30 94,35 101,43 89,39" fill="url(#${arcId})" stroke="${pal.wingStroke}" stroke-width="1.5" stroke-linejoin="round"/>
 
               <!-- Forged Mjolnir Storm Block Head -->
-              <polygon points="24,12 86,12 92,20 92,42 86,50 24,50 18,42 18,20" fill="url(#${headId})" stroke="#fde047" stroke-width="2.6" stroke-linejoin="round"/>
+              <polygon points="24,12 86,12 92,20 92,42 86,50 24,50 18,42 18,20" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.6" stroke-linejoin="round"/>
               <!-- Inner Steel Bevel & Glowing Electric Runes -->
-              <polygon points="27,16 83,16 88,22 88,40 83,46 27,46 22,40 22,22" fill="none" stroke="#60a5fa" stroke-width="1.2" opacity="0.65"/>
-              <path d="M29 22 L33 27 L29 31 L33 36 L29 40 M81 22 L77 27 L81 31 L77 36 L81 40" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+              <polygon points="27,16 83,16 88,22 88,40 83,46 27,46 22,40 22,22" fill="none" stroke="${pal.bevelStroke}" stroke-width="1.2" opacity="0.65"/>
+              <path d="M29 22 L33 27 L29 31 L33 36 L29 40 M81 22 L77 27 L81 31 L77 36 L81 40" fill="none" stroke="${pal.runeStroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
 
               <!-- Blazing Center Thunder Emblem + Electric Halo -->
-              <circle cx="55" cy="31" r="13" fill="#38bdf8" opacity="0.22"/>
-              <polygon points="59,16 42,33 53,33 48,47 68,29 57,29" fill="url(#${boltId})" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
-              <polygon points="57,21 47,31 54,31 51,41 63,30 56,30" fill="#ffffff" opacity="0.9"/>
+              <circle cx="55" cy="31" r="13" fill="${pal.haloFill}" opacity="0.24"/>
+              <polygon points="59,16 42,33 53,33 48,47 68,29 57,29" fill="url(#${boltId})" stroke="${pal.bStroke}" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="57,21 47,31 54,31 51,41 63,30 56,30" fill="#ffffff" opacity="0.92"/>
             </g>
           </svg>
         `;
@@ -886,38 +908,60 @@ window.GameSprites = (function () {
       case 'phoenix': {
         const wingId = nextId('phoenixWing');
         const tailId = nextId('phoenixTail');
+        const isAzure = variant === 'azure';
+        const pal = isAzure
+          ? {
+              h0: '#38bdf8', h1: '#2563eb', h2: '#1e3a8a', h3: '#0f172a',
+              s0: '#e0f2fe', s1: '#0ea5e9', s2: '#1e3a8a', sStroke: '#1e3a8a',
+              collarFill: '#bae6fd', collarStroke: '#0369a1',
+              w0: '#ecfeff', w1: '#38bdf8', w2: '#1d4ed8', wStroke: '#0369a1',
+              t0: '#e0f2fe', t1: '#38bdf8', t2: '#1d4ed8', tStroke: '#1e3a8a',
+              eyeOuter: '#e0f2fe', eyeStroke: '#0284c7', eyeInner: '#1d4ed8', eyeDot: '#ecfeff',
+              wingHi: '#ffffff', headStroke: '#7dd3fc', rimLine: '#bae6fd',
+              flameOuter: '#38bdf8', flameStroke: '#e0f2fe', flameMid: '#e0f2fe',
+            }
+          : {
+              h0: '#fb923c', h1: '#dc2626', h2: '#991b1b', h3: '#450a0a',
+              s0: '#fde047', s1: '#f97316', s2: '#991b1b', sStroke: '#7f1d1d',
+              collarFill: '#fde047', collarStroke: '#9a3412',
+              w0: '#fef08a', w1: '#f97316', w2: '#dc2626', wStroke: '#9a3412',
+              t0: '#fde047', t1: '#f97316', t2: '#dc2626', tStroke: '#7f1d1d',
+              eyeOuter: '#fef08a', eyeStroke: '#ea580c', eyeInner: '#dc2626', eyeDot: '#fef08a',
+              wingHi: '#fef9c3', headStroke: '#fde047', rimLine: '#fde047',
+              flameOuter: '#facc15', flameStroke: '#fef9c3', flameMid: '#fef9c3',
+            };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fb923c"/>
-                <stop offset="42%" stop-color="#dc2626"/>
-                <stop offset="82%" stop-color="#991b1b"/>
-                <stop offset="100%" stop-color="#450a0a"/>
+                <stop offset="0%" stop-color="${pal.h0}"/>
+                <stop offset="42%" stop-color="${pal.h1}"/>
+                <stop offset="82%" stop-color="${pal.h2}"/>
+                <stop offset="100%" stop-color="${pal.h3}"/>
               </linearGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#fde047"/>
-                <stop offset="45%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#991b1b"/>
+                <stop offset="0%" stop-color="${pal.s0}"/>
+                <stop offset="45%" stop-color="${pal.s1}"/>
+                <stop offset="100%" stop-color="${pal.s2}"/>
               </linearGradient>
               <linearGradient id="${wingId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fef08a"/>
-                <stop offset="48%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#dc2626"/>
+                <stop offset="0%" stop-color="${pal.w0}"/>
+                <stop offset="48%" stop-color="${pal.w1}"/>
+                <stop offset="100%" stop-color="${pal.w2}"/>
               </linearGradient>
               <linearGradient id="${tailId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#fde047"/>
-                <stop offset="52%" stop-color="#f97316"/>
-                <stop offset="100%" stop-color="#dc2626"/>
+                <stop offset="0%" stop-color="${pal.t0}"/>
+                <stop offset="52%" stop-color="${pal.t1}"/>
+                <stop offset="100%" stop-color="${pal.t2}"/>
               </linearGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
               <!-- Fiery Gold Shaft -->
-              <rect x="49.5" y="46" width="11" height="42" rx="5" fill="url(#${handleId})" stroke="#7f1d1d" stroke-width="2"/>
+              <rect x="49.5" y="46" width="11" height="42" rx="5" fill="url(#${handleId})" stroke="${pal.sStroke}" stroke-width="2"/>
               <!-- Golden Collar Above Tail -->
-              <rect x="46.5" y="83" width="17" height="6" rx="3" fill="#fde047" stroke="#9a3412" stroke-width="1.6"/>
+              <rect x="46.5" y="83" width="17" height="6" rx="3" fill="${pal.collarFill}" stroke="${pal.collarStroke}" stroke-width="1.6"/>
               <!-- Phoenix Tail Pommel (3 Flowing Tail Feathers) -->
-              <g stroke="#7f1d1d" stroke-width="1.5" stroke-linejoin="round">
+              <g stroke="${pal.tStroke}" stroke-width="1.5" stroke-linejoin="round">
                 <!-- Left curved tail feather -->
                 <path d="M52 88 C45 94, 41 100, 39 107 C44 105, 48 101, 52 94 Z" fill="url(#${tailId})"/>
                 <!-- Right curved tail feather -->
@@ -926,32 +970,32 @@ window.GameSprites = (function () {
                 <path d="M55 87 C49 95, 49 104, 55 113 C61 104, 61 95, 55 87 Z" fill="url(#${tailId})"/>
               </g>
               <!-- Glowing Feather Eye-Spots on Tail -->
-              <ellipse cx="55" cy="104" rx="3.2" ry="4.6" fill="#fef08a" stroke="#ea580c" stroke-width="1.2"/>
-              <ellipse cx="55" cy="104.5" rx="1.4" ry="2.2" fill="#dc2626"/>
-              <circle cx="42.5" cy="103" r="2" fill="#fef08a"/>
-              <circle cx="67.5" cy="103" r="2" fill="#fef08a"/>
+              <ellipse cx="55" cy="104" rx="3.2" ry="4.6" fill="${pal.eyeOuter}" stroke="${pal.eyeStroke}" stroke-width="1.2"/>
+              <ellipse cx="55" cy="104.5" rx="1.4" ry="2.2" fill="${pal.eyeInner}"/>
+              <circle cx="42.5" cy="103" r="2" fill="${pal.eyeDot}"/>
+              <circle cx="67.5" cy="103" r="2" fill="${pal.eyeDot}"/>
 
               <!-- Pair of Small Layered Phoenix Wings (Left & Right) -->
-              <g stroke="#9a3412" stroke-width="1.6" stroke-linejoin="round">
+              <g stroke="${pal.wStroke}" stroke-width="1.6" stroke-linejoin="round">
                 <!-- Left mini wing (3 feathered tips) -->
                 <path d="M23 23 C15 16, 8 15, 3 19 C8 22, 12 24, 17 26 C11 26, 7 28, 5 31 C10 32, 14 32, 18 32 C13 35, 10 37, 9 40 C15 40, 20 38, 24 35 Z" fill="url(#${wingId})"/>
                 <!-- Right mini wing (3 feathered tips, symmetric) -->
                 <path d="M87 23 C95 16, 102 15, 107 19 C102 22, 98 24, 93 26 C99 26, 103 28, 105 31 C100 32, 96 32, 92 32 C97 35, 100 37, 101 40 C95 40, 90 38, 86 35 Z" fill="url(#${wingId})"/>
               </g>
               <!-- Bright gold wing feather highlights -->
-              <path d="M21 25 C15 21, 10 20, 6 20 M20 30 C15 29, 11 30, 8 31 M89 25 C95 21, 100 20, 104 20 M90 30 C95 29, 99 30, 102 31" fill="none" stroke="#fef9c3" stroke-width="1.3" stroke-linecap="round" opacity="0.9"/>
+              <path d="M21 25 C15 21, 10 20, 6 20 M20 30 C15 29, 11 30, 8 31 M89 25 C95 21, 100 20, 104 20 M90 30 C95 29, 99 30, 102 31" fill="none" stroke="${pal.wingHi}" stroke-width="1.3" stroke-linecap="round" opacity="0.9"/>
 
               <!-- Phoenix Hammer Head -->
-              <rect x="21" y="13" width="68" height="37" rx="13" fill="url(#${headId})" stroke="#fde047" stroke-width="2.5"/>
+              <rect x="21" y="13" width="68" height="37" rx="13" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.5"/>
               <!-- Subtle Golden Rim Caps -->
-              <line x1="29" y1="15" x2="29" y2="48" stroke="#fde047" stroke-width="2" opacity="0.55"/>
-              <line x1="81" y1="15" x2="81" y2="48" stroke="#fde047" stroke-width="2" opacity="0.55"/>
+              <line x1="29" y1="15" x2="29" y2="48" stroke="${pal.rimLine}" stroke-width="2" opacity="0.55"/>
+              <line x1="81" y1="15" x2="81" y2="48" stroke="${pal.rimLine}" stroke-width="2" opacity="0.55"/>
 
               <!-- Center Emblem: 3-Tongued Phoenix Flame -->
               <!-- Outer bright gold 3-ray flame -->
-              <path d="M55 45 C44 45, 38 39, 40 31 C40.5 27, 42 24, 43.5 21.5 C45 25, 46.5 28, 49 29 C48.5 23.5, 51 18.5, 55 15.5 C59 18.5, 61.5 23.5, 61 29 C63.5 28, 65 25, 66.5 21.5 C68 24, 69.5 27, 70 31 C72 39, 66 45, 55 45 Z" fill="#facc15" stroke="#fef9c3" stroke-width="1.3" stroke-linejoin="round"/>
+              <path d="M55 45 C44 45, 38 39, 40 31 C40.5 27, 42 24, 43.5 21.5 C45 25, 46.5 28, 49 29 C48.5 23.5, 51 18.5, 55 15.5 C59 18.5, 61.5 23.5, 61 29 C63.5 28, 65 25, 66.5 21.5 C68 24, 69.5 27, 70 31 C72 39, 66 45, 55 45 Z" fill="${pal.flameOuter}" stroke="${pal.flameStroke}" stroke-width="1.3" stroke-linejoin="round"/>
               <!-- Inner blazing white-yellow 3-ray flame core -->
-              <path d="M55 43 C48 43, 44.5 39, 45.5 34 C46 31.5, 47 29.5, 48 28 C49 30.5, 50.5 32, 52 32.5 C51.8 28.5, 53 25, 55 22.5 C57 25, 58.2 28.5, 58 32.5 C59.5 32, 61 30.5, 62 28 C63 29.5, 64 31.5, 64.5 34 C65.5 39, 62 43, 55 43 Z" fill="#fef9c3"/>
+              <path d="M55 43 C48 43, 44.5 39, 45.5 34 C46 31.5, 47 29.5, 48 28 C49 30.5, 50.5 32, 52 32.5 C51.8 28.5, 53 25, 55 22.5 C57 25, 58.2 28.5, 58 32.5 C59.5 32, 61 30.5, 62 28 C63 29.5, 64 31.5, 64.5 34 C65.5 39, 62 43, 55 43 Z" fill="${pal.flameMid}"/>
               <path d="M55 41.5 C51 41.5, 49.5 38.5, 50.5 35 C51.5 32, 53 29.5, 55 27.5 C57 29.5, 58.5 32, 59.5 35 C60.5 38.5, 59 41.5, 55 41.5 Z" fill="#ffffff" opacity="0.92"/>
             </g>
           </svg>

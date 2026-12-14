@@ -9,9 +9,19 @@ window.FXEngine = (function () {
   let ambientItems = [];
   let currentSeason = 'summer';
   let currentCosmicStyle = 'indigo';
+  let currentPhoenixStyle = 'crimson';
+  let currentThunderStyle = 'storm';
 
   function setCosmicStyle(styleId) {
     currentCosmicStyle = styleId === 'obsidian' ? 'obsidian' : 'indigo';
+  }
+
+  function setPhoenixStyle(styleId) {
+    currentPhoenixStyle = styleId === 'azure' ? 'azure' : 'crimson';
+  }
+
+  function setThunderStyle(styleId) {
+    currentThunderStyle = styleId === 'violet' ? 'violet' : 'storm';
   }
   let logicalW = 1200;
   let logicalH = 800;
@@ -223,7 +233,7 @@ window.FXEngine = (function () {
     });
   }
 
-  function spawnHammerEffect(hammerId, x, y, intensity = 1, variant = null) {
+  function spawnHammerEffect(hammerId, x, y, intensity = 1, variant = null, skillKey = null) {
     // Balanced vivid radius (+30% wider than compact mode, still cleanly focused around target)
     const scale = Math.min(1.5, intensity * 0.94);
     const startParticleIdx = particles.length;
@@ -244,16 +254,16 @@ window.FXEngine = (function () {
         spawnDiamondEffect(x, y, scale);
         break;
       case 'thunder':
-        spawnThunderEffect(x, y, scale);
+        spawnThunderEffect(x, y, scale, variant, skillKey);
         break;
       case 'rainbow':
-        spawnRainbowEffect(x, y, scale);
+        spawnRainbowEffect(x, y, scale, skillKey);
         break;
       case 'phoenix':
-        spawnPhoenixEffect(x, y, scale);
+        spawnPhoenixEffect(x, y, scale, variant, skillKey);
         break;
       case 'cosmic':
-        spawnCosmicEffect(x, y, scale, variant);
+        spawnCosmicEffect(x, y, scale, variant, skillKey);
         break;
       case 'wood':
       default:
@@ -554,26 +564,99 @@ window.FXEngine = (function () {
     }
   }
 
-  // 7. Thunder Hammer (900): crisp branching lightning bolts + electric shockwaves!
-  function spawnThunderEffect(x, y, s) {
-    spawnImpactFlash(x, y, 82 * s, 'rgba(254, 249, 195, 0.94)', 'rgba(37, 99, 235, 0)', 0.28);
+  // 8. Thunder Hammer (1200): 2 distinct electric ultimates!
+  //    (1) 'strike'       -> Thiên Lôi Giáng Trần (Sky-to-Ground Bolt Pillar + branching arcs)
+  //    (2) 'storm_vortex' -> Bão Điện Quang (Counter-rotating Tesla Plasma Vortex + electric orb)
+  function spawnThunderEffect(x, y, s, styleOverride = null, skillKey = null) {
+    const style = styleOverride === 'violet' || styleOverride === 'storm'
+      ? styleOverride
+      : currentThunderStyle;
+    let chosen = 'strike';
+    if (Array.isArray(skillKey) && skillKey.length > 0) {
+      chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
+    } else if (typeof skillKey === 'string') {
+      chosen = skillKey;
+    } else {
+      chosen = Math.random() < 0.5 ? 'strike' : 'storm_vortex';
+    }
+    if (chosen === 'storm_vortex') {
+      spawnThunderStormVortex(x, y, s, style);
+    } else {
+      spawnThunderSkyStrike(x, y, s, style);
+    }
+  }
+
+  function spawnThunderSkyStrike(x, y, s, style = 'storm') {
+    const isViolet = style === 'violet';
+    const primary = isViolet ? '#e879f9' : '#fde047';
+    const secondary = isViolet ? '#9333ea' : '#38bdf8';
+    const bright = isViolet ? '#f5d0fe' : '#fef08a';
+
+    spawnImpactFlash(
+      x,
+      y,
+      104 * s,
+      isViolet ? 'rgba(245, 208, 254, 0.96)' : 'rgba(254, 249, 195, 0.96)',
+      isViolet ? 'rgba(124, 58, 237, 0)' : 'rgba(37, 99, 235, 0)',
+      0.34
+    );
+
+    // 1. Massive Sky-to-Ground Thiên Lôi Lightning Strike crashing straight down from above!
+    const skyH = Math.round((185 + Math.random() * 45) * Math.max(0.95, s));
+    const skyPts = [{ x: (Math.random() - 0.5) * 26, y: -skyH }];
+    const skySegs = 6;
+    for (let k = 1; k < skySegs; k++) {
+      const t = k / skySegs;
+      skyPts.push({
+        x: (Math.random() - 0.5) * 34 * (1 - t * 0.45),
+        y: -skyH * (1 - t),
+      });
+    }
+    skyPts.push({ x: 0, y: 0 });
+    const skyFork1 = [
+      skyPts[2],
+      { x: skyPts[2].x - 28 * s, y: skyPts[2].y + 30 * s },
+      { x: skyPts[2].x - 46 * s, y: skyPts[2].y + 56 * s },
+    ];
+    const skyFork2 = [
+      skyPts[3],
+      { x: skyPts[3].x + 26 * s, y: skyPts[3].y + 26 * s },
+      { x: skyPts[3].x + 42 * s, y: skyPts[3].y + 48 * s },
+    ];
     shockwaves.push({
-      x, y, radius: 12, maxRadius: 92 * s,
-      color: '#fde047', lineWidth: 6, life: 0.38, maxLife: 0.38, kind: 'ring',
+      x,
+      y,
+      points: skyPts,
+      branch: skyFork1,
+      branch2: skyFork2,
+      color: primary,
+      outerColor: secondary,
+      isSkyPillar: true,
+      life: 0.44,
+      maxLife: 0.44,
+      kind: 'lightning',
+    });
+
+    // 2. Ground high-voltage surge waves
+    shockwaves.push({
+      x, y, radius: 14, maxRadius: 112 * s,
+      color: primary, lineWidth: 7, life: 0.44, maxLife: 0.44, kind: 'ring',
     });
     shockwaves.push({
-      x, y, radius: 8, maxRadius: 68 * s,
-      color: '#38bdf8', lineWidth: 4, life: 0.32, maxLife: 0.32, kind: 'ring',
+      x, y, radius: 10, maxRadius: 82 * s,
+      color: secondary, lineWidth: 4.8, life: 0.36, maxLife: 0.36, kind: 'ring',
     });
-    const boltCount = Math.round(7 * Math.max(1, s));
+
+    // 3. 9 radial branching storm arcs
+    const boltCount = Math.round(9 * Math.max(1, s));
     for (let i = 0; i < boltCount; i++) {
-      const baseAng = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.3;
-      const length = (62 + Math.random() * 44) * s;
+      const baseAng = (Math.PI * 2 * i) / boltCount + (Math.random() - 0.5) * 0.28;
+      const length = (72 + Math.random() * 52) * s;
       const pts = [{ x: 0, y: 0 }];
       const segs = 5;
       for (let k = 1; k <= segs; k++) {
         const t = k / segs;
-        const perp = (Math.random() - 0.5) * 22 * (1 - Math.abs(t - 0.5));
+        const perp = (Math.random() - 0.5) * 24 * (1 - Math.abs(t - 0.5));
         pts.push({
           x: Math.cos(baseAng) * length * t - Math.sin(baseAng) * perp,
           y: Math.sin(baseAng) * length * t + Math.cos(baseAng) * perp,
@@ -584,44 +667,152 @@ window.FXEngine = (function () {
       const branch = [
         branchOrigin,
         {
-          x: branchOrigin.x + Math.cos(forkAng) * (length * 0.22),
-          y: branchOrigin.y + Math.sin(forkAng) * (length * 0.22),
+          x: branchOrigin.x + Math.cos(forkAng) * (length * 0.24),
+          y: branchOrigin.y + Math.sin(forkAng) * (length * 0.24),
         },
         {
-          x: branchOrigin.x + Math.cos(forkAng + 0.2) * (length * 0.4),
-          y: branchOrigin.y + Math.sin(forkAng + 0.2) * (length * 0.4),
+          x: branchOrigin.x + Math.cos(forkAng + 0.2) * (length * 0.44),
+          y: branchOrigin.y + Math.sin(forkAng + 0.2) * (length * 0.44),
         },
       ];
       shockwaves.push({
         x, y, points: pts, branch,
-        color: i % 2 === 0 ? '#fef08a' : '#38bdf8',
-        life: 0.34 + Math.random() * 0.14,
-        maxLife: 0.48,
+        color: i % 2 === 0 ? bright : secondary,
+        life: 0.38 + Math.random() * 0.14,
+        maxLife: 0.52,
         kind: 'lightning',
       });
     }
-    const sparkCount = Math.round(22 * Math.max(1, s));
+
+    // 4. High-voltage sparks & crackling electric rays
+    const sparkCount = Math.round(30 * Math.max(1, s));
     for (let i = 0; i < sparkCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 105 + Math.random() * 155;
+      const spd = 115 + Math.random() * 175;
       particles.push({
-        kind: i % 3 === 0 ? 'sparkle' : 'prism_ray',
+        kind: i % 3 === 0 ? 'cosmic_star' : i % 3 === 1 ? 'sparkle' : 'prism_ray',
         x, y,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        gravity: 100,
+        vy: Math.sin(ang) * spd - 18,
+        gravity: 90,
         drag: 0.92,
-        size: 9 + Math.random() * 10,
+        size: 9 + Math.random() * 11,
         rot: ang,
-        color: i % 2 === 0 ? '#fef08a' : '#60a5fa',
-        life: 0.42 + Math.random() * 0.22,
-        maxLife: 0.64,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? bright : secondary,
+        life: 0.46 + Math.random() * 0.24,
+        maxLife: 0.7,
       });
     }
   }
 
-  // 8. Rainbow Hammer (1200): wider 7-band rainbow arc (+30%) + compact prism firework burst!
-  function spawnRainbowEffect(x, y, s) {
+  // Thunder Ultimate #2: Bão Điện Quang — Swirling Tesla Plasma Vortex + Pulsing Plasma Core!
+  function spawnThunderStormVortex(x, y, s, style = 'storm') {
+    const isViolet = style === 'violet';
+    const primary = isViolet ? '#e879f9' : '#38bdf8';
+    const accent = isViolet ? '#c084fc' : '#fde047';
+    const deep = isViolet ? '#7c3aed' : '#1d4ed8';
+
+    spawnImpactFlash(
+      x,
+      y,
+      112 * s,
+      isViolet ? 'rgba(250, 232, 255, 0.96)' : 'rgba(224, 242, 254, 0.96)',
+      isViolet ? 'rgba(124, 58, 237, 0)' : 'rgba(2, 132, 199, 0)',
+      0.42
+    );
+
+    // Main counter-rotating Tesla Plasma Vortex shockwave
+    shockwaves.push({
+      x,
+      y,
+      radius: 16,
+      maxRadius: 118 * s,
+      style,
+      seed: Math.random() * 10,
+      life: 0.62,
+      maxLife: 0.62,
+      kind: 'storm_vortex',
+    });
+
+    // Secondary delayed outer electric pulse ring
+    setTimeout(() => {
+      shockwaves.push({
+        x,
+        y,
+        radius: 18,
+        maxRadius: 126 * s,
+        color: accent,
+        lineWidth: 5,
+        life: 0.36,
+        maxLife: 0.36,
+        kind: 'ring',
+      });
+    }, 110);
+
+    // Swirling tangential plasma orbs & electric sparks spiraling outward
+    const orbCount = Math.round(28 * Math.max(1, s));
+    for (let i = 0; i < orbCount; i++) {
+      const ang = (Math.PI * 2 * i) / orbCount + Math.random() * 0.25;
+      const tangAng = ang + 0.85;
+      const spd = 95 + Math.random() * 145;
+      particles.push({
+        kind: i % 2 === 0 ? 'cosmic_star' : 'sparkle',
+        x: x + Math.cos(ang) * 18 * s,
+        y: y + Math.sin(ang) * 18 * s,
+        vx: Math.cos(tangAng) * spd,
+        vy: Math.sin(tangAng) * spd,
+        gravity: 0,
+        drag: 0.93,
+        size: 5 + Math.random() * 6.5,
+        twinkle: Math.random() * Math.PI * 2,
+        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? primary : accent,
+        life: 0.56 + Math.random() * 0.28,
+        maxLife: 0.84,
+      });
+    }
+
+    // 4 curved electric perimeter arcs crackling around the vortex rim
+    for (let i = 0; i < 4; i++) {
+      const a0 = (Math.PI * 2 * i) / 4 + Math.random() * 0.4;
+      const rArc = (52 + Math.random() * 28) * s;
+      const pts = [];
+      for (let k = 0; k <= 5; k++) {
+        const a = a0 + k * 0.24;
+        const rr = rArc + (Math.random() - 0.5) * 14 * s;
+        pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
+      }
+      shockwaves.push({
+        x,
+        y,
+        points: pts,
+        color: i % 2 === 0 ? primary : deep,
+        life: 0.42 + Math.random() * 0.14,
+        maxLife: 0.56,
+        kind: 'lightning',
+      });
+    }
+  }
+
+  // 7. Rainbow Hammer (900): 2 distinct prismatic visuals!
+  //    (1) 'prism' -> Lăng Kính Biến Hóa (7-band rainbow arc + prism firework burst)
+  //    (2) 'halo'  -> Hào Quang Xua Đuổi (16-ray radiant prismatic sunburst halo + luminous halo rings)
+  function spawnRainbowEffect(x, y, s, skillKey = null) {
+    let chosen = 'prism';
+    if (Array.isArray(skillKey) && skillKey.length > 0) {
+      chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
+    } else if (typeof skillKey === 'string') {
+      chosen = skillKey;
+    } else {
+      chosen = Math.random() < 0.5 ? 'prism' : 'halo';
+    }
+    if (chosen === 'halo') {
+      spawnRainbowHalo(x, y, s);
+    } else {
+      spawnRainbowPrism(x, y, s);
+    }
+  }
+
+  function spawnRainbowPrism(x, y, s) {
     spawnImpactFlash(x, y, 82 * s, 'rgba(255, 255, 255, 0.84)', 'rgba(192, 132, 252, 0)', 0.34);
     shockwaves.push({
       x, y, radius: 16, maxRadius: 125 * s,
@@ -666,18 +857,63 @@ window.FXEngine = (function () {
     }
   }
 
-  // 9. Phoenix Hammer (1600): randomly triggers 1 of 2 mythic ultimates!
-  //    (1) Phượng Hoàng Lưu Tinh Vũ (4 meteors plunging -> volcanic fire eruption)
-  //    (2) Phượng Hoàng Niết Bàn (blazing symmetrical giant phoenix wings unfurling + solar halo)
-  function spawnPhoenixEffect(x, y, s) {
-    if (Math.random() < 0.5) {
-      spawnPhoenixMeteors(x, y, s);
-    } else {
-      spawnPhoenixWingsRebirth(x, y, s);
+  function spawnRainbowHalo(x, y, s) {
+    spawnImpactFlash(x, y, 118 * s, 'rgba(255, 255, 255, 0.96)', 'rgba(254, 240, 138, 0)', 0.44);
+    shockwaves.push({
+      x,
+      y,
+      radius: 18,
+      maxRadius: 132 * s,
+      life: 0.72,
+      maxLife: 0.72,
+      kind: 'rainbow_halo',
+    });
+    const haloColors = ['#ffffff', '#fef08a', '#fda4af', '#6ee7b7', '#7dd3fc', '#d8b4fe'];
+    const moteCount = Math.round(32 * Math.max(1, s));
+    for (let i = 0; i < moteCount; i++) {
+      const ang = (Math.PI * 2 * i) / moteCount + (Math.random() - 0.5) * 0.16;
+      const spd = 85 + Math.random() * 145;
+      particles.push({
+        kind: i % 2 === 0 ? 'cosmic_star' : 'sparkle',
+        x: x + Math.cos(ang) * 14 * s,
+        y: y + Math.sin(ang) * 14 * s,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 12,
+        gravity: 25,
+        drag: 0.94,
+        size: 6 + Math.random() * 7,
+        twinkle: Math.random() * Math.PI * 2,
+        color: haloColors[i % haloColors.length],
+        life: 0.62 + Math.random() * 0.34,
+        maxLife: 0.96,
+      });
     }
   }
 
-  function spawnPhoenixMeteors(x, y, s) {
+  // 9. Phoenix Hammer (1600): triggers unlocked mythic ultimate!
+  //    (1) 'meteors' -> Phượng Hoàng Lưu Tinh Vũ
+  //    (2) 'rebirth' -> Phượng Hoàng Niết Bàn
+  function spawnPhoenixEffect(x, y, s, styleOverride = null, skillKey = null) {
+    const style = styleOverride === 'azure' || styleOverride === 'crimson'
+      ? styleOverride
+      : currentPhoenixStyle;
+    let chosen = 'meteors';
+    if (Array.isArray(skillKey) && skillKey.length > 0) {
+      chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
+    } else if (typeof skillKey === 'string') {
+      chosen = skillKey;
+    } else {
+      chosen = Math.random() < 0.5 ? 'meteors' : 'rebirth';
+    }
+    if (chosen === 'rebirth') {
+      spawnPhoenixWingsRebirth(x, y, s, style);
+    } else {
+      spawnPhoenixMeteors(x, y, s, style);
+    }
+  }
+
+  function spawnPhoenixMeteors(x, y, s, style = 'crimson') {
+    const isAzure = style === 'azure';
     const dir = Math.random() > 0.5 ? 1 : -1;
     const meteors = [
       { ox: 0, oy: 0, delay: 0, sz: 15 },
@@ -701,17 +937,32 @@ window.FXEngine = (function () {
           life: 0.22,
           maxLife: 0.22,
           kind: 'meteor_strike',
+          style,
         });
 
         setTimeout(() => {
           if (idx === 0) {
-            spawnImpactFlash(tx, ty + 6, 92 * s, 'rgba(254, 240, 138, 0.92)', 'rgba(220, 38, 38, 0)', 0.36);
+            spawnImpactFlash(
+              tx,
+              ty + 6,
+              92 * s,
+              isAzure ? 'rgba(224, 242, 254, 0.94)' : 'rgba(254, 240, 138, 0.92)',
+              isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+              0.36
+            );
             shockwaves.push({
               x: tx, y: ty + 10, radius: 12, maxRadius: 94 * s,
-              life: 0.44, maxLife: 0.44, kind: 'ground_eruption',
+              life: 0.44, maxLife: 0.44, kind: 'ground_eruption', style,
             });
           } else {
-            spawnImpactFlash(tx, ty + 4, 48 * s, 'rgba(254, 240, 138, 0.72)', 'rgba(234, 88, 12, 0)', 0.24);
+            spawnImpactFlash(
+              tx,
+              ty + 4,
+              48 * s,
+              isAzure ? 'rgba(224, 242, 254, 0.76)' : 'rgba(254, 240, 138, 0.72)',
+              isAzure ? 'rgba(2, 132, 199, 0)' : 'rgba(234, 88, 12, 0)',
+              0.24
+            );
           }
 
           const count = idx === 0 ? Math.round(14 * Math.max(1, s)) : Math.round(6 * Math.max(1, s));
@@ -720,6 +971,7 @@ window.FXEngine = (function () {
             const upSpd = 125 + Math.random() * 170;
             particles.push({
               kind: 'flame',
+              style,
               x: tx + (Math.random() - 0.5) * 28 * s,
               y: ty + 10 + (Math.random() - 0.5) * 10,
               vx: Math.sin(fan) * upSpd * 0.48,
@@ -747,7 +999,9 @@ window.FXEngine = (function () {
               gravity: 340,
               drag: 0.96,
               size: 3.6 + Math.random() * 4.8,
-              color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? '#f97316' : '#dc2626',
+              color: isAzure
+                ? (i % 3 === 0 ? '#e0f2fe' : i % 3 === 1 ? '#38bdf8' : '#2563eb')
+                : (i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? '#f97316' : '#dc2626'),
               life: 0.64 + Math.random() * 0.42,
               maxLife: 1.06,
             });
@@ -757,143 +1011,324 @@ window.FXEngine = (function () {
     });
   }
 
-  function spawnPhoenixWingsRebirth(x, y, s) {
-    spawnImpactFlash(x, y, 108 * s, 'rgba(254, 249, 195, 0.95)', 'rgba(220, 38, 38, 0)', 0.42);
+  // Single plunging Phoenix Meteor for Lưu Tinh Vũ spread/chain hits on other moles!
+  function spawnPhoenixSpreadMeteor(x, y, s = 0.95, styleOverride = null) {
+    const style = styleOverride === 'azure' || styleOverride === 'crimson'
+      ? styleOverride
+      : currentPhoenixStyle;
+    const isAzure = style === 'azure';
+    const dir = Math.random() > 0.5 ? 1 : -1;
     shockwaves.push({
-      x, y, radius: 18, maxRadius: 118 * s,
-      life: 0.68, maxLife: 0.68, kind: 'phoenix_wings_rebirth',
+      x,
+      y,
+      startDx: dir * 74 * s,
+      startDy: -138 * s,
+      meteorSize: 13.5 * Math.max(0.8, s),
+      life: 0.22,
+      maxLife: 0.22,
+      kind: 'meteor_strike',
+      style,
     });
+    setTimeout(() => {
+      spawnImpactFlash(
+        x,
+        y + 4,
+        74 * s,
+        isAzure ? 'rgba(224, 242, 254, 0.92)' : 'rgba(254, 240, 138, 0.92)',
+        isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+        0.3
+      );
+      shockwaves.push({
+        x,
+        y: y + 8,
+        radius: 10,
+        maxRadius: 72 * s,
+        life: 0.38,
+        maxLife: 0.38,
+        kind: 'ground_eruption',
+        style,
+      });
+      for (let i = 0; i < 10; i++) {
+        const fan = (Math.random() - 0.5) * 0.9;
+        const upSpd = 110 + Math.random() * 145;
+        particles.push({
+          kind: 'flame',
+          style,
+          x: x + (Math.random() - 0.5) * 20 * s,
+          y: y + 8,
+          vx: Math.sin(fan) * upSpd * 0.48,
+          vy: -Math.cos(fan) * upSpd,
+          gravity: -26,
+          drag: 0.94,
+          wobblePhase: Math.random() * Math.PI * 2,
+          wobbleAmp: 16 + Math.random() * 12,
+          size: 11 + Math.random() * 10,
+          life: 0.46 + Math.random() * 0.3,
+          maxLife: 0.76,
+        });
+      }
+      for (let i = 0; i < 10; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 90 + Math.random() * 135;
+        particles.push({
+          kind: i % 2 === 0 ? 'sparkle' : 'droplet',
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 35,
+          gravity: 260,
+          drag: 0.95,
+          size: 3.5 + Math.random() * 4.5,
+          color: isAzure
+            ? (i % 2 === 0 ? '#e0f2fe' : '#38bdf8')
+            : (i % 2 === 0 ? '#fef08a' : '#f97316'),
+          life: 0.5 + Math.random() * 0.28,
+          maxLife: 0.78,
+        });
+      }
+    }, 85);
+  }
+
+  function spawnPhoenixWingsRebirth(x, y, s, style = 'crimson') {
+    const isAzure = style === 'azure';
+    spawnImpactFlash(
+      x,
+      y - 10,
+      132 * s,
+      isAzure ? 'rgba(224, 242, 254, 0.98)' : 'rgba(254, 249, 195, 0.98)',
+      isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+      0.5
+    );
+    // Mythic Ascending Phoenix (giant 5-layer wings + crown crest + 3 flowing tail plumes + skyward light pillar — NO circle ring!)
     shockwaves.push({
-      x, y, radius: 14, maxRadius: 96 * s,
-      life: 0.5, maxLife: 0.5, kind: 'fire_ring',
+      x,
+      y,
+      radius: 22,
+      maxRadius: 158 * s,
+      life: 0.84,
+      maxLife: 0.84,
+      kind: 'phoenix_wings_rebirth',
+      style,
     });
 
-    // Swirling golden rebirth feathers & flames ascending
-    const flameCount = Math.round(18 * Math.max(1, s));
-    for (let i = 0; i < flameCount; i++) {
+    // 28 fluttering Phoenix Feathers sweeping gracefully out from both wings & ascending!
+    const featherCount = Math.round(28 * Math.max(1, s));
+    const featherPalette = isAzure
+      ? ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8', '#2563eb']
+      : ['#ffffff', '#fef08a', '#facc15', '#f97316', '#dc2626'];
+    for (let i = 0; i < featherCount; i++) {
       const side = i % 2 === 0 ? 1 : -1;
-      const spread = 24 + Math.random() * 84 * s;
+      const spread = 16 + Math.random() * 98 * s;
       particles.push({
-        kind: 'flame',
-        x: x + side * spread * 0.55,
-        y: y + (Math.random() - 0.5) * 24,
-        vx: side * (35 + Math.random() * 75),
-        vy: -(85 + Math.random() * 130),
-        gravity: -25,
-        drag: 0.945,
-        wobblePhase: Math.random() * Math.PI * 2,
-        wobbleAmp: 20 + Math.random() * 14,
-        size: 11 + Math.random() * 13,
-        life: 0.58 + Math.random() * 0.38,
-        maxLife: 0.96,
+        kind: 'feather',
+        x: x + side * spread * 0.45,
+        y: y + (Math.random() - 0.5) * 34,
+        vx: side * (55 + Math.random() * 120),
+        vy: -(75 + Math.random() * 155),
+        gravity: 38,
+        drag: 0.955,
+        size: 12 + Math.random() * 12,
+        rot: side * (0.35 + Math.random() * 0.9),
+        vrot: side * (1.8 + Math.random() * 3.5),
+        color: featherPalette[i % featherPalette.length],
+        life: 0.74 + Math.random() * 0.44,
+        maxLife: 1.18,
       });
     }
 
-    // Blazing solar sparks & golden phoenix embers
-    const sparkCount = Math.round(24 * Math.max(1, s));
+    // 36 radiant celestial/solar starlight embers ascending skyward
+    const sparkCount = Math.round(36 * Math.max(1, s));
     for (let i = 0; i < sparkCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 65 + Math.random() * 155;
+      const spd = 60 + Math.random() * 175;
       particles.push({
-        kind: i % 2 === 0 ? 'sparkle' : 'cosmic_star',
-        x: x + (Math.random() - 0.5) * 24,
-        y: y + (Math.random() - 0.5) * 16,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 45,
-        gravity: 55,
-        drag: 0.94,
-        size: 5 + Math.random() * 6.5,
+        kind: i % 2 === 0 ? 'cosmic_star' : 'sparkle',
+        x: x + (Math.random() - 0.5) * 42 * s,
+        y: y + (Math.random() - 0.5) * 28,
+        vx: Math.cos(ang) * spd * 0.75,
+        vy: Math.sin(ang) * spd * 0.65 - 85,
+        gravity: -22,
+        drag: 0.945,
+        size: 5.5 + Math.random() * 7.5,
         twinkle: Math.random() * Math.PI * 2,
-        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#fb923c',
-        life: 0.65 + Math.random() * 0.42,
-        maxLife: 1.07,
+        color: isAzure
+          ? (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#bae6fd' : '#38bdf8')
+          : (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#fb923c'),
+        life: 0.72 + Math.random() * 0.46,
+        maxLife: 1.18,
       });
     }
   }
 
-  // 10. Cosmic Hammer (2200 - Ultimate!): Sapphire-Turquoise-Gold cosmos (no purple!)
-  //     Randomly triggers 1 of 3 mythic cosmic ultimates:
-  //     (1) Thiên Hà Quỹ Đạo (Orbiting 3D Planets & Sapphire-Gold Nebula)
-  //     (2) Hố Đen Gargantua (Black Hole Singularity + Blazing Gold-Cyan Accretion Disk)
-  //     (3) Siêu Tân Tinh Bùng Nổ (Twin Pulsar Jet Beams + Hyper-Burst Comets)
-  function spawnCosmicEffect(x, y, s, styleOverride = null) {
+  // 10. Cosmic Hammer (2200 - Ultimate!): triggers unlocked cosmic ultimate!
+  //     (1) 'galaxy'    -> Thiên Hà Quỹ Đạo
+  //     (2) 'blackhole' -> Hố Đen Gargantua
+  //     (3) 'supernova' -> Siêu Tân Tinh Bùng Nổ
+  function spawnCosmicEffect(x, y, s, styleOverride = null, skillKey = null) {
     const style = styleOverride === 'obsidian' || styleOverride === 'indigo'
       ? styleOverride
       : currentCosmicStyle;
-    const roll = Math.floor(Math.random() * 3);
-    if (roll === 0) {
-      spawnCosmicGalaxy(x, y, s, style);
-    } else if (roll === 1) {
-      spawnCosmicBlackHole(x, y, s, style);
+    let chosen = 'galaxy';
+    if (Array.isArray(skillKey) && skillKey.length > 0) {
+      chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
+    } else if (typeof skillKey === 'string') {
+      chosen = skillKey;
     } else {
+      const all = ['galaxy', 'blackhole', 'supernova'];
+      chosen = all[Math.floor(Math.random() * all.length)];
+    }
+    if (chosen === 'blackhole') {
+      spawnCosmicBlackHole(x, y, s, style);
+    } else if (chosen === 'supernova') {
       spawnCosmicSupernova(x, y, s, style);
+    } else {
+      spawnCosmicGalaxy(x, y, s, style);
+    }
+  }
+
+  // Combat Skill Visual Helpers: chain beam + targeted burst
+  function spawnSkillLinkBeam(x1, y1, x2, y2, color = '#facc15', beamStyle = 'lightning') {
+    shockwaves.push({
+      x: x1,
+      y: y1,
+      dx: x2 - x1,
+      dy: y2 - y1,
+      color,
+      beamStyle,
+      seed: Math.random() * 100,
+      radius: 10,
+      maxRadius: 40,
+      life: beamStyle === 'blackhole' ? 0.44 : 0.36,
+      maxLife: beamStyle === 'blackhole' ? 0.44 : 0.36,
+      kind: 'skill_beam',
+    });
+    if (beamStyle === 'blackhole') {
+      // Spawn spaghettified starlight streams being violently sucked from (x1, y1) into (x2, y2)!
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ux = dx / dist;
+      const uy = dy / dist;
+      const tx = -uy;
+      const ty = ux;
+      for (let i = 0; i < 6; i++) {
+        const spread = (Math.random() - 0.5) * 26;
+        particles.push({
+          kind: 'suction_streak',
+          x: x1 + tx * spread,
+          y: y1 + ty * spread,
+          vx: ux * (140 + Math.random() * 120) + tx * (55 + Math.random() * 65),
+          vy: uy * (140 + Math.random() * 120) + ty * (55 + Math.random() * 65),
+          suctionX: x2,
+          suctionY: y2,
+          suctionStrength: 960 + Math.random() * 420,
+          swirlStrength: 220 + Math.random() * 140,
+          suctionKillR: 16,
+          drag: 0.985,
+          size: 10 + Math.random() * 9,
+          color: i % 2 === 0 ? '#fef08a' : color,
+          life: 0.52 + Math.random() * 0.22,
+          maxLife: 0.74,
+        });
+      }
+    }
+    spawnSkillBurst(x2, y2, color, beamStyle);
+  }
+
+  function spawnSkillBurst(x, y, color = '#facc15', burstStyle = 'spark') {
+    spawnImpactFlash(x, y, 56, 'rgba(255, 255, 255, 0.85)', 'rgba(255, 255, 255, 0)', 0.24);
+    shockwaves.push({
+      x,
+      y,
+      radius: 8,
+      maxRadius: burstStyle === 'freeze' ? 68 : 60,
+      color,
+      lineWidth: 4.5,
+      life: 0.38,
+      maxLife: 0.38,
+      kind: 'ring',
+    });
+    const count = burstStyle === 'freeze' ? 10 : 12;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+      const spd = 75 + Math.random() * 115;
+      particles.push({
+        kind: burstStyle === 'freeze' ? 'snowflake' : i % 2 === 0 ? 'sparkle' : 'star',
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 20,
+        gravity: burstStyle === 'freeze' ? 40 : 120,
+        drag: 0.94,
+        size: 5 + Math.random() * 5,
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 6,
+        color: i % 3 === 0 ? '#ffffff' : color,
+        life: 0.45 + Math.random() * 0.28,
+        maxLife: 0.73,
+      });
     }
   }
 
   function spawnCosmicGalaxy(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
     spawnImpactFlash(
-      x, y, 120 * s,
-      isObsidian ? 'rgba(254, 243, 199, 0.72)' : 'rgba(254, 240, 138, 0.65)',
+      x, y, 118 * s,
+      isObsidian ? 'rgba(254, 243, 199, 0.74)' : 'rgba(254, 240, 138, 0.68)',
       isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
       0.42
     );
     shockwaves.push({
-      x, y, radius: 16, maxRadius: 140 * s,
-      life: 0.74, maxLife: 0.74, kind: 'galaxy_ring', style,
+      x, y, radius: 18, maxRadius: 168 * s,
+      life: 0.98, maxLife: 0.98, kind: 'galaxy_ring', style,
+      seed: Math.random() * 100,
     });
-    const nebulaColors = isObsidian
-      ? [
-          'rgba(15, 23, 42, 0.48)',
-          'rgba(41, 37, 36, 0.44)',
-          'rgba(120, 53, 15, 0.36)',
-          'rgba(217, 119, 6, 0.30)',
-          'rgba(250, 204, 21, 0.24)',
-        ]
-      : [
-          'rgba(30, 27, 75, 0.44)',
-          'rgba(76, 29, 149, 0.38)',
-          'rgba(91, 33, 182, 0.34)',
-          'rgba(124, 58, 237, 0.30)',
-          'rgba(250, 204, 21, 0.22)',
-        ];
-    for (let i = 0; i < 14; i++) {
-      const ang = (Math.PI * 2 * i) / 14 + Math.random() * 0.35;
-      const spd = 39 + Math.random() * 81;
+
+    // Celestial Astrolabe: crisp starlight ticks bursting along the outer rim
+    const rayColors = isObsidian
+      ? ['#fef08a', '#f59e0b', '#ffffff']
+      : ['#fef08a', '#a78bfa', '#38bdf8', '#ffffff'];
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12;
+      const spd = 135 + Math.random() * 95;
       particles.push({
-        kind: 'nebula',
-        x: x + Math.cos(ang) * 14,
-        y: y + Math.sin(ang) * 14,
+        kind: 'prism_ray',
+        x: x + Math.cos(ang) * 28 * s,
+        y: y + Math.sin(ang) * 28 * s,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        drag: 0.94,
-        size: 26 + Math.random() * 29,
-        color: nebulaColors[i % nebulaColors.length],
-        life: 0.88 + Math.random() * 0.45,
-        maxLife: 1.33,
+        gravity: 0,
+        drag: 0.938,
+        size: 14 + Math.random() * 10,
+        rot: ang,
+        color: rayColors[i % rayColors.length],
+        life: 0.54 + Math.random() * 0.28,
+        maxLife: 0.82,
       });
     }
+
     const starColors = isObsidian
       ? ['#fef08a', '#ffffff', '#fbbf24', '#fed7aa', '#f59e0b']
-      : ['#fef08a', '#ffffff', '#c4b5fd', '#93c5fd', '#fde047'];
-    const count = Math.round(34 * Math.max(1, s));
+      : ['#fef08a', '#ffffff', '#c4b5fd', '#7dd3fc', '#fde047'];
+    const count = Math.round(30 * Math.max(1, s));
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 55 + Math.random() * 165;
+      const spd = 65 + Math.random() * 195;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
-        x, y,
+        x: x + Math.cos(ang) * 14 * s,
+        y: y + Math.sin(ang) * 14 * s,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        gravity: 8,
-        drag: 0.935,
-        size: 5.5 + Math.random() * 9,
+        gravity: 4,
+        drag: 0.94,
+        size: 4.8 + Math.random() * 8.2,
         rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 6,
+        vrot: (Math.random() - 0.5) * 6.5,
         twinkle: Math.random() * Math.PI * 2,
         color: starColors[i % starColors.length],
-        life: 0.85 + Math.random() * 0.52,
-        maxLife: 1.37,
+        life: 0.85 + Math.random() * 0.5,
+        maxLife: 1.35,
       });
     }
   }
@@ -901,121 +1336,269 @@ window.FXEngine = (function () {
   function spawnCosmicBlackHole(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
     spawnImpactFlash(
-      x, y, 108 * s,
-      'rgba(254, 240, 138, 0.74)',
-      isObsidian ? 'rgba(28, 25, 23, 0)' : 'rgba(49, 46, 129, 0)',
-      0.46
+      x, y, 126 * s,
+      isObsidian ? 'rgba(254, 240, 138, 0.85)' : 'rgba(233, 213, 255, 0.82)',
+      isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
+      0.5
     );
     shockwaves.push({
-      x, y, radius: 18, maxRadius: 126 * s,
-      life: 0.78, maxLife: 0.78, kind: 'black_hole', style,
+      x, y, radius: 22, maxRadius: 158 * s,
+      life: 0.98, maxLife: 0.98, kind: 'black_hole', style,
     });
 
     const haloColors = isObsidian
-      ? ['rgba(15, 23, 42, 0.46)', 'rgba(120, 53, 15, 0.36)', 'rgba(245, 158, 11, 0.28)']
-      : ['rgba(30, 27, 75, 0.42)', 'rgba(91, 33, 182, 0.34)', 'rgba(245, 158, 11, 0.24)'];
-    for (let i = 0; i < 8; i++) {
-      const ang = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
-      const dist = (38 + Math.random() * 34) * s;
+      ? ['rgba(15, 23, 42, 0.58)', 'rgba(120, 53, 15, 0.44)', 'rgba(245, 158, 11, 0.34)']
+      : ['rgba(15, 23, 42, 0.54)', 'rgba(88, 28, 135, 0.44)', 'rgba(245, 158, 11, 0.30)'];
+    // 12 dark-cosmic nebula clouds being actively sucked inward into the Singularity
+    for (let i = 0; i < 12; i++) {
+      const ang = (Math.PI * 2 * i) / 12 + Math.random() * 0.25;
+      const dist = (82 + Math.random() * 76) * s;
+      const tx = -Math.sin(ang);
+      const ty = Math.cos(ang);
       particles.push({
         kind: 'nebula',
         x: x + Math.cos(ang) * dist,
-        y: y + Math.sin(ang) * dist * 0.65,
-        vx: -Math.cos(ang) * 28,
-        vy: -Math.sin(ang) * 22,
-        drag: 0.94,
-        size: 24 + Math.random() * 20,
+        y: y + Math.sin(ang) * dist * 0.72,
+        vx: -Math.cos(ang) * 48 + tx * 42,
+        vy: -Math.sin(ang) * 40 + ty * 34,
+        suctionX: x,
+        suctionY: y,
+        suctionStrength: 420,
+        swirlStrength: 170,
+        suctionKillR: 16 * s,
+        drag: 0.96,
+        size: 22 + Math.random() * 22,
         color: haloColors[i % haloColors.length],
-        life: 0.75 + Math.random() * 0.32,
-        maxLife: 1.07,
+        life: 0.82 + Math.random() * 0.32,
+        maxLife: 1.14,
       });
     }
 
-    const moteCount = Math.round(28 * Math.max(1, s));
-    for (let i = 0; i < moteCount; i++) {
-      const ang = (Math.PI * 2 * i) / moteCount + Math.random() * 0.25;
-      const dist = (78 + Math.random() * 58) * s;
-      const px = x + Math.cos(ang) * dist;
-      const py = y + Math.sin(ang) * dist;
-      const tangentX = -Math.sin(ang);
-      const tangentY = Math.cos(ang);
-      const inwardX = -Math.cos(ang);
-      const inwardY = -Math.sin(ang);
-      const spd = 120 + Math.random() * 95;
-      particles.push({
-        kind: i % 3 === 0 ? 'cosmic_star' : 'sparkle',
-        x: px,
-        y: py,
-        vx: (inwardX * 0.78 + tangentX * 0.62) * spd,
-        vy: (inwardY * 0.78 + tangentY * 0.62) * spd,
-        gravity: 0,
-        drag: 0.96,
-        size: 4.5 + Math.random() * 6.5,
-        twinkle: Math.random() * Math.PI * 2,
-        color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? (isObsidian ? '#f59e0b' : '#c4b5fd') : '#ffffff',
-        life: 0.56 + Math.random() * 0.3,
-        maxLife: 0.86,
-      });
-    }
+    const spawnSuctionWave = (waveScale, countBase) => {
+      const streakCount = Math.round(countBase * Math.max(1, s));
+      const streakCols = isObsidian
+        ? ['#fef08a', '#fb923c', '#ffffff', '#f59e0b']
+        : ['#fef08a', '#c084fc', '#38bdf8', '#ffffff'];
+      for (let i = 0; i < streakCount; i++) {
+        const ang = (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.24;
+        const dist = (115 + Math.random() * 115) * s * waveScale;
+        const px = x + Math.cos(ang) * dist;
+        const py = y + Math.sin(ang) * dist;
+        const tangentX = -Math.sin(ang);
+        const tangentY = Math.cos(ang);
+        const inwardX = -Math.cos(ang);
+        const inwardY = -Math.sin(ang);
+        const initSpd = 95 + Math.random() * 85;
+        particles.push({
+          kind: 'suction_streak',
+          x: px,
+          y: py,
+          vx: (inwardX * 0.55 + tangentX * 0.84) * initSpd,
+          vy: (inwardY * 0.55 + tangentY * 0.84) * initSpd,
+          suctionX: x,
+          suctionY: y,
+          suctionStrength: 880 + Math.random() * 440,
+          swirlStrength: 240 + Math.random() * 160,
+          suctionKillR: 18 * s,
+          gravity: 0,
+          drag: 0.985,
+          size: 9 + Math.random() * 10,
+          color: streakCols[i % streakCols.length],
+          life: 0.78 + Math.random() * 0.26,
+          maxLife: 1.04,
+        });
+      }
+
+      // Cosmic stars & debris spiraling down into the event horizon
+      const moteCount = Math.round((countBase * 0.78) * Math.max(1, s));
+      for (let i = 0; i < moteCount; i++) {
+        const ang = (Math.PI * 2 * i) / moteCount + Math.random() * 0.35;
+        const dist = (100 + Math.random() * 110) * s * waveScale;
+        const px = x + Math.cos(ang) * dist;
+        const py = y + Math.sin(ang) * dist;
+        const tangentX = -Math.sin(ang);
+        const tangentY = Math.cos(ang);
+        const inwardX = -Math.cos(ang);
+        const inwardY = -Math.sin(ang);
+        const initSpd = 75 + Math.random() * 90;
+        particles.push({
+          kind: i % 3 === 0 ? 'star' : i % 3 === 1 ? 'cosmic_star' : 'sparkle',
+          x: px,
+          y: py,
+          vx: (inwardX * 0.45 + tangentX * 0.88) * initSpd,
+          vy: (inwardY * 0.45 + tangentY * 0.88) * initSpd,
+          suctionX: x,
+          suctionY: y,
+          suctionStrength: 740 + Math.random() * 360,
+          swirlStrength: 260 + Math.random() * 140,
+          suctionKillR: 17 * s,
+          gravity: 0,
+          drag: 0.982,
+          size: 5 + Math.random() * 7.5,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 10,
+          twinkle: Math.random() * Math.PI * 2,
+          color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? (isObsidian ? '#f59e0b' : '#c4b5fd') : '#ffffff',
+          life: 0.82 + Math.random() * 0.26,
+          maxLife: 1.08,
+        });
+      }
+    };
+
+    // Wave 1 immediate pull + Wave 2 continuous gravitational devouring!
+    spawnSuctionWave(1.0, 28);
+    setTimeout(() => {
+      spawnSuctionWave(1.12, 20);
+    }, 155);
   }
 
   function spawnCosmicSupernova(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
+    // Stage 0: Blinding core flash
     spawnImpactFlash(
-      x, y, 118 * s,
-      'rgba(255, 255, 255, 0.95)',
-      isObsidian ? 'rgba(180, 83, 9, 0)' : 'rgba(91, 33, 182, 0)',
-      0.4
+      x, y, 172 * s,
+      'rgba(255, 255, 255, 0.98)',
+      isObsidian ? 'rgba(234, 88, 12, 0)' : 'rgba(139, 92, 246, 0)',
+      0.54
     );
+    // Primary violent multi-stage detonation shockwave + twin gamma-ray pulsar jets
     shockwaves.push({
-      x, y, radius: 14, maxRadius: 132 * s,
-      beamAngle: (Math.random() - 0.5) * 0.7 - 0.45,
-      life: 0.7, maxLife: 0.7, kind: 'supernova_pulsar', style,
+      x, y, radius: 14, maxRadius: 198 * s,
+      beamAngle: (Math.random() - 0.5) * 0.65 - 0.42,
+      seed: Math.random() * 100,
+      life: 0.96, maxLife: 0.96, kind: 'supernova_pulsar', style,
     });
 
-    const rayColors = isObsidian
-      ? ['#ffffff', '#fef08a', '#f59e0b', '#fed7aa', '#fde047']
-      : ['#ffffff', '#fef08a', '#a78bfa', '#818cf8', '#fde047'];
-    const rayCount = Math.round(20 * Math.max(1, s));
+    const blastNebulaCols = isObsidian
+      ? [
+          'rgba(254, 240, 138, 0.62)',
+          'rgba(249, 115, 22, 0.54)',
+          'rgba(220, 38, 38, 0.46)',
+          'rgba(120, 53, 15, 0.42)',
+          'rgba(15, 23, 42, 0.38)',
+        ]
+      : [
+          'rgba(254, 240, 138, 0.60)',
+          'rgba(244, 114, 182, 0.50)',
+          'rgba(168, 85, 247, 0.48)',
+          'rgba(56, 189, 248, 0.42)',
+          'rgba(49, 46, 129, 0.40)',
+        ];
+    // 20 fast-expanding fiery supernova plasma clouds blasting outward
+    for (let i = 0; i < 20; i++) {
+      const ang = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
+      const spd = 125 + Math.random() * 185;
+      particles.push({
+        kind: 'nebula',
+        x: x + Math.cos(ang) * 10,
+        y: y + Math.sin(ang) * 10,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        drag: 0.93,
+        size: 24 + Math.random() * 28,
+        color: blastNebulaCols[i % blastNebulaCols.length],
+        life: 0.68 + Math.random() * 0.42,
+        maxLife: 1.1,
+      });
+    }
+
+    const shrapnelCols = isObsidian
+      ? ['#ffffff', '#fef08a', '#fb923c', '#f97316', '#fde047']
+      : ['#ffffff', '#fef08a', '#f472b6', '#38bdf8', '#c084fc'];
+    // 36 ultra-fast exploding supernova shrapnel comets blasting radially outward!
+    const streakCount = Math.round(36 * Math.max(1, s));
+    for (let i = 0; i < streakCount; i++) {
+      const ang = (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.16;
+      const spd = 260 + Math.random() * 310;
+      particles.push({
+        kind: 'blast_streak',
+        x: x + Math.cos(ang) * 8,
+        y: y + Math.sin(ang) * 8,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        gravity: 16,
+        drag: 0.932,
+        size: 14 + Math.random() * 16,
+        color: shrapnelCols[i % shrapnelCols.length],
+        life: 0.46 + Math.random() * 0.34,
+        maxLife: 0.8,
+      });
+    }
+
+    // 24 radiant prism shock shards
+    const rayCount = Math.round(24 * Math.max(1, s));
     for (let i = 0; i < rayCount; i++) {
-      const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.14;
-      const spd = 118 + Math.random() * 145;
+      const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.15;
+      const spd = 165 + Math.random() * 215;
       particles.push({
         kind: 'prism_ray',
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        gravity: 10,
-        drag: 0.935,
-        size: 18 + Math.random() * 14,
+        gravity: 12,
+        drag: 0.932,
+        size: 20 + Math.random() * 18,
         rot: ang,
-        color: rayColors[i % rayColors.length],
-        life: 0.56 + Math.random() * 0.28,
-        maxLife: 0.84,
+        color: shrapnelCols[i % shrapnelCols.length],
+        life: 0.54 + Math.random() * 0.32,
+        maxLife: 0.86,
       });
     }
 
-    // Twinkling blue-gold cosmic starfield
-    const starCount = Math.round(30 * Math.max(1, s));
+    // 42 explosive cosmic sparks & stars
+    const starCount = Math.round(42 * Math.max(1, s));
     for (let i = 0; i < starCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 62 + Math.random() * 160;
+      const spd = 95 + Math.random() * 265;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
-        gravity: 6,
-        drag: 0.935,
-        size: 6 + Math.random() * 9,
+        gravity: 10,
+        drag: 0.934,
+        size: 6.5 + Math.random() * 10,
         rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 7,
+        vrot: (Math.random() - 0.5) * 9,
         twinkle: Math.random() * Math.PI * 2,
-        color: rayColors[i % rayColors.length],
-        life: 0.76 + Math.random() * 0.46,
-        maxLife: 1.22,
+        color: shrapnelCols[i % shrapnelCols.length],
+        life: 0.78 + Math.random() * 0.48,
+        maxLife: 1.26,
       });
     }
+
+    // Stage 2 Delayed Detonation Shockwave Boom (+115ms) — makes the explosion truly roar!
+    setTimeout(() => {
+      spawnImpactFlash(
+        x, y, 148 * s,
+        isObsidian ? 'rgba(254, 240, 138, 0.88)' : 'rgba(244, 114, 182, 0.84)',
+        isObsidian ? 'rgba(220, 38, 38, 0)' : 'rgba(99, 102, 241, 0)',
+        0.38
+      );
+      shockwaves.push({
+        x, y, radius: 18, maxRadius: 218 * s,
+        seed: Math.random() * 100,
+        life: 0.58, maxLife: 0.58, kind: 'supernova_blast_ring', style,
+      });
+      const wave2Count = Math.round(18 * Math.max(1, s));
+      for (let i = 0; i < wave2Count; i++) {
+        const ang = (Math.PI * 2 * i) / wave2Count + Math.random() * 0.25;
+        const spd = 290 + Math.random() * 260;
+        particles.push({
+          kind: 'blast_streak',
+          x: x + Math.cos(ang) * 14,
+          y: y + Math.sin(ang) * 14,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          gravity: 12,
+          drag: 0.935,
+          size: 13 + Math.random() * 14,
+          color: shrapnelCols[(i + 1) % shrapnelCols.length],
+          life: 0.42 + Math.random() * 0.28,
+          maxLife: 0.7,
+        });
+      }
+    }, 115);
   }
 
   function spawnWrongHitEffect(x, y) {
@@ -1157,26 +1740,27 @@ window.FXEngine = (function () {
     ctx.stroke();
   }
 
-  function drawFlameTongue(ctx, s, flicker) {
+  function drawFlameTongue(ctx, s, flicker, style = 'crimson') {
+    const isAzure = style === 'azure';
     const tipX = Math.sin(flicker) * s * 0.22;
-    // Outer crimson-orange flame
-    ctx.fillStyle = '#ef4444';
+    // Outer flame
+    ctx.fillStyle = isAzure ? '#1d4ed8' : '#ef4444';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.65);
     ctx.bezierCurveTo(-s * 0.68, s * 0.35, -s * 0.52, -s * 0.42, tipX, -s * 1.05);
     ctx.bezierCurveTo(s * 0.52, -s * 0.42, s * 0.68, s * 0.35, 0, s * 0.65);
     ctx.closePath();
     ctx.fill();
-    // Middle vibrant orange flame
-    ctx.fillStyle = '#f97316';
+    // Middle flame
+    ctx.fillStyle = isAzure ? '#38bdf8' : '#f97316';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.54);
     ctx.bezierCurveTo(-s * 0.48, s * 0.26, -s * 0.36, -s * 0.26, tipX * 0.75, -s * 0.78);
     ctx.bezierCurveTo(s * 0.36, -s * 0.26, s * 0.48, s * 0.26, 0, s * 0.54);
     ctx.closePath();
     ctx.fill();
-    // Hot golden-white core
-    ctx.fillStyle = '#fef08a';
+    // Hot core
+    ctx.fillStyle = isAzure ? '#e0f2fe' : '#fef08a';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.42);
     ctx.bezierCurveTo(-s * 0.26, s * 0.18, -s * 0.18, -s * 0.12, tipX * 0.45, -s * 0.46);
@@ -1512,64 +2096,235 @@ window.FXEngine = (function () {
             }
           });
         } else if (s.kind === 'galaxy_ring') {
-          const tiltAngle = -0.26 + prog * 0.55;
+          // Cosmic Ultimate #1: Celestial Astrolabe & Constellations + 6 Crisp Orbiting 3D Planets
+          const isObs = s.style === 'obsidian';
+          const bAlpha = alpha * 0.96;
+          const astroGold = isObs ? '#f59e0b' : '#eab308';
+          const astroAccent = isObs ? '#fed7aa' : '#6366f1';
+          const astroBright = isObs ? '#fef08a' : '#38bdf8';
+
+          // 1. Outer Rotating Precision Astrolabe Compass Dial (36 degree ticks + 12 zodiac diamond pips)
+          ctx.save();
+          ctx.rotate(prog * 0.52);
+          const outerR = rad * 1.06;
+
+          ctx.beginPath();
+          ctx.arc(0, 0, outerR, 0, Math.PI * 2);
+          ctx.strokeStyle = astroGold;
+          ctx.globalAlpha = bAlpha * 0.92;
+          ctx.lineWidth = 2.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, outerR * 0.93, 0, Math.PI * 2);
+          ctx.strokeStyle = astroAccent;
+          ctx.globalAlpha = bAlpha * 0.72;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          for (let t = 0; t < 36; t++) {
+            const ang = (Math.PI * 2 * t) / 36;
+            const isMajor = t % 3 === 0;
+            const rIn = outerR * (isMajor ? 0.89 : 0.94);
+            const rOut = outerR * (isMajor ? 1.04 : 1.0);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * rIn, Math.sin(ang) * rIn);
+            ctx.lineTo(Math.cos(ang) * rOut, Math.sin(ang) * rOut);
+            ctx.strokeStyle = isMajor ? '#fef08a' : astroGold;
+            ctx.globalAlpha = bAlpha * (isMajor ? 0.95 : 0.65);
+            ctx.lineWidth = isMajor ? 2.4 : 1.3;
+            ctx.stroke();
+
+            if (isMajor) {
+              const px = Math.cos(ang) * (outerR * 1.08);
+              const py = Math.sin(ang) * (outerR * 1.08);
+              ctx.save();
+              ctx.translate(px, py);
+              ctx.rotate(ang);
+              ctx.fillStyle = t % 9 === 0 ? '#ffffff' : '#fde047';
+              ctx.globalAlpha = bAlpha * 0.96;
+              const dSize = t % 9 === 0 ? 5.2 : 3.2;
+              ctx.beginPath();
+              ctx.moveTo(dSize, 0);
+              ctx.lineTo(0, dSize * 0.55);
+              ctx.lineTo(-dSize, 0);
+              ctx.lineTo(0, -dSize * 0.55);
+              ctx.closePath();
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+          ctx.restore();
+
+          // 2. Counter-rotating Inner Dashed Celestial Dial + 4 Cardinal Pointers
+          ctx.save();
+          ctx.rotate(-prog * 0.88);
+          const midR = rad * 0.82;
+          ctx.beginPath();
+          ctx.arc(0, 0, midR, 0, Math.PI * 2);
+          ctx.strokeStyle = astroBright;
+          ctx.globalAlpha = bAlpha * 0.7;
+          ctx.lineWidth = 2;
+          ctx.setLineDash([10, 8]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          for (let c = 0; c < 4; c++) {
+            const ang = (Math.PI * c) / 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ang) * midR * 0.88, Math.sin(ang) * midR * 0.88);
+            ctx.lineTo(Math.cos(ang) * midR * 1.14, Math.sin(ang) * midR * 1.14);
+            ctx.strokeStyle = '#fef08a';
+            ctx.globalAlpha = bAlpha * 0.88;
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 3. Glowing Constellation Network (twin celestial constellations)
+          ctx.save();
+          ctx.rotate(prog * 0.22);
+          const constPts = [
+            { a: -2.55, r: 0.98 },
+            { a: -2.02, r: 0.78 },
+            { a: -1.38, r: 0.94 },
+            { a: -0.78, r: 0.72 },
+            { a: 0.42, r: 0.96 },
+            { a: 1.08, r: 0.79 },
+            { a: 1.78, r: 0.95 },
+            { a: 2.38, r: 0.76 },
+          ];
+          const constEdges = [
+            [0, 1], [1, 2], [2, 3],
+            [4, 5], [5, 6], [6, 7],
+          ];
+          ctx.strokeStyle = isObs ? '#fde68a' : '#7dd3fc';
+          ctx.globalAlpha = bAlpha * 0.78;
+          ctx.lineWidth = 1.9;
+          constEdges.forEach(([i1, i2]) => {
+            const p1 = constPts[i1];
+            const p2 = constPts[i2];
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(p1.a) * rad * p1.r, Math.sin(p1.a) * rad * p1.r);
+            ctx.lineTo(Math.cos(p2.a) * rad * p2.r, Math.sin(p2.a) * rad * p2.r);
+            ctx.stroke();
+          });
+          constPts.forEach((pt, idx) => {
+            const sx = Math.cos(pt.a) * rad * pt.r;
+            const sy = Math.sin(pt.a) * rad * pt.r;
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.globalAlpha = Math.min(1, bAlpha * 1.1);
+            ctx.fillStyle = idx % 2 === 0 ? '#ffffff' : '#fef08a';
+            drawSparkle4(ctx, idx % 2 === 0 ? 7.5 : 5.5);
+            ctx.restore();
+          });
+          ctx.restore();
+
+          // ==================== TILTED PLANETARY ORBITAL PLANE ====================
+          const tiltAngle = -0.24 + prog * 0.56;
           const squashY = 0.48;
           ctx.rotate(tiltAngle);
 
-          // Draw 3 glowing elliptical orbits (Indigo-Violet or Obsidian-Gold!)
-          const isObs = s.style === 'obsidian';
+          // Ultra-clean light translucent core glow (never obscures planets!)
           ctx.save();
           ctx.scale(1, squashY);
+          const coreGlow = ctx.createRadialGradient(0, 0, rad * 0.04, 0, 0, rad * 0.62);
+          coreGlow.addColorStop(0, isObs ? 'rgba(254, 240, 138, 0.58)' : 'rgba(255, 255, 255, 0.52)');
+          coreGlow.addColorStop(0.45, isObs ? 'rgba(217, 119, 6, 0.24)' : 'rgba(99, 102, 241, 0.24)');
+          coreGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.fillStyle = coreGlow;
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 3 crisp glowing elliptical planetary orbits
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#f59e0b' : '#8b5cf6';
-          ctx.globalAlpha = alpha * 0.84;
-          ctx.lineWidth = 5;
+          ctx.strokeStyle = isObs ? '#f59e0b' : '#7c3aed';
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.lineWidth = 4.2;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.74, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fde047';
-          ctx.globalAlpha = alpha * 0.82;
-          ctx.lineWidth = 3.6;
+          ctx.strokeStyle = '#eab308';
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.lineWidth = 3.2;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.48, 0, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#fed7aa' : '#818cf8';
-          ctx.globalAlpha = alpha * 0.78;
-          ctx.lineWidth = 2.8;
+          ctx.strokeStyle = isObs ? '#fdba74' : '#38bdf8';
+          ctx.globalAlpha = alpha * 0.86;
+          ctx.lineWidth = 2.6;
           ctx.stroke();
           ctx.restore();
 
-          // Orbiting 3D planets gliding along the elliptical tracks!
+          // Blazing Galactic Star Core at center
+          const coreR = Math.max(8, rad * 0.14 * (1 - prog * 0.2));
+          const cGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, coreR * 1.9);
+          cGrad.addColorStop(0, '#ffffff');
+          cGrad.addColorStop(0.42, '#fef08a');
+          cGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.globalAlpha = Math.min(1, alpha * 1.18);
+          ctx.fillStyle = cGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, coreR * 1.9, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          drawSparkle4(ctx, coreR * 1.7);
+
+          // 6 Ultra-Crisp Orbiting 3D Planets & Moons with luminous orbital trails
           const planets = isObs
             ? [
-                { orbit: rad, ang: prog * 2.4 + 0.35, r: 9.5, col1: '#fef08a', col2: '#b45309', hasRing: true },
-                { orbit: rad, ang: prog * 2.4 + 3.55, r: 7.8, col1: '#d6d3d1', col2: '#1c1917', hasRing: false },
-                { orbit: rad * 0.74, ang: -prog * 3.0 + 1.85, r: 7.2, col1: '#fdba74', col2: '#9a3412', hasRing: false },
-                { orbit: rad * 0.48, ang: prog * 3.8 + 4.9, r: 6.4, col1: '#ffffff', col2: '#78716c', hasRing: false },
+                { orbit: rad, ang: prog * 2.6 + 0.35, r: 10.5, col1: '#fef08a', col2: '#b45309', hasRing: true, trail: '#fbbf24' },
+                { orbit: rad, ang: prog * 2.6 + 3.55, r: 8.6, col1: '#e7e5e4', col2: '#1c1917', hasRing: false, trail: '#f59e0b' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 1.85, r: 8.2, col1: '#fdba74', col2: '#9a3412', hasRing: false, trail: '#fb923c' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 5.05, r: 6.4, col1: '#fef08a', col2: '#a16207', hasRing: false, trail: '#fde047' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 4.9, r: 7.0, col1: '#ffffff', col2: '#57534e', hasRing: false, trail: '#fed7aa' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 1.7, r: 5.4, col1: '#fde047', col2: '#78350f', hasRing: false, trail: '#ffffff' },
               ]
             : [
-                { orbit: rad, ang: prog * 2.4 + 0.35, r: 9.5, col1: '#fef08a', col2: '#d97706', hasRing: true },
-                { orbit: rad, ang: prog * 2.4 + 3.55, r: 7.8, col1: '#93c5fd', col2: '#1e3a8a', hasRing: false },
-                { orbit: rad * 0.74, ang: -prog * 3.0 + 1.85, r: 7.2, col1: '#fda4af', col2: '#b91c1c', hasRing: false },
-                { orbit: rad * 0.48, ang: prog * 3.8 + 4.9, r: 6.4, col1: '#c4b5fd', col2: '#4c1d95', hasRing: false },
+                { orbit: rad, ang: prog * 2.6 + 0.35, r: 10.5, col1: '#fef08a', col2: '#d97706', hasRing: true, trail: '#fde047' },
+                { orbit: rad, ang: prog * 2.6 + 3.55, r: 8.8, col1: '#7dd3fc', col2: '#1d4ed8', hasRing: false, trail: '#38bdf8' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 1.85, r: 8.2, col1: '#fda4af', col2: '#be123c', hasRing: false, trail: '#fb7185' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 5.05, r: 6.6, col1: '#a5f3fc', col2: '#0e7490', hasRing: false, trail: '#67e8f9' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 4.9, r: 7.2, col1: '#d8b4fe', col2: '#4c1d95', hasRing: false, trail: '#c084fc' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 1.7, r: 5.6, col1: '#ffffff', col2: '#4338ca', hasRing: false, trail: '#fef08a' },
               ];
           planets.forEach((pl) => {
+            const dir = pl.orbit === rad * 0.74 ? 1 : -1;
+            ctx.save();
+            ctx.scale(1, squashY);
+            ctx.beginPath();
+            ctx.arc(0, 0, pl.orbit, pl.ang, pl.ang + dir * 0.58, dir < 0);
+            ctx.strokeStyle = pl.trail;
+            ctx.globalAlpha = alpha * 0.76;
+            ctx.lineWidth = pl.r * 0.52;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+            ctx.restore();
+
             const px = Math.cos(pl.ang) * pl.orbit;
             const py = Math.sin(pl.ang) * pl.orbit * squashY;
             ctx.save();
             ctx.translate(px, py);
-            ctx.globalAlpha = Math.min(1, alpha * 1.15);
+            ctx.globalAlpha = Math.min(1, alpha * 1.2);
             if (pl.hasRing) {
               ctx.save();
               ctx.rotate(-0.32);
               ctx.scale(1, 0.36);
               ctx.beginPath();
-              ctx.arc(0, 0, pl.r * 1.85, 0, Math.PI * 2);
+              ctx.arc(0, 0, pl.r * 2.05, 0, Math.PI * 2);
               ctx.strokeStyle = '#fde68a';
-              ctx.lineWidth = 2.6;
+              ctx.lineWidth = 3;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(0, 0, pl.r * 1.62, 0, Math.PI * 2);
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.6;
               ctx.stroke();
               ctx.restore();
             }
@@ -1583,83 +2338,292 @@ window.FXEngine = (function () {
             ctx.fill();
             ctx.restore();
           });
-        } else if (s.kind === 'phoenix_wings_rebirth') {
-          // Phoenix Ultimate #2: Blazing symmetrical giant Phoenix Wings unfurling + golden crown crest
+        } else if (s.kind === 'rainbow_halo') {
+          // Rainbow Skill #2: Radiant 16-Ray Prismatic Sunburst Halo + Luminous Double Halo Crowns!
+          const haloCols = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9', '#fef08a'];
           ctx.save();
-          const spread = Math.min(1, prog * 2.4);
-          const wingSpan = rad * (0.62 + spread * 0.56);
-          const flap = Math.sin(prog * Math.PI * 1.4) * 0.14;
+
+          // Soft radiant golden-white aura backdrop
+          const auraR = rad * 1.12;
+          const aGrad = ctx.createRadialGradient(0, 0, rad * 0.12, 0, 0, auraR);
+          aGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
+          aGrad.addColorStop(0.45, 'rgba(254, 240, 138, 0.34)');
+          aGrad.addColorStop(0.75, 'rgba(216, 180, 254, 0.22)');
+          aGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = aGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, auraR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 16 rotating sunburst prismatic halo rays (alternating long/short golden-rainbow wedges!)
+          ctx.save();
+          ctx.rotate(prog * 0.75);
+          for (let i = 0; i < 16; i++) {
+            const ang = (Math.PI * 2 * i) / 16;
+            const isMajor = i % 2 === 0;
+            const rayLen = rad * (isMajor ? 1.26 : 0.86);
+            const spread = isMajor ? 0.11 : 0.07;
+            const col = haloCols[i % haloCols.length];
+            const rGrad = ctx.createLinearGradient(0, 0, Math.cos(ang) * rayLen, Math.sin(ang) * rayLen);
+            rGrad.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
+            rGrad.addColorStop(0.45, col);
+            rGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.globalAlpha = alpha * (isMajor ? 0.82 : 0.56);
+            ctx.fillStyle = rGrad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(ang - spread) * rayLen, Math.sin(ang - spread) * rayLen);
+            ctx.lineTo(Math.cos(ang + spread) * rayLen, Math.sin(ang + spread) * rayLen);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+
+          // Outer 7-color luminous segmented halo crown ring
+          const crownR = rad * 0.86;
+          for (let i = 0; i < 7; i++) {
+            const a0 = -prog * 1.1 + (Math.PI * 2 * i) / 7;
+            const a1 = a0 + (Math.PI * 2) / 7 + 0.04;
+            ctx.beginPath();
+            ctx.arc(0, 0, crownR, a0, a1);
+            ctx.strokeStyle = haloCols[i];
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.lineWidth = 6.5 * (1 - prog * 0.35);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          // Inner pure white-gold luminous halo ring
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.58, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha * 0.94;
+          ctx.lineWidth = 3.5 * (1 - prog * 0.3);
+          ctx.stroke();
+
+          // Center sacred 8-pointed light star crest
+          ctx.save();
+          ctx.rotate(-prog * 0.6);
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = alpha;
+          drawSparkle4(ctx, rad * 0.36 * (1 - prog * 0.25));
+          ctx.rotate(Math.PI / 4);
+          ctx.fillStyle = '#fef08a';
+          ctx.globalAlpha = alpha * 0.85;
+          drawSparkle4(ctx, rad * 0.26 * (1 - prog * 0.25));
+          ctx.restore();
+
+          ctx.restore();
+        } else if (s.kind === 'phoenix_wings_rebirth') {
+          // Phoenix Ultimate #2: Grand Mythic Ascending Phoenix (5-layer wings + crown crest + 3 tail plumes + skyward light pillar — NO circles!)
+          const isAzure = s.style === 'azure';
+          ctx.save();
+          const liftY = -prog * 34;
+          ctx.translate(0, liftY);
+
+          // 1. Skyward Vertical Rebirth Light Pillar (no circle!)
+          const pillarH = rad * 1.65;
+          const pillarW = (28 + (1 - prog) * 26);
+          const pGrad = ctx.createLinearGradient(0, rad * 0.45, 0, -pillarH);
+          pGrad.addColorStop(0, isAzure ? 'rgba(56, 189, 248, 0)' : 'rgba(249, 115, 22, 0)');
+          pGrad.addColorStop(0.28, isAzure ? 'rgba(186, 230, 253, 0.72)' : 'rgba(254, 240, 138, 0.75)');
+          pGrad.addColorStop(0.62, isAzure ? 'rgba(56, 189, 248, 0.45)' : 'rgba(249, 115, 22, 0.45)');
+          pGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)');
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.moveTo(-pillarW * 0.65, rad * 0.35);
+          ctx.lineTo(-pillarW * 0.28, -pillarH);
+          ctx.lineTo(pillarW * 0.28, -pillarH);
+          ctx.lineTo(pillarW * 0.65, rad * 0.35);
+          ctx.closePath();
+          ctx.fill();
+
+          // White-hot inner ascension beam
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-pillarW * 0.16, rad * 0.2);
+          ctx.lineTo(-pillarW * 0.05, -pillarH * 0.85);
+          ctx.lineTo(pillarW * 0.05, -pillarH * 0.85);
+          ctx.lineTo(pillarW * 0.16, rad * 0.2);
+          ctx.closePath();
+          ctx.fill();
+
+          // 2. 3 Graceful Flowing Phoenix Tail Plumes sweeping downward
+          const tailLen = rad * (0.65 + Math.min(1, prog * 2) * 0.48);
+          const tailSway = Math.sin(prog * Math.PI * 2.2) * 12;
+          const tailCols = isAzure ? ['#1d4ed8', '#38bdf8', '#e0f2fe'] : ['#dc2626', '#f97316', '#fef08a'];
+          [-1, 0, 1].forEach((dir, idx) => {
+            ctx.save();
+            ctx.globalAlpha = alpha * (dir === 0 ? 0.92 : 0.78);
+            ctx.fillStyle = tailCols[dir === 0 ? 2 : idx % 2];
+            const tipX = dir * tailLen * 0.44 + tailSway * (dir === 0 ? 0.8 : 0.4);
+            const tipY = tailLen * (dir === 0 ? 1.05 : 0.82);
+            const w = dir === 0 ? 13 : 9;
+            ctx.beginPath();
+            ctx.moveTo(0, 6);
+            ctx.quadraticCurveTo(tipX * 0.55 - w, tipY * 0.52, tipX, tipY);
+            ctx.quadraticCurveTo(tipX * 0.55 + w, tipY * 0.48, 0, 10);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          });
+
+          // 3. Giant 5-Layered Sweeping Phoenix Wings unfurling wide!
+          const spread = Math.min(1, prog * 2.3);
+          const wingSpan = rad * (0.68 + spread * 0.64);
+          const flap = Math.sin(prog * Math.PI * 1.6) * 0.17;
           const drawHalfWing = (sign) => {
             ctx.save();
             ctx.scale(sign, 1);
-            ctx.rotate(-0.18 + flap);
+            ctx.rotate(-0.22 + flap);
 
-            // 4 layered sweeping crimson -> orange -> sunlit-gold phoenix wing plumes
-            const layers = [
-              { len: wingSpan * 1.08, lift: -wingSpan * 0.62, width: 22, col: '#dc2626', a: 0.78 },
-              { len: wingSpan * 0.94, lift: -wingSpan * 0.34, width: 18, col: '#f97316', a: 0.88 },
-              { len: wingSpan * 0.76, lift: -wingSpan * 0.06, width: 14, col: '#facc15', a: 0.92 },
-              { len: wingSpan * 0.56, lift: wingSpan * 0.18, width: 10, col: '#fef08a', a: 0.9 },
-            ];
+            const layers = isAzure
+              ? [
+                  { len: wingSpan * 1.18, lift: -wingSpan * 0.72, width: 26, col: '#1e3a8a', a: 0.76 },
+                  { len: wingSpan * 1.08, lift: -wingSpan * 0.52, width: 22, col: '#1d4ed8', a: 0.86 },
+                  { len: wingSpan * 0.94, lift: -wingSpan * 0.26, width: 18, col: '#0284c7', a: 0.92 },
+                  { len: wingSpan * 0.76, lift: 0, width: 14, col: '#38bdf8', a: 0.95 },
+                  { len: wingSpan * 0.56, lift: wingSpan * 0.22, width: 10, col: '#e0f2fe', a: 0.96 },
+                ]
+              : [
+                  { len: wingSpan * 1.18, lift: -wingSpan * 0.72, width: 26, col: '#991b1b', a: 0.74 },
+                  { len: wingSpan * 1.08, lift: -wingSpan * 0.52, width: 22, col: '#dc2626', a: 0.86 },
+                  { len: wingSpan * 0.94, lift: -wingSpan * 0.26, width: 18, col: '#f97316', a: 0.92 },
+                  { len: wingSpan * 0.76, lift: 0, width: 14, col: '#facc15', a: 0.95 },
+                  { len: wingSpan * 0.56, lift: wingSpan * 0.22, width: 10, col: '#fef08a', a: 0.96 },
+                ];
             layers.forEach((l) => {
               ctx.globalAlpha = alpha * l.a;
               ctx.fillStyle = l.col;
               ctx.beginPath();
               ctx.moveTo(4, 2);
-              ctx.quadraticCurveTo(l.len * 0.52, l.lift - l.width * 0.9, l.len, l.lift);
+              ctx.quadraticCurveTo(l.len * 0.52, l.lift - l.width * 0.95, l.len, l.lift);
               ctx.quadraticCurveTo(l.len * 0.62, l.lift + l.width * 0.85, 6, 8);
               ctx.closePath();
               ctx.fill();
             });
 
-            // White-hot inner wing spine highlight
-            ctx.globalAlpha = alpha * 0.92;
+            // Double white-hot wing bone highlights
+            ctx.globalAlpha = alpha * 0.95;
             ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = 3.2 * (1 - prog * 0.4);
+            ctx.lineWidth = 3.6 * (1 - prog * 0.35);
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(6, 2);
-            ctx.quadraticCurveTo(wingSpan * 0.48, -wingSpan * 0.42, wingSpan * 0.88, -wingSpan * 0.46);
+            ctx.quadraticCurveTo(wingSpan * 0.52, -wingSpan * 0.5, wingSpan * 0.98, -wingSpan * 0.56);
             ctx.stroke();
             ctx.restore();
           };
           drawHalfWing(1);
           drawHalfWing(-1);
 
-          // Central rising fiery phoenix crest & blazing solar orb
-          const coreR = (14 + (1 - prog) * 14);
-          const cGrad = ctx.createRadialGradient(0, -4, 1, 0, -4, coreR * 1.7);
-          cGrad.addColorStop(0, '#ffffff');
-          cGrad.addColorStop(0.45, '#fef08a');
-          cGrad.addColorStop(0.8, 'rgba(249, 115, 22, 0.65)');
-          cGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          // 4. Sculpted Rising Phoenix Crown Crest & Radiant Core Star (diamond crest, not a flat circle!)
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = cGrad;
+          ctx.fillStyle = isAzure ? '#bae6fd' : '#fde047';
           ctx.beginPath();
-          ctx.arc(0, -4, coreR * 1.7, 0, Math.PI * 2);
+          ctx.moveTo(0, -rad * 0.58);
+          ctx.quadraticCurveTo(-12, -rad * 0.22, -16, 4);
+          ctx.lineTo(0, 14);
+          ctx.lineTo(16, 4);
+          ctx.quadraticCurveTo(12, -rad * 0.22, 0, -rad * 0.58);
+          ctx.closePath();
           ctx.fill();
+
+          ctx.fillStyle = '#ffffff';
+          drawSparkle4(ctx, 22 + (1 - prog) * 14);
           ctx.restore();
         } else if (s.kind === 'black_hole') {
-          // Cosmic Ultimate #2: Gargantua Black Hole Singularity + Blazing Accretion Disk
+          // Cosmic Ultimate #2: Gargantua Black Hole Singularity with VISIBLE INWARD GRAVITATIONAL SUCTION!
           const isObs = s.style === 'obsidian';
           ctx.save();
-          const horizonR = Math.max(12, rad * 0.34 * (1 - prog * 0.25));
-          const diskR = rad * 1.02;
-          const tilt = -0.24 + prog * 0.25;
+          // Event horizon swells quickly, holds ominous gravity well, then collapses inward at the end
+          const growCurve = prog < 0.16 ? prog / 0.16 : prog > 0.82 ? Math.max(0.12, (1 - prog) / 0.18) : 1;
+          const diskEase = 1 - Math.pow(1 - prog, 2.5);
+          const horizonR = Math.max(12, s.maxRadius * 0.28 * growCurve);
+          const diskR = s.maxRadius * (0.76 + 0.34 * diskEase) * (prog > 0.85 ? (1 - prog) / 0.15 : 1);
+          const tilt = -0.24 + prog * 0.28;
+
+          // 1. THREE CONTINUOUS INWARD-COLLAPSING GRAVITATIONAL PULL RIPPLES (shrinking toward the singularity!)
+          for (let ringIdx = 0; ringIdx < 3; ringIdx++) {
+            const pullCycle = (prog * 2.5 + ringIdx / 3) % 1; // 0 = outer edge, 1 = swallowed into event horizon
+            const pullR = horizonR * 1.05 + (s.maxRadius * 1.48 - horizonR * 1.05) * (1 - pullCycle);
+            const ringAlpha = Math.sin(pullCycle * Math.PI) * alpha * 0.78;
+            ctx.beginPath();
+            ctx.arc(0, 0, pullR, 0, Math.PI * 2);
+            ctx.strokeStyle = ringIdx % 2 === 0
+              ? (isObs ? '#fbbf24' : '#a78bfa')
+              : (isObs ? '#f97316' : '#38bdf8');
+            ctx.globalAlpha = ringAlpha;
+            ctx.lineWidth = (1.8 + pullCycle * 4.2);
+            ctx.setLineDash([14, 10]);
+            ctx.lineDashOffset = -prog * 140;
+            ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          // 2. EIGHT CURVING INWARD ACCRETION VORTEX STREAMS funneling starlight straight into the Event Horizon!
+          const vortexSpin = prog * 5.4;
+          for (let vIdx = 0; vIdx < 8; vIdx++) {
+            const baseA = vortexSpin + (Math.PI * 2 * vIdx) / 8;
+            const outerR = s.maxRadius * (1.24 - (vIdx % 2) * 0.16);
+            ctx.beginPath();
+            for (let step = 0; step <= 10; step++) {
+              const frac = step / 10; // 0 = far outside, 1 = plunging into event horizon
+              const rCur = outerR * (1 - frac) + horizonR * 0.92 * frac;
+              const aCur = baseA + frac * 1.55;
+              const px = Math.cos(aCur) * rCur;
+              const py = Math.sin(aCur) * rCur;
+              if (step === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            const sx = Math.cos(baseA) * outerR;
+            const sy = Math.sin(baseA) * outerR;
+            const vGrad = ctx.createLinearGradient(sx, sy, 0, 0);
+            vGrad.addColorStop(0, isObs ? 'rgba(245, 158, 11, 0)' : 'rgba(139, 92, 246, 0)');
+            vGrad.addColorStop(0.5, isObs ? 'rgba(251, 191, 36, 0.78)' : 'rgba(167, 139, 250, 0.80)');
+            vGrad.addColorStop(1, 'rgba(255, 255, 255, 0.96)');
+            ctx.strokeStyle = vGrad;
+            ctx.globalAlpha = alpha * 0.84;
+            ctx.lineWidth = (vIdx % 2 === 0 ? 4.4 : 2.8) * (1 - prog * 0.25);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+
+          // Deep gravitational well aura around the singularity
+          const wellGrad = ctx.createRadialGradient(0, 0, horizonR * 0.85, 0, 0, horizonR * 2.5);
+          wellGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
+          wellGrad.addColorStop(0.45, isObs ? 'rgba(120, 53, 15, 0.52)' : 'rgba(49, 46, 129, 0.56)');
+          wellGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = wellGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+
           ctx.rotate(tilt);
 
-          // Gravitational-lensed upper & lower light halo arcs curving over the black hole
+          // Gravitational-lensed upper & lower light halo arcs curving over & under the black hole
           ctx.beginPath();
-          ctx.arc(0, 0, horizonR * 1.62, Math.PI * 1.06, Math.PI * 1.94);
-          ctx.strokeStyle = isObs ? '#d97706' : '#7c3aed';
-          ctx.globalAlpha = alpha * 0.82;
-          ctx.lineWidth = 5.5 * (1 - prog * 0.3);
+          ctx.arc(0, 0, horizonR * 1.68, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.strokeStyle = isObs ? '#f59e0b' : '#8b5cf6';
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.lineWidth = 6.5 * (1 - prog * 0.22);
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(0, 0, horizonR * 1.45, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.arc(0, 0, horizonR * 1.48, Math.PI * 1.08, Math.PI * 1.92);
           ctx.strokeStyle = '#fef08a';
-          ctx.globalAlpha = alpha * 0.92;
+          ctx.globalAlpha = alpha * 0.95;
+          ctx.lineWidth = 3.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR * 1.42, Math.PI * 0.12, Math.PI * 0.88);
+          ctx.strokeStyle = isObs ? '#fb923c' : '#c084fc';
+          ctx.globalAlpha = alpha * 0.72;
           ctx.lineWidth = 3.2;
           ctx.stroke();
 
@@ -1669,28 +2633,36 @@ window.FXEngine = (function () {
           ctx.beginPath();
           ctx.arc(0, 0, diskR, Math.PI, Math.PI * 2);
           ctx.strokeStyle = isObs ? '#92400e' : '#4c1d95';
-          ctx.globalAlpha = alpha * 0.78;
-          ctx.lineWidth = 14 * (1 - prog * 0.35);
+          ctx.globalAlpha = alpha * 0.84;
+          ctx.lineWidth = 16 * (1 - prog * 0.25);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, diskR * 0.78, Math.PI, Math.PI * 2);
           ctx.strokeStyle = '#facc15';
-          ctx.globalAlpha = alpha * 0.88;
-          ctx.lineWidth = 7 * (1 - prog * 0.3);
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.lineWidth = 8 * (1 - prog * 0.22);
           ctx.stroke();
           ctx.restore();
 
-          // Pitch-black Event Horizon Sphere + razor-bright Photon Ring
-          ctx.globalAlpha = Math.min(1, alpha * 1.25);
+          // Pitch-black Event Horizon Sphere + razor-bright Photon Ring + pulsing void core
+          ctx.globalAlpha = Math.min(1, alpha * 1.3);
           ctx.fillStyle = '#020617';
           ctx.beginPath();
           ctx.arc(0, 0, horizonR, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.strokeStyle = '#fef9c3';
-          ctx.lineWidth = 2.8;
+          ctx.lineWidth = 3.4;
           ctx.beginPath();
-          ctx.arc(0, 0, horizonR + 1.2, 0, Math.PI * 2);
+          ctx.arc(0, 0, horizonR + 1.4, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner hot rim glow hugging the singularity edge
+          ctx.strokeStyle = isObs ? '#fb923c' : '#c084fc';
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(0, 0, horizonR + 5.2, 0, Math.PI * 2);
           ctx.stroke();
 
           // Front half of swirling accretion disk crossing in front of event horizon
@@ -1699,88 +2671,282 @@ window.FXEngine = (function () {
           ctx.beginPath();
           ctx.arc(0, 0, diskR, 0, Math.PI);
           ctx.strokeStyle = isObs ? '#d97706' : '#6d28d9';
-          ctx.globalAlpha = alpha * 0.86;
-          ctx.lineWidth = 13 * (1 - prog * 0.35);
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.lineWidth = 15 * (1 - prog * 0.25);
           ctx.lineCap = 'round';
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(0, 0, diskR * 0.82, 0.08, Math.PI - 0.08);
+          ctx.arc(0, 0, diskR * 0.82, 0.06, Math.PI - 0.06);
           ctx.strokeStyle = '#fde047';
-          ctx.globalAlpha = alpha * 0.94;
-          ctx.lineWidth = 6.5 * (1 - prog * 0.3);
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.lineWidth = 7.5 * (1 - prog * 0.22);
           ctx.stroke();
 
           ctx.beginPath();
-          ctx.arc(0, 0, diskR * 0.68, 0.16, Math.PI - 0.16);
+          ctx.arc(0, 0, diskR * 0.68, 0.14, Math.PI - 0.14);
           ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = alpha * 0.92;
-          ctx.lineWidth = 3 * (1 - prog * 0.3);
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.lineWidth = 3.6 * (1 - prog * 0.22);
           ctx.stroke();
           ctx.restore();
           ctx.restore();
-        } else if (s.kind === 'supernova_pulsar') {
-          // Cosmic Ultimate #3: Supernova Hyper-Burst + Twin Pulsar Jet Beams
-          const isObs = s.style === 'obsidian';
+        } else if (s.kind === 'skill_beam') {
           ctx.save();
-
-          // Expanding double supernova shell
+          const segs = s.beamStyle === 'lightning' ? 7 : 5;
+          const jitter = s.beamStyle === 'lightning' ? 16 : s.beamStyle === 'blackhole' ? 8 : 10;
+          const len = Math.hypot(s.dx, s.dy) || 1;
+          const nx = -s.dy / len;
+          const ny = s.dx / len;
           ctx.beginPath();
-          ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#d97706' : '#7c3aed';
-          ctx.globalAlpha = alpha * 0.82;
-          ctx.lineWidth = 6.5 * (1 - prog * 0.4);
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fde047';
-          ctx.globalAlpha = alpha * 0.88;
-          ctx.lineWidth = 4.2 * (1 - prog * 0.35);
-          ctx.stroke();
-
-          // Twin piercing pulsar jet beams shooting symmetrically from the core
-          ctx.save();
-          ctx.rotate(s.beamAngle || -0.45);
-          const beamLen = rad * 1.48;
-          const bGrad = ctx.createLinearGradient(-beamLen, 0, beamLen, 0);
-          bGrad.addColorStop(0, isObs ? 'rgba(217, 119, 6, 0)' : 'rgba(124, 58, 237, 0)');
-          bGrad.addColorStop(0.25, isObs ? 'rgba(245, 158, 11, 0.88)' : 'rgba(139, 92, 246, 0.86)');
-          bGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
-          bGrad.addColorStop(0.75, 'rgba(250, 204, 21, 0.88)');
-          bGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.moveTo(0, 0);
+          for (let k = 1; k < segs; k++) {
+            const t = k / segs;
+            const wave = Math.sin(s.seed + k * 2.9 + prog * 14) * jitter * (1 - Math.abs(t - 0.5) * 1.4);
+            ctx.lineTo(s.dx * t + nx * wave, s.dy * t + ny * wave);
+          }
+          ctx.lineTo(s.dx, s.dy);
+          ctx.strokeStyle = s.color || '#facc15';
           ctx.globalAlpha = alpha * 0.92;
-          ctx.strokeStyle = bGrad;
-          ctx.lineWidth = 14 * (1 - prog * 0.55);
+          ctx.lineWidth = (s.beamStyle === 'blackhole' ? 8 : 6.5) * (1 - prog * 0.45);
           ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-beamLen, 0);
-          ctx.lineTo(beamLen, 0);
+          ctx.lineJoin = 'round';
           ctx.stroke();
 
           ctx.strokeStyle = '#ffffff';
           ctx.globalAlpha = alpha;
-          ctx.lineWidth = 4.5 * (1 - prog * 0.5);
-          ctx.beginPath();
-          ctx.moveTo(-beamLen * 0.8, 0);
-          ctx.lineTo(beamLen * 0.8, 0);
+          ctx.lineWidth = 2.4 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.restore();
+        } else if (s.kind === 'supernova_pulsar') {
+          // Cosmic Ultimate #3: TRUE 2-STAGE SUPERNOVA DETONATION!
+          // Stage 1 (prog < 0.12): Rapid Core Collapse Flash -> Stage 2: VIOLENT EXPLOSION FIREBALL + JAGGED BLAST FRONT + PULSAR JETS!
+          const isObs = s.style === 'obsidian';
+          ctx.save();
 
-          // Rotating 12-ray star nova at core
-          ctx.rotate(prog * 1.25);
-          for (let rIdx = 0; rIdx < 12; rIdx++) {
-            const ang = (Math.PI * 2 * rIdx) / 12;
-            const len = rad * (rIdx % 2 === 0 ? 0.96 : 0.62);
+          if (prog < 0.12) {
+            // Pre-detonation blinding white-hot imploding star core
+            const collapseT = prog / 0.12;
+            const coreR = s.maxRadius * (0.42 - collapseT * 0.24);
+            const cGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR * 1.8);
+            cGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            cGrad.addColorStop(0.35, 'rgba(254, 240, 138, 0.96)');
+            cGrad.addColorStop(0.7, isObs ? 'rgba(249, 115, 22, 0.65)' : 'rgba(192, 132, 252, 0.65)');
+            cGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = cGrad;
             ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
-            ctx.strokeStyle = rIdx % 3 === 0 ? '#ffffff' : rIdx % 3 === 1 ? '#fde047' : (isObs ? '#f59e0b' : '#a78bfa');
-            ctx.globalAlpha = alpha * 0.88;
-            ctx.lineWidth = rIdx % 2 === 0 ? 4.2 * (1 - prog * 0.4) : 2.4 * (1 - prog * 0.4);
+            ctx.arc(0, 0, coreR * 1.8, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, coreR, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+          } else {
+            const boomProg = (prog - 0.12) / 0.88;
+            const boomEase = 1 - Math.pow(1 - boomProg, 3.2);
+            const boomAlpha = Math.min(1, (1 - boomProg) / 0.72);
+            const blastR = s.maxRadius * (0.18 + 0.98 * boomEase);
+
+            // 1. MASSIVE INCANDESCENT SUPERNOVA EXPLOSION FIREBALL!
+            const fireballR = blastR * 0.92;
+            const fbGrad = ctx.createRadialGradient(0, 0, fireballR * 0.06, 0, 0, fireballR);
+            fbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * boomAlpha})`);
+            fbGrad.addColorStop(0.24, `rgba(254, 240, 138, ${0.88 * boomAlpha})`);
+            fbGrad.addColorStop(0.52, isObs
+              ? `rgba(249, 115, 22, ${0.72 * boomAlpha})`
+              : `rgba(244, 114, 182, ${0.68 * boomAlpha})`);
+            fbGrad.addColorStop(0.78, isObs
+              ? `rgba(185, 28, 28, ${0.46 * boomAlpha})`
+              : `rgba(124, 58, 237, ${0.52 * boomAlpha})`);
+            fbGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = fbGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, fireballR, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 2. VIOLENT 48-POINT JAGGED EXPLOSIVE PLASMA SHOCK FRONT!
+            const seed = s.seed || 0;
+            ctx.beginPath();
+            const segs = 48;
+            for (let k = 0; k <= segs; k++) {
+              const a = (Math.PI * 2 * k) / segs;
+              const jag = 1 + Math.sin(a * 7 + seed + boomProg * 14) * 0.085 + Math.cos(a * 13 - seed * 2) * 0.06;
+              const rPt = blastR * 1.06 * jag;
+              const px = Math.cos(a) * rPt;
+              const py = Math.sin(a) * rPt;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = isObs ? '#f97316' : '#c084fc';
+            ctx.globalAlpha = boomAlpha * 0.92;
+            ctx.lineWidth = 10 * (1 - boomProg * 0.55);
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fef08a';
+            ctx.globalAlpha = boomAlpha * 0.95;
+            ctx.lineWidth = 4.2 * (1 - boomProg * 0.5);
+            ctx.stroke();
+
+            // 3. SCORCHING INNER HIGH-PRESSURE SHOCKWAVE RING
+            ctx.beginPath();
+            ctx.arc(0, 0, blastR * 0.74, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = boomAlpha * 0.9;
+            ctx.lineWidth = 5.5 * (1 - boomProg * 0.45);
+            ctx.stroke();
+
+            // 4. TWIN BLINDING GAMMA-RAY PULSAR JET BEAMS ripping across the blast!
+            ctx.save();
+            ctx.rotate((s.beamAngle || -0.42) + boomProg * 0.16);
+            const beamLen = blastR * 1.62;
+            const bGrad = ctx.createLinearGradient(-beamLen, 0, beamLen, 0);
+            bGrad.addColorStop(0, isObs ? 'rgba(234, 88, 12, 0)' : 'rgba(124, 58, 237, 0)');
+            bGrad.addColorStop(0.2, isObs ? 'rgba(249, 115, 22, 0.92)' : 'rgba(232, 121, 249, 0.90)');
+            bGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
+            bGrad.addColorStop(0.8, isObs ? 'rgba(250, 204, 21, 0.92)' : 'rgba(56, 189, 248, 0.90)');
+            bGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+            ctx.globalAlpha = boomAlpha * 0.96;
+            ctx.strokeStyle = bGrad;
+            ctx.lineWidth = 22 * (1 - boomProg * 0.62);
             ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-beamLen, 0);
+            ctx.lineTo(beamLen, 0);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = boomAlpha;
+            ctx.lineWidth = 6.5 * (1 - boomProg * 0.58);
+            ctx.beginPath();
+            ctx.moveTo(-beamLen * 0.86, 0);
+            ctx.lineTo(beamLen * 0.86, 0);
+            ctx.stroke();
+            ctx.restore();
+
+            // 5. SIXTEEN ASYMMETRIC EXPLOSIVE STAR-FLARE SPIKES shooting violently outward!
+            ctx.save();
+            ctx.rotate(boomProg * 0.65);
+            for (let rIdx = 0; rIdx < 16; rIdx++) {
+              const ang = (Math.PI * 2 * rIdx) / 16;
+              const isMajor = rIdx % 2 === 0;
+              const len = blastR * (isMajor ? 1.18 : 0.76);
+              const tipX = Math.cos(ang) * len;
+              const tipY = Math.sin(ang) * len;
+              const perpX = -Math.sin(ang) * (isMajor ? 7.5 : 4.2) * (1 - boomProg * 0.55);
+              const perpY = Math.cos(ang) * (isMajor ? 7.5 : 4.2) * (1 - boomProg * 0.55);
+              ctx.beginPath();
+              ctx.moveTo(perpX, perpY);
+              ctx.lineTo(tipX, tipY);
+              ctx.lineTo(-perpX, -perpY);
+              ctx.closePath();
+              ctx.fillStyle = rIdx % 3 === 0 ? '#ffffff' : rIdx % 3 === 1 ? '#fef08a' : (isObs ? '#fb923c' : '#f472b6');
+              ctx.globalAlpha = boomAlpha * (isMajor ? 0.94 : 0.78);
+              ctx.fill();
+            }
+            ctx.restore();
+
+            // 6. Central blinding supernova white-hot star flash
+            if (boomProg < 0.55) {
+              const flashA = (1 - boomProg / 0.55);
+              ctx.globalAlpha = flashA;
+              ctx.fillStyle = '#ffffff';
+              drawSparkle4(ctx, blastR * 0.42 * flashA + 12);
+            }
+          }
+          ctx.restore();
+        } else if (s.kind === 'supernova_blast_ring') {
+          // Staggered Secondary Supernova Detonation Wave
+          const isObs = s.style === 'obsidian';
+          ctx.save();
+          const segs = 40;
+          const seed = s.seed || 0;
+          ctx.beginPath();
+          for (let k = 0; k <= segs; k++) {
+            const a = (Math.PI * 2 * k) / segs;
+            const jag = 1 + Math.sin(a * 9 + seed + prog * 12) * 0.065;
+            const rPt = rad * jag;
+            const px = Math.cos(a) * rPt;
+            const py = Math.sin(a) * rPt;
+            if (k === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.strokeStyle = isObs ? '#facc15' : '#38bdf8';
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.lineWidth = 9 * (1 - prog * 0.55);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.lineWidth = 3.2 * (1 - prog * 0.55);
+          ctx.stroke();
+          ctx.restore();
+        } else if (s.kind === 'storm_vortex') {
+          // Thunder Ultimate #2: Swirling Tesla Coil Plasma Vortex + Pulsing Electric Orb!
+          const isViolet = s.style === 'violet';
+          const colA = isViolet ? '#e879f9' : '#38bdf8';
+          const colB = isViolet ? '#7c3aed' : '#fde047';
+          const colCore = isViolet ? '#fae8ff' : '#e0f2fe';
+          ctx.save();
+
+          // 6 jagged swirling electric spiral arms rotating rapidly
+          const spin = prog * 5.2 + (s.seed || 0);
+          for (let arm = 0; arm < 6; arm++) {
+            const baseA = spin + (Math.PI * 2 * arm) / 6;
+            ctx.beginPath();
+            for (let step = 0; step <= 7; step++) {
+              const frac = step / 7;
+              const rArm = rad * (0.14 + frac * 0.96);
+              const swirlA = baseA + frac * 1.45 + Math.sin(step * 2.4 + prog * 18) * 0.12;
+              const px = Math.cos(swirlA) * rArm;
+              const py = Math.sin(swirlA) * rArm;
+              if (step === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.strokeStyle = arm % 2 === 0 ? colA : colB;
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.lineWidth = (arm % 2 === 0 ? 6.5 : 4.8) * (1 - prog * 0.35);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.stroke();
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.lineWidth = 2.0 * (1 - prog * 0.35);
             ctx.stroke();
           }
+
+          // Counter-rotating dashed electric containment rings
+          ctx.save();
+          ctx.rotate(-spin * 0.85);
+          ctx.setLineDash([12, 9]);
+          ctx.beginPath();
+          ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+          ctx.strokeStyle = colA;
+          ctx.globalAlpha = alpha * 0.86;
+          ctx.lineWidth = 3.8;
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.restore();
+
+          // Central blazing plasma orb
+          const orbR = 16 + (1 - prog) * 16;
+          const oGrad = ctx.createRadialGradient(0, 0, 1, 0, 0, orbR * 1.6);
+          oGrad.addColorStop(0, '#ffffff');
+          oGrad.addColorStop(0.42, colCore);
+          oGrad.addColorStop(0.75, colA);
+          oGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = oGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, orbR * 1.6, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         } else if (s.kind === 'lightning') {
           const strokePoly = (pts, width, col, aMul) => {
@@ -1796,25 +2962,38 @@ window.FXEngine = (function () {
             ctx.lineJoin = 'round';
             ctx.stroke();
           };
-          strokePoly(s.points, 11, s.color, 0.62);
-          strokePoly(s.points, 3.6, '#ffffff', 1);
-          if (s.branch) {
-            strokePoly(s.branch, 7, s.color, 0.55);
-            strokePoly(s.branch, 2.2, '#ffffff', 0.92);
+          if (s.isSkyPillar) {
+            strokePoly(s.points, 22, s.outerColor || s.color, 0.36);
+            strokePoly(s.points, 14, s.color, 0.78);
+            strokePoly(s.points, 5.5, '#ffffff', 1);
+            if (s.branch) {
+              strokePoly(s.branch, 9, s.color, 0.65);
+              strokePoly(s.branch, 3, '#ffffff', 0.95);
+            }
+            if (s.branch2) {
+              strokePoly(s.branch2, 9, s.color, 0.65);
+              strokePoly(s.branch2, 3, '#ffffff', 0.95);
+            }
+          } else {
+            strokePoly(s.points, 11, s.color, 0.62);
+            strokePoly(s.points, 3.6, '#ffffff', 1);
+            if (s.branch) {
+              strokePoly(s.branch, 7, s.color, 0.55);
+              strokePoly(s.branch, 2.2, '#ffffff', 0.92);
+            }
           }
         } else if (s.kind === 'meteor_strike') {
-          // Blazing meteor plunging from (startDx, startDy) -> (0, 0) in first 55% of life, then dissolving on impact
+          const isAzure = s.style === 'azure';
           const fallT = Math.min(1, prog / 0.52);
           const curX = s.startDx * (1 - fallT);
           const curY = s.startDy * (1 - fallT);
           const tailFade = prog <= 0.52 ? 1 : Math.max(0, 1 - (prog - 0.52) / 0.48);
 
-          // Blazing meteor comet trail
           const tGrad = ctx.createLinearGradient(curX, curY, s.startDx, s.startDy);
-          tGrad.addColorStop(0, 'rgba(254, 240, 138, 0.98)');
-          tGrad.addColorStop(0.35, 'rgba(249, 115, 22, 0.85)');
-          tGrad.addColorStop(0.7, 'rgba(220, 38, 38, 0.45)');
-          tGrad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          tGrad.addColorStop(0, isAzure ? 'rgba(224, 242, 254, 0.98)' : 'rgba(254, 240, 138, 0.98)');
+          tGrad.addColorStop(0.35, isAzure ? 'rgba(56, 189, 248, 0.88)' : 'rgba(249, 115, 22, 0.85)');
+          tGrad.addColorStop(0.7, isAzure ? 'rgba(37, 99, 235, 0.48)' : 'rgba(220, 38, 38, 0.45)');
+          tGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)');
           ctx.strokeStyle = tGrad;
           ctx.globalAlpha = tailFade;
           ctx.lineWidth = s.meteorSize * 1.45;
@@ -1824,7 +3003,6 @@ window.FXEngine = (function () {
           ctx.lineTo(s.startDx, s.startDy);
           ctx.stroke();
 
-          // White-hot inner streak
           ctx.strokeStyle = '#ffffff';
           ctx.globalAlpha = tailFade * 0.85;
           ctx.lineWidth = s.meteorSize * 0.45;
@@ -1833,15 +3011,14 @@ window.FXEngine = (function () {
           ctx.lineTo(curX + (s.startDx - curX) * 0.55, curY + (s.startDy - curY) * 0.55);
           ctx.stroke();
 
-          // Molten glowing meteor rock head (only while falling)
           if (prog < 0.62) {
             const mr = s.meteorSize * (1 - Math.max(0, prog - 0.48) * 3.5);
             if (mr > 1) {
               const mGrad = ctx.createRadialGradient(curX - mr * 0.25, curY - mr * 0.25, 1, curX, curY, mr * 1.35);
               mGrad.addColorStop(0, '#ffffff');
-              mGrad.addColorStop(0.4, '#fde047');
-              mGrad.addColorStop(0.75, '#ea580c');
-              mGrad.addColorStop(1, '#7f1d1d');
+              mGrad.addColorStop(0.4, isAzure ? '#bae6fd' : '#fde047');
+              mGrad.addColorStop(0.75, isAzure ? '#0284c7' : '#ea580c');
+              mGrad.addColorStop(1, isAzure ? '#1e3a8a' : '#7f1d1d');
               ctx.globalAlpha = 1;
               ctx.fillStyle = mGrad;
               ctx.beginPath();
@@ -1850,36 +3027,37 @@ window.FXEngine = (function () {
             }
           }
         } else if (s.kind === 'ground_eruption') {
-          // Flat elliptical lava scorch wave on the ground as fire erupts upward
+          const isAzure = s.style === 'azure';
           ctx.scale(1, 0.42);
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = '#dc2626';
+          ctx.strokeStyle = isAzure ? '#2563eb' : '#dc2626';
           ctx.globalAlpha = alpha * 0.8;
           ctx.lineWidth = 10 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fef08a';
+          ctx.strokeStyle = isAzure ? '#e0f2fe' : '#fef08a';
           ctx.globalAlpha = alpha * 0.88;
           ctx.lineWidth = 5 * (1 - prog * 0.4);
           ctx.stroke();
         } else if (s.kind === 'fire_ring') {
+          const isAzure = s.style === 'azure';
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = '#dc2626';
+          ctx.strokeStyle = isAzure ? '#1d4ed8' : '#dc2626';
           ctx.globalAlpha = alpha * 0.82;
           ctx.lineWidth = 13 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.84, 0, Math.PI * 2);
-          ctx.strokeStyle = '#f97316';
+          ctx.strokeStyle = isAzure ? '#38bdf8' : '#f97316';
           ctx.globalAlpha = alpha * 0.9;
           ctx.lineWidth = 7.5 * (1 - prog * 0.4);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.68, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fef08a';
+          ctx.strokeStyle = isAzure ? '#e0f2fe' : '#fef08a';
           ctx.globalAlpha = alpha * 0.92;
           ctx.lineWidth = 4 * (1 - prog * 0.35);
           ctx.stroke();
@@ -2100,6 +3278,25 @@ window.FXEngine = (function () {
         }
         const alpha = Math.min(1, p.life / (p.maxLife * 0.42));
 
+        // True gravitational suction physics (for Gargantua Black Hole!)
+        if (p.suctionX !== undefined) {
+          const dx = p.suctionX - p.x;
+          const dy = p.suctionY - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < (p.suctionKillR || 16)) {
+            particles.splice(i, 1);
+            continue;
+          }
+          const ux = dx / dist;
+          const uy = dy / dist;
+          // 1/r-boosted pull so particles accelerate dramatically as they plunge into the event horizon!
+          const pull = (p.suctionStrength || 700) * (1 + 145 / (dist + 34));
+          const swirl = (p.swirlStrength || 200) * Math.min(1.6, 95 / (dist + 40));
+          p.vx += (ux * pull - uy * swirl) * dt;
+          p.vy += (uy * pull + ux * swirl) * dt;
+          p.suctionScale = Math.min(1, Math.max(0.28, dist / 95));
+        }
+
         if (p.drag) {
           p.vx *= Math.pow(p.drag, dt * 60);
           p.vy *= Math.pow(p.drag, dt * 60);
@@ -2154,7 +3351,7 @@ window.FXEngine = (function () {
         } else if (p.kind === 'flame') {
           const shrink = 0.55 + 0.45 * (p.life / p.maxLife);
           ctx.globalAlpha = alpha * 0.92;
-          drawFlameTongue(ctx, p.size * shrink, now * 0.024 + (p.wobblePhase || 0));
+          drawFlameTongue(ctx, p.size * shrink, now * 0.024 + (p.wobblePhase || 0), p.style || 'crimson');
         } else if (p.kind === 'diamond_gem') {
           ctx.rotate(p.rot || 0);
           ctx.globalAlpha = alpha * 0.98;
@@ -2189,6 +3386,30 @@ window.FXEngine = (function () {
           ctx.fillStyle = grad;
           ctx.beginPath();
           ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.kind === 'suction_streak' || p.kind === 'blast_streak') {
+          const spd = Math.hypot(p.vx, p.vy);
+          const ang = Math.atan2(p.vy, p.vx);
+          const sc = p.suctionScale !== undefined ? p.suctionScale : 1;
+          const len = Math.min(54, p.size + spd * (p.kind === 'suction_streak' ? 0.075 : 0.062));
+          const thick = (p.kind === 'blast_streak' ? 4.4 : 3.6) * (0.45 + 0.55 * sc);
+          ctx.rotate(ang);
+          const sGrad = ctx.createLinearGradient(-len, 0, len * 0.28, 0);
+          sGrad.addColorStop(0, 'rgba(255, 255, 255, 0)');
+          sGrad.addColorStop(0.58, p.color);
+          sGrad.addColorStop(1, '#ffffff');
+          ctx.globalAlpha = alpha * 0.96;
+          ctx.fillStyle = sGrad;
+          ctx.beginPath();
+          ctx.moveTo(len * 0.28, 0);
+          ctx.lineTo(-len, -thick * 0.55);
+          ctx.lineTo(-len * 0.82, 0);
+          ctx.lineTo(-len, thick * 0.55);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(len * 0.16, 0, thick * 0.52, 0, Math.PI * 2);
           ctx.fill();
         } else if (p.kind === 'prism_ray') {
           ctx.rotate(p.rot);
@@ -2334,7 +3555,12 @@ window.FXEngine = (function () {
     resize,
     setSeason,
     setCosmicStyle,
+    setPhoenixStyle,
+    setThunderStyle,
     spawnHammerEffect,
+    spawnPhoenixSpreadMeteor,
+    spawnSkillLinkBeam,
+    spawnSkillBurst,
     spawnWrongHitEffect,
     spawnFloatingText,
   };

@@ -11,10 +11,10 @@ window.MINI_GAMES = [
     playersLabel: '👤 1 Người chơi',
     genreLabel: '⚡ Phản xạ · 6 Chế độ',
     description:
-      'Đập những chú chuột chũi dễ thương và chuột hoàng kim ẩn hiện ngẫu nhiên trong các khóm cỏ xanh với 6 chế độ chơi (Cổ Điển, Siêu Tốc, Sinh Tồn, Săn Vàng, Biến Ảo, Đấu Trùm) để tích vàng mua 10 loại búa, 8 khung cảnh và săn 22 huy hiệu!',
+      'Đập những chú chuột chũi dễ thương và chuột hoàng kim ẩn hiện ngẫu nhiên trong các khóm cỏ xanh với 6 chế độ chơi (Cổ Điển, Siêu Tốc, Sinh Tồn, Săn Vàng, Biến Ảo, Đấu Trùm) để tích vàng mua 10 loại búa, 8 môi trường có hiệu ứng riêng và săn 22 huy hiệu!',
     highlights: [
       '🎮 6 chế độ chơi & Đấu Trùm Chuột Vua',
-      '🔨 10 loại búa & 8 khung cảnh đặc sắc',
+      '🔨 10 loại búa & 8 môi trường có hiệu ứng riêng',
       '🎖️ 22 huy hiệu · Lưu tối đa 5 nhân vật',
     ],
     accent: '#16a34a',
