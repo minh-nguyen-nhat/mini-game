@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=8" />
+  <link rel="stylesheet" href="style.css?v=26" />
 </head>
 <body>
   <!-- Global Ambient Meadow Background -->
@@ -110,13 +110,43 @@
               <p id="mode-desc-text" class="mode-desc-text">Màn chuẩn 60 giây, độ khó tăng dần theo 3 giai đoạn quen thuộc.</p>
             </div>
 
-            <div class="equipped-preview">
-              <div id="hub-hammer-icon" class="equipped-hammer-icon"></div>
-              <div class="equipped-info">
-                <span class="equipped-label">Đang trang bị</span>
-                <strong id="hub-hammer-name">Búa Gỗ Cơ Bản</strong>
-                <span id="hub-hammer-fx" class="equipped-fx">Tia sao & mùn gỗ</span>
-                <span id="hub-season-tag" class="equipped-season-tag">☀️ Cảnh vật: Mùa Hạ</span>
+            <div class="equipped-loadout">
+              <!-- Quick Switcher: Hammer -->
+              <div class="loadout-row">
+                <div class="loadout-head">
+                  <span class="equipped-label">🔨 Búa đang dùng</span>
+                  <div class="loadout-controls">
+                    <span id="hub-hammer-count" class="loadout-count">1/10</span>
+                    <button type="button" id="btn-prev-hammer" class="btn-mini-step" title="Búa trước" aria-label="Búa trước">◀</button>
+                    <button type="button" id="btn-next-hammer" class="btn-mini-step" title="Búa tiếp theo" aria-label="Búa tiếp theo">▶</button>
+                  </div>
+                </div>
+                <div class="loadout-hammer-main">
+                  <button type="button" id="hub-hammer-icon" class="equipped-hammer-icon" title="Bấm để xem thử hiệu ứng búa"></button>
+                  <div class="equipped-info">
+                    <strong id="hub-hammer-name">Búa Gỗ Cơ Bản</strong>
+                    <span id="hub-hammer-fx" class="equipped-fx">Hiệu ứng: Tia sao & mùn gỗ</span>
+                    <div id="hub-cosmic-skin-row" class="hub-cosmic-skin-row hidden"></div>
+                  </div>
+                </div>
+                <div id="hub-hammer-pills" class="quick-pill-row"></div>
+              </div>
+
+              <!-- Quick Switcher: Environment -->
+              <div class="loadout-row loadout-row-env">
+                <div class="loadout-head">
+                  <span class="equipped-label">🌍 Môi trường</span>
+                  <div class="loadout-controls">
+                    <span id="hub-env-count" class="loadout-count">1/8</span>
+                    <button type="button" id="btn-prev-env" class="btn-mini-step" title="Môi trường trước" aria-label="Môi trường trước">◀</button>
+                    <button type="button" id="btn-next-env" class="btn-mini-step" title="Môi trường tiếp theo" aria-label="Môi trường tiếp theo">▶</button>
+                  </div>
+                </div>
+                <div class="loadout-env-title-row">
+                  <strong id="hub-env-name">☀️ Mùa Hạ</strong>
+                </div>
+                <div id="hub-env-effect" class="env-effect-box"></div>
+                <div id="hub-env-pills" class="quick-pill-row"></div>
               </div>
             </div>
 
@@ -213,11 +243,12 @@
 
         <div class="hud-center-group">
           <div class="mode-hud-chip" id="game-mode-chip">🌿 Cổ Điển</div>
+          <div class="env-hud-chip" id="game-env-chip" title="Hiệu ứng môi trường">☀️ Chuẩn</div>
           <div class="timer-pill" id="game-timer-pill">
             <span class="timer-icon">⏱️</span>
             <span id="game-timer">01:00</span>
           </div>
-          <div class="lives-pill hidden" id="game-lives-pill" aria-label="Số mạng còn lại">❤️❤️❤️</div>
+          <div class="lives-pill hidden" id="game-lives-pill" aria-label="Số mạng còn lại"><span class="lives-hearts">❤️❤️❤️</span><span class="lives-compact">❤️ 3</span></div>
         </div>
 
         <div class="hud-group">
@@ -243,7 +274,13 @@
         </div>
 
         <!-- Combo Pill, Mode Event Pill & Stun Pill floating inside board -->
-        <div id="combo-badge" class="combo-badge hidden"><span id="combo-text" class="combo-text">Combo x2</span></div>
+        <div id="combo-badge" class="combo-badge hidden">
+          <svg id="combo-ring-svg" class="combo-ring-svg" aria-hidden="true">
+            <rect id="combo-ring-track" class="combo-ring-track" pathLength="100" />
+            <rect id="combo-ring-bar" class="combo-ring-bar" pathLength="100" />
+          </svg>
+          <span id="combo-text" class="combo-text">Combo x2</span>
+        </div>
         <div id="mode-event-badge" class="mode-event-badge hidden"></div>
         <div id="stun-badge" class="stun-badge hidden">🦔 Búa đang choáng!</div>
 
@@ -259,30 +296,31 @@
   <!-- ==================== MODAL: SHOP (HAMMERS + 4 SEASONS) ==================== -->
   <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
     <div class="modal-card modal-shop-card">
-      <div class="modal-header">
-        <div>
+      <div class="shop-sticky-top">
+        <div class="modal-header shop-modal-header">
           <h2 id="shop-modal-title">🛍️ Cửa Hàng</h2>
-          <p class="modal-sub">Tích vàng mua búa hiệu ứng hoành tráng hoặc đổi 8 khung cảnh tuyệt đẹp!</p>
-        </div>
-        <div class="modal-header-right">
-          <div class="gold-pill">
-            <span class="coin-icon">🪙</span>
-            <span id="shop-gold">0</span>
+          <div class="modal-header-right">
+            <div class="gold-pill">
+              <span class="coin-icon">🪙</span>
+              <span id="shop-gold">0</span>
+            </div>
+            <button id="btn-close-shop" class="btn-icon-close" title="Đóng" aria-label="Đóng cửa hàng">✕</button>
           </div>
-          <button id="btn-close-shop" class="btn-icon-close" title="Đóng">✕</button>
+        </div>
+
+        <div class="shop-tabs" role="tablist">
+          <button id="tab-shop-hammers" class="shop-tab active" data-tab="hammers" role="tab" aria-selected="true">
+            🔨 Búa Đập (10)
+          </button>
+          <button id="tab-shop-seasons" class="shop-tab" data-tab="seasons" role="tab" aria-selected="false">
+            🌍 Môi Trường (8)
+          </button>
         </div>
       </div>
 
-      <div class="shop-tabs" role="tablist">
-        <button id="tab-shop-hammers" class="shop-tab active" data-tab="hammers" role="tab" aria-selected="true">
-          🔨 Búa Đập (10)
-        </button>
-        <button id="tab-shop-seasons" class="shop-tab" data-tab="seasons" role="tab" aria-selected="false">
-          🗺️ Cảnh Vật (8)
-        </button>
+      <div id="shop-body-scroll" class="shop-body-scroll">
+        <div id="shop-grid" class="shop-grid"></div>
       </div>
-
-      <div id="shop-grid" class="shop-grid"></div>
     </div>
   </div>
 
@@ -349,11 +387,11 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js?v=8"></script>
-  <script src="js/storage.js?v=8"></script>
-  <script src="js/audio.js?v=8"></script>
-  <script src="js/sprites.js?v=8"></script>
-  <script src="js/particles.js?v=8"></script>
-  <script src="js/game.js?v=8"></script>
+  <script src="js/config.js?v=26"></script>
+  <script src="js/storage.js?v=26"></script>
+  <script src="js/audio.js?v=26"></script>
+  <script src="js/sprites.js?v=26"></script>
+  <script src="js/particles.js?v=26"></script>
+  <script src="js/game.js?v=26"></script>
 </body>
 </html>

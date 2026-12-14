@@ -27,7 +27,7 @@ html, body {
   min-height: 100%;
   font-family: var(--font-body);
   color: var(--text-dark);
-  overflow-x: hidden;
+  overflow-x: clip;
   background: #7dd3fc;
 }
 
@@ -1151,59 +1151,227 @@ body.season-moon .game-subtitle {
   line-height: 1.4;
 }
 
-.equipped-preview {
-  margin-top: 18px;
+.equipped-loadout {
+  margin-top: 14px;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 16px;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.loadout-row {
+  padding: 11px 14px;
   border-radius: 18px;
   background: #f0fdf4;
   border: 2px solid #bbf7d0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.loadout-row-env {
+  background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 100%);
+  border-color: #bae6fd;
+}
+
+.loadout-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.loadout-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.loadout-count {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #475569;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1.5px solid #cbd5e1;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.btn-mini-step {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.btn-mini-step:hover:not(:disabled) {
+  background: #dcfce7;
+  border-color: #22c55e;
+  transform: scale(1.06);
+}
+
+.btn-mini-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.loadout-hammer-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .equipped-hammer-icon {
-  width: 60px;
-  height: 60px;
+  width: 56px;
+  height: 56px;
   flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.equipped-hammer-icon:hover {
+  transform: scale(1.08) rotate(-6deg);
 }
 
 .equipped-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  flex: 1;
 }
 
 .equipped-label {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 800;
   text-transform: uppercase;
   color: #15803d;
   letter-spacing: 0.04em;
 }
 
-.equipped-info strong {
+.equipped-info strong,
+.loadout-env-title-row strong {
   font-family: var(--font-display);
-  font-size: 1.12rem;
+  font-size: 1.06rem;
   color: #1f2937;
+  line-height: 1.2;
 }
 
 .equipped-fx {
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: #4b5563;
 }
 
-.equipped-season-tag {
-  margin-top: 4px;
-  display: inline-block;
-  align-self: flex-start;
-  padding: 2px 10px;
+.hub-cosmic-skin-row {
+  margin-top: 5px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.quick-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: #ffffff;
-  border: 1.5px solid #bbf7d0;
-  color: #166534;
-  font-size: 0.78rem;
+  border: 1.5px solid #cbd5e1;
+  background: rgba(255, 255, 255, 0.9);
+  color: #334155;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
   font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.quick-pill:hover {
+  transform: translateY(-1px);
+  border-color: #22c55e;
+  background: #ffffff;
+}
+
+.quick-pill.active {
+  background: #16a34a;
+  border-color: #15803d;
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+}
+
+.quick-pill.quick-pill-shop {
+  border-style: dashed;
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.quick-pill.quick-pill-shop:hover {
+  background: #fef3c7;
+  border-color: #d97706;
+}
+
+.env-effect-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1.5px solid #dbeafe;
+  font-size: 0.79rem;
+  line-height: 1.35;
+}
+
+.env-effect-title {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.env-buff-line {
+  font-weight: 800;
+  color: #15803d;
+}
+
+.env-tradeoff-line {
+  font-weight: 800;
+  color: #c2410c;
+}
+
+.env-hud-chip {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 2px solid #93c5fd;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #1e40af;
+  white-space: nowrap;
+}
+
+.env-hud-chip.env-standard {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
 }
 
 .hub-cta-row {
@@ -1392,6 +1560,7 @@ body.season-moon .game-subtitle {
 .lives-pill {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 2px;
   padding: 6px 12px;
   border-radius: 999px;
@@ -1399,7 +1568,14 @@ body.season-moon .game-subtitle {
   border: 2.5px solid #fda4af;
   font-size: 1.08rem;
   letter-spacing: 2px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
   box-shadow: 0 4px 10px rgba(225, 29, 72, 0.16);
+}
+
+.lives-compact {
+  display: none;
 }
 
 .lives-pill.heart-hit {
@@ -1418,6 +1594,9 @@ body.season-moon .game-subtitle {
   font-family: var(--font-display);
   font-size: 1.38rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
   border: 3px solid #ffffff;
   box-shadow: 0 5px 14px rgba(21, 128, 61, 0.3);
 }
@@ -1647,21 +1826,64 @@ body.season-moon .game-subtitle {
   50% { transform: rotate(6deg); }
 }
 
-/* Compact sparkling Combo Badge (only shows Combo xN, escalating glittering text color per tier!) */
+/* Compact sparkling Combo Badge with perimeter countdown ring (no extra text!) */
 .combo-badge {
   position: absolute;
   top: 12px;
   left: 50%;
   transform: translateX(-50%);
-  padding: 5px 18px;
+  padding: 6px 20px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(15, 23, 42, 0.78);
   backdrop-filter: blur(8px);
-  border: 2px solid rgba(255, 255, 255, 0.45);
+  border: 2px solid transparent;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.28);
   z-index: 120;
   pointer-events: none;
   white-space: nowrap;
+  --combo-ring-color: #fef08a;
+}
+
+.combo-ring-svg {
+  position: absolute;
+  inset: -2px;
+  width: calc(100% + 4px);
+  height: calc(100% + 4px);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.combo-ring-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.2);
+  stroke-width: 3.2;
+}
+
+.combo-ring-bar {
+  fill: none;
+  stroke: var(--combo-ring-color, #fef08a);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+  filter: drop-shadow(0 0 5px var(--combo-ring-color, #fef08a));
+  transition: stroke 0.16s ease;
+}
+
+.combo-badge.combo-urgent {
+  --combo-ring-color: #fb7185;
+  box-shadow: 0 0 22px rgba(244, 63, 94, 0.65);
+}
+
+.combo-badge.combo-urgent .combo-ring-bar {
+  stroke: #fb7185;
+  filter: drop-shadow(0 0 7px rgba(244, 63, 94, 0.95));
+  animation: comboRingUrgent 0.36s ease-in-out infinite alternate;
+}
+
+@keyframes comboRingUrgent {
+  from { opacity: 0.68; }
+  to { opacity: 1; }
 }
 
 .combo-badge.combo-pop {
@@ -1675,6 +1897,8 @@ body.season-moon .game-subtitle {
 }
 
 .combo-text {
+  position: relative;
+  z-index: 1;
   display: inline-block;
   font-family: var(--font-display);
   font-size: 1.08rem;
@@ -1684,6 +1908,9 @@ body.season-moon .game-subtitle {
 }
 
 /* Tier 0 (x2): warm sunlit cream */
+.combo-badge.tier-0 {
+  --combo-ring-color: #fef08a;
+}
 .combo-badge.tier-0 .combo-text {
   color: #fef9c3;
   text-shadow: 0 0 8px rgba(254, 240, 138, 0.55);
@@ -1691,8 +1918,8 @@ body.season-moon .game-subtitle {
 
 /* Tier 1 (x3–x5): shimmering bright gold */
 .combo-badge.tier-1 {
-  border-color: rgba(253, 224, 71, 0.85);
-  box-shadow: 0 0 18px rgba(250, 204, 21, 0.5);
+  --combo-ring-color: #facc15;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.45);
 }
 .combo-badge.tier-1 .combo-text {
   background: linear-gradient(90deg, #fef08a 0%, #ffffff 35%, #facc15 65%, #fef08a 100%);
@@ -1706,8 +1933,8 @@ body.season-moon .game-subtitle {
 
 /* Tier 2 (x6–x9): blazing golden-coral fire */
 .combo-badge.tier-2 {
-  border-color: rgba(251, 146, 60, 0.95);
-  box-shadow: 0 0 22px rgba(249, 115, 22, 0.65);
+  --combo-ring-color: #fb923c;
+  box-shadow: 0 0 22px rgba(249, 115, 22, 0.6);
 }
 .combo-badge.tier-2 .combo-text {
   font-size: 1.15rem;
@@ -1722,8 +1949,8 @@ body.season-moon .game-subtitle {
 
 /* Tier 3 (x10–x14): electric neon magenta-cyan starlight */
 .combo-badge.tier-3 {
-  border-color: rgba(232, 121, 249, 0.95);
-  box-shadow: 0 0 26px rgba(192, 132, 252, 0.8), inset 0 0 12px rgba(232, 121, 249, 0.3);
+  --combo-ring-color: #e879f9;
+  box-shadow: 0 0 26px rgba(192, 132, 252, 0.75), inset 0 0 12px rgba(232, 121, 249, 0.25);
 }
 .combo-badge.tier-3 .combo-text {
   font-size: 1.22rem;
@@ -1738,9 +1965,9 @@ body.season-moon .game-subtitle {
 
 /* Tier 4 (x15+): dazzling prismatic rainbow diamond sparkle! */
 .combo-badge.tier-4 {
-  border-color: #fde047;
-  background: rgba(30, 27, 75, 0.86);
-  box-shadow: 0 0 30px rgba(250, 204, 21, 0.9), 0 0 46px rgba(236, 72, 153, 0.65);
+  --combo-ring-color: #fde047;
+  background: rgba(30, 27, 75, 0.88);
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.85), 0 0 46px rgba(236, 72, 153, 0.6);
 }
 .combo-badge.tier-4 .combo-text {
   font-size: 1.28rem;
@@ -1936,7 +2163,7 @@ body.season-moon .game-subtitle {
   width: 100%;
   height: 118px;
   transform: translateY(108%);
-  transition: transform 0.24s cubic-bezier(0.34, 1.48, 0.64, 1);
+  transition: transform var(--critter-pop-ms, 240ms) cubic-bezier(0.34, 1.48, 0.64, 1);
   pointer-events: auto;
   cursor: none;
   display: flex;
@@ -1972,6 +2199,24 @@ body.season-moon .game-subtitle {
 .critter-svg.special-glow {
   filter: drop-shadow(0 0 14px rgba(250, 204, 21, 0.95)) drop-shadow(0 4px 8px rgba(180, 83, 9, 0.45));
   animation: goldenShimmer 0.9s ease-in-out infinite alternate !important;
+}
+
+.bush-slot.bush-frozen .critter-svg {
+  filter: drop-shadow(0 0 14px rgba(56, 189, 248, 0.95)) saturate(1.15) hue-rotate(-14deg);
+}
+
+.bush-slot.bush-frozen .bush-front {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85));
+}
+
+.bush-slot.bush-transmuted .critter-wrap {
+  animation: transmutePop 0.34s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes transmutePop {
+  0% { transform: translateY(6%) scale(0.86); }
+  55% { transform: translateY(0%) scale(1.16); }
+  100% { transform: translateY(6%) scale(1); }
 }
 
 @keyframes goldenShimmer {
@@ -2065,7 +2310,43 @@ body.season-moon .game-subtitle {
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
 }
 
-.modal-shop-card { max-width: 880px; }
+.modal-shop-card {
+  max-width: 880px;
+  height: 88dvh;
+  max-height: 88dvh;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.shop-sticky-top {
+  flex-shrink: 0;
+  padding: 20px 24px 14px;
+  background: #ffffff;
+  border-bottom: 1.5px solid #e2e8f0;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  z-index: 2;
+}
+.shop-modal-header {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.shop-modal-header .modal-header-right {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.shop-sticky-top .shop-tabs {
+  margin-bottom: 0;
+}
+.shop-body-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 24px;
+}
 .modal-stats-card { max-width: 760px; }
 .modal-summary-card { max-width: 440px; padding: 22px 20px; text-align: center; }
 
@@ -2201,6 +2482,144 @@ body.season-moon .game-subtitle {
   font-family: var(--font-display);
   font-size: 1.08rem;
   color: #1f2937;
+}
+
+/* Hammer Combat Skills Box in Shop */
+.hammer-skills-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1.5px solid #e2e8f0;
+}
+
+.hammer-skills-head {
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #475569;
+}
+
+.skill-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 8px;
+  border-radius: 11px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+}
+
+.skill-row.unlocked {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.skill-row-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.skill-name {
+  font-family: var(--font-display);
+  font-size: 0.86rem;
+  color: #1e293b;
+  line-height: 1.2;
+}
+
+.skill-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.skill-desc {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.35;
+}
+
+.skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.skill-pill-owned {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.skill-pill-free {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+.skill-pill-locked {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.btn-buy-skill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: none;
+  background: #e2e8f0;
+  color: #64748b;
+  font-family: var(--font-display);
+  font-size: 0.73rem;
+  font-weight: 700;
+  cursor: not-allowed;
+}
+
+.btn-buy-skill.affordable {
+  background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+  color: #78350f;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.32);
+  transition: transform 0.12s ease;
+}
+
+.btn-buy-skill.affordable:hover {
+  transform: scale(1.06);
+}
+
+.btn-preview-skill {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.btn-preview-skill:hover {
+  transform: scale(1.12);
+  border-color: #f59e0b;
+  background: #fffbeb;
 }
 
 .shop-fx-tag {
@@ -2609,18 +3028,46 @@ body.season-moon .game-subtitle {
   .mode-btn {
     padding: 8px 9px;
   }
-  .mode-hud-chip {
+  .mode-hud-chip,
+  .env-hud-chip {
     display: none;
   }
   .lives-pill {
-    padding: 4px 8px;
+    padding: 4px 9px;
     font-size: 0.92rem;
-    letter-spacing: 1px;
+    letter-spacing: 0;
+    min-width: 50px;
+    border-width: 2px;
+    box-shadow: 0 2px 6px rgba(225, 29, 72, 0.16);
+  }
+  .lives-hearts {
+    display: none;
+  }
+  .lives-compact {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    color: #be123c;
+    line-height: 1;
   }
   .mode-event-badge {
-    top: 44px;
-    font-size: 0.82rem;
+    top: 46px;
+    max-width: calc(100% - 18px);
+    white-space: normal;
+    text-align: center;
+    line-height: 1.22;
+    font-size: 0.8rem;
     padding: 4px 12px;
+  }
+  .loadout-row {
+    padding: 10px 11px;
+    border-radius: 16px;
+  }
+  .quick-pill {
+    padding: 4px 8px;
+    font-size: 0.74rem;
   }
   #btn-start-game {
     grid-column: 1 / -1;
@@ -2644,23 +3091,65 @@ body.season-moon .game-subtitle {
     font-size: 0.75rem;
   }
 
-  /* Slim Mobile Game HUD + Full-Height Playable Meadow */
+  /* Viewport-Locked Zero-Jitter Mobile Gameplay Arena (All 6 Modes!) */
+  #screen-game.active {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    width: 100%;
+    height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(10px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: none;
+    animation: none;
+  }
   .game-hud {
-    padding: 8px 10px;
-    gap: 6px;
-    border-radius: 18px;
-    margin-bottom: 10px;
-    display: grid;
-    grid-template-columns: 1fr auto 1fr;
+    height: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    flex-shrink: 0;
+    padding: 6px 8px;
+    gap: 5px;
+    border-radius: 16px;
+    margin-bottom: 8px;
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .game-hud .hud-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: 0;
+    flex-shrink: 0;
   }
   .game-hud .hud-group:first-child {
     justify-content: flex-start;
-    gap: 6px;
   }
   .game-hud .hud-group:last-child {
     justify-content: flex-end;
-    gap: 6px;
+  }
+  .hud-center-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .game-hud .gold-pill {
+    padding: 4px 9px;
+    font-size: 0.92rem;
+    gap: 4px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .game-hud .btn-circle {
+    width: 32px;
+    height: 32px;
+    font-size: 0.92rem;
+    flex-shrink: 0;
   }
   .hud-player-mini,
   .round-delta-pill,
@@ -2668,41 +3157,60 @@ body.season-moon .game-subtitle {
     display: none;
   }
   .timer-pill {
-    padding: 5px 14px;
-    font-size: 1.15rem;
-    gap: 5px;
+    padding: 4px 10px;
+    font-size: 1rem;
+    gap: 4px;
     border-width: 2px;
   }
+  .timer-pill .timer-icon {
+    font-size: 0.88rem;
+  }
   #btn-quit-game {
-    padding: 7px 10px;
-    font-size: 0.82rem;
+    padding: 5px 9px;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .meadow-board {
-    border-radius: 24px;
+    flex: 1 1 0;
+    border-radius: 22px;
     border-width: 3px;
-    min-height: calc(100dvh - 96px);
-    padding: 14px 6px 12px;
+    min-height: 0;
+    height: 100%;
+    padding: 10px 6px;
   }
   .bush-grid {
-    min-height: calc(100dvh - 126px);
+    min-height: 0;
+    height: 100%;
   }
   .bush-slot {
+    width: 94px;
+    height: 100px;
+  }
+  .bush-slot.boss-slot {
+    transform: translate(-50%, -50%) scale(calc(var(--bush-scale, 1) * 1.16));
+  }
+  .boss-hp-bar {
+    top: -22px;
     width: 96px;
-    height: 102px;
+    height: 16px;
+  }
+  .boss-hp-text {
+    font-size: 0.66rem;
   }
   .critter-stage {
-    height: 92px;
+    height: 90px;
     bottom: 18px;
   }
   .critter-wrap {
-    height: 86px;
+    height: 84px;
   }
   .bush-front {
-    height: 50px;
+    height: 48px;
   }
   .flower-cluster {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
 
   .combo-badge {
@@ -2710,16 +3218,19 @@ body.season-moon .game-subtitle {
     padding: 4px 14px;
   }
   .combo-text {
-    font-size: 0.98rem;
+    font-size: 0.96rem;
   }
-  .combo-badge.tier-2 .combo-text { font-size: 1.04rem; }
-  .combo-badge.tier-3 .combo-text { font-size: 1.08rem; }
-  .combo-badge.tier-4 .combo-text { font-size: 1.14rem; }
+  .combo-badge.tier-2 .combo-text { font-size: 1.02rem; }
+  .combo-badge.tier-3 .combo-text { font-size: 1.06rem; }
+  .combo-badge.tier-4 .combo-text { font-size: 1.12rem; }
 
   .stun-badge {
-    top: 48px;
-    font-size: 0.86rem;
-    padding: 5px 13px;
+    top: 46px;
+    max-width: calc(100% - 18px);
+    white-space: normal;
+    text-align: center;
+    font-size: 0.82rem;
+    padding: 4px 12px;
   }
   .bird-splat {
     width: clamp(220px, 64vw, 310px);
@@ -2733,8 +3244,48 @@ body.season-moon .game-subtitle {
     padding: 18px 16px;
     border-radius: 22px;
   }
+  .modal-shop-card {
+    padding: 0;
+    height: 90dvh;
+    max-height: 90dvh;
+  }
+  .shop-sticky-top {
+    padding: 14px 14px 10px;
+  }
+  .shop-modal-header {
+    flex-wrap: nowrap;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+  .shop-modal-header h2 {
+    font-size: 1.24rem;
+    white-space: nowrap;
+  }
+  .shop-modal-header .modal-header-right {
+    gap: 7px;
+  }
+  .shop-modal-header .gold-pill {
+    padding: 5px 10px;
+    font-size: 0.92rem;
+  }
+  .shop-sticky-top .shop-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+    gap: 6px;
+    padding: 4px;
+  }
+  .shop-tab {
+    padding: 7px 8px;
+    font-size: 0.88rem;
+    text-align: center;
+  }
+  .shop-body-scroll {
+    padding: 12px 14px 18px;
+  }
   .modal-header {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    align-items: center;
     margin-bottom: 14px;
   }
   .modal-header h2 {

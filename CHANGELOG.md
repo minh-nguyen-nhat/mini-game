@@ -6,6 +6,48 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.5.0] - 2026-12-14 — Đập Chuột Chũi v3: Môi Trường thực chiến, Kỹ Năng Búa, Vòng Combo & Tối ưu Mobile
+
+### Thêm mới
+- **Hệ thống 8 Môi Trường có hiệu ứng gameplay riêng (Lợi & Đánh đổi):**
+  - Đổi tên toàn bộ *Khung cảnh / Cảnh vật* sang **Môi trường** (giữ nguyên khóa dữ liệu `ownedSeasons` / `equippedSeason` để tương thích ngược 100%) kèm thẻ hiển thị hiệu ứng `#game-env-chip` trên HUD khi vào trận:
+    - *Mùa Hạ:* Tiêu chuẩn cân bằng.
+    - *Mùa Xuân:* **Khiên Anh Đào** bảo vệ chuỗi Combo 1 lần khi đập nhầm thú bạn.
+    - *Mùa Thu:* Mỗi cú đập chuẩn cộng thêm `+1` điểm tiến độ Combo, đổi lại đập nhầm mất thêm `-1` vàng.
+    - *Mùa Đông:* Kéo dài thời gian chuột ở lại `+30%` và giảm một nửa thời gian phạt, đổi lại nhịp xuất hiện chậm hơn `20%`.
+    - *Mù Cang Chải:* Tăng `+40%` tỷ lệ Chuột Hoàng Kim, nhưng Chuột Hoàng Kim trốn nhanh hơn `20%`.
+    - *Sa Mạc Sahara:* Nhân đôi (`x2`) vàng cơ bản mỗi chuột, nhưng chuột trốn nhanh hơn `35%` và Ong đốt `-3s`.
+    - *Đại Dương Xanh Thẳm:* Tăng `+25%` tốc độ xuất hiện, thêm `+1` ô đồng thời và giảm một nửa thời gian che màn hình, đổi lại chuột trốn nhanh hơn `15%` và tự xáo khóm cỏ giữa trận.
+    - *Bề Mặt Mặt Trăng:* Nhân `x1.5` tổng vàng cuối trận và tặng `+5s` (hoặc `+1 ❤️` ở Sinh Tồn), đổi lại chuột trốn nhanh hơn `30%` và Nhím làm choáng `2.2s`.
+- **Thanh chuyển đổi nhanh ngay tại Sảnh (Hub Quick Loadout):** Cho phép đổi **Búa**, **Ngoại trang búa** và **Môi trường** đã sở hữu bằng nút `◀ ▶` hoặc bấm trực tiếp 1 chạm mà không cần mở Cửa Hàng.
+- **Vòng đếm ngược chuỗi Combo linh hoạt:** Thêm viền SVG chạy đếm ngược bao quanh huy hiệu `#combo-badge` (không chèn thêm chữ), thời gian duy trì linh hoạt theo chế độ (`3.5s` mặc định, `2.8s` ở Siêu Tốc/Fever, `+0.7s` ở Mùa Xuân/Mùa Đông), tự tạm dừng khi bị Nhím làm choáng và nháy đỏ cảnh báo ở `1s` cuối.
+- **Hệ thống Kỹ Năng Búa thực chiến & Ngoại trang mới:**
+  - Giữ 3 búa cơ bản (*Gỗ*, *Hoa Anh Đào*, *Trái Tim*) thuần đồ họa không có kỹ năng; **7 búa cao cấp** (từ *Thủy Tinh* đến *Vũ Trụ*) có **13 kỹ năng thực chiến** kèm cơ chế đảm bảo kích hoạt sau tối đa 5 cú đập trúng (pity): mua búa nhận sẵn Kỹ năng 1, mở khóa thêm Kỹ năng 2/3 bằng vàng.
+  - Đổi vị trí và cân bằng giá giữa **Búa Cầu Vồng** (`900 🪙`: *Lăng Kính Biến Hóa*, *Hào Quang Xua Đuổi*) và **Búa Sấm Sét** (`1200 🪙`: *Thiên Lôi Lan Truyền*, *Bão Điện Quang*).
+  - Bổ sung **ngoại trang thứ 2** cho **Búa Sấm Sét** (`⚡ Lôi Lam` / `🌩️ Tử Lôi` `+600 🪙`) và **Búa Phượng Hoàng** (`🔥 Hỏa Phượng` / `🩵 Lam Phượng` `+800 🪙`) bên cạnh **Búa Vũ Trụ** (`🌌 Đêm Chàm` / `🕳️ Hắc Tinh` `+1100 🪙`).
+  - Nút **`✨` xem thử kỹ năng** ngay trên từng kỹ năng trong Cửa Hàng, trình diễn toàn bộ hiệu ứng ở chính giữa màn hình không bị cắt khung và giữ nguyên nền sáng thực tế.
+
+### Thay đổi & Cải tiến
+- **Cân bằng lại 4 chế độ chơi:**
+  - **Sinh Tồn:** Tăng tốc độ xuất hiện, tốc độ nhô/thụt khóm cỏ và rút ngắn thời gian ở lại liên tục theo thời gian sống sót (`x1.0 → x3.6`, tối đa 8 sinh vật đồng thời), hiển thị trực tiếp hệ số tốc độ trên HUD (`❤️ Sinh Tồn • x1.5`) và mốc cảnh báo `x1.5 / x2.0 / x2.5 / x3.0 / x3.5`.
+  - **Siêu Tốc (30s):** Giảm mật độ chuột xuống `36%` (`31%` thường, `5%` Hoàng Kim) và tăng thú bạn lên `64%` để giữ đúng vai trò chế độ Săn Vàng.
+  - **Đấu Trùm:** Điều chỉnh **Chuột Vua** xuất hiện đúng `5s` cuối màn (cảnh báo ở `8s`, xử lý an toàn cả khi bị Ong trừ giờ vượt mốc `5s`).
+  - **Săn Vàng:** Giới hạn sinh vật chỉ gồm *Chuột Hoàng Kim*, *Chim Sẻ Vàng* và *Ong Vàng* với cơ chế khóa cứng đảm bảo tỷ lệ Chuột Hoàng Kim không vượt quá `50%` trong mỗi màn.
+- **Nâng cấp đồ họa Canvas 60fps chuyên biệt cho từng kỹ năng:**
+  - **Búa Cầu Vồng:** Thiết kế riêng **Hào Quang Xua Đuổi** (vầng hào quang 16 tia mặt trời cầu vồng) tách biệt hoàn toàn với *Lăng Kính Biến Hóa*.
+  - **Búa Sấm Sét:** Phân tách **Thiên Lôi Lan Truyền** (sét đánh thẳng từ trời kèm tia chuyền) và **Bão Điện Quang** (xoáy cầu plasma Tesla 6 nhánh xoay).
+  - **Búa Phượng Hoàng:** *Lưu Tinh Vũ* rơi thêm thiên thạch đập lan vào các mục tiêu lân cận; **Phượng Hoàng Niết Bàn** vẽ lại dạng Phượng Hoàng thần thoại 5 tầng cánh bay vút lên trụ sáng không vòng tròn.
+  - **Búa Vũ Trụ:** Nâng cấp cả 3 tuyệt kỹ: **Thiên Hà Quỹ Đạo** chuyển sang **Tinh Đồ Vũ Trụ (Celestial Astrolabe)** sắc nét (vòng chia độ hoàng đạo, 2 chòm sao nối tia & 6 hành tinh 3D không bị tinh vân che khuất); **Hố Đen Gargantua** bổ sung vật lý hút thật ($1/r$), tia sáng kéo giãn xoáy vào chân trời sự kiện cùng 3 vòng sóng hút co rút; **Siêu Tân Tinh Bùng Nổ** nâng cấp thành vụ nổ 2 giai đoạn với cầu lửa plasma, mặt sóng xung kích răng cưa 48 đỉnh, cặp tia Pulsar và sóng nổ kép.
+- **Tối ưu Cửa Hàng & tương thích ngược dữ liệu:**
+  - Đưa nút đóng `✕` lên góc trên phải popup Cửa Hàng, bỏ dòng mô tả thừa và ghim cố định phần đầu (tiêu đề, số vàng hiện có, 2 tab *Búa* / *Môi trường*) khi cuộn danh sách bên dưới.
+  - Tự động chuẩn hóa hồ sơ cũ trong `localStorage` (`dap_chuot_chui_profiles_v1`): bảo toàn toàn bộ vàng, búa, môi trường, thành tích và tự cấp Kỹ năng 1 cho mọi cây búa đã mua trước bản v3.
+
+### Sửa lỗi
+- **Chống rung giật màn hình ở chế độ Sinh Tồn trên Mobile:** Rút gọn hiển thị mạng thành `❤️ N` dạng `tabular-nums`, cố định chiều cao thanh HUD 1 hàng và khóa khung chơi `#screen-game.active` vừa khít viewport để màn hình đập chuột không bị xê dịch khi mất tim.
+- **Sửa lỗi không cuộn được trang trên Sảnh và Dashboard:** Thay `overflow-x: hidden` và gỡ khóa cuộn toàn trang, đảm bảo kéo cuộn mượt mà ở cả màn hình Sảnh lẫn Dashboard trên mọi thiết bị.
+
+---
+
 ## [1.4.0] - 2026-12-13 — Đường Đua Tứ Quý: Giao diện Sáng, Trượt Tiến, Vật phẩm Trái Tim & Chia Ngang 50/50
 
 ### Thêm mới

@@ -26,14 +26,29 @@
   let selectedAvatarId = AVATARS[0].id;
   let selectedModeId = GAME_MODES[0].id;
   let currentShopTab = 'hammers';
-  let previewCosmicSkin = 'indigo';
+  let previewSkins = { thunder: 'storm', phoenix: 'crimson', cosmic: 'indigo' };
   let activeSeasonId = 'summer';
   let isPlaying = false;
   let timeLeftSec = ROUND_DURATION_SEC;
+  let roundInitialDurationSec = ROUND_DURATION_SEC;
   let elapsedSec = 0;
   let survivalLives = 3;
+  let roundMaxLives = 3;
+  let survivalSpeedMilestone = 0;
+  let currentPopDurationMs = 240;
   let bossSpawned = false;
+  let bossWarned = false;
   let chaosFeverActive = false;
+  let goldenHuntSpawnsTotal = 0;
+  let goldenHuntMolesSpawned = 0;
+  let envComboShieldsLeft = 0;
+  let envMidShuffleDone = false;
+  let comboRemainingMs = 0;
+  let comboDurationMs = 3500;
+  let comboLastTickTs = 0;
+  let comboRafId = null;
+  let skillMissStreak = 0;
+  let skillBonusTimeAdded = 0;
   let timerIntervalId = null;
   let spawnerTimeoutId = null;
   let toastTimeoutId = null;
@@ -90,7 +105,17 @@
     hubHammerIcon: document.getElementById('hub-hammer-icon'),
     hubHammerName: document.getElementById('hub-hammer-name'),
     hubHammerFx: document.getElementById('hub-hammer-fx'),
-    hubSeasonTag: document.getElementById('hub-season-tag'),
+    hubHammerCount: document.getElementById('hub-hammer-count'),
+    btnPrevHammer: document.getElementById('btn-prev-hammer'),
+    btnNextHammer: document.getElementById('btn-next-hammer'),
+    hubCosmicSkinRow: document.getElementById('hub-cosmic-skin-row'),
+    hubHammerPills: document.getElementById('hub-hammer-pills'),
+    hubEnvCount: document.getElementById('hub-env-count'),
+    btnPrevEnv: document.getElementById('btn-prev-env'),
+    btnNextEnv: document.getElementById('btn-next-env'),
+    hubEnvName: document.getElementById('hub-env-name'),
+    hubEnvEffect: document.getElementById('hub-env-effect'),
+    hubEnvPills: document.getElementById('hub-env-pills'),
     modePickerGrid: document.getElementById('mode-picker-grid'),
     modeDescText: document.getElementById('mode-desc-text'),
     shopAffordDot: document.getElementById('shop-afford-dot'),
@@ -107,6 +132,7 @@
     gameTotalGold: document.getElementById('game-total-gold'),
     gameRoundGold: document.getElementById('game-round-gold'),
     gameModeChip: document.getElementById('game-mode-chip'),
+    gameEnvChip: document.getElementById('game-env-chip'),
     gameTimerPill: document.getElementById('game-timer-pill'),
     gameTimer: document.getElementById('game-timer'),
     gameLivesPill: document.getElementById('game-lives-pill'),
@@ -117,6 +143,9 @@
     meadowBoard: document.getElementById('meadow-board'),
     bushGrid: document.getElementById('bush-grid'),
     comboBadge: document.getElementById('combo-badge'),
+    comboRingSvg: document.getElementById('combo-ring-svg'),
+    comboRingTrack: document.getElementById('combo-ring-track'),
+    comboRingBar: document.getElementById('combo-ring-bar'),
     comboText: document.getElementById('combo-text'),
     modeEventBadge: document.getElementById('mode-event-badge'),
     stunBadge: document.getElementById('stun-badge'),
@@ -125,6 +154,7 @@
     // Modals
     modalShop: document.getElementById('modal-shop'),
     shopGold: document.getElementById('shop-gold'),
+    shopBodyScroll: document.getElementById('shop-body-scroll'),
     shopGrid: document.getElementById('shop-grid'),
     tabShopHammers: document.getElementById('tab-shop-hammers'),
     tabShopSeasons: document.getElementById('tab-shop-seasons'),
@@ -179,8 +209,64 @@
   }
 
   function getHammerVariant(hammerId) {
-    if (hammerId !== 'cosmic') return null;
-    return currentProfile?.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo';
+    if (hammerId === 'thunder') {
+      return currentProfile?.thunderStyle === 'violet' ? 'violet' : 'storm';
+    }
+    if (hammerId === 'phoenix') {
+      return currentProfile?.phoenixStyle === 'azure' ? 'azure' : 'crimson';
+    }
+    if (hammerId === 'cosmic') {
+      return currentProfile?.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo';
+    }
+    return null;
+  }
+
+  function getOwnedHammerSkins(hammerId) {
+    if (!currentProfile) return [];
+    if (hammerId === 'thunder') {
+      return Array.isArray(currentProfile.ownedThunderSkins) ? currentProfile.ownedThunderSkins : [];
+    }
+    if (hammerId === 'phoenix') {
+      return Array.isArray(currentProfile.ownedPhoenixSkins) ? currentProfile.ownedPhoenixSkins : [];
+    }
+    if (hammerId === 'cosmic') {
+      return Array.isArray(currentProfile.ownedCosmicSkins) ? currentProfile.ownedCosmicSkins : [];
+    }
+    return [];
+  }
+
+  function applyHammerStyleFX(hammerId, styleId) {
+    if (hammerId === 'thunder') window.FXEngine.setThunderStyle(styleId);
+    if (hammerId === 'phoenix') window.FXEngine.setPhoenixStyle(styleId);
+    if (hammerId === 'cosmic') window.FXEngine.setCosmicStyle(styleId);
+  }
+
+  function getHammerSkills(hammerId) {
+    const h = getHammer(hammerId);
+    return Array.isArray(h?.skills) ? h.skills : [];
+  }
+
+  function getUnlockedHammerSkillIds(hammerId) {
+    const allSkills = getHammerSkills(hammerId);
+    if (!currentProfile || allSkills.length === 0) return [];
+    if (!currentProfile.ownedHammers.includes(hammerId)) return [];
+    const saved = Array.isArray(currentProfile.ownedHammerSkills?.[hammerId])
+      ? currentProfile.ownedHammerSkills[hammerId]
+      : [];
+    const freeIds = allSkills.filter((s) => !s.price).map((s) => s.id);
+    return Array.from(new Set([...freeIds, ...saved]));
+  }
+
+  function getUnlockedHammerSkills(hammerId) {
+    const unlockedSet = new Set(getUnlockedHammerSkillIds(hammerId));
+    return getHammerSkills(hammerId).filter((s) => unlockedSet.has(s.id));
+  }
+
+  function getUnlockedVisualKeys(hammerId) {
+    const keys = getUnlockedHammerSkills(hammerId)
+      .map((s) => s.visualKey)
+      .filter(Boolean);
+    return keys.length > 0 ? keys : null;
   }
 
   function getSeason(seasonId) {
@@ -211,59 +297,80 @@
     });
   }
 
-  function getCurrentPhase() {
+  function getActiveEnvEffect() {
+    const env = getSeason(currentProfile?.equippedSeason || activeSeasonId);
+    return env.effect || {};
+  }
+
+  function renderEnvEffectHTML(env) {
+    const eff = env.effect || {};
+    return `
+      <div class="env-effect-title">✨ ${eff.title || 'Cân Bằng Chuẩn'}</div>
+      <div class="env-buff-line">✅ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm số nguyên bản')}</div>
+      ${eff.tradeoffText ? `<div class="env-tradeoff-line">⚠️ ${withGoldCoin(eff.tradeoffText)}</div>` : ''}
+    `;
+  }
+
+  function getSurvivalSpeedMultiplier() {
+    return Math.min(3.6, 1 + elapsedSec * 0.02 + Math.pow(elapsedSec / 65, 1.5) * 0.45);
+  }
+
+  function getBasePhase() {
     if (selectedModeId === 'blitz') {
       return {
-        spawnDelayMin: 240,
-        spawnDelayMax: 440,
-        maxSimultaneous: 6,
-        stayMinMs: 1850,
-        stayMaxMs: 2450,
+        spawnDelayMin: 270,
+        spawnDelayMax: 470,
+        maxSimultaneous: 5,
+        stayMinMs: 1750,
+        stayMaxMs: 2350,
         specialStayMs: 1400,
         weights: {
-          mole: 44,
-          special_mole: 18,
-          bear: 10,
-          sparrow: 10,
-          hedgehog: 9,
-          bee: 9,
+          mole: 31,
+          special_mole: 5,
+          bear: 16,
+          sparrow: 16,
+          hedgehog: 16,
+          bee: 16,
         },
       };
     }
 
     if (selectedModeId === 'survival') {
-      const tier = Math.min(4, Math.floor(elapsedSec / 18));
-      const stayScale = Math.max(0.58, 1 - tier * 0.1);
+      const speedMult = getSurvivalSpeedMultiplier();
+      const popMs = Math.max(100, Math.round(230 / Math.sqrt(speedMult)));
       return {
-        spawnDelayMin: Math.max(250, 520 - tier * 65),
-        spawnDelayMax: Math.max(460, 860 - tier * 95),
-        maxSimultaneous: Math.min(6, 3 + Math.floor(elapsedSec / 22)),
-        stayMinMs: Math.round(STAY_DURATION_MIN_MS * stayScale),
-        stayMaxMs: Math.round(STAY_DURATION_MAX_MS * stayScale),
-        specialStayMs: Math.max(1300, Math.round(SPECIAL_MOLE_STAY_MS * stayScale)),
-        weights: tier === 0
-          ? { mole: 48, special_mole: 10, bear: 18, sparrow: 18, hedgehog: 0, bee: 0 }
-          : tier === 1
-          ? { mole: 40, special_mole: 10, bear: 14, sparrow: 14, hedgehog: 12, bee: 10 }
-          : { mole: 32, special_mole: 9, bear: 14, sparrow: 14, hedgehog: 16, bee: 15 },
+        speedMult,
+        popMs,
+        spawnDelayMin: Math.max(125, Math.round(480 / speedMult)),
+        spawnDelayMax: Math.max(210, Math.round(780 / speedMult)),
+        maxSimultaneous: Math.min(8, 3 + Math.floor(elapsedSec / 18)),
+        stayMinMs: Math.max(620, Math.round(2550 / speedMult)),
+        stayMaxMs: Math.max(860, Math.round(3350 / speedMult)),
+        specialStayMs: Math.max(560, Math.round(1850 / speedMult)),
+        weights:
+          elapsedSec < 15
+            ? { mole: 46, special_mole: 9, bear: 18, sparrow: 17, hedgehog: 5, bee: 5 }
+            : elapsedSec < 35
+            ? { mole: 38, special_mole: 9, bear: 14, sparrow: 14, hedgehog: 13, bee: 12 }
+            : { mole: 31, special_mole: 8, bear: 15, sparrow: 15, hedgehog: 16, bee: 15 },
       };
     }
 
     if (selectedModeId === 'golden_hunt') {
       return {
-        spawnDelayMin: 340,
-        spawnDelayMax: 590,
+        spawnDelayMin: 350,
+        spawnDelayMax: 580,
         maxSimultaneous: 5,
         stayMinMs: 2400,
         stayMaxMs: 3100,
-        specialStayMs: 1800,
+        specialStayMs: 1850,
         weights: {
-          mole: 14,
-          special_mole: 36,
-          bear: 6,
-          sparrow: 24,
+          mole: 0,
+          special_mole: 44,
+          bear: 0,
+          sparrow: 30,
           hedgehog: 0,
-          bee: 20,
+          bee: 26,
         },
       };
     }
@@ -295,6 +402,45 @@
       }
     }
     return activePhase;
+  }
+
+  function getCurrentPhase() {
+    const base = getBasePhase();
+    const env = getActiveEnvEffect();
+    const weights = { ...base.weights };
+
+    // Mù Cang Chải: boost Golden Mole share (+40% from normal mole; Golden Hunt stays <=50% via guard)
+    if (env.goldenRateBoost && weights.special_mole > 0) {
+      if (selectedModeId === 'golden_hunt') {
+        weights.special_mole = Math.min(49, Math.round(weights.special_mole + 5));
+      } else if (weights.mole > 0) {
+        const extra = Math.min(
+          Math.floor(weights.mole * 0.5),
+          Math.round(weights.special_mole * env.goldenRateBoost)
+        );
+        weights.special_mole += extra;
+        weights.mole -= extra;
+      }
+    }
+
+    const spawnDelayMult = env.spawnDelayMult || 1;
+    const stayMult = env.stayMult || 1;
+    const specialStayMult = env.specialStayMult || 1;
+
+    const baseStayMin = base.stayMinMs || STAY_DURATION_MIN_MS;
+    const baseStayMax = base.stayMaxMs || STAY_DURATION_MAX_MS;
+    const baseSpecialStay = base.specialStayMs || SPECIAL_MOLE_STAY_MS;
+
+    return {
+      ...base,
+      weights,
+      spawnDelayMin: Math.max(115, Math.round(base.spawnDelayMin * spawnDelayMult)),
+      spawnDelayMax: Math.max(195, Math.round(base.spawnDelayMax * spawnDelayMult)),
+      maxSimultaneous: Math.min(BUSH_COUNT - 1, base.maxSimultaneous + (env.maxSimDelta || 0)),
+      stayMinMs: Math.max(460, Math.round(baseStayMin * stayMult)),
+      stayMaxMs: Math.max(660, Math.round(baseStayMax * stayMult)),
+      specialStayMs: Math.max(450, Math.round(baseSpecialStay * stayMult * specialStayMult)),
+    };
   }
 
   function showModeEventBadge(text, variantClass = '', durationMs = 2200) {
@@ -338,6 +484,7 @@
     Object.entries(screens).forEach(([key, el]) => {
       el.classList.toggle('active', key === name);
     });
+    document.body.classList.remove('in-gameplay');
     if (name !== 'game') {
       els.hammerCursor.classList.add('hidden');
     }
@@ -410,7 +557,10 @@
       els.modeDescText.innerHTML = withGoldCoin(mode.shortDesc);
     }
     if (els.btnStartGame) {
-      const timeLabel = mode.durationSec > 0 ? formatTime(mode.durationSec) : '3 ❤️';
+      const envEff = getActiveEnvEffect();
+      const effDuration = mode.durationSec > 0 ? mode.durationSec + (envEff.bonusRoundSec || 0) : 0;
+      const effLives = (mode.maxLives || 3) + (envEff.bonusLives || 0);
+      const timeLabel = effDuration > 0 ? formatTime(effDuration) : `${effLives} ❤️`;
       els.btnStartGame.innerHTML = `<span>${mode.icon}</span> Chơi ${mode.name} (${timeLabel})`;
     }
   }
@@ -479,6 +629,7 @@
         critterType: null,
         hp: 1,
         maxHp: 1,
+        expiresAt: 0,
         hideTimeout: null,
         clearTimeout: null,
         timerAnim: null,
@@ -506,8 +657,8 @@
 
     const minX = isNarrow ? 15 : 11;
     const maxX = isNarrow ? 85 : 89;
-    const minY = isNarrow ? 16 : 22;
-    const maxY = isNarrow ? 88 : 85;
+    const minY = isNarrow ? 21 : 22;
+    const maxY = isNarrow ? 89 : 85;
 
     // Elliptical minimum clearance (% of board width/height) tuned for both desktop & portrait mobile
     const rx = isNarrow ? 23.5 : 18.5;
@@ -663,6 +814,8 @@
 
     applySeasonTheme(season.id);
     window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle || 'indigo');
+    window.FXEngine.setPhoenixStyle(currentProfile.phoenixStyle || 'crimson');
+    window.FXEngine.setThunderStyle(currentProfile.thunderStyle || 'storm');
 
     els.hubAvatar.textContent = av.emoji;
     els.hubAvatar.style.background = av.bg;
@@ -672,8 +825,14 @@
 
     els.hubHammerIcon.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
     els.hubHammerName.textContent = hammer.name;
-    els.hubHammerFx.textContent = `Hiệu ứng: ${hammer.effectLabel}`;
-    els.hubSeasonTag.textContent = `${season.icon} Cảnh vật: ${season.shortName}`;
+    const allHammerSkills = getHammerSkills(hammer.id);
+    if (allHammerSkills.length > 0) {
+      const unlockedSkills = getUnlockedHammerSkills(hammer.id);
+      els.hubHammerFx.textContent = `Kỹ năng (${unlockedSkills.length}/${allHammerSkills.length}): ${unlockedSkills.map((s) => s.name).join(' • ')}`;
+    } else {
+      els.hubHammerFx.textContent = `Hiệu ứng: ${hammer.effectLabel}`;
+    }
+    renderHubQuickLoadout(hammer, season);
 
     const canAffordHammer = HAMMERS.some(
       (h) => !currentProfile.ownedHammers.includes(h.id) && currentProfile.gold >= h.price
@@ -681,16 +840,191 @@
     const canAffordSeason = SEASONS.some(
       (s) => !currentProfile.ownedSeasons.includes(s.id) && currentProfile.gold >= s.price
     );
-    const cosmicCfg = getHammer('cosmic');
-    const canAffordExtraCosmicSkin =
-      currentProfile.ownedHammers.includes('cosmic') &&
-      (currentProfile.ownedCosmicSkins || []).length < 2 &&
-      currentProfile.gold >= (cosmicCfg.extraSkinPrice || 1100);
+    const canAffordExtraHammerSkin = HAMMERS.some((h) => {
+      if (!h.variants || !currentProfile.ownedHammers.includes(h.id)) return false;
+      const ownedSkins = getOwnedHammerSkins(h.id);
+      return ownedSkins.length < h.variants.length && currentProfile.gold >= (h.extraSkinPrice || 800);
+    });
+    const canAffordHammerSkill = currentProfile.ownedHammers.some((hId) => {
+      const unlocked = new Set(getUnlockedHammerSkillIds(hId));
+      return getHammerSkills(hId).some(
+        (sk) => sk.price > 0 && !unlocked.has(sk.id) && currentProfile.gold >= sk.price
+      );
+    });
     els.shopAffordDot.classList.toggle(
       'hidden',
-      !(canAffordHammer || canAffordSeason || canAffordExtraCosmicSkin)
+      !(canAffordHammer || canAffordSeason || canAffordExtraHammerSkin || canAffordHammerSkill)
     );
     syncModePickerUI();
+  }
+
+  function renderHubQuickLoadout(equippedHammer, equippedEnv) {
+    if (!currentProfile) return;
+
+    // 1. Owned Hammers Quick Switcher
+    const ownedHammers = HAMMERS.filter((h) => currentProfile.ownedHammers.includes(h.id));
+    if (els.hubHammerCount) {
+      els.hubHammerCount.textContent = `${ownedHammers.length}/${HAMMERS.length}`;
+    }
+    if (els.btnPrevHammer) els.btnPrevHammer.disabled = ownedHammers.length <= 1;
+    if (els.btnNextHammer) els.btnNextHammer.disabled = ownedHammers.length <= 1;
+
+    // Hammer skin quick-toggle right in Hub when equipped hammer owns 2+ skins (Phoenix & Cosmic)
+    if (els.hubCosmicSkinRow) {
+      const ownedSkins = getOwnedHammerSkins(equippedHammer.id);
+      const activeSkin = getHammerVariant(equippedHammer.id);
+      if (equippedHammer.variants && ownedSkins.length > 1) {
+        els.hubCosmicSkinRow.classList.remove('hidden');
+        els.hubCosmicSkinRow.innerHTML = equippedHammer.variants
+          .filter((v) => ownedSkins.includes(v.id))
+          .map(
+            (v) =>
+              `<button type="button" class="quick-pill ${activeSkin === v.id ? 'active' : ''}" data-quick-skin="${v.id}">${v.label}</button>`
+          )
+          .join('');
+        els.hubCosmicSkinRow.querySelectorAll('[data-quick-skin]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const skinId = btn.dataset.quickSkin;
+            const res = window.ProfileStorage.equipHammerSkin(currentProfile.id, equippedHammer.id, skinId);
+            if (!res.ok) return;
+            currentProfile = res.profile;
+            applyHammerStyleFX(equippedHammer.id, skinId);
+            window.SoundFX.playHitMole(equippedHammer.id);
+            const rect = els.hubHammerIcon.getBoundingClientRect();
+            window.FXEngine.spawnHammerEffect(
+              equippedHammer.id,
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+              1.05,
+              skinId,
+              getUnlockedVisualKeys(equippedHammer.id)
+            );
+            renderHubScreen();
+          });
+        });
+      } else {
+        els.hubCosmicSkinRow.classList.add('hidden');
+        els.hubCosmicSkinRow.innerHTML = '';
+      }
+    }
+
+    if (els.hubHammerPills) {
+      els.hubHammerPills.innerHTML = '';
+      ownedHammers.forEach((h) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'quick-pill' + (h.id === equippedHammer.id ? ' active' : '');
+        pill.textContent = h.shortName;
+        pill.title = `Đổi sang ${h.name}`;
+        pill.addEventListener('click', () => {
+          if (h.id === currentProfile.equippedHammer) return;
+          quickEquipHammer(h.id);
+        });
+        els.hubHammerPills.appendChild(pill);
+      });
+      if (ownedHammers.length < HAMMERS.length) {
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'quick-pill quick-pill-shop';
+        moreBtn.textContent = '+ Mở thêm 🛍️';
+        moreBtn.addEventListener('click', () => {
+          window.SoundFX.playClick();
+          openShop('hammers');
+        });
+        els.hubHammerPills.appendChild(moreBtn);
+      }
+    }
+
+    // 2. Owned Environments Quick Switcher
+    const ownedEnvs = SEASONS.filter((s) => currentProfile.ownedSeasons.includes(s.id));
+    if (els.hubEnvCount) {
+      els.hubEnvCount.textContent = `${ownedEnvs.length}/${SEASONS.length}`;
+    }
+    if (els.btnPrevEnv) els.btnPrevEnv.disabled = ownedEnvs.length <= 1;
+    if (els.btnNextEnv) els.btnNextEnv.disabled = ownedEnvs.length <= 1;
+    if (els.hubEnvName) {
+      els.hubEnvName.textContent = `${equippedEnv.icon} ${equippedEnv.name}`;
+    }
+    if (els.hubEnvEffect) {
+      els.hubEnvEffect.innerHTML = renderEnvEffectHTML(equippedEnv);
+    }
+
+    if (els.hubEnvPills) {
+      els.hubEnvPills.innerHTML = '';
+      ownedEnvs.forEach((env) => {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'quick-pill' + (env.id === equippedEnv.id ? ' active' : '');
+        pill.textContent = `${env.icon} ${env.shortName}`;
+        pill.title = `${env.name} — ${env.effect?.title || ''}`;
+        pill.addEventListener('click', () => {
+          if (env.id === currentProfile.equippedSeason) return;
+          quickEquipEnv(env.id);
+        });
+        els.hubEnvPills.appendChild(pill);
+      });
+      if (ownedEnvs.length < SEASONS.length) {
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'quick-pill quick-pill-shop';
+        moreBtn.textContent = '+ Mở thêm 🛍️';
+        moreBtn.addEventListener('click', () => {
+          window.SoundFX.playClick();
+          openShop('seasons');
+        });
+        els.hubEnvPills.appendChild(moreBtn);
+      }
+    }
+  }
+
+  function quickEquipHammer(hammerId) {
+    if (!currentProfile) return;
+    const res = window.ProfileStorage.equipHammer(currentProfile.id, hammerId);
+    if (!res.ok) return;
+    currentProfile = res.profile;
+    const h = getHammer(hammerId);
+    window.SoundFX.playHitMole(hammerId);
+    const rect = els.hubHammerIcon.getBoundingClientRect();
+    window.FXEngine.spawnHammerEffect(
+      hammerId,
+      rect.left + rect.width / 2,
+      rect.top + rect.height / 2,
+      1.05,
+      getHammerVariant(hammerId),
+      getUnlockedVisualKeys(hammerId)
+    );
+    showToast(`Đã đổi sang ${h.name}!`);
+    renderHubScreen();
+  }
+
+  function cycleOwnedHammer(delta) {
+    if (!currentProfile) return;
+    const owned = HAMMERS.filter((h) => currentProfile.ownedHammers.includes(h.id));
+    if (owned.length <= 1) return;
+    const idx = owned.findIndex((h) => h.id === currentProfile.equippedHammer);
+    const next = owned[(idx + delta + owned.length) % owned.length];
+    quickEquipHammer(next.id);
+  }
+
+  function quickEquipEnv(envId) {
+    if (!currentProfile) return;
+    const res = window.ProfileStorage.equipSeason(currentProfile.id, envId);
+    if (!res.ok) return;
+    currentProfile = res.profile;
+    const env = getSeason(envId);
+    window.SoundFX.playClick();
+    applySeasonTheme(env.id);
+    showToast(`Đã đổi môi trường sang ${env.shortName} ${env.icon}!`);
+    renderHubScreen();
+  }
+
+  function cycleOwnedEnv(delta) {
+    if (!currentProfile) return;
+    const owned = SEASONS.filter((s) => currentProfile.ownedSeasons.includes(s.id));
+    if (owned.length <= 1) return;
+    const idx = owned.findIndex((s) => s.id === currentProfile.equippedSeason);
+    const next = owned[(idx + delta + owned.length) % owned.length];
+    quickEquipEnv(next.id);
   }
 
   // ==================== GAMEPLAY ====================
@@ -700,15 +1034,30 @@
     closeAllModals();
 
     const mode = getMode(selectedModeId);
+    const env = getSeason(currentProfile.equippedSeason || 'summer');
+    const envEff = env.effect || {};
     isPlaying = true;
     elapsedSec = 0;
-    timeLeftSec = mode.durationSec > 0 ? mode.durationSec : 0;
-    survivalLives = mode.maxLives || 3;
+    roundInitialDurationSec = mode.durationSec > 0 ? mode.durationSec + (envEff.bonusRoundSec || 0) : 0;
+    timeLeftSec = roundInitialDurationSec;
+    roundMaxLives = (mode.maxLives || 3) + (envEff.bonusLives || 0);
+    survivalLives = roundMaxLives;
+    survivalSpeedMilestone = 0;
+    currentPopDurationMs = 240;
     bossSpawned = false;
+    bossWarned = false;
     chaosFeverActive = false;
+    goldenHuntSpawnsTotal = 0;
+    goldenHuntMolesSpawned = 0;
+    envComboShieldsLeft = envEff.comboShieldCount || 0;
+    envMidShuffleDone = false;
+    skillMissStreak = 0;
+    skillBonusTimeAdded = 0;
     clearHammerStun();
     clearSplats();
     hideModeEventBadge();
+    stopComboCountdown();
+    els.meadowBoard.style.removeProperty('--critter-pop-ms');
     els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling');
 
     roundStats = {
@@ -731,6 +1080,11 @@
     els.gameAvatar.textContent = av.emoji;
     els.gamePlayerName.textContent = currentProfile.name;
     els.gameModeChip.textContent = `${mode.icon} ${mode.name}`;
+    if (els.gameEnvChip) {
+      els.gameEnvChip.innerHTML = withGoldCoin(envEff.badge || `${env.icon} ${env.shortName}`);
+      els.gameEnvChip.classList.toggle('env-standard', env.id === 'summer');
+      els.gameEnvChip.title = `${env.shortName} — ${envEff.title || ''}: ${envEff.buffText || ''}${envEff.tradeoffText ? ' | ' + envEff.tradeoffText : ''}`;
+    }
     els.gameLivesPill.classList.toggle('hidden', mode.id !== 'survival');
     els.gameHammerMini.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
     els.gameHammerLabel.textContent = hammer.shortName;
@@ -750,12 +1104,32 @@
       elapsedSec += 1;
 
       if (mode.id === 'survival') {
+        const phase = getCurrentPhase();
+        currentPopDurationMs = phase.popMs || 240;
+        els.meadowBoard.style.setProperty('--critter-pop-ms', `${currentPopDurationMs}ms`);
+        checkSurvivalSpeedMilestone(phase.speedMult);
+        if (envEff.midRoundShuffle && !envMidShuffleDone && elapsedSec >= 30) {
+          envMidShuffleDone = true;
+          triggerOceanWaveShuffle();
+        }
         updateGameHUD();
         return;
       }
 
       timeLeftSec -= 1;
       updateGameHUD();
+
+      // Ocean environment: gentle wave shuffles bushes once at mid-round (skipped in Chaos which already shuffles)
+      if (
+        envEff.midRoundShuffle &&
+        !envMidShuffleDone &&
+        mode.id !== 'chaos' &&
+        elapsedSec >= Math.floor(roundInitialDurationSec / 2) &&
+        timeLeftSec > 6
+      ) {
+        envMidShuffleDone = true;
+        triggerOceanWaveShuffle();
+      }
 
       // Chaos mode: shuffle bushes every 15s + Fever storm in last 10s!
       if (mode.id === 'chaos') {
@@ -774,10 +1148,8 @@
         }
       }
 
-      // Boss mode: summon Giant King Mole at 20s left!
-      if (mode.id === 'boss' && !bossSpawned && timeLeftSec <= mode.bossTriggerLeftSec && timeLeftSec > 4) {
-        spawnBossKingMole();
-      }
+      // Boss mode: warn near end and summon Giant King Mole in the final 5 seconds!
+      checkBossTriggers(mode);
 
       if (timeLeftSec <= 10 && timeLeftSec > 0) {
         els.gameTimerPill.classList.add('urgent');
@@ -807,12 +1179,52 @@
     }, 580);
   }
 
+  function triggerOceanWaveShuffle() {
+    window.SoundFX.playShuffle();
+    els.meadowBoard.classList.add('chaos-shuffling');
+    randomizeBushLayout();
+    showModeEventBadge('🌊 Sóng biển đẩy khóm cỏ đổi vị trí!', '', 2000);
+    setTimeout(() => {
+      els.meadowBoard.classList.remove('chaos-shuffling');
+    }, 580);
+  }
+
+  function checkSurvivalSpeedMilestone(speedMult) {
+    const milestones = [
+      { mult: 1.5, msg: '⚡ Tốc độ x1.5! Chuột nhanh hơn!' },
+      { mult: 2.0, msg: '🔥 Tốc độ x2.0! Phản xạ cực nhanh!' },
+      { mult: 2.5, msg: '💥 Tốc độ x2.5! Xuất hiện dày đặc!' },
+      { mult: 3.0, msg: '🌪️ Tốc độ x3.0! Siêu tốc độ!' },
+      { mult: 3.5, msg: '👑 TỐC ĐỘ TỐI ĐA x3.5!' },
+    ];
+    for (const m of milestones) {
+      if (speedMult >= m.mult && survivalSpeedMilestone < m.mult) {
+        survivalSpeedMilestone = m.mult;
+        showModeEventBadge(m.msg, m.mult >= 2.5 ? 'event-fever' : '', 1900);
+      }
+    }
+  }
+
+  function checkBossTriggers(mode) {
+    if (!mode || mode.id !== 'boss' || !isPlaying || timeLeftSec <= 0) return;
+    const triggerSec = mode.bossTriggerLeftSec || 5;
+    const warnSec = mode.bossWarnLeftSec || 8;
+    if (!bossWarned && !bossSpawned && timeLeftSec <= warnSec && timeLeftSec > triggerSec) {
+      bossWarned = true;
+      showModeEventBadge(`⚠️ Chuột Vua sắp xuất hiện ở ${triggerSec}s cuối!`, 'event-boss', 2200);
+    }
+    if (!bossSpawned && timeLeftSec <= triggerSec) {
+      bossWarned = true;
+      spawnBossKingMole();
+    }
+  }
+
   function spawnBossKingMole() {
     if (bossSpawned || !isPlaying) return;
     bossSpawned = true;
     const mode = getMode('boss');
     const maxHp = mode.bossMaxHp || 7;
-    const stayDuration = mode.bossStayMs || 9500;
+    const stayDuration = Math.max(1200, Math.min(mode.bossStayMs || 5200, timeLeftSec * 1000 + 250));
 
     // Pick a free bush closest to center, or force-clear the closest-to-center bush
     const sorted = [...bushStates].sort((a, b) => {
@@ -847,7 +1259,7 @@
     );
 
     window.SoundFX.playBossAppear();
-    showModeEventBadge(`👑 CHUỘT VUA XUẤT HIỆN! Đập ${maxHp} nhát!`, 'event-boss', 3200);
+    showModeEventBadge(`👑 CHUỘT VUA 5s CUỐI! Đập nhanh ${maxHp} nhát!`, 'event-boss', 3000);
 
     bush.hideTimeout = setTimeout(() => {
       if (bush.active && bush.critterType === 'king_mole' && bush.hp > 0) {
@@ -873,13 +1285,102 @@
     els.gameRoundGold.classList.toggle('negative', roundStats.goldDelta < 0);
 
     if (mode.id === 'survival') {
+      const speedMult = getSurvivalSpeedMultiplier();
+      els.gameModeChip.textContent = `${mode.icon} ${mode.name} • x${speedMult.toFixed(1)}`;
       els.gameTimer.textContent = formatTime(elapsedSec);
-      const maxLives = mode.maxLives || 3;
+      const maxLives = roundMaxLives || mode.maxLives || 3;
       const alive = Math.max(0, survivalLives);
-      els.gameLivesPill.textContent = '❤️'.repeat(alive) + '🖤'.repeat(maxLives - alive);
+      els.gameLivesPill.innerHTML = `<span class="lives-hearts">${'❤️'.repeat(alive)}${'🖤'.repeat(maxLives - alive)}</span><span class="lives-compact">❤️ ${alive}</span>`;
     } else {
       els.gameTimer.textContent = formatTime(Math.max(0, timeLeftSec));
     }
+  }
+
+  function getComboTimeoutMs() {
+    let baseMs = selectedModeId === 'blitz' || chaosFeverActive ? 2800 : 3500;
+    const envEff = getActiveEnvEffect();
+    if (envEff.spawnDelayMult && envEff.spawnDelayMult > 1) {
+      baseMs += 700;
+    }
+    return baseMs;
+  }
+
+  function syncComboRingGeometry() {
+    if (!els.comboBadge || !els.comboRingSvg || !els.comboRingTrack || !els.comboRingBar) return;
+    const w = els.comboBadge.offsetWidth;
+    const h = els.comboBadge.offsetHeight;
+    if (!w || !h) return;
+    const pad = 2;
+    const rw = Math.max(4, w - pad * 2);
+    const rh = Math.max(4, h - pad * 2);
+    const rad = rh / 2;
+
+    els.comboRingSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    [els.comboRingTrack, els.comboRingBar].forEach((rect) => {
+      rect.setAttribute('x', String(pad));
+      rect.setAttribute('y', String(pad));
+      rect.setAttribute('width', String(rw));
+      rect.setAttribute('height', String(rh));
+      rect.setAttribute('rx', String(rad));
+      rect.setAttribute('ry', String(rad));
+    });
+  }
+
+  function updateComboRingVisual() {
+    if (!els.comboRingBar || !els.comboBadge) return;
+    const ratio = comboDurationMs > 0 ? Math.max(0, Math.min(1, comboRemainingMs / comboDurationMs)) : 0;
+    els.comboRingBar.style.strokeDashoffset = ((1 - ratio) * 100).toFixed(2);
+    els.comboBadge.classList.toggle('combo-urgent', roundStats.combo >= 2 && comboRemainingMs > 0 && comboRemainingMs <= 1000);
+  }
+
+  function stopComboCountdown() {
+    if (comboRafId) {
+      cancelAnimationFrame(comboRafId);
+      comboRafId = null;
+    }
+    comboRemainingMs = 0;
+    if (els.comboBadge) {
+      els.comboBadge.classList.remove('combo-urgent');
+    }
+    if (els.comboRingBar) {
+      els.comboRingBar.style.strokeDashoffset = '0';
+    }
+  }
+
+  function startComboCountdown() {
+    comboDurationMs = getComboTimeoutMs();
+    comboRemainingMs = comboDurationMs;
+    comboLastTickTs = performance.now();
+    updateComboRingVisual();
+    if (!comboRafId) {
+      comboRafId = requestAnimationFrame(tickComboCountdown);
+    }
+  }
+
+  function tickComboCountdown(now) {
+    if (!isPlaying || roundStats.combo <= 0) {
+      comboRafId = null;
+      return;
+    }
+    const dt = Math.min(100, Math.max(0, now - comboLastTickTs));
+    comboLastTickTs = now;
+
+    // Hold countdown steady while hammer is stunned (protects Spring Combo Shield during Hedgehog stun)
+    if (Date.now() >= stunnedUntil) {
+      comboRemainingMs = Math.max(0, comboRemainingMs - dt);
+    }
+
+    if (comboRemainingMs <= 0) {
+      roundStats.combo = 0;
+      comboRafId = null;
+      updateComboBadge();
+      return;
+    }
+
+    if (roundStats.combo >= 2) {
+      updateComboRingVisual();
+    }
+    comboRafId = requestAnimationFrame(tickComboCountdown);
   }
 
   function updateComboBadge() {
@@ -887,6 +1388,7 @@
     els.comboBadge.classList.remove('tier-0', 'tier-1', 'tier-2', 'tier-3', 'tier-4', 'combo-pop');
     if (combo < 2) {
       els.comboBadge.classList.add('hidden');
+      els.comboBadge.classList.remove('combo-urgent');
       return;
     }
     const tier = getComboTier(combo);
@@ -898,6 +1400,8 @@
       els.comboBadge.classList.add('tier-0');
     }
     els.comboBadge.classList.remove('hidden');
+    syncComboRingGeometry();
+    updateComboRingVisual();
     void els.comboBadge.offsetWidth;
     els.comboBadge.classList.add('combo-pop');
   }
@@ -920,10 +1424,13 @@
 
       if (activeCount < phase.maxSimultaneous) {
         spawnOneCritter();
-        if (activeCount <= 1 && Math.random() < 0.32) {
+        const burstThreshold = selectedModeId === 'survival' && elapsedSec >= 35 ? 2 : 1;
+        const burstChance = selectedModeId === 'survival' && elapsedSec >= 35 ? 0.45 : 0.32;
+        const burstDelay = selectedModeId === 'survival' ? Math.max(95, Math.round(210 / (phase.speedMult || 1))) : 230;
+        if (activeCount <= burstThreshold && Math.random() < burstChance) {
           setTimeout(() => {
             if (isPlaying) spawnOneCritter();
-          }, 230);
+          }, burstDelay);
         }
       }
       scheduleNextSpawn();
@@ -933,14 +1440,37 @@
   // Rules 2 & 3: Fewer moles later in the round, and Sóc Nâu + Vịt Vàng join in mid/late phases!
   function pickRandomCritterType() {
     const phase = getCurrentPhase();
-    const entries = Object.entries(phase.weights).filter(([, w]) => w > 0);
+    let entries = Object.entries(phase.weights).filter(([, w]) => w > 0);
+
+    // Golden Hunt: ONLY Golden Mole, Sparrow, and Bee — strictly keep Golden Mole ratio <= 50%
+    if (selectedModeId === 'golden_hunt') {
+      const wouldExceedHalf =
+        goldenHuntSpawnsTotal >= 1 &&
+        (goldenHuntMolesSpawned + 1) / (goldenHuntSpawnsTotal + 1) > 0.5;
+      if (wouldExceedHalf) {
+        entries = entries.filter(([id]) => id !== 'special_mole');
+      }
+    }
+
     const totalWeight = entries.reduce((sum, [, w]) => sum + w, 0);
     let r = Math.random() * totalWeight;
+    let chosen = entries[0] ? entries[0][0] : 'mole';
     for (const [id, weight] of entries) {
       r -= weight;
-      if (r <= 0) return id;
+      if (r <= 0) {
+        chosen = id;
+        break;
+      }
     }
-    return 'mole';
+
+    if (selectedModeId === 'golden_hunt') {
+      goldenHuntSpawnsTotal += 1;
+      if (chosen === 'special_mole') {
+        goldenHuntMolesSpawned += 1;
+      }
+    }
+
+    return chosen;
   }
 
   function spawnOneCritter() {
@@ -967,8 +1497,9 @@
     bush.critterType = type;
     bush.hp = 1;
     bush.maxHp = 1;
+    bush.expiresAt = Date.now() + stayDuration;
     if (bush.bossHpBarEl) bush.bossHpBarEl.classList.add('hidden');
-    bush.slotEl.classList.remove('boss-slot', 'boss-hit-bounce');
+    bush.slotEl.classList.remove('boss-slot', 'boss-hit-bounce', 'bush-frozen', 'bush-transmuted');
 
     bush.critterEl.innerHTML = window.GameSprites.getCritterSVG(type, false);
     bush.critterEl.classList.add('idle-bob');
@@ -997,10 +1528,11 @@
 
   function hideBush(bush) {
     if (!bush.active) return;
-    bush.slotEl.classList.remove('active', 'whacked', 'boss-slot', 'boss-hit-bounce');
+    bush.slotEl.classList.remove('active', 'whacked', 'boss-slot', 'boss-hit-bounce', 'bush-frozen', 'bush-transmuted');
     bush.critterEl.classList.remove('idle-bob');
     if (bush.bossHpBarEl) bush.bossHpBarEl.classList.add('hidden');
     if (bush.timerAnim) bush.timerAnim.cancel();
+    bush.expiresAt = 0;
 
     bush.clearTimeout = setTimeout(() => {
       bush.active = false;
@@ -1009,7 +1541,7 @@
       bush.hp = 1;
       bush.maxHp = 1;
       bush.critterEl.innerHTML = '';
-    }, 240);
+    }, Math.max(100, currentPopDurationMs));
   }
 
   function clearBushTimers(bush) {
@@ -1035,7 +1567,8 @@
       b.critterType = null;
       b.hp = 1;
       b.maxHp = 1;
-      b.slotEl.classList.remove('active', 'whacked', 'rustle', 'boss-slot', 'boss-hit-bounce');
+      b.expiresAt = 0;
+      b.slotEl.classList.remove('active', 'whacked', 'rustle', 'boss-slot', 'boss-hit-bounce', 'bush-frozen', 'bush-transmuted');
       if (b.bossHpBarEl) b.bossHpBarEl.classList.add('hidden');
       b.critterEl.innerHTML = '';
     });
@@ -1078,36 +1611,38 @@
     els.stunBadge.classList.add('hidden');
   }
 
-  function spawnBirdSplat() {
-    // Center of meadow playfield, 2x larger than before (2s duration)
+  function spawnBirdSplat(durationMult = 1) {
+    // Center of meadow playfield, 2x larger than before (default 2s, halved in Winter/Ocean)
     const offsetX = (Math.random() - 0.5) * 6;
     const offsetY = (Math.random() - 0.5) * 6;
+    const dur = Math.max(450, Math.round((SPARROW_SPLAT_DURATION_MS || 2000) * durationMult));
 
     const splatEl = document.createElement('div');
     splatEl.className = 'bird-splat';
     splatEl.style.left = `${(50 + offsetX).toFixed(1)}%`;
     splatEl.style.top = `${(50 + offsetY).toFixed(1)}%`;
+    splatEl.style.animationDuration = `${dur}ms`;
     splatEl.style.setProperty('--splat-rot', `${Math.round((Math.random() - 0.5) * 26)}deg`);
     splatEl.innerHTML = window.GameSprites.getBirdSplatSVG();
     els.splatLayer.appendChild(splatEl);
 
-    const dur = SPARROW_SPLAT_DURATION_MS || 2000;
     setTimeout(() => {
       splatEl.remove();
     }, dur + 60);
   }
 
-  function spawnBearClaw() {
-    // Center of meadow playfield: dramatic 3-claw bear slash mark (1s duration)
+  function spawnBearClaw(durationMult = 1) {
+    // Center of meadow playfield: dramatic 3-claw bear slash mark (default 1s, halved in Ocean)
+    const dur = Math.max(380, Math.round((BEAR_CLAW_DURATION_MS || 1000) * durationMult));
     const clawEl = document.createElement('div');
     clawEl.className = 'bear-claw';
     clawEl.style.left = '50%';
     clawEl.style.top = '50%';
+    clawEl.style.animationDuration = `${dur}ms`;
     clawEl.style.setProperty('--claw-rot', `${Math.round((Math.random() - 0.5) * 16)}deg`);
     clawEl.innerHTML = window.GameSprites.getBearClawSVG();
     els.splatLayer.appendChild(clawEl);
 
-    const dur = BEAR_CLAW_DURATION_MS || 1000;
     setTimeout(() => {
       clawEl.remove();
     }, dur + 60);
@@ -1117,6 +1652,347 @@
     if (els.splatLayer) {
       els.splatLayer.innerHTML = '';
     }
+  }
+
+  // ==================== HAMMER COMBAT SKILLS ====================
+  function getBushCenter(bush) {
+    const rect = bush.slotEl.getBoundingClientRect();
+    return {
+      x: rect.left + rect.width / 2,
+      y: rect.top + rect.height * 0.46,
+    };
+  }
+
+  function extendActiveMolesStay(extraMs, isFreeze = false, excludeBush = null) {
+    let affected = 0;
+    const now = Date.now();
+    bushStates.forEach((b) => {
+      if (!b.active || b.whacked || b === excludeBush) return;
+      const cfg = CRITTERS[b.critterType];
+      if (!cfg || !cfg.isTarget || cfg.isBoss) return;
+
+      const remaining = Math.max(250, (b.expiresAt || now + 500) - now) + extraMs;
+      if (b.hideTimeout) clearTimeout(b.hideTimeout);
+      if (b.timerAnim) b.timerAnim.cancel();
+
+      b.expiresAt = now + remaining;
+      b.timerFillEl.style.background = isFreeze
+        ? '#38bdf8'
+        : b.critterType === 'special_mole'
+        ? '#f59e0b'
+        : '#4ade80';
+      b.timerAnim = b.timerFillEl.animate(
+        [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+        { duration: remaining, easing: 'linear', fill: 'forwards' }
+      );
+      b.hideTimeout = setTimeout(() => hideBush(b), remaining);
+
+      if (isFreeze) {
+        b.slotEl.classList.add('bush-frozen');
+        const pos = getBushCenter(b);
+        window.FXEngine.spawnSkillBurst(pos.x, pos.y, '#38bdf8', 'freeze');
+      }
+      affected += 1;
+    });
+    return affected;
+  }
+
+  function chainWhackMoleBush(targetBush, sourceX, sourceY, extraGold = 0, beamColor = '#facc15', beamStyle = 'lightning') {
+    if (!targetBush || !targetBush.active || targetBush.whacked) return 0;
+    const critter = CRITTERS[targetBush.critterType];
+    if (!critter || !critter.isTarget || critter.isBoss) return 0;
+
+    const envEff = getActiveEnvEffect();
+    targetBush.whacked = true;
+    clearBushTimers(targetBush);
+    targetBush.expiresAt = 0;
+    targetBush.critterEl.classList.remove('idle-bob');
+    targetBush.critterEl.innerHTML = window.GameSprites.getCritterSVG(critter.id, true);
+    targetBush.slotEl.classList.remove('bush-frozen', 'bush-transmuted');
+    targetBush.slotEl.classList.add('whacked', 'rustle');
+    setTimeout(() => targetBush.slotEl.classList.remove('rustle'), 240);
+
+    roundStats.combo += 1;
+    if (roundStats.combo > roundStats.bestCombo) {
+      roundStats.bestCombo = roundStats.combo;
+    }
+    const comboTier = getComboTier(roundStats.combo);
+    const comboBonus = comboTier ? comboTier.bonusGold + (envEff.comboBonusDelta || 0) : 0;
+    const baseGold = Math.round(critter.goldDelta * (envEff.baseGoldMult || 1));
+    const rawGain = baseGold + comboBonus + extraGold;
+    const totalGain = envEff.totalGoldMult ? Math.ceil(rawGain * envEff.totalGoldMult) : rawGain;
+
+    currentProfile.gold = Math.max(0, currentProfile.gold + totalGain);
+    roundStats.goldDelta += totalGain;
+    roundStats.comboBonusGold += comboBonus;
+    if (critter.id === 'special_mole') {
+      roundStats.specialHit += 1;
+    } else {
+      roundStats.molesHit += 1;
+    }
+
+    const pos = getBushCenter(targetBush);
+    window.FXEngine.spawnSkillLinkBeam(sourceX, sourceY, pos.x, pos.y, beamColor, beamStyle);
+    window.FXEngine.spawnFloatingText(pos.x, pos.y - 22, `+${totalGain} 🪙`, critter.id === 'special_mole' ? 'HOÀNG KIM!' : 'Đập lan!', '#fef08a');
+
+    startComboCountdown();
+    updateComboBadge();
+    targetBush.hideTimeout = setTimeout(() => hideBush(targetBush), 320);
+    return totalGain;
+  }
+
+  function transmuteOneNormalMoleToGolden(sourceX, sourceY, beamColor = '#fde047', excludeBush = null) {
+    const candidates = bushStates.filter(
+      (b) => b.active && !b.whacked && b !== excludeBush && b.critterType === 'mole'
+    );
+    if (candidates.length === 0) return false;
+
+    const target = candidates[Math.floor(Math.random() * candidates.length)];
+    const now = Date.now();
+    const remaining = Math.max(1900, (target.expiresAt || now + 1000) - now);
+    if (target.hideTimeout) clearTimeout(target.hideTimeout);
+    if (target.timerAnim) target.timerAnim.cancel();
+
+    target.critterType = 'special_mole';
+    target.expiresAt = now + remaining;
+    target.critterEl.innerHTML = window.GameSprites.getCritterSVG('special_mole', false);
+    target.slotEl.classList.add('bush-transmuted', 'rustle');
+    setTimeout(() => target.slotEl.classList.remove('rustle'), 280);
+
+    target.timerFillEl.style.background = '#f59e0b';
+    target.timerAnim = target.timerFillEl.animate(
+      [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+      { duration: remaining, easing: 'linear', fill: 'forwards' }
+    );
+    target.hideTimeout = setTimeout(() => hideBush(target), remaining);
+
+    const pos = getBushCenter(target);
+    window.FXEngine.spawnSkillLinkBeam(sourceX, sourceY, pos.x, pos.y, beamColor, 'transmute');
+    window.FXEngine.spawnFloatingText(pos.x, pos.y - 24, '✨ HOÀNG KIM!', '+3 🪙', '#fde047');
+    return true;
+  }
+
+  function banishDecoyBushes(maxCount, sourceX, sourceY, beamColor = '#c084fc') {
+    const decoys = bushStates.filter(
+      (b) => b.active && !b.whacked && b.critterType && !CRITTERS[b.critterType]?.isTarget
+    );
+    if (decoys.length === 0) return 0;
+
+    for (let i = decoys.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [decoys[i], decoys[j]] = [decoys[j], decoys[i]];
+    }
+    const targets = decoys.slice(0, maxCount);
+    targets.forEach((b) => {
+      b.whacked = true;
+      clearBushTimers(b);
+      const pos = getBushCenter(b);
+      window.FXEngine.spawnSkillLinkBeam(sourceX, sourceY, pos.x, pos.y, beamColor, 'banish');
+      hideBush(b);
+    });
+    return targets.length;
+  }
+
+  function addSkillTimeBonus(sec, excludeBush = null) {
+    if (selectedModeId === 'survival') {
+      extendActiveMolesStay(1500, false, excludeBush);
+      return '+1.5s chuột';
+    }
+    if (skillBonusTimeAdded >= 6) return '';
+    const add = Math.min(sec, 6 - skillBonusTimeAdded);
+    skillBonusTimeAdded += add;
+    timeLeftSec += add;
+    return `+${add}s ⏱️`;
+  }
+
+  function rollHammerSkillContext(hammerId) {
+    const unlocked = getUnlockedHammerSkills(hammerId);
+    const procSkills = unlocked.filter((s) => s.chance > 0);
+    if (procSkills.length === 0) {
+      return { candidate: null, visualKey: null, triggered: false, unlocked };
+    }
+    const candidate = procSkills[Math.floor(Math.random() * procSkills.length)];
+    const visualKey = candidate.visualKey || null;
+    const effectiveChance =
+      procSkills.length > 1 && !visualKey ? Math.min(0.42, candidate.chance + 0.06) : candidate.chance;
+    const triggered = skillMissStreak >= 4 || Math.random() < effectiveChance;
+    if (triggered) {
+      skillMissStreak = 0;
+    } else {
+      skillMissStreak += 1;
+    }
+    return { candidate, visualKey, triggered, unlocked };
+  }
+
+  function executeHammerSkillEffect({ skillCtx, hammerId, clientX, clientY, hitBush, hitGain }) {
+    let bonusGold = 0;
+    let callout = '';
+
+    if (skillCtx.triggered && skillCtx.candidate) {
+      const sk = skillCtx.candidate;
+      const unlockedIds = new Set(skillCtx.unlocked.map((s) => s.id));
+      const otherMoles = bushStates.filter(
+        (b) =>
+          b.active &&
+          !b.whacked &&
+          b !== hitBush &&
+          b.critterType &&
+          CRITTERS[b.critterType]?.isTarget &&
+          !CRITTERS[b.critterType]?.isBoss
+      );
+
+      switch (sk.id) {
+        case 'bubble_cleanse': {
+          const hadSplat = els.splatLayer && els.splatLayer.children.length > 0;
+          if (hadSplat) clearSplats();
+          extendActiveMolesStay(500, false, hitBush);
+          callout = hadSplat ? '🫧 Thanh Tẩy màn hình!' : '🫧 Bọt Nước +0.5s chuột!';
+          break;
+        }
+        case 'frost_freeze': {
+          const frozenCount = extendActiveMolesStay(1200, true, hitBush);
+          callout = frozenCount > 0 ? `❄️ Đóng Băng ${frozenCount} chuột +1.2s!` : '❄️ Sóng Băng Giá!';
+          break;
+        }
+        case 'diamond_crit': {
+          bonusGold += 2;
+          callout = '💎 Chí Mạng +2 🪙!';
+          break;
+        }
+        case 'thunder_chain': {
+          const bonusChain = unlockedIds.has('thunder_charge') ? 1 : 0;
+          const boltCol = getHammerVariant('thunder') === 'violet' ? '#e879f9' : '#facc15';
+          if (otherMoles.length > 0) {
+            const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
+            chainWhackMoleBush(target, clientX, clientY, bonusChain, boltCol, 'lightning');
+            callout = bonusChain > 0 ? '⚡ Sét Lan Cường Hóa!' : '⚡ Sét Giật Lan Truyền!';
+          } else {
+            bonusGold += 1 + bonusChain;
+            callout = `⚡ Sét Tích Điện +${1 + bonusChain} 🪙!`;
+          }
+          break;
+        }
+        case 'thunder_charge': {
+          comboRemainingMs = Math.min(comboDurationMs + 1000, comboRemainingMs + 1000);
+          updateComboRingVisual();
+          const boltCol = getHammerVariant('thunder') === 'violet' ? '#e879f9' : '#38bdf8';
+          if (otherMoles.length > 0) {
+            const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
+            chainWhackMoleBush(target, clientX, clientY, 1, boltCol, 'lightning');
+            callout = '🌩️ Bão Điện Quang +1.0s Combo!';
+          } else {
+            bonusGold += 1;
+            callout = '🌩️ Bão Điện Quang +1.0s & +1 🪙!';
+          }
+          break;
+        }
+        case 'rainbow_transmute': {
+          const ok = transmuteOneNormalMoleToGolden(clientX, clientY, '#fde047', hitBush);
+          if (ok) {
+            callout = '🌈 Biến Chuột Hoàng Kim!';
+          } else {
+            bonusGold += 2;
+            callout = '🌈 Lăng Kính May Mắn +2 🪙!';
+          }
+          break;
+        }
+        case 'rainbow_banish': {
+          const banished = banishDecoyBushes(1, clientX, clientY, '#c084fc');
+          bonusGold += 2;
+          callout = banished > 0 ? '✨ Xua Thú Bạn +2 🪙!' : '✨ Hào Quang +2 🪙!';
+          break;
+        }
+        case 'phoenix_meteors': {
+          const targets = otherMoles.slice(0, 2);
+          const pStyle = getHammerVariant('phoenix');
+          const meteorBeamColor = pStyle === 'azure' ? '#38bdf8' : '#f97316';
+          if (targets.length > 0) {
+            targets.forEach((t, idx) => {
+              const pos = getBushCenter(t);
+              setTimeout(() => {
+                window.FXEngine.spawnPhoenixSpreadMeteor(pos.x, pos.y, 0.92, pStyle);
+              }, idx * 70);
+              chainWhackMoleBush(t, clientX, clientY, 0, meteorBeamColor, 'meteor');
+            });
+            callout = `☄️ Lưu Tinh Vũ đập lan ${targets.length} chuột!`;
+          } else {
+            bonusGold += 2;
+            callout = '☄️ Lưu Tinh Vũ +2 🪙!';
+          }
+          break;
+        }
+        case 'phoenix_rebirth': {
+          clearSplats();
+          clearHammerStun();
+          bonusGold += 3;
+          if (roundStats.combo > 0) {
+            startComboCountdown();
+          }
+          let timeNote = '';
+          if (selectedModeId === 'survival') {
+            extendActiveMolesStay(2000, false, hitBush);
+            timeNote = '+2.0s chuột';
+          } else {
+            extendActiveMolesStay(1200, false, hitBush);
+            timeNote = addSkillTimeBonus(1, hitBush);
+          }
+          callout = timeNote ? `🔥 Niết Bàn +3 🪙 · ${timeNote}!` : '🔥 Phượng Hoàng Niết Bàn +3 🪙!';
+          break;
+        }
+        case 'cosmic_galaxy': {
+          extendActiveMolesStay(1800, false, hitBush);
+          const transmuted = transmuteOneNormalMoleToGolden(clientX, clientY, '#fde047', hitBush);
+          bonusGold += 3;
+          callout = transmuted ? '🪐 Thiên Hà +3 🪙 · Hóa Vàng!' : '🪐 Thiên Hà +3 🪙 · +1.8s chuột!';
+          break;
+        }
+        case 'cosmic_blackhole': {
+          if (otherMoles.length > 0) {
+            otherMoles.forEach((t) => chainWhackMoleBush(t, clientX, clientY, 0, '#fbbf24', 'blackhole'));
+            callout = `🕳️ Hố Đen hút sạch ${otherMoles.length} chuột!`;
+          } else {
+            bonusGold += 3;
+            callout = '🕳️ Hố Đen Gargantua +3 🪙!';
+          }
+          break;
+        }
+        case 'cosmic_supernova': {
+          bonusGold += Math.max(2, hitGain);
+          const banished = banishDecoyBushes(99, clientX, clientY, '#fde047');
+          const timeNote = addSkillTimeBonus(1, hitBush);
+          const parts = ['💥 Siêu Tân Tinh x2'];
+          if (banished > 0) parts.push(`xua ${banished} thú`);
+          if (timeNote) parts.push(timeNote);
+          callout = parts.join(' · ') + '!';
+          break;
+        }
+        default:
+          break;
+      }
+    }
+
+    // Independent Combo Milestone Skill: Diamond Royal Rain (every Combo x5, x10, x15...)
+    if (
+      hammerId === 'diamond' &&
+      roundStats.combo > 0 &&
+      roundStats.combo % 5 === 0 &&
+      skillCtx.unlocked.some((s) => s.id === 'diamond_rain')
+    ) {
+      bonusGold += 4;
+      window.FXEngine.spawnSkillBurst(clientX, clientY - 12, '#38bdf8', 'spark');
+      callout = callout ? `${callout} · 👑 Mưa Ngọc +4 🪙` : '👑 Mưa Ngọc Hoàng Gia +4 🪙!';
+    }
+
+    if (bonusGold > 0) {
+      currentProfile.gold = Math.max(0, currentProfile.gold + bonusGold);
+      roundStats.goldDelta += bonusGold;
+    }
+
+    if (callout) {
+      window.FXEngine.spawnFloatingText(clientX, clientY - 58, callout, null, '#fef08a');
+    }
+
+    return { bonusGold, callout };
   }
 
   function handleBoardClick(clientX, clientY, bushState = null, isTouch = false) {
@@ -1134,30 +2010,55 @@
 
     if (bushState && bushState.active && !bushState.whacked && bushState.critterType) {
       const critter = CRITTERS[bushState.critterType];
+      const envEff = getActiveEnvEffect();
 
       // Multi-hit Boss King Mole handling
       if (critter.isBoss) {
-        bushState.hp -= 1;
+        const skillCtx = rollHammerSkillContext(hammerId);
+        let bossDmg = 1;
+        if (skillCtx.triggered && skillCtx.candidate) {
+          if (
+            skillCtx.candidate.id === 'diamond_crit' ||
+            skillCtx.candidate.id === 'thunder_chain' ||
+            skillCtx.candidate.id === 'phoenix_meteors'
+          ) {
+            bossDmg = 2;
+          } else if (skillCtx.candidate.id === 'cosmic_supernova') {
+            bossDmg = 3;
+          }
+        }
+        bushState.hp = Math.max(0, bushState.hp - bossDmg);
         roundStats.combo += 1;
         if (roundStats.combo > roundStats.bestCombo) {
           roundStats.bestCombo = roundStats.combo;
         }
+        startComboCountdown();
         updateComboBadge();
 
         if (bushState.hp > 0) {
-          currentProfile.gold += 1;
-          roundStats.goldDelta += 1;
+          let hitGain = (envEff.baseGoldMult || 1) * bossDmg;
+          if (envEff.totalGoldMult) hitGain = Math.ceil(hitGain * envEff.totalGoldMult);
+          currentProfile.gold += hitGain;
+          roundStats.goldDelta += hitGain;
           updateBossHpUI(bushState);
           bushState.slotEl.classList.remove('boss-hit-bounce', 'rustle');
           void bushState.slotEl.offsetWidth;
           bushState.slotEl.classList.add('boss-hit-bounce', 'rustle');
           window.SoundFX.playBossHit(hammerId, bushState.hp / bushState.maxHp);
-          window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, 1.05);
+          window.FXEngine.spawnHammerEffect(
+            hammerId,
+            clientX,
+            clientY,
+            1.05,
+            getHammerVariant(hammerId),
+            skillCtx.visualKey || getUnlockedVisualKeys(hammerId)
+          );
+          executeHammerSkillEffect({ skillCtx, hammerId, clientX, clientY, hitBush: bushState, hitGain });
           window.FXEngine.spawnFloatingText(
             clientX,
             clientY - 28,
-            `+1 🪙`,
-            `👑 Còn ${bushState.hp} HP!`,
+            `+${hitGain} 🪙`,
+            bossDmg > 1 ? `👑 -${bossDmg} HP · Còn ${bushState.hp} HP!` : `👑 Còn ${bushState.hp} HP!`,
             '#fde047'
           );
           updateGameHUD();
@@ -1165,7 +2066,7 @@
           return;
         }
 
-        // Boss defeated — JACKPOT +25 gold!
+        // Boss defeated — JACKPOT (scaled by environment gold multiplier!)
         bushState.whacked = true;
         clearBushTimers(bushState);
         if (bushState.bossHpBarEl) bushState.bossHpBarEl.classList.add('hidden');
@@ -1173,18 +2074,21 @@
         bushState.critterEl.innerHTML = window.GameSprites.getCritterSVG('king_mole', true);
         bushState.slotEl.classList.add('whacked', 'rustle');
 
-        const reward = critter.goldDelta || 25;
+        let reward = Math.round((critter.goldDelta || 25) * (envEff.baseGoldMult || 1));
+        if (envEff.totalGoldMult) reward = Math.ceil(reward * envEff.totalGoldMult);
         currentProfile.gold += reward;
         roundStats.goldDelta += reward;
         roundStats.specialHit += 1;
         roundStats.bossDefeated = true;
 
         window.SoundFX.playBossDefeat();
-        window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, 1.45);
+        const bossVisual = skillCtx.visualKey || getUnlockedVisualKeys(hammerId);
+        window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, 1.45, getHammerVariant(hammerId), bossVisual);
         setTimeout(() => {
-          window.FXEngine.spawnHammerEffect(hammerId, clientX - 50, clientY - 30, 1.15);
-          window.FXEngine.spawnHammerEffect(hammerId, clientX + 50, clientY - 30, 1.15);
+          window.FXEngine.spawnHammerEffect(hammerId, clientX - 50, clientY - 30, 1.15, getHammerVariant(hammerId), bossVisual);
+          window.FXEngine.spawnHammerEffect(hammerId, clientX + 50, clientY - 30, 1.15, getHammerVariant(hammerId), bossVisual);
         }, 120);
+        executeHammerSkillEffect({ skillCtx, hammerId, clientX, clientY, hitBush: bushState, hitGain: reward });
         window.FXEngine.spawnFloatingText(
           clientX,
           clientY - 32,
@@ -1214,8 +2118,10 @@
           roundStats.bestCombo = roundStats.combo;
         }
         const comboTier = getComboTier(roundStats.combo);
-        const comboBonus = comboTier ? comboTier.bonusGold : 0;
-        const totalGain = critter.goldDelta + comboBonus;
+        const comboBonus = comboTier ? comboTier.bonusGold + (envEff.comboBonusDelta || 0) : 0;
+        const baseGold = Math.round(critter.goldDelta * (envEff.baseGoldMult || 1));
+        const rawGain = baseGold + comboBonus;
+        const totalGain = envEff.totalGoldMult ? Math.ceil(rawGain * envEff.totalGoldMult) : rawGain;
 
         currentProfile.gold = Math.max(0, currentProfile.gold + totalGain);
         roundStats.goldDelta += totalGain;
@@ -1229,7 +2135,15 @@
           roundStats.molesHit += 1;
           window.SoundFX.playHitMole(hammerId);
         }
-        window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, fxScale);
+        const skillCtx = rollHammerSkillContext(hammerId);
+        window.FXEngine.spawnHammerEffect(
+          hammerId,
+          clientX,
+          clientY,
+          fxScale,
+          getHammerVariant(hammerId),
+          skillCtx.visualKey || getUnlockedVisualKeys(hammerId)
+        );
 
         const subLabel = comboBonus > 0
           ? `${comboTier.icon} Combo x${roundStats.combo}`
@@ -1242,31 +2156,48 @@
           subLabel,
           comboBonus >= 2 ? '#fef08a' : critter.textColor
         );
+        startComboCountdown();
         updateComboBadge();
+        executeHammerSkillEffect({ skillCtx, hammerId, clientX, clientY, hitBush: bushState, hitGain: totalGain });
       } else {
-        // Wrong animal penalties: Bear (-2), Sparrow (-1 + 2s splat), Hedgehog (-1 + 1.5s stun), Bee (-1 + -2s time), Rabbit (-1)
-        currentProfile.gold = Math.max(0, currentProfile.gold + critter.goldDelta);
-        roundStats.goldDelta += critter.goldDelta;
+        // Wrong animal penalties (modified by active environment!)
+        const effectiveGoldDelta = critter.goldDelta - (envEff.wrongGoldExtra || 0);
+        currentProfile.gold = Math.max(0, currentProfile.gold + effectiveGoldDelta);
+        roundStats.goldDelta += effectiveGoldDelta;
         roundStats.wrongHit += 1;
-        roundStats.wrongGoldLost += Math.abs(critter.goldDelta);
-        roundStats.combo = 0;
+        roundStats.wrongGoldLost += Math.abs(effectiveGoldDelta);
+
+        let shieldSavedCombo = false;
+        if (roundStats.combo > 0 && envComboShieldsLeft > 0) {
+          envComboShieldsLeft -= 1;
+          shieldSavedCombo = true;
+          showModeEventBadge('🌸 Khiên Anh Đào đã giữ lại Combo!', '', 1900);
+        } else {
+          roundStats.combo = 0;
+          stopComboCountdown();
+        }
         updateComboBadge();
 
         window.SoundFX.playHitWrong(critter.id);
         window.FXEngine.spawnWrongHitEffect(clientX, clientY);
 
-        let mainFloat = `${critter.goldDelta} 🪙`;
+        let mainFloat = `${effectiveGoldDelta} 🪙`;
+        let penaltySubText = critter.subText;
         if (selectedModeId === 'survival') {
           const lifeLoss = critter.id === 'bear' ? 2 : 1;
           survivalLives = Math.max(0, survivalLives - lifeLoss);
-          mainFloat = `${critter.goldDelta} 🪙  -${lifeLoss} ❤️`;
+          mainFloat = `${effectiveGoldDelta} 🪙  -${lifeLoss} ❤️`;
           window.SoundFX.playHeartLost();
           els.gameLivesPill.classList.remove('heart-hit');
           void els.gameLivesPill.offsetWidth;
           els.gameLivesPill.classList.add('heart-hit');
         } else if (critter.timePenaltySec) {
-          timeLeftSec = Math.max(0, timeLeftSec - critter.timePenaltySec);
-          mainFloat = `${critter.goldDelta} 🪙  -${critter.timePenaltySec}s ⏱️`;
+          const beePenalty = critter.timePenaltySec + (envEff.beePenaltyExtraSec || 0);
+          timeLeftSec = Math.max(0, timeLeftSec - beePenalty);
+          mainFloat = `${effectiveGoldDelta} 🪙  -${beePenalty}s ⏱️`;
+          if (envEff.beePenaltyExtraSec) {
+            penaltySubText = `Vo ve!! Ong sa mạc đốt -${beePenalty}s!`;
+          }
           els.gameTimerPill.classList.remove('time-hit');
           void els.gameTimerPill.offsetWidth;
           els.gameTimerPill.classList.add('time-hit');
@@ -1274,25 +2205,37 @@
           if (timeLeftSec <= 10 && timeLeftSec > 0) {
             els.gameTimerPill.classList.add('urgent');
           }
+          checkBossTriggers(getMode(selectedModeId));
         }
 
         if (critter.triggersSplat) {
-          spawnBirdSplat();
+          spawnBirdSplat(envEff.splatDurationMult || 1);
         }
 
         if (critter.triggersClaw) {
-          spawnBearClaw();
+          spawnBearClaw(envEff.clawDurationMult || 1);
         }
 
         if (critter.stunMs) {
-          applyHammerStun(critter.stunMs);
+          const hasThunderStunResist =
+            hammerId === 'thunder' && getUnlockedHammerSkillIds('thunder').includes('thunder_charge');
+          const stunMult = (envEff.stunDurationMult || 1) * (hasThunderStunResist ? 0.5 : 1);
+          const effectiveStunMs = Math.round(critter.stunMs * stunMult);
+          applyHammerStun(effectiveStunMs);
+          if (stunMult !== 1) {
+            penaltySubText = `Ái!! Gai đâm choáng ${(effectiveStunMs / 1000).toFixed(1)}s!`;
+          }
+        }
+
+        if (shieldSavedCombo) {
+          penaltySubText = '🌸 Khiên Anh Đào giữ Combo!';
         }
 
         window.FXEngine.spawnFloatingText(
           clientX,
           clientY - 26,
           mainFloat,
-          critter.subText,
+          penaltySubText,
           critter.textColor
         );
 
@@ -1316,7 +2259,14 @@
       }, 340);
     } else {
       window.SoundFX.playSwing(hammerId);
-      window.FXEngine.spawnHammerEffect(hammerId, clientX, clientY, 0.72);
+      window.FXEngine.spawnHammerEffect(
+        hammerId,
+        clientX,
+        clientY,
+        0.72,
+        getHammerVariant(hammerId),
+        getUnlockedVisualKeys(hammerId)
+      );
     }
   }
 
@@ -1330,6 +2280,9 @@
     clearHammerStun();
     clearSplats();
     hideModeEventBadge();
+    stopComboCountdown();
+    currentPopDurationMs = 240;
+    els.meadowBoard.style.removeProperty('--critter-pop-ms');
     els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling');
     els.hammerCursor.classList.add('hidden');
 
@@ -1422,20 +2375,137 @@
 
     const cx = window.innerWidth / 2;
     const cy = window.innerHeight * 0.35;
-    window.FXEngine.spawnHammerEffect(currentProfile.equippedHammer, cx, cy, 1.5);
+    window.FXEngine.spawnHammerEffect(
+      currentProfile.equippedHammer,
+      cx,
+      cy,
+      1.5,
+      getHammerVariant(currentProfile.equippedHammer),
+      getUnlockedVisualKeys(currentProfile.equippedHammer)
+    );
 
     els.modalSummary.classList.remove('hidden');
     renderHubScreen();
   }
 
-  // ==================== SHOP MODAL (HAMMERS + 4 SEASONS) ====================
+  // ==================== SHOP MODAL (HAMMERS + ENVIRONMENTS) ====================
+  function getShopPreviewStagePoint() {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const isNarrow = w < 520;
+    return {
+      cx: w * 0.5,
+      cy: h * 0.46,
+      scale: isNarrow ? 1.08 : 1.38,
+      spreadX: Math.min(84, Math.round(w * 0.22)),
+    };
+  }
+
+  function previewHammerSkillFX(hammer, skill, variantId) {
+    const { cx, cy, scale, spreadX } = getShopPreviewStagePoint();
+    window.SoundFX.playHitMole(hammer.id);
+    const isAzurePhoenix = hammer.id === 'phoenix' && variantId === 'azure';
+
+    switch (skill.id) {
+      case 'bubble_cleanse':
+        window.FXEngine.spawnHammerEffect('bubble', cx, cy, scale);
+        window.FXEngine.spawnSkillBurst(cx, cy, '#38bdf8', 'spark');
+        window.FXEngine.spawnFloatingText(cx, cy - 42, '🫧 Thanh Tẩy +0.5s!', null, '#bae6fd');
+        break;
+      case 'frost_freeze':
+        window.FXEngine.spawnHammerEffect('frost', cx, cy, scale);
+        window.FXEngine.spawnSkillBurst(cx - spreadX * 0.78, cy + 6, '#38bdf8', 'freeze');
+        window.FXEngine.spawnSkillBurst(cx + spreadX * 0.78, cy + 6, '#38bdf8', 'freeze');
+        window.FXEngine.spawnFloatingText(cx, cy - 42, '❄️ Đóng Băng +1.2s!', null, '#bae6fd');
+        break;
+      case 'diamond_crit':
+        window.FXEngine.spawnHammerEffect('diamond', cx, cy, scale);
+        window.FXEngine.spawnSkillBurst(cx, cy, '#fde047', 'spark');
+        window.FXEngine.spawnFloatingText(cx, cy - 42, '💎 Chí Mạng +2 🪙!', null, '#fef08a');
+        break;
+      case 'diamond_rain':
+        window.FXEngine.spawnHammerEffect('diamond', cx, cy, scale);
+        window.FXEngine.spawnSkillBurst(cx - spreadX * 0.8, cy - 12, '#38bdf8', 'spark');
+        setTimeout(() => window.FXEngine.spawnSkillBurst(cx + spreadX * 0.8, cy - 12, '#fde047', 'spark'), 90);
+        setTimeout(() => window.FXEngine.spawnSkillBurst(cx, cy + 20, '#93c5fd', 'spark'), 170);
+        window.FXEngine.spawnFloatingText(cx, cy - 44, '👑 Mưa Ngọc +4 🪙!', 'Combo x5 / x10 / x15...', '#fef08a');
+        break;
+      case 'thunder_chain': {
+        const boltCol = variantId === 'violet' ? '#e879f9' : '#facc15';
+        window.FXEngine.spawnHammerEffect('thunder', cx, cy, scale, variantId, 'strike');
+        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx - spreadX, cy + 16, boltCol, 'lightning');
+        setTimeout(() => window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy - 14, boltCol, 'lightning'), 80);
+        window.FXEngine.spawnFloatingText(cx, cy - 46, '⚡ Thiên Lôi Lan Truyền!', 'Đập lan + 2 HP Trùm', variantId === 'violet' ? '#f5d0fe' : '#fde047');
+        break;
+      }
+      case 'thunder_charge': {
+        window.FXEngine.spawnHammerEffect('thunder', cx, cy, scale * 1.04, variantId, 'storm_vortex');
+        window.FXEngine.spawnFloatingText(cx, cy - 46, '🌩️ Bão Điện Quang +1.0s!', 'Xoáy điện từ · Giảm ½ choáng', variantId === 'violet' ? '#f5d0fe' : '#bae6fd');
+        break;
+      }
+      case 'rainbow_transmute':
+        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale, null, 'prism');
+        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy, '#fde047', 'transmute');
+        window.FXEngine.spawnFloatingText(cx, cy - 44, '🌈 Lăng Kính Biến Hóa!', 'Biến chuột thành Hoàng Kim (+3 🪙)', '#fde047');
+        break;
+      case 'rainbow_banish':
+        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale * 1.04, null, 'halo');
+        window.FXEngine.spawnFloatingText(cx, cy - 46, '✨ Hào Quang Xua Đuổi!', 'Xua thú bạn · +2 🪙', '#fef08a');
+        break;
+      case 'phoenix_meteors':
+        window.FXEngine.spawnHammerEffect('phoenix', cx, cy, scale, variantId, 'meteors');
+        setTimeout(() => {
+          window.FXEngine.spawnPhoenixSpreadMeteor(cx - spreadX, cy + 16, scale * 0.72, variantId);
+        }, 100);
+        setTimeout(() => {
+          window.FXEngine.spawnPhoenixSpreadMeteor(cx + spreadX, cy + 12, scale * 0.72, variantId);
+        }, 185);
+        window.FXEngine.spawnFloatingText(cx, cy - 48, '☄️ Lưu Tinh Vũ!', 'Thiên thạch đập lan 2 chuột · 2 HP Trùm', isAzurePhoenix ? '#bae6fd' : '#fef08a');
+        break;
+      case 'phoenix_rebirth':
+        window.FXEngine.spawnHammerEffect('phoenix', cx, cy, scale * 1.05, variantId, 'rebirth');
+        window.FXEngine.spawnFloatingText(cx, cy - 52, '🔥 Phượng Hoàng Niết Bàn!', '+3 🪙 · Đầy Combo · +1s · Xóa phạt', isAzurePhoenix ? '#bae6fd' : '#fef08a');
+        break;
+      case 'cosmic_galaxy':
+        window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale, variantId, 'galaxy');
+        window.FXEngine.spawnSkillBurst(cx + spreadX * 0.9, cy, '#fde047', 'transmute');
+        window.FXEngine.spawnFloatingText(cx, cy - 52, '🪐 Thiên Hà Quỹ Đạo!', '+3 🪙 · +1.8s · Hóa Vàng', '#fef08a');
+        break;
+      case 'cosmic_blackhole': {
+        const isObsCosmic = variantId === 'obsidian';
+        window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale, variantId, 'blackhole');
+        setTimeout(() => {
+          const pullR = Math.round(spreadX * 1.38);
+          window.FXEngine.spawnSkillLinkBeam(cx - pullR, cy - 36, cx, cy, '#fbbf24', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx + pullR, cy + 28, cx, cy, isObsCosmic ? '#f97316' : '#38bdf8', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx - 28, cy + Math.round(pullR * 0.78), cx, cy, isObsCosmic ? '#fde047' : '#c084fc', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx + 38, cy - Math.round(pullR * 0.72), cx, cy, '#fbbf24', 'blackhole');
+        }, 85);
+        window.FXEngine.spawnFloatingText(cx, cy - 52, '🕳️ Hố Đen Gargantua!', 'Hút sạch chuột trên sân!', '#fef08a');
+        break;
+      }
+      case 'cosmic_supernova':
+        window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale * 1.05, variantId, 'supernova');
+        window.FXEngine.spawnFloatingText(cx, cy - 48, '💥 Siêu Tân Tinh x2!', '3 HP Trùm · Xua thú · +1s', '#fef08a');
+        break;
+      default:
+        window.FXEngine.spawnHammerEffect(hammer.id, cx, cy, scale, variantId, skill.visualKey || null);
+        break;
+    }
+  }
+
   function openShop(initialTab = 'hammers') {
     if (!currentProfile) return;
     currentProfile = window.ProfileStorage.getProfile(currentProfile.id) || currentProfile;
     currentShopTab = initialTab;
-    previewCosmicSkin = currentProfile.cosmicStyle || 'indigo';
+    previewSkins = {
+      thunder: currentProfile.thunderStyle || 'storm',
+      phoenix: currentProfile.phoenixStyle || 'crimson',
+      cosmic: currentProfile.cosmicStyle || 'indigo',
+    };
     syncShopTabs();
     renderShopContent();
+    if (els.shopBodyScroll) els.shopBodyScroll.scrollTop = 0;
     els.modalShop.classList.remove('hidden');
   }
 
@@ -1444,6 +2514,8 @@
     if (currentProfile) {
       applySeasonTheme(currentProfile.equippedSeason || 'summer');
       window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle || 'indigo');
+      window.FXEngine.setPhoenixStyle(currentProfile.phoenixStyle || 'crimson');
+      window.FXEngine.setThunderStyle(currentProfile.thunderStyle || 'storm');
     }
   }
 
@@ -1472,21 +2544,19 @@
       const card = document.createElement('div');
       card.className = 'shop-item' + (equipped ? ' equipped' : '');
 
-      const ownedCosmicSkins = Array.isArray(currentProfile.ownedCosmicSkins)
-        ? currentProfile.ownedCosmicSkins
-        : [];
-      const activeVariantId = h.variants ? previewCosmicSkin : null;
+      const ownedSkins = h.variants ? getOwnedHammerSkins(h.id) : [];
+      const activeVariantId = h.variants ? (previewSkins[h.id] || h.variants[0].id) : null;
       const activeVariant = h.variants
         ? h.variants.find((v) => v.id === activeVariantId) || h.variants[0]
         : null;
       const stageBg = activeVariant ? activeVariant.badgeBg : h.badgeBg;
-      const extraSkinPrice = h.extraSkinPrice || 1100;
-      const isViewingLockedCosmicSkin =
-        Boolean(h.variants) && owned && !ownedCosmicSkins.includes(activeVariant.id);
+      const extraSkinPrice = h.extraSkinPrice || 800;
+      const isViewingLockedSkin =
+        Boolean(h.variants) && owned && !ownedSkins.includes(activeVariant.id);
       const canAffordExtraSkin = currentProfile.gold >= extraSkinPrice;
 
       let actionBtnHTML = '';
-      if (isViewingLockedCosmicSkin) {
+      if (isViewingLockedSkin) {
         actionBtnHTML = `<button class="btn ${canAffordExtraSkin ? 'btn-gold' : 'btn-soft'} btn-buy-skin" data-skin="${activeVariant.id}" ${canAffordExtraSkin ? '' : 'disabled'}>${goldCoinHTML()} Mua skin (${extraSkinPrice})</button>`;
       } else if (equipped) {
         actionBtnHTML = `<button class="btn btn-play" disabled>✅ Đang trang bị</button>`;
@@ -1501,7 +2571,7 @@
             <div class="hammer-variant-row" role="group" aria-label="Chọn skin búa">
               ${h.variants
                 .map((v) => {
-                  const skinOwned = owned && ownedCosmicSkins.includes(v.id);
+                  const skinOwned = owned && ownedSkins.includes(v.id);
                   const skinLocked = owned && !skinOwned;
                   const isSelected = v.id === activeVariant.id;
                   const suffix = skinLocked ? ' 🔒' : skinOwned ? ' ✓' : '';
@@ -1513,13 +2583,54 @@
               ${
                 !owned
                   ? `Chọn 1 skin kèm khi mua • Skin thứ 2: ${extraSkinPrice} vàng`
-                  : ownedCosmicSkins.length < h.variants.length
-                  ? `Đã mở ${ownedCosmicSkins.length}/${h.variants.length} skin • Mở thêm skin còn lại: ${extraSkinPrice} vàng`
-                  : `✨ Đã sở hữu đủ cả 2 skin Vũ Trụ`
+                  : ownedSkins.length < h.variants.length
+                  ? `Đã mở ${ownedSkins.length}/${h.variants.length} skin • Mở thêm skin còn lại: ${extraSkinPrice} vàng`
+                  : `✨ Đã sở hữu đủ cả ${h.variants.length} skin ${h.shortName}`
               }
             </div>
           </div>`
         : '';
+
+      const hammerSkills = Array.isArray(h.skills) ? h.skills : [];
+      const unlockedSkillIds = new Set(getUnlockedHammerSkillIds(h.id));
+      const skillsHTML =
+        hammerSkills.length > 0
+          ? `<div class="hammer-skills-box">
+              <div class="hammer-skills-head">
+                <span>⚔️ Kỹ năng búa (${owned ? unlockedSkillIds.size : 0}/${hammerSkills.length})</span>
+              </div>
+              ${hammerSkills
+                .map((sk) => {
+                  const isUnlocked = owned && unlockedSkillIds.has(sk.id);
+                  const canAffordSkill = owned && !isUnlocked && currentProfile.gold >= sk.price;
+                  let rightHTML = '';
+                  if (!owned) {
+                    rightHTML =
+                      sk.price === 0
+                        ? `<span class="skill-pill skill-pill-free">🎁 Kèm búa</span>`
+                        : `<span class="skill-pill skill-pill-locked">🔒 +${sk.price} 🪙</span>`;
+                  } else if (isUnlocked) {
+                    rightHTML = `<span class="skill-pill skill-pill-owned">✓ Đã mở</span>`;
+                  } else {
+                    rightHTML = `<button type="button" class="btn-buy-skill ${canAffordSkill ? 'affordable' : ''}" data-hammer="${h.id}" data-skill="${sk.id}" ${canAffordSkill ? '' : 'disabled'}>${goldCoinHTML()} Mở (${sk.price})</button>`;
+                  }
+                  const previewSkillBtn = `<button type="button" class="btn-preview-skill" data-hammer="${h.id}" data-skill-id="${sk.id}" title="Xem thử hiệu ứng ${sk.name}">✨</button>`;
+                  return `
+                    <div class="skill-row ${isUnlocked ? 'unlocked' : ''}">
+                      <div class="skill-row-top">
+                        <strong class="skill-name">${sk.name}</strong>
+                        <div class="skill-row-actions">
+                          ${previewSkillBtn}
+                          ${withGoldCoin(rightHTML)}
+                        </div>
+                      </div>
+                      <div class="skill-desc">${withGoldCoin(sk.shortDesc)}</div>
+                    </div>
+                  `;
+                })
+                .join('')}
+            </div>`
+          : '';
 
       card.innerHTML = `
         <div class="shop-item-top">
@@ -1535,6 +2646,7 @@
           </div>
         </div>
         <p class="shop-item-desc">${h.description}</p>
+        ${skillsHTML}
         ${variantSwitcherHTML}
         <div class="shop-item-actions">
           ${actionBtnHTML}
@@ -1542,29 +2654,60 @@
         </div>
       `;
 
+      card.querySelectorAll('.btn-buy-skill').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const targetHammerId = btn.dataset.hammer;
+          const targetSkillId = btn.dataset.skill;
+          const res = window.ProfileStorage.buyHammerSkill(currentProfile.id, targetHammerId, targetSkillId);
+          if (!res.ok) {
+            showToast(res.error);
+            return;
+          }
+          currentProfile = res.profile;
+          const boughtSkill = hammerSkills.find((s) => s.id === targetSkillId);
+          window.SoundFX.playBuySuccess();
+          if (boughtSkill) {
+            previewHammerSkillFX(h, boughtSkill, activeVariantId);
+          }
+          showToast(`Đã mở kỹ năng ${boughtSkill ? boughtSkill.name : ''} cho ${h.shortName}! ✨`);
+          renderShopContent();
+          renderHubScreen();
+        });
+      });
+
+      card.querySelectorAll('.btn-preview-skill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sk = hammerSkills.find((s) => s.id === btn.dataset.skillId);
+          if (!sk) return;
+          previewHammerSkillFX(h, sk, activeVariantId);
+        });
+      });
+
       if (h.variants) {
         card.querySelectorAll('.variant-pill').forEach((pill) => {
           pill.addEventListener('click', () => {
             const nextStyle = pill.dataset.variant;
-            previewCosmicSkin = nextStyle;
-            const ownsNext = owned && ownedCosmicSkins.includes(nextStyle);
+            previewSkins[h.id] = nextStyle;
+            const ownsNext = owned && ownedSkins.includes(nextStyle);
             if (ownsNext) {
-              const res = window.ProfileStorage.equipCosmicSkin(currentProfile.id, nextStyle);
+              const res = window.ProfileStorage.equipHammerSkin(currentProfile.id, h.id, nextStyle);
               if (res.ok) {
                 currentProfile = res.profile;
-                window.FXEngine.setCosmicStyle(nextStyle);
+                applyHammerStyleFX(h.id, nextStyle);
               }
             }
             window.SoundFX.playHitMole(h.id);
-            const rect = card.querySelector('.shop-hammer-stage').getBoundingClientRect();
+            const { cx, cy, scale } = getShopPreviewStagePoint();
+            const previewKeys = owned ? getUnlockedVisualKeys(h.id) : (hammerSkills[0]?.visualKey || null);
             renderShopContent();
             renderHubScreen();
             window.FXEngine.spawnHammerEffect(
               h.id,
-              rect.left + rect.width / 2,
-              rect.top + rect.height / 2,
-              1.35,
-              nextStyle
+              cx,
+              cy,
+              scale,
+              nextStyle,
+              previewKeys
             );
           });
         });
@@ -1574,19 +2717,26 @@
       if (buySkinBtn) {
         buySkinBtn.addEventListener('click', (e) => {
           const targetSkin = buySkinBtn.dataset.skin;
-          const res = window.ProfileStorage.buyCosmicSkin(currentProfile.id, targetSkin);
+          const res = window.ProfileStorage.buyHammerSkin(currentProfile.id, h.id, targetSkin);
           if (!res.ok) {
             showToast(res.error);
             return;
           }
           currentProfile = res.profile;
-          previewCosmicSkin = targetSkin;
-          window.FXEngine.setCosmicStyle(targetSkin);
+          previewSkins[h.id] = targetSkin;
+          applyHammerStyleFX(h.id, targetSkin);
           window.SoundFX.playBuySuccess();
           const rect = e.currentTarget.getBoundingClientRect();
-          window.FXEngine.spawnHammerEffect(h.id, rect.left + rect.width / 2, rect.top, 1.35, targetSkin);
+          window.FXEngine.spawnHammerEffect(
+            h.id,
+            rect.left + rect.width / 2,
+            rect.top,
+            1.35,
+            targetSkin,
+            getUnlockedVisualKeys(h.id)
+          );
           const skinObj = h.variants.find((v) => v.id === targetSkin);
-          showToast(`Đã mở khóa skin ${skinObj ? skinObj.label : targetSkin} cho Búa Vũ Trụ! ✨`);
+          showToast(`Đã mở khóa skin ${skinObj ? skinObj.label : targetSkin} cho ${h.name}! ✨`);
           renderShopContent();
           renderHubScreen();
         });
@@ -1595,16 +2745,17 @@
       const buyBtn = card.querySelector('.btn-buy');
       if (buyBtn) {
         buyBtn.addEventListener('click', (e) => {
-          const initialSkin = h.variants ? previewCosmicSkin : 'indigo';
+          const initialSkin = h.variants ? (previewSkins[h.id] || h.variants[0].id) : null;
           const res = window.ProfileStorage.buyHammer(currentProfile.id, h.id, initialSkin);
           if (!res.ok) {
             showToast(res.error);
             return;
           }
           currentProfile = res.profile;
-          if (h.id === 'cosmic') {
-            previewCosmicSkin = currentProfile.cosmicStyle;
-            window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle);
+          const activeSkin = getHammerVariant(h.id);
+          if (h.variants && activeSkin) {
+            previewSkins[h.id] = activeSkin;
+            applyHammerStyleFX(h.id, activeSkin);
           }
           window.SoundFX.playBuySuccess();
           const rect = e.currentTarget.getBoundingClientRect();
@@ -1613,10 +2764,11 @@
             rect.left + rect.width / 2,
             rect.top,
             1.35,
-            h.id === 'cosmic' ? currentProfile.cosmicStyle : null
+            activeSkin,
+            getUnlockedVisualKeys(h.id)
           );
           const chosenLabel =
-            h.variants && h.variants.find((v) => v.id === currentProfile.cosmicStyle)?.label;
+            h.variants && h.variants.find((v) => v.id === activeSkin)?.label;
           showToast(
             chosenLabel
               ? `Đã mua ${h.name} (${chosenLabel})! ✨`
@@ -1640,7 +2792,8 @@
               rect.left + rect.width / 2,
               rect.top,
               1.15,
-              h.id === 'cosmic' ? currentProfile.cosmicStyle : null
+              getHammerVariant(h.id),
+              getUnlockedVisualKeys(h.id)
             );
             showToast(`Đã trang bị ${h.name}!`);
             renderShopContent();
@@ -1650,14 +2803,16 @@
       }
 
       card.querySelector('.btn-preview-fx').addEventListener('click', () => {
-        const rect = card.querySelector('.shop-hammer-stage').getBoundingClientRect();
+        const { cx, cy, scale } = getShopPreviewStagePoint();
         window.SoundFX.playHitMole(h.id);
+        const previewKeys = owned ? getUnlockedVisualKeys(h.id) : (hammerSkills[0]?.visualKey || null);
         window.FXEngine.spawnHammerEffect(
           h.id,
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-          1.35,
-          h.variants ? previewCosmicSkin : null
+          cx,
+          cy,
+          scale,
+          activeVariantId,
+          previewKeys
         );
       });
 
@@ -1696,9 +2851,10 @@
           </div>
         </div>
         <p class="shop-item-desc">${s.description}</p>
+        <div class="env-effect-box">${renderEnvEffectHTML(s)}</div>
         <div class="shop-item-actions">
           ${actionBtnHTML}
-          <button class="btn btn-preview-fx btn-preview-season" data-season="${s.id}" title="Xem thử cảnh vật mùa này">Xem thử ✨</button>
+          <button class="btn btn-preview-fx btn-preview-season" data-season="${s.id}" title="Xem thử môi trường này">Xem thử ✨</button>
         </div>
       `;
 
@@ -1713,7 +2869,7 @@
           currentProfile = res.profile;
           window.SoundFX.playBuySuccess();
           applySeasonTheme(s.id);
-          showToast(`Đã mở khóa cảnh vật ${s.shortName} ${s.icon}!`);
+          showToast(`Đã mở khóa môi trường ${s.shortName} ${s.icon}!`);
           renderShopContent();
           renderHubScreen();
         });
@@ -1727,7 +2883,7 @@
             currentProfile = res.profile;
             window.SoundFX.playClick();
             applySeasonTheme(s.id);
-            showToast(`Đã đổi cảnh vật sang ${s.shortName} ${s.icon}!`);
+            showToast(`Đã đổi môi trường sang ${s.shortName} ${s.icon}!`);
             renderShopContent();
             renderHubScreen();
           }
@@ -1737,7 +2893,7 @@
       card.querySelector('.btn-preview-season').addEventListener('click', () => {
         window.SoundFX.playClick();
         applySeasonTheme(s.id);
-        showToast(`Đang xem thử cảnh vật ${s.shortName} ${s.icon}`);
+        showToast(`Đang xem thử môi trường ${s.shortName} ${s.icon}`);
       });
 
       els.shopGrid.appendChild(card);
@@ -1766,7 +2922,7 @@
       { val: formatTime(s.bestSurvivalSec || 0), label: 'Kỷ lục Sinh Tồn' },
       { val: `${s.bossesDefeated || 0} 👑`, label: 'Chuột Vua hạ gục' },
       { val: `${currentProfile.ownedHammers.length}/${HAMMERS.length}`, label: 'Búa đã sưu tầm' },
-      { val: `${currentProfile.ownedSeasons.length}/${SEASONS.length}`, label: 'Cảnh vật đã mở' },
+      { val: `${currentProfile.ownedSeasons.length}/${SEASONS.length}`, label: 'Môi trường đã mở' },
       { val: `${(s.modesPlayed || []).length}/${GAME_MODES.length}`, label: 'Chế độ đã chơi' },
     ];
 
@@ -1820,6 +2976,26 @@
     });
 
     els.btnStartGame.addEventListener('click', startRound);
+    if (els.btnPrevHammer) els.btnPrevHammer.addEventListener('click', () => cycleOwnedHammer(-1));
+    if (els.btnNextHammer) els.btnNextHammer.addEventListener('click', () => cycleOwnedHammer(1));
+    if (els.btnPrevEnv) els.btnPrevEnv.addEventListener('click', () => cycleOwnedEnv(-1));
+    if (els.btnNextEnv) els.btnNextEnv.addEventListener('click', () => cycleOwnedEnv(1));
+    if (els.hubHammerIcon) {
+      els.hubHammerIcon.addEventListener('click', () => {
+        if (!currentProfile) return;
+        const hId = currentProfile.equippedHammer;
+        window.SoundFX.playHitMole(hId);
+        const rect = els.hubHammerIcon.getBoundingClientRect();
+        window.FXEngine.spawnHammerEffect(
+          hId,
+          rect.left + rect.width / 2,
+          rect.top + rect.height / 2,
+          1.2,
+          getHammerVariant(hId),
+          getUnlockedVisualKeys(hId)
+        );
+      });
+    }
     els.btnOpenShop.addEventListener('click', () => {
       window.SoundFX.playClick();
       openShop();
@@ -1874,12 +3050,14 @@
       currentShopTab = 'hammers';
       syncShopTabs();
       renderShopContent();
+      if (els.shopBodyScroll) els.shopBodyScroll.scrollTop = 0;
     });
     els.tabShopSeasons.addEventListener('click', () => {
       window.SoundFX.playClick();
       currentShopTab = 'seasons';
       syncShopTabs();
       renderShopContent();
+      if (els.shopBodyScroll) els.shopBodyScroll.scrollTop = 0;
     });
     els.btnCloseStats.addEventListener('click', () => {
       window.SoundFX.playClick();
