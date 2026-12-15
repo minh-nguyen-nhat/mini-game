@@ -1338,10 +1338,15 @@ body.season-moon .game-subtitle {
   background: #eff6ff;
   border: 2px solid #93c5fd;
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: #1e40af;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 185px;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .env-hud-chip.env-standard {
@@ -1555,52 +1560,78 @@ body.season-moon .game-subtitle {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-height: 62px;
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(10px);
-  padding: 10px 16px;
+  padding: 8px 14px;
   border-radius: 22px;
   border: 2.5px solid #ffffff;
   box-shadow: var(--shadow-card);
   margin-bottom: 14px;
+  overflow: hidden;
 }
 
 .hud-group {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.hud-group:last-child {
+  flex-shrink: 0;
+}
+
+.hud-gold-pill {
+  padding: 6px 12px;
+  font-size: 1.04rem;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hud-player-mini {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   background: #f0fdf4;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   border: 2px solid #bbf7d0;
+  min-width: 0;
+  max-width: 132px;
+  flex-shrink: 1;
 }
 
 .avatar-mini {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  flex-shrink: 0;
 }
 
 .hud-name {
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   color: #14532d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .round-delta-pill {
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #ecfdf5;
   color: #15803d;
   font-weight: 800;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   border: 2px solid #a7f3d0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .round-delta-pill.negative {
@@ -1612,19 +1643,23 @@ body.season-moon .game-subtitle {
 .hud-center-group {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .mode-hud-chip {
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #f1f5f9;
   border: 2px solid #cbd5e1;
   font-family: var(--font-display);
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: #1e293b;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .lives-pill {
@@ -1632,12 +1667,12 @@ body.season-moon .game-subtitle {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   background: #fff1f2;
   border: 2.5px solid #fda4af;
-  font-size: 1.08rem;
-  letter-spacing: 2px;
+  font-size: 0.98rem;
+  letter-spacing: 1px;
   white-space: nowrap;
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
@@ -1656,13 +1691,13 @@ body.season-moon .game-subtitle {
 .timer-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 22px;
+  gap: 6px;
+  padding: 7px 17px;
   border-radius: 999px;
   background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
   color: #ffffff;
   font-family: var(--font-display);
-  font-size: 1.38rem;
+  font-size: 1.26rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1689,19 +1724,31 @@ body.season-moon .game-subtitle {
 .hud-hammer-badge {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 12px 4px 6px;
+  gap: 5px;
+  padding: 4px 10px 4px 5px;
   border-radius: 999px;
   background: #f8fafc;
   border: 2px solid #e2e8f0;
   font-weight: 800;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   color: #334155;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .hud-hammer-mini {
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.game-hud.hud-survival .hud-player-mini {
+  display: none;
+}
+
+.game-hud.hud-survival .timer-pill {
+  padding: 6px 13px;
+  font-size: 1.15rem;
 }
 
 /* Meadow Board */
@@ -3721,6 +3768,26 @@ body.season-sahara .bush-slot.rustle .bush-front {
 }
 
 /* Responsive & Mobile-Friendly Optimization */
+@media (max-width: 1060px) {
+  .game-hud {
+    gap: 6px;
+    padding: 8px 10px;
+  }
+  .hud-player-mini {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .env-hud-chip,
+  #game-hammer-label {
+    display: none;
+  }
+  .hud-hammer-badge {
+    padding: 4px;
+  }
+}
+
 @media (max-width: 820px) {
   .app-shell {
     padding: 12px 10px 18px;
@@ -3746,6 +3813,13 @@ body.season-sahara .bush-slot.rustle .bush-front {
     max-height: 54%;
     border-left: none;
     border-top: 2px solid #bbf7d0;
+  }
+}
+
+@media (max-width: 720px) {
+  .mode-hud-chip,
+  .round-delta-pill {
+    display: none;
   }
 }
 
