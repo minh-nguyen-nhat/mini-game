@@ -2677,11 +2677,11 @@
         const isSolarCosmic = variantId === 'solar';
         window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale, variantId, 'blackhole');
         setTimeout(() => {
-          const pullR = Math.round(spreadX * 1.38);
-          window.FXEngine.spawnSkillLinkBeam(cx - pullR, cy - 36, cx, cy, '#fbbf24', 'blackhole');
-          window.FXEngine.spawnSkillLinkBeam(cx + pullR, cy + 28, cx, cy, isSolarCosmic ? '#38bdf8' : isObsCosmic ? '#f97316' : '#38bdf8', 'blackhole');
-          window.FXEngine.spawnSkillLinkBeam(cx - 28, cy + Math.round(pullR * 0.78), cx, cy, isSolarCosmic ? '#ffffff' : isObsCosmic ? '#fde047' : '#c084fc', 'blackhole');
-          window.FXEngine.spawnSkillLinkBeam(cx + 38, cy - Math.round(pullR * 0.72), cx, cy, '#fbbf24', 'blackhole');
+          const pullR = Math.round(spreadX * 0.96);
+          window.FXEngine.spawnSkillLinkBeam(cx - pullR, cy - 26, cx, cy, '#fbbf24', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx + pullR, cy + 20, cx, cy, isSolarCosmic ? '#38bdf8' : isObsCosmic ? '#f97316' : '#38bdf8', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx - 20, cy + Math.round(pullR * 0.74), cx, cy, isSolarCosmic ? '#ffffff' : isObsCosmic ? '#fde047' : '#c084fc', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx + 26, cy - Math.round(pullR * 0.7), cx, cy, '#fbbf24', 'blackhole');
         }, 85);
         window.FXEngine.spawnFloatingText(cx, cy - 52, isSolarCosmic ? '☀️ Nhật Thực Hút Sạch!' : '🕳️ Hố Đen Gargantua!', 'Hút sạch chuột trên sân!', isSolarCosmic ? '#ffffff' : '#fef08a');
         break;

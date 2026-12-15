@@ -1316,6 +1316,7 @@ window.FXEngine = (function () {
     const style = ['indigo', 'obsidian', 'solar'].includes(styleOverride)
       ? styleOverride
       : currentCosmicStyle;
+    const cs = s * 0.7; // -30% overall scale so Cosmic ultimates stay crisp without covering the screen
     let chosen = 'galaxy';
     if (Array.isArray(skillKey) && skillKey.length > 0) {
       chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
@@ -1326,11 +1327,11 @@ window.FXEngine = (function () {
       chosen = all[Math.floor(Math.random() * all.length)];
     }
     if (chosen === 'blackhole') {
-      spawnCosmicBlackHole(x, y, s, style);
+      spawnCosmicBlackHole(x, y, cs, style);
     } else if (chosen === 'supernova') {
-      spawnCosmicSupernova(x, y, s, style);
+      spawnCosmicSupernova(x, y, cs, style);
     } else {
-      spawnCosmicGalaxy(x, y, s, style);
+      spawnCosmicGalaxy(x, y, cs, style);
     }
   }
 
@@ -1441,7 +1442,7 @@ window.FXEngine = (function () {
       : ['#fef08a', '#a78bfa', '#38bdf8', '#ffffff'];
     for (let i = 0; i < 12; i++) {
       const ang = (Math.PI * 2 * i) / 12;
-      const spd = 135 + Math.random() * 95;
+      const spd = (135 + Math.random() * 95) * 0.7;
       particles.push({
         kind: 'prism_ray',
         x: x + Math.cos(ang) * 28 * s,
@@ -1450,7 +1451,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 0,
         drag: 0.938,
-        size: 14 + Math.random() * 10,
+        size: (14 + Math.random() * 10) * 0.75,
         rot: ang,
         color: rayColors[i % rayColors.length],
         life: 0.54 + Math.random() * 0.28,
@@ -1466,7 +1467,7 @@ window.FXEngine = (function () {
     const count = Math.round(30 * Math.max(1, s));
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 65 + Math.random() * 195;
+      const spd = (65 + Math.random() * 195) * 0.7;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
         x: x + Math.cos(ang) * 14 * s,
@@ -1475,7 +1476,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 4,
         drag: 0.94,
-        size: 4.8 + Math.random() * 8.2,
+        size: (4.8 + Math.random() * 8.2) * 0.75,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 6.5,
         twinkle: Math.random() * Math.PI * 2,
@@ -1523,7 +1524,7 @@ window.FXEngine = (function () {
         swirlStrength: 170,
         suctionKillR: 16 * s,
         drag: 0.96,
-        size: 22 + Math.random() * 22,
+        size: (22 + Math.random() * 22) * 0.72,
         color: haloColors[i % haloColors.length],
         life: 0.82 + Math.random() * 0.32,
         maxLife: 1.14,
@@ -1546,7 +1547,7 @@ window.FXEngine = (function () {
         const tangentY = Math.cos(ang);
         const inwardX = -Math.cos(ang);
         const inwardY = -Math.sin(ang);
-        const initSpd = 95 + Math.random() * 85;
+        const initSpd = (95 + Math.random() * 85) * 0.72;
         particles.push({
           kind: 'suction_streak',
           x: px,
@@ -1560,7 +1561,7 @@ window.FXEngine = (function () {
           suctionKillR: 18 * s,
           gravity: 0,
           drag: 0.985,
-          size: 9 + Math.random() * 10,
+          size: (9 + Math.random() * 10) * 0.75,
           color: streakCols[i % streakCols.length],
           life: 0.78 + Math.random() * 0.26,
           maxLife: 1.04,
@@ -1578,7 +1579,7 @@ window.FXEngine = (function () {
         const tangentY = Math.cos(ang);
         const inwardX = -Math.cos(ang);
         const inwardY = -Math.sin(ang);
-        const initSpd = 75 + Math.random() * 90;
+        const initSpd = (75 + Math.random() * 90) * 0.72;
         particles.push({
           kind: i % 3 === 0 ? 'star' : i % 3 === 1 ? 'cosmic_star' : 'sparkle',
           x: px,
@@ -1592,7 +1593,7 @@ window.FXEngine = (function () {
           suctionKillR: 17 * s,
           gravity: 0,
           drag: 0.982,
-          size: 5 + Math.random() * 7.5,
+          size: (5 + Math.random() * 7.5) * 0.75,
           rot: Math.random() * Math.PI,
           vrot: (Math.random() - 0.5) * 10,
           twinkle: Math.random() * Math.PI * 2,
@@ -1654,15 +1655,15 @@ window.FXEngine = (function () {
     // 20 fast-expanding fiery supernova plasma clouds blasting outward
     for (let i = 0; i < 20; i++) {
       const ang = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
-      const spd = 125 + Math.random() * 185;
+      const spd = (125 + Math.random() * 185) * 0.7;
       particles.push({
         kind: 'nebula',
-        x: x + Math.cos(ang) * 10,
-        y: y + Math.sin(ang) * 10,
+        x: x + Math.cos(ang) * 7,
+        y: y + Math.sin(ang) * 7,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         drag: 0.93,
-        size: 24 + Math.random() * 28,
+        size: (24 + Math.random() * 28) * 0.72,
         color: blastNebulaCols[i % blastNebulaCols.length],
         life: 0.68 + Math.random() * 0.42,
         maxLife: 1.1,
@@ -1678,16 +1679,16 @@ window.FXEngine = (function () {
     const streakCount = Math.round(36 * Math.max(1, s));
     for (let i = 0; i < streakCount; i++) {
       const ang = (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.16;
-      const spd = 260 + Math.random() * 310;
+      const spd = (260 + Math.random() * 310) * 0.7;
       particles.push({
         kind: 'blast_streak',
-        x: x + Math.cos(ang) * 8,
-        y: y + Math.sin(ang) * 8,
+        x: x + Math.cos(ang) * 6,
+        y: y + Math.sin(ang) * 6,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         gravity: 16,
         drag: 0.932,
-        size: 14 + Math.random() * 16,
+        size: (14 + Math.random() * 16) * 0.75,
         color: shrapnelCols[i % shrapnelCols.length],
         life: 0.46 + Math.random() * 0.34,
         maxLife: 0.8,
@@ -1698,7 +1699,7 @@ window.FXEngine = (function () {
     const rayCount = Math.round(24 * Math.max(1, s));
     for (let i = 0; i < rayCount; i++) {
       const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.15;
-      const spd = 165 + Math.random() * 215;
+      const spd = (165 + Math.random() * 215) * 0.7;
       particles.push({
         kind: 'prism_ray',
         x, y,
@@ -1706,7 +1707,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 12,
         drag: 0.932,
-        size: 20 + Math.random() * 18,
+        size: (20 + Math.random() * 18) * 0.75,
         rot: ang,
         color: shrapnelCols[i % shrapnelCols.length],
         life: 0.54 + Math.random() * 0.32,
@@ -1718,7 +1719,7 @@ window.FXEngine = (function () {
     const starCount = Math.round(42 * Math.max(1, s));
     for (let i = 0; i < starCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 95 + Math.random() * 265;
+      const spd = (95 + Math.random() * 265) * 0.7;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
         x, y,
@@ -1726,7 +1727,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 10,
         drag: 0.934,
-        size: 6.5 + Math.random() * 10,
+        size: (6.5 + Math.random() * 10) * 0.75,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 9,
         twinkle: Math.random() * Math.PI * 2,
@@ -1745,23 +1746,23 @@ window.FXEngine = (function () {
         0.38
       );
       shockwaves.push({
-        x, y, radius: 18, maxRadius: 218 * s,
+        x, y, radius: 14, maxRadius: 218 * s,
         seed: Math.random() * 100,
         life: 0.58, maxLife: 0.58, kind: 'supernova_blast_ring', style,
       });
       const wave2Count = Math.round(18 * Math.max(1, s));
       for (let i = 0; i < wave2Count; i++) {
         const ang = (Math.PI * 2 * i) / wave2Count + Math.random() * 0.25;
-        const spd = 290 + Math.random() * 260;
+        const spd = (290 + Math.random() * 260) * 0.7;
         particles.push({
           kind: 'blast_streak',
-          x: x + Math.cos(ang) * 14,
-          y: y + Math.sin(ang) * 14,
+          x: x + Math.cos(ang) * 10,
+          y: y + Math.sin(ang) * 10,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           gravity: 12,
           drag: 0.935,
-          size: 13 + Math.random() * 14,
+          size: (13 + Math.random() * 14) * 0.75,
           color: shrapnelCols[(i + 1) % shrapnelCols.length],
           life: 0.42 + Math.random() * 0.28,
           maxLife: 0.7,

@@ -39,7 +39,8 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Tinh gọn thông báo & chữ kỹ năng trong màn đấu:**
   - Tắt toàn bộ thông báo toast khi đổi búa, đổi môi trường hoặc xem thử môi trường (chỉ giữ thông báo khi mua mới / báo lỗi).
   - Tối giản hiển thị tên & hiệu ứng kỹ năng trong trận đấu thành micro-tag 2–3 từ gọn nhẹ (`17px` mobile / `20px` desktop) và tự kẹp mép màn hình chống tràn.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=35`.
+  - Thu gọn `-30%` kích thước & tầm tỏa hiệu ứng của cả 3 kỹ năng **Búa Vũ Trụ** (*Thiên Hà Quỹ Đạo*, *Hố Đen Gargantua*, *Siêu Tân Tinh*) để gọn gàng, không che khuất sân chơi trên điện thoại.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=36`.
 
 ---
 
