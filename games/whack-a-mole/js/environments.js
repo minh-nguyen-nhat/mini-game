@@ -324,36 +324,193 @@ window.GameEnvironments = (function () {
         return `
           <svg class="sky-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
             <defs>
+              <linearGradient id="${id}_water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a5f3fc"/>
+                <stop offset="18%" stop-color="#38bdf8"/>
+                <stop offset="48%" stop-color="#06b6d4"/>
+                <stop offset="78%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0369a1"/>
+              </linearGradient>
+              <radialGradient id="${id}_sun" cx="50%" cy="0%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                <stop offset="28%" stop-color="#e0f2fe" stop-opacity="0.66"/>
+                <stop offset="65%" stop-color="#7dd3fc" stop-opacity="0.18"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </radialGradient>
               <linearGradient id="${id}_ray" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.34"/>
-                <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.08"/>
-                <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.42"/>
+                <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
               </linearGradient>
-              <linearGradient id="${id}_reefFar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.72"/>
-                <stop offset="100%" stop-color="#082f49"/>
+              <linearGradient id="${id}_arch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dbeafe"/>
+                <stop offset="42%" stop-color="#93c5fd"/>
+                <stop offset="78%" stop-color="#818cf8"/>
+                <stop offset="100%" stop-color="#4f46e5"/>
               </linearGradient>
-              <linearGradient id="${id}_sand" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0d9488"/>
-                <stop offset="55%" stop-color="#0f766e"/>
-                <stop offset="100%" stop-color="#082f49"/>
+              <linearGradient id="${id}_rock" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="42%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+              <linearGradient id="${id}_sandBack" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fdba74"/>
+                <stop offset="55%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="${id}_sandFront" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="38%" stop-color="#fde047"/>
+                <stop offset="78%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#f97316"/>
+              </linearGradient>
+              <linearGradient id="${id}_tubePurp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d8b4fe"/>
+                <stop offset="45%" stop-color="#9333ea"/>
+                <stop offset="100%" stop-color="#581c87"/>
               </linearGradient>
             </defs>
-            <!-- Underwater sunlight god rays -->
-            <polygon points="180,0 320,0 500,760 220,760" fill="url(#${id}_ray)"/>
-            <polygon points="560,0 740,0 880,760 600,760" fill="url(#${id}_ray)"/>
-            <polygon points="940,0 1120,0 1240,760 980,760" fill="url(#${id}_ray)"/>
-            <!-- Distant underwater coral arch & seamounts -->
-            <path d="M-40 650 Q160 540 340 615 Q480 510 660 605 Q840 535 1040 610 Q1240 520 1500 620 L1500 920 L-40 920 Z" fill="url(#${id}_reefFar)"/>
-            <!-- Kelp forests left & right -->
-            <g stroke="#14b8a6" stroke-linecap="round" fill="none" opacity="0.65">
-              <path d="M80 800 Q55 700 92 610 T76 470" stroke-width="14"/>
-              <path d="M135 810 Q162 720 124 635 T148 510" stroke-width="11"/>
-              <path d="M1355 805 Q1325 705 1362 615 T1340 480" stroke-width="14"/>
-              <path d="M1298 815 Q1322 725 1288 640 T1308 525" stroke-width="10"/>
+
+            <!-- Bright tropical turquoise ocean depth -->
+            <rect width="1440" height="900" fill="url(#${id}_water)"/>
+
+            <!-- Layered translucent wavy water bands (Ref 2) -->
+            <path d="M-20 0 L1460 0 L1460 145 Q1260 190 1080 140 T720 155 T360 140 T-20 160 Z" fill="#e0f2fe" opacity="0.24"/>
+            <path d="M-20 120 Q180 175 380 130 T780 155 T1160 125 T1460 160 L1460 330 Q1240 285 1040 325 T640 300 T260 330 T-20 295 Z" fill="#7dd3fc" opacity="0.16"/>
+            <path d="M-20 295 Q210 345 430 305 T860 330 T1240 295 T1460 325 L1460 510 Q1220 470 980 505 T540 485 T160 515 T-20 485 Z" fill="#22d3ee" opacity="0.14"/>
+
+            <!-- Top-center radiant underwater sun burst & fan god rays (Ref 1 + Ref 2) -->
+            <ellipse cx="720" cy="0" rx="440" ry="210" fill="url(#${id}_sun)"/>
+            <polygon points="595,0 645,0 320,760 130,760" fill="url(#${id}_ray)"/>
+            <polygon points="650,0 695,0 530,760 385,760" fill="url(#${id}_ray)"/>
+            <polygon points="700,0 745,0 755,760 620,760" fill="url(#${id}_ray)"/>
+            <polygon points="750,0 795,0 980,760 835,760" fill="url(#${id}_ray)"/>
+            <polygon points="800,0 850,0 1265,760 1085,760" fill="url(#${id}_ray)"/>
+
+            <!-- Schools of small teal silhouette fish (Ref 2) -->
+            <g fill="#0e7490" opacity="0.46">
+              <path d="M562 218 C572 208 586 210 594 218 C586 226 572 228 562 218 M564 218 L554 211 L554 225 Z"/>
+              <path d="M608 196 C618 186 631 188 638 196 C631 204 618 206 608 196 M610 196 L601 189 L601 203 Z"/>
+              <path d="M645 232 C654 223 666 225 672 232 C666 239 654 241 645 232 M647 232 L639 226 L639 238 Z"/>
+              <path d="M582 252 C590 245 599 246 605 252 C599 258 590 259 582 252 M584 252 L577 247 L577 257 Z"/>
+              <path d="M842 202 C832 192 818 194 810 202 C818 210 832 212 842 202 M840 202 L850 195 L850 209 Z"/>
+              <path d="M882 236 C872 226 859 228 852 236 C859 244 872 246 882 236 M880 236 L889 229 L889 243 Z"/>
+              <path d="M812 248 C804 240 793 242 787 248 C793 254 804 256 812 248 M810 248 L818 242 L818 254 Z"/>
+              <path d="M262 276 C272 266 286 268 294 276 C286 284 272 286 262 276 M264 276 L254 269 L254 283 Z"/>
+              <path d="M312 256 C321 247 333 249 340 256 C333 263 321 265 312 256 M314 256 L305 250 L305 262 Z"/>
+              <path d="M1135 262 C1125 252 1111 254 1103 262 C1111 270 1125 272 1135 262 M1133 262 L1143 255 L1143 269 Z"/>
+              <path d="M1185 294 C1176 285 1164 287 1157 294 C1164 301 1176 303 1185 294 M1183 294 L1192 288 L1192 300 Z"/>
             </g>
-            <!-- Foreground seabed contour -->
-            <path d="M-40 735 Q360 665 760 735 T1500 710 L1500 920 L-40 920 Z" fill="url(#${id}_sand)"/>
+
+            <!-- Crisp rising bubbles -->
+            <g fill="#ffffff">
+              <circle cx="545" cy="155" r="7" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.72"/>
+              <circle cx="678" cy="115" r="10" opacity="0.28"/>
+              <circle cx="678" cy="115" r="10" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.65"/>
+              <circle cx="772" cy="168" r="6" opacity="0.35"/>
+              <circle cx="868" cy="132" r="12" opacity="0.22"/>
+              <circle cx="868" cy="132" r="12" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.68"/>
+              <circle cx="630" cy="312" r="8" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.62"/>
+              <circle cx="410" cy="215" r="9" opacity="0.24"/>
+              <circle cx="1045" cy="192" r="11" fill="none" stroke="#e0f2fe" stroke-width="1.8" opacity="0.6"/>
+            </g>
+
+            <!-- Distant underwater reef & kelp silhouettes (Ref 2) -->
+            <path d="M-40 620 Q110 495 240 570 Q370 465 510 560 Q640 495 775 565 Q915 470 1075 555 Q1230 480 1480 580 L1480 920 L-40 920 Z" fill="#0284c7" opacity="0.46"/>
+            <path d="M-40 680 Q155 565 310 645 Q470 545 640 635 Q810 555 985 640 Q1170 545 1480 650 L1480 920 L-40 920 Z" fill="#0891b2" opacity="0.44"/>
+
+            <!-- Left Sculpted Lavender-Blue Stone Arch (Ref 1) -->
+            <g transform="translate(210, 415)">
+              <path d="M10 260 C14 190 16 115 26 78 C36 42 58 22 98 16 C132 12 158 26 168 48 C176 68 164 96 158 114 C186 102 214 96 238 106 C258 114 268 134 270 164 L272 260 L198 260 L194 178 C192 156 152 156 146 180 L142 260 Z" fill="url(#${id}_arch)"/>
+              <path d="M44 46 C64 26 106 18 136 22 C132 54 128 84 114 98 C86 102 58 98 38 86 Z" fill="#eff6ff" opacity="0.56"/>
+              <path d="M164 116 C192 104 222 102 246 114 L254 134 C224 138 194 140 168 134 Z" fill="#eff6ff" opacity="0.48"/>
+              <path d="M142 260 L146 180 C152 156 192 156 194 178 L198 260 Z" fill="#0284c7" opacity="0.68"/>
+            </g>
+
+            <!-- Right Terraced Coral Boulder + Orange Stalks + Glowing Purple-Gold Tube Corals (Ref 1) -->
+            <g transform="translate(975, 495)">
+              <g stroke="#fb923c" stroke-width="6" stroke-linecap="round" fill="none">
+                <path d="M92 66 Q76 32 62 18"/>
+                <path d="M114 58 Q112 22 118 4"/>
+                <path d="M134 62 Q144 30 158 18"/>
+              </g>
+              <circle cx="62" cy="18" r="8" fill="#fb7185"/>
+              <circle cx="118" cy="4" r="9" fill="#f97316"/>
+              <circle cx="158" cy="18" r="8" fill="#fb7185"/>
+              <path d="M22 108 L64 62 L162 56 L220 96 L186 196 L52 196 Z" fill="url(#${id}_rock)"/>
+              <path d="M64 62 L162 56 L204 88 L112 104 L42 96 Z" fill="#bae6fd" opacity="0.72"/>
+              <rect x="-20" y="96" width="22" height="72" rx="11" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="-9" cy="98" rx="9" ry="4.5" fill="#fde047"/>
+              <rect x="8" y="80" width="24" height="88" rx="12" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="20" cy="82" rx="10" ry="5" fill="#fde047"/>
+              <rect x="38" y="102" width="20" height="66" rx="10" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="48" cy="104" rx="8.5" ry="4.2" fill="#fde047"/>
+            </g>
+
+            <!-- Graceful branching yellow & purple staghorn corals (Ref 2) -->
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.92">
+              <g stroke="#facc15">
+                <path d="M525 745 C522 705 518 670 524 630" stroke-width="14"/>
+                <path d="M520 698 C504 686 492 672 488 652" stroke-width="11"/>
+                <path d="M522 670 C538 654 552 642 562 622" stroke-width="11"/>
+                <path d="M524 714 C544 702 560 694 574 678" stroke-width="10"/>
+              </g>
+              <g stroke="#c084fc">
+                <path d="M876 745 C872 702 868 668 876 626" stroke-width="14"/>
+                <path d="M872 694 C854 680 842 666 838 646" stroke-width="11"/>
+                <path d="M874 666 C892 652 908 638 916 618" stroke-width="11"/>
+                <path d="M876 710 C898 698 914 688 928 672" stroke-width="10"/>
+              </g>
+            </g>
+
+            <!-- Warm Peach-Coral Mid Seabed Hill (Ref 2) -->
+            <path d="M-40 720 Q280 650 610 705 T1220 680 T1480 715 L1480 920 L-40 920 Z" fill="url(#${id}_sandBack)"/>
+
+            <!-- Lush Multi-Blade Wavy Kelp Clusters (Ref 2) -->
+            <g>
+              <path d="M578 845 C556 792 566 738 584 686 C598 732 596 788 594 845 Z" fill="#15803d"/>
+              <path d="M600 845 C592 786 608 732 618 674 C632 728 624 786 614 845 Z" fill="#22c55e"/>
+              <path d="M618 845 C636 796 644 748 636 704 C622 746 612 794 608 845 Z" fill="#4ade80"/>
+              <path d="M838 845 C818 794 828 740 844 686 C858 734 856 790 854 845 Z" fill="#15803d"/>
+              <path d="M860 845 C852 786 868 730 878 676 C892 730 884 788 874 845 Z" fill="#22c55e"/>
+              <path d="M878 845 C896 798 904 750 894 708 C880 750 872 796 868 845 Z" fill="#4ade80"/>
+            </g>
+
+            <!-- Foreground Sunlit Golden-Yellow & Peach Sand Shelf with Caustic Shimmer (Ref 1 + Ref 2) -->
+            <path d="M-40 795 Q290 742 630 788 T1260 762 T1480 790 L1480 920 L-40 920 Z" fill="url(#${id}_sandFront)"/>
+            <path d="M80 822 Q290 785 520 820 T960 812 T1360 822" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.38"/>
+            <ellipse cx="660" cy="842" rx="140" ry="22" fill="none" stroke="#ffffff" stroke-width="2.4" opacity="0.3"/>
+
+            <!-- Ribbed Purple-Gold Fringed Tube Anemones in foreground center (Ref 2) -->
+            <g transform="translate(674, 792)">
+              <!-- Left dome -->
+              <ellipse cx="18" cy="24" rx="16" ry="7" fill="#fde047"/>
+              <circle cx="8" cy="21" r="4" fill="#fef08a"/><circle cx="15" cy="19" r="4.5" fill="#fde047"/><circle cx="22" cy="19" r="4.5" fill="#fef08a"/><circle cx="28" cy="21" r="4" fill="#fde047"/>
+              <path d="M2 26 C0 42 2 56 18 58 C34 56 36 42 34 26 Z" fill="#8b5cf6"/>
+              <path d="M5 35 Q18 39 31 35 M4 45 Q18 49 32 45" fill="none" stroke="#6d28d9" stroke-width="2.5" opacity="0.65"/>
+              <!-- Center tall dome -->
+              <ellipse cx="56" cy="14" rx="20" ry="8.5" fill="#fef08a"/>
+              <circle cx="42" cy="11" r="4.8" fill="#fde047"/><circle cx="50" cy="8" r="5.2" fill="#fef08a"/><circle cx="59" cy="8" r="5.2" fill="#fde047"/><circle cx="68" cy="11" r="4.8" fill="#fef08a"/>
+              <path d="M36 16 C33 38 35 58 56 60 C77 58 79 38 76 16 Z" fill="#a855f7"/>
+              <path d="M39 28 Q56 33 73 28 M38 40 Q56 45 74 40 M40 50 Q56 54 72 50" fill="none" stroke="#7e22ce" stroke-width="2.8" opacity="0.62"/>
+              <!-- Right dome -->
+              <ellipse cx="92" cy="26" rx="16" ry="7" fill="#fde047"/>
+              <circle cx="82" cy="23" r="4" fill="#fef08a"/><circle cx="89" cy="21" r="4.5" fill="#fde047"/><circle cx="96" cy="21" r="4.5" fill="#fef08a"/><circle cx="102" cy="23" r="4" fill="#fde047"/>
+              <path d="M76 28 C74 44 76 58 92 60 C108 58 110 44 108 28 Z" fill="#7c3aed"/>
+              <path d="M79 38 Q92 42 105 38 M79 48 Q92 52 105 48" fill="none" stroke="#5b21b6" stroke-width="2.5" opacity="0.65"/>
+            </g>
+
+            <!-- Soft-Arm Blue-Violet Spotted Starfish on sunlit sand (Ref 1) -->
+            <g transform="translate(568, 836) rotate(-14)">
+              <ellipse cx="3" cy="5" rx="20" ry="12" fill="#d97706" opacity="0.22"/>
+              <path d="M0,-23 C4,-23 6,-11 9,-8 C13,-6 24,-8 24,-4 C24,0 13,4 12,8 C11,12 17,22 13,23 C9,25 3,15 0,15 C-3,15 -9,25 -13,23 C-17,22 -11,12 -12,8 C-13,4 -24,0 -24,-4 C-24,-8 -13,-6 -9,-8 C-6,-11 -4,-23 0,-23 Z" fill="#6366f1" stroke="#4338ca" stroke-width="1.3"/>
+              <circle cx="0" cy="-1" r="2.8" fill="#e0e7ff"/>
+              <circle cx="0" cy="-12" r="2.1" fill="#e0e7ff"/>
+              <circle cx="11" cy="-3" r="1.9" fill="#e0e7ff"/>
+              <circle cx="-11" cy="-3" r="1.9" fill="#e0e7ff"/>
+              <circle cx="7" cy="11" r="1.9" fill="#e0e7ff"/>
+              <circle cx="-7" cy="11" r="1.9" fill="#e0e7ff"/>
+            </g>
           </svg>
         `;
 
@@ -927,48 +1084,329 @@ window.GameEnvironments = (function () {
         return `
           <svg class="board-scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-              <linearGradient id="${id}_bg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#0ea5e9"/>
-                <stop offset="32%" stop-color="#0284c7"/>
-                <stop offset="72%" stop-color="#0369a1"/>
-                <stop offset="100%" stop-color="#0c4a6e"/>
+              <!-- Bright tropical sunlit turquoise-cyan ocean water (Ref 1 + Ref 2) -->
+              <linearGradient id="${id}_water" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#a5f3fc"/>
+                <stop offset="14%" stop-color="#38bdf8"/>
+                <stop offset="36%" stop-color="#06b6d4"/>
+                <stop offset="56%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#0369a1"/>
               </linearGradient>
+              <radialGradient id="${id}_sun" cx="50%" cy="0%" r="48%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
+                <stop offset="28%" stop-color="#e0f2fe" stop-opacity="0.68"/>
+                <stop offset="62%" stop-color="#7dd3fc" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </radialGradient>
               <linearGradient id="${id}_ray" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.34"/>
-                <stop offset="65%" stop-color="#38bdf8" stop-opacity="0.08"/>
-                <stop offset="100%" stop-color="#0369a1" stop-opacity="0"/>
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.44"/>
+                <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.16"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </linearGradient>
+              <!-- Sculpted Lavender-Blue Stone Arch & Terraced Aqua Boulder (Ref 1) -->
+              <linearGradient id="${id}_arch" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#dbeafe"/>
+                <stop offset="38%" stop-color="#a5b4fc"/>
+                <stop offset="82%" stop-color="#6366f1"/>
+                <stop offset="100%" stop-color="#4338ca"/>
+              </linearGradient>
+              <linearGradient id="${id}_rock" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="40%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e3a8a"/>
+              </linearGradient>
+              <!-- Glowing Purple-Gold Tube Coral & Blue Tube Cluster (Ref 1) -->
+              <linearGradient id="${id}_tubePurp" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d8b4fe"/>
+                <stop offset="48%" stop-color="#9333ea"/>
+                <stop offset="100%" stop-color="#581c87"/>
+              </linearGradient>
+              <linearGradient id="${id}_tubeBlue" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#7dd3fc"/>
+                <stop offset="48%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e40af"/>
+              </linearGradient>
+              <!-- Crisp Sunlit Peach-Coral & Golden-Yellow Sculpted Seabed Shelves (Ref 1 + Ref 2 — zero muddy blend!) -->
+              <linearGradient id="${id}_sandPeach" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fed7aa"/>
+                <stop offset="35%" stop-color="#fdba74"/>
+                <stop offset="78%" stop-color="#fb923c"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="${id}_sandMid" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef9c3"/>
+                <stop offset="34%" stop-color="#fef08a"/>
+                <stop offset="72%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#fbbf24"/>
+              </linearGradient>
+              <linearGradient id="${id}_sandSlab" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fefce8"/>
+                <stop offset="45%" stop-color="#fef08a"/>
+                <stop offset="86%" stop-color="#facc15"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
               </linearGradient>
             </defs>
-            <rect width="1200" height="700" fill="url(#${id}_bg)"/>
-            <!-- Shimmering water surface wave strip at top -->
-            <path d="M0 0 L1200 0 L1200 44 Q1050 64 900 44 T600 44 T300 44 T0 44 Z" fill="#7dd3fc" opacity="0.28"/>
-            <!-- Underwater Sunlight God Rays -->
-            <polygon points="140,0 280,0 440,680 180,680" fill="url(#${id}_ray)"/>
-            <polygon points="480,0 680,0 820,680 520,680" fill="url(#${id}_ray)"/>
-            <polygon points="860,0 1040,0 1160,680 900,680" fill="url(#${id}_ray)"/>
-            <!-- Distant underwater coral arch & seabed slopes -->
-            <path d="M0 175 Q240 120 480 170 T960 150 T1200 175 L1200 700 L0 700 Z" fill="#0c4a6e" opacity="0.28"/>
-            <path d="M0 440 Q320 390 660 445 T1200 415 L1200 700 L0 700 Z" fill="#0f766e" opacity="0.28"/>
-            <path d="M0 595 Q360 555 740 605 T1200 580 L1200 700 L0 700 Z" fill="#134e4a" opacity="0.35"/>
-            <!-- Delicate water caustic light webs across seafloor -->
-            <g fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.22">
-              <path d="M80 280 Q180 245 280 280 T480 280 T680 280 T880 280 T1080 280"/>
-              <path d="M40 480 Q160 445 280 480 T520 480 T760 480 T1000 480 T1180 480"/>
-              <ellipse cx="260" cy="370" rx="75" ry="22"/>
-              <ellipse cx="920" cy="360" rx="85" ry="24"/>
-              <ellipse cx="600" cy="560" rx="110" ry="26"/>
+
+            <!-- 1. Luminous Sunlit Tropical Ocean Water -->
+            <rect width="1200" height="700" fill="url(#${id}_water)"/>
+
+            <!-- Layered translucent wavy water bands (Ref 2) -->
+            <path d="M0 0 L1200 0 L1200 68 Q1050 96 900 64 T600 72 T300 62 T0 76 Z" fill="#e0f2fe" opacity="0.34"/>
+            <path d="M0 64 Q165 98 330 68 T660 82 T990 64 T1200 84 L1200 175 Q1020 145 850 172 T480 154 T160 178 T0 156 Z" fill="#7dd3fc" opacity="0.2"/>
+            <path d="M0 164 Q200 198 400 168 T800 184 T1200 166 L1200 285 Q980 258 780 284 T380 264 T0 285 Z" fill="#22d3ee" opacity="0.16"/>
+
+            <!-- 2. Top-Center Sun Burst & 7 Fan God Rays (Ref 1 + Ref 2) -->
+            <ellipse cx="600" cy="-6" rx="310" ry="118" fill="url(#${id}_sun)"/>
+            <polygon points="485,0 520,0 130,360 10,360" fill="url(#${id}_ray)"/>
+            <polygon points="525,0 558,0 355,410 235,410" fill="url(#${id}_ray)"/>
+            <polygon points="562,0 594,0 515,435 415,435" fill="url(#${id}_ray)"/>
+            <polygon points="596,0 626,0 650,445 555,445" fill="url(#${id}_ray)"/>
+            <polygon points="628,0 658,0 795,435 695,435" fill="url(#${id}_ray)"/>
+            <polygon points="660,0 694,0 965,410 845,410" fill="url(#${id}_ray)"/>
+            <polygon points="698,0 735,0 1190,360 1065,360" fill="url(#${id}_ray)"/>
+
+            <!-- 3. Schools of Small Teal Silhouette Fish (Ref 2 — centered in mobile safe zone x=389..811 + desktop flanks) -->
+            <g fill="#0e7490" opacity="0.48">
+              <path d="M432 108 C441 100 453 101 460 108 C453 115 441 116 432 108 M434 108 L426 102 L426 114 Z"/>
+              <path d="M472 92 C480 84 491 86 497 92 C491 98 480 100 472 92 M474 92 L466 87 L466 97 Z"/>
+              <path d="M505 118 C513 111 524 112 530 118 C524 124 513 125 505 118 M507 118 L500 113 L500 123 Z"/>
+              <path d="M454 134 C461 128 470 129 475 134 C470 139 461 140 454 134 M456 134 L450 130 L450 138 Z"/>
+              <path d="M756 96 C747 88 735 90 728 96 C735 102 747 104 756 96 M754 96 L762 90 L762 102 Z"/>
+              <path d="M782 124 C774 117 763 118 757 124 C763 130 774 131 782 124 M780 124 L788 118 L788 130 Z"/>
+              <path d="M718 132 C710 126 700 127 695 132 C700 137 710 138 718 132 M716 132 L723 127 L723 137 Z"/>
+              <path d="M168 138 C177 130 189 131 196 138 C189 145 177 146 168 138 M170 138 L161 132 L161 144 Z"/>
+              <path d="M214 122 C222 115 233 116 239 122 C233 128 222 129 214 122 M216 122 L208 117 L208 127 Z"/>
+              <path d="M244 150 C252 143 262 144 268 150 C262 156 252 157 244 150 M246 150 L238 145 L238 155 Z"/>
+              <path d="M1018 114 C1009 106 997 108 990 114 C997 120 1009 122 1018 114 M1016 114 L1025 108 L1025 120 Z"/>
+              <path d="M976 142 C968 135 957 136 951 142 C957 148 968 149 976 142 M974 142 L982 136 L982 148 Z"/>
+              <path d="M1055 148 C1047 141 1037 142 1031 148 C1037 154 1047 155 1055 148 M1053 148 L1061 142 L1061 154 Z"/>
             </g>
-            <!-- Swaying kelp & coral silhouettes framing far left & right edges -->
-            <g stroke="#2dd4bf" stroke-linecap="round" fill="none" opacity="0.45">
-              <path d="M36 690 Q18 560 48 450 T28 240" stroke-width="11"/>
-              <path d="M68 695 Q88 590 58 495 T78 340" stroke-width="8"/>
-              <path d="M1162 690 Q1182 560 1152 450 T1172 240" stroke-width="11"/>
-              <path d="M1130 695 Q1110 590 1140 495 T1120 340" stroke-width="8"/>
+
+            <!-- 4. Crisp Rising Bubbles (Ref 1 + Ref 2) -->
+            <g>
+              <circle cx="424" cy="64" r="6" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.72"/>
+              <circle cx="534" cy="48" r="8" fill="#ffffff" opacity="0.28"/>
+              <circle cx="534" cy="48" r="8" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.7"/>
+              <circle cx="662" cy="86" r="10" fill="#ffffff" opacity="0.22"/>
+              <circle cx="662" cy="86" r="10" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.68"/>
+              <circle cx="712" cy="144" r="7" fill="none" stroke="#e0f2fe" stroke-width="1.6" opacity="0.72"/>
+              <circle cx="764" cy="54" r="9" fill="#ffffff" opacity="0.24"/>
+              <circle cx="764" cy="54" r="9" fill="none" stroke="#ffffff" stroke-width="1.6" opacity="0.66"/>
+              <circle cx="585" cy="176" r="5" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.64"/>
+              <circle cx="318" cy="88" r="8" fill="none" stroke="#e0f2fe" stroke-width="1.6" opacity="0.62"/>
+              <circle cx="888" cy="76" r="11" fill="#ffffff" opacity="0.2"/>
+              <circle cx="888" cy="76" r="11" fill="none" stroke="#e0f2fe" stroke-width="1.6" opacity="0.65"/>
+              <circle cx="1095" cy="68" r="9" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.6"/>
             </g>
-            <!-- Subtle distant pink/orange reef silhouettes in bottom corners -->
-            <g opacity="0.48">
-              <path d="M22 690 C22 652, 42 632, 50 618 C54 636, 62 642, 72 628 C78 648, 86 664, 96 690 Z" fill="#fb7185"/>
-              <path d="M1112 690 C1118 656, 1134 634, 1144 620 C1148 638, 1158 642, 1168 626 C1176 648, 1184 666, 1188 690 Z" fill="#f97316"/>
+
+            <!-- 5. Distant Soft Blue-Teal Underwater Reef & Kelp Silhouettes (Ref 1 + Ref 2) -->
+            <path d="M0 248 Q95 162 205 215 Q325 142 448 212 Q565 168 688 216 Q812 148 948 208 Q1075 135 1200 205 L1200 325 L0 325 Z" fill="#0284c7" opacity="0.42"/>
+            <path d="M0 278 Q135 202 275 256 Q415 190 562 252 Q718 195 868 250 Q1030 185 1200 248 L1200 335 L0 335 Z" fill="#0891b2" opacity="0.38"/>
+
+            <!-- 6. Midground Hero Landmarks (Ref 1 & Ref 2) -->
+            <!-- Desktop Far-Left Graceful Yellow Staghorn Coral + Lush Multi-Blade Kelp Fan (Ref 2) -->
+            <g transform="translate(88, 178)">
+              <g fill="none" stroke="#facc15" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M62 128 C58 92 54 62 60 26" stroke-width="12"/>
+                <path d="M58 88 C40 76 28 62 22 42" stroke-width="9.5"/>
+                <path d="M59 62 C76 48 90 36 98 18" stroke-width="9.5"/>
+                <path d="M62 102 C82 90 96 80 108 64" stroke-width="9"/>
+                <path d="M36 66 C34 54 38 42 44 34" stroke-width="7"/>
+              </g>
+              <g fill="none" stroke="#fef08a" stroke-linecap="round" opacity="0.48" stroke-width="3">
+                <path d="M59 84 C56 64 56 46 60 30"/>
+                <path d="M64 58 C78 46 89 36 96 22"/>
+              </g>
+              <!-- Lush green kelp fan beside coral -->
+              <path d="M138 134 C122 92 128 54 146 18 C156 54 156 92 152 134 Z" fill="#15803d"/>
+              <path d="M158 134 C150 86 164 46 176 8 C188 48 180 90 172 134 Z" fill="#22c55e"/>
+              <path d="M174 134 C190 96 196 62 188 28 C176 62 168 96 164 134 Z" fill="#4ade80"/>
+            </g>
+
+            <!-- Iconic Left Sculpted Lavender-Blue Stone Arch (Ref 1 — pulled into mobile safe zone x=389..811!) -->
+            <g transform="translate(384, 134) scale(0.66)">
+              <path d="M8 232 C12 168 14 102 24 68 C34 36 56 18 92 12 C122 8 148 22 156 42 C164 60 152 86 146 102 C172 90 198 86 220 96 C238 104 246 122 248 148 L250 232 L182 232 L178 158 C176 138 138 138 132 160 L128 232 Z" fill="url(#${id}_arch)"/>
+              <path d="M40 40 C58 22 96 14 124 18 C120 48 116 74 104 88 C78 92 52 88 34 76 Z" fill="#eff6ff" opacity="0.6"/>
+              <path d="M150 104 C176 92 204 90 226 102 L234 120 C206 124 178 126 154 120 Z" fill="#eff6ff" opacity="0.52"/>
+              <path d="M128 232 L132 160 C138 138 176 138 178 158 L182 232 Z" fill="#0284c7" opacity="0.72"/>
+              <!-- Olive-green sponge & magenta spotted mushroom corals at arch base (Ref 1) -->
+              <g fill="#a3e635" opacity="0.9">
+                <rect x="6" y="186" width="14" height="44" rx="7"/>
+                <rect x="24" y="174" width="16" height="56" rx="8"/>
+                <rect x="44" y="190" width="14" height="40" rx="7"/>
+              </g>
+              <g>
+                <path d="M84 230 Q74 206 68 192 M86 230 Q94 202 102 188 M88 230 Q106 210 116 200" stroke="#db2777" stroke-width="7" stroke-linecap="round"/>
+                <ellipse cx="66" cy="188" rx="16" ry="11" fill="#ec4899"/>
+                <ellipse cx="102" cy="184" rx="18" ry="12" fill="#f472b6"/>
+                <ellipse cx="118" cy="200" rx="14" ry="10" fill="#ec4899"/>
+                <circle cx="62" cy="186" r="2.8" fill="#ffffff"/>
+                <circle cx="72" cy="188" r="2.2" fill="#ffffff"/>
+                <circle cx="98" cy="181" r="3" fill="#ffffff"/>
+                <circle cx="108" cy="185" r="2.4" fill="#ffffff"/>
+                <circle cx="118" cy="198" r="2.2" fill="#ffffff"/>
+              </g>
+            </g>
+
+            <!-- Right Terraced Aqua Coral Boulder + Orange Stalks + Glowing Purple-Gold Tube Corals (Ref 1 — pulled into mobile safe zone!) -->
+            <g transform="translate(668, 166) scale(0.68)">
+              <g stroke="#fb923c" stroke-width="5.5" stroke-linecap="round" fill="none">
+                <path d="M88 64 Q74 32 60 18"/>
+                <path d="M110 56 Q108 22 114 4"/>
+                <path d="M132 60 Q142 28 156 16"/>
+              </g>
+              <circle cx="60" cy="18" r="7.5" fill="#fb7185"/>
+              <circle cx="114" cy="4" r="8.5" fill="#f97316"/>
+              <circle cx="156" cy="16" r="7.5" fill="#fb7185"/>
+              <path d="M18 106 L58 60 L156 54 L212 92 L180 188 L46 188 Z" fill="url(#${id}_rock)"/>
+              <path d="M58 60 L156 54 L196 86 L108 102 L38 94 Z" fill="#bae6fd" opacity="0.74"/>
+              <rect x="-24" y="96" width="22" height="76" rx="11" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="-13" cy="98" rx="9" ry="4.5" fill="#fde047"/>
+              <rect x="4" y="80" width="24" height="92" rx="12" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="16" cy="82" rx="10" ry="5" fill="#fde047"/>
+              <rect x="34" y="102" width="20" height="70" rx="10" fill="url(#${id}_tubePurp)"/>
+              <ellipse cx="44" cy="104" rx="8.5" ry="4.2" fill="#fde047"/>
+              <circle cx="-14" cy="70" r="8" fill="#ffffff" opacity="0.32" stroke="#e0f2fe" stroke-width="1.5"/>
+              <circle cx="18" cy="54" r="10" fill="#ffffff" opacity="0.28" stroke="#ffffff" stroke-width="1.6"/>
+              <circle cx="46" cy="76" r="6" fill="none" stroke="#e0f2fe" stroke-width="1.5" opacity="0.75"/>
+            </g>
+
+            <!-- Desktop Far-Right Graceful Purple & Yellow Staghorn Reef + Kelp (Ref 2) -->
+            <g transform="translate(945, 184)">
+              <g fill="none" stroke="#c084fc" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M58 124 C54 88 50 58 58 24" stroke-width="11.5"/>
+                <path d="M54 84 C36 72 24 58 20 38" stroke-width="9"/>
+                <path d="M56 58 C72 44 86 32 94 16" stroke-width="9"/>
+                <path d="M58 98 C76 86 90 76 102 62" stroke-width="8.5"/>
+              </g>
+              <g fill="none" stroke="#facc15" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M138 124 C134 90 132 62 140 30" stroke-width="11"/>
+                <path d="M135 84 C118 72 108 60 104 42" stroke-width="8.5"/>
+                <path d="M137 60 C152 46 164 36 172 22" stroke-width="8.5"/>
+                <path d="M138 96 C154 86 166 78 176 64" stroke-width="8"/>
+              </g>
+            </g>
+
+            <!-- 7. Vibrant Sunlit Peach-Coral & Golden-Yellow Sculpted Seabed Playfield (Ref 1 + Ref 2) -->
+            <!-- Crisp warm peach-coral back sand dune (Ref 2 — replaces muddy horizon strip!) -->
+            <path d="M0 288 Q230 256 490 284 T980 272 T1200 286 L1200 700 L0 700 Z" fill="url(#${id}_sandPeach)"/>
+            <path d="M0 291 Q230 259 490 287 T980 275 T1200 289" fill="none" stroke="#fef3c7" stroke-width="3" opacity="0.52"/>
+
+            <!-- Main sunlit golden-yellow seabed plateau (high contrast for teal coral holes & critters!) -->
+            <path d="M0 338 Q300 298 620 334 T1200 320 L1200 700 L0 700 Z" fill="url(#${id}_sandMid)"/>
+
+            <!-- Sculpted Sunlit Sand Slabs with Warm Amber Under-Shadow (Ref 1) -->
+            <path d="M-20 462 Q230 426 495 462 T980 446 T1220 472 L1220 486 Q980 460 495 476 T-20 476 Z" fill="#f59e0b" opacity="0.28"/>
+            <path d="M-20 460 Q230 424 495 460 T980 444 T1220 470 L1220 700 L-20 700 Z" fill="url(#${id}_sandSlab)" opacity="0.86"/>
+            <path d="M-20 578 Q270 542 590 580 T1140 558 L1220 574 L1220 588 Q1140 572 590 594 T-20 592 Z" fill="#ea580c" opacity="0.24"/>
+            <path d="M-20 576 Q270 540 590 578 T1140 556 L1220 572 L1220 700 L-20 700 Z" fill="#fef08a" opacity="0.82"/>
+
+            <!-- Shimmering Underwater Caustic Light Webs Across Sunlit Sand Shelves (Ref 1) -->
+            <g fill="none" stroke="#ffffff" stroke-linecap="round">
+              <path d="M60 374 Q190 348 320 374 T580 370 T840 374 T1120 366" stroke-width="2.6" opacity="0.42"/>
+              <path d="M20 506 Q170 478 320 506 T620 502 T920 506 T1170 496" stroke-width="2.4" opacity="0.38"/>
+              <path d="M360 412 Q465 392 560 420 Q650 442 755 418 Q845 398 920 422" stroke-width="2" opacity="0.3"/>
+              <path d="M405 436 Q485 454 575 432 Q670 408 770 440" stroke-width="2" opacity="0.28"/>
+              <path d="M430 604 Q535 584 635 610 Q725 630 825 602" stroke-width="2.2" opacity="0.34"/>
+              <path d="M465 628 Q565 646 665 622 Q745 604 805 624" stroke-width="1.8" opacity="0.28"/>
+              <ellipse cx="220" cy="548" rx="88" ry="16" stroke-width="2" opacity="0.26"/>
+              <ellipse cx="975" cy="542" rx="92" ry="17" stroke-width="2" opacity="0.26"/>
+            </g>
+
+            <!-- 8. Foreground Reef Botanical Accents (organic branching corals, ruffled sea lettuce, kelp & starfish) -->
+            <!-- Soft-Arm Blue-Violet Spotted Starfish on sunlit bottom-left sand shelf (Ref 1 — mobile & desktop) -->
+            <g transform="translate(454, 650) rotate(-14)">
+              <ellipse cx="3" cy="5" rx="20" ry="11" fill="#d97706" opacity="0.24"/>
+              <path d="M0,-23 C4,-23 6,-11 9,-8 C13,-6 24,-8 24,-4 C24,0 13,4 12,8 C11,12 17,22 13,23 C9,25 3,15 0,15 C-3,15 -9,25 -13,23 C-17,22 -11,12 -12,8 C-13,4 -24,0 -24,-4 C-24,-8 -13,-6 -9,-8 C-6,-11 -4,-23 0,-23 Z" fill="#6366f1" stroke="#4338ca" stroke-width="1.3"/>
+              <circle cx="0" cy="-1" r="2.7" fill="#e0e7ff"/>
+              <circle cx="0" cy="-12" r="2" fill="#e0e7ff"/>
+              <circle cx="11" cy="-3" r="1.9" fill="#e0e7ff"/>
+              <circle cx="-11" cy="-3" r="1.9" fill="#e0e7ff"/>
+              <circle cx="7" cy="11" r="1.9" fill="#e0e7ff"/>
+              <circle cx="-7" cy="11" r="1.9" fill="#e0e7ff"/>
+            </g>
+
+            <!-- Ribbed Purple-Gold Fringed Tube Anemones centered along bottom lip (Ref 2 — mobile & desktop) -->
+            <g transform="translate(550, 646)">
+              <!-- Left dome -->
+              <ellipse cx="16" cy="20" rx="14" ry="6" fill="#fde047"/>
+              <circle cx="7" cy="18" r="3.5" fill="#fef08a"/><circle cx="13" cy="16" r="4" fill="#fde047"/><circle cx="20" cy="16" r="4" fill="#fef08a"/><circle cx="25" cy="18" r="3.5" fill="#fde047"/>
+              <path d="M2 22 C0 38 2 52 16 54 C30 52 32 38 30 22 Z" fill="#8b5cf6"/>
+              <path d="M5 31 Q16 35 27 31 M4 41 Q16 45 28 41" fill="none" stroke="#6d28d9" stroke-width="2.2" opacity="0.65"/>
+              <!-- Center tall dome -->
+              <ellipse cx="48" cy="10" rx="17" ry="7.2" fill="#fef08a"/>
+              <circle cx="36" cy="8" r="4.2" fill="#fde047"/><circle cx="43" cy="5.5" r="4.5" fill="#fef08a"/><circle cx="52" cy="5.5" r="4.5" fill="#fde047"/><circle cx="60" cy="8" r="4.2" fill="#fef08a"/>
+              <path d="M31 12 C28 34 30 52 48 54 C66 52 68 34 65 12 Z" fill="#a855f7"/>
+              <path d="M34 24 Q48 29 62 24 M33 35 Q48 40 63 35 M35 45 Q48 49 61 45" fill="none" stroke="#7e22ce" stroke-width="2.5" opacity="0.62"/>
+              <!-- Right dome -->
+              <ellipse cx="79" cy="22" rx="14" ry="6" fill="#fde047"/>
+              <circle cx="70" cy="20" r="3.5" fill="#fef08a"/><circle cx="76" cy="18" r="4" fill="#fde047"/><circle cx="83" cy="18" r="4" fill="#fef08a"/><circle cx="88" cy="20" r="3.5" fill="#fde047"/>
+              <path d="M65 24 C63 40 65 52 79 54 C93 52 95 40 93 24 Z" fill="#7c3aed"/>
+              <path d="M68 33 Q79 37 90 33 M68 43 Q79 47 90 43" fill="none" stroke="#5b21b6" stroke-width="2.2" opacity="0.65"/>
+            </g>
+
+            <!-- Multi-Blade Wavy Kelp & Ruffled Sea Lettuce + Branching Red Staghorn & Blue Tube Corals -->
+            <g>
+              <!-- Mobile-edge & desktop bottom-left wavy kelp fan -->
+              <path d="M380 704 C366 666 372 634 388 602 C398 634 396 668 392 704 Z" fill="#15803d"/>
+              <path d="M396 704 C390 662 402 628 412 598 C422 632 414 668 406 704 Z" fill="#22c55e"/>
+              <path d="M408 704 C422 672 426 644 418 618 C408 646 402 674 398 704 Z" fill="#4ade80"/>
+              <!-- Mobile-edge & desktop bottom-right wavy kelp fan -->
+              <path d="M770 704 C756 664 764 630 780 598 C790 632 788 666 784 704 Z" fill="#15803d"/>
+              <path d="M788 704 C782 660 794 626 804 596 C814 630 806 666 798 704 Z" fill="#22c55e"/>
+              <path d="M800 704 C814 672 818 644 810 618 C800 646 794 674 790 704 Z" fill="#4ade80"/>
+
+              <!-- Desktop far-left ruffled sea lettuce rosette (Ref 1) -->
+              <g transform="translate(8, 608)">
+                <path d="M8 98 C-4 72 4 42 22 30 C32 22 44 36 46 22 C54 6 72 10 78 26 C88 18 106 24 108 42 C122 48 124 72 114 98 Z" fill="#15803d"/>
+                <path d="M22 98 C16 74 26 50 42 42 C50 38 58 48 64 36 C72 24 86 28 90 42 C102 38 112 48 112 66 L108 98 Z" fill="#22c55e"/>
+                <path d="M40 98 C38 78 48 60 62 56 C70 54 78 62 84 52 C92 46 104 54 104 72 L100 98 Z" fill="#4ade80"/>
+                <path d="M120 98 C114 78 122 58 136 52 C146 48 156 56 164 48 C176 46 184 62 180 98 Z" fill="#16a34a"/>
+                <path d="M132 98 C128 82 138 66 150 64 C160 62 168 72 172 98 Z" fill="#86efac" opacity="0.72"/>
+              </g>
+
+              <!-- Desktop far-left graceful branching red staghorn coral (Ref 2) -->
+              <g transform="translate(178, 586)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="#f43f5e">
+                  <path d="M56 118 C52 84 48 56 54 20" stroke-width="11"/>
+                  <path d="M52 82 C34 68 22 54 16 34" stroke-width="8.5"/>
+                  <path d="M54 56 C72 42 86 30 94 12" stroke-width="8.5"/>
+                  <path d="M56 94 C76 82 90 72 102 56" stroke-width="8"/>
+                  <path d="M30 60 C28 48 32 36 38 28" stroke-width="6.5"/>
+                </g>
+                <g stroke="#fda4af" stroke-width="2.6" opacity="0.55">
+                  <path d="M53 78 C50 58 50 40 54 24"/>
+                  <path d="M58 52 C72 40 84 30 92 16"/>
+                </g>
+              </g>
+
+              <!-- Desktop far-right graceful branching red staghorn coral + electric-blue tube coral cluster (Ref 1 + Ref 2) -->
+              <g transform="translate(938, 592)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <g stroke="#f43f5e">
+                  <path d="M54 112 C50 80 46 54 52 20" stroke-width="10.5"/>
+                  <path d="M50 78 C32 66 20 52 16 32" stroke-width="8"/>
+                  <path d="M52 54 C68 40 82 28 90 12" stroke-width="8"/>
+                  <path d="M54 90 C72 78 86 68 98 54" stroke-width="7.5"/>
+                </g>
+                <g stroke="#fda4af" stroke-width="2.4" opacity="0.55">
+                  <path d="M51 74 C48 56 48 38 52 24"/>
+                  <path d="M56 50 C70 38 80 28 88 16"/>
+                </g>
+              </g>
+              <g transform="translate(1058, 606)">
+                <rect x="0" y="34" width="22" height="64" rx="11" fill="url(#${id}_tubeBlue)"/>
+                <ellipse cx="11" cy="36" rx="9" ry="4.5" fill="#bae6fd"/>
+                <ellipse cx="11" cy="36" rx="4.5" ry="2.2" fill="#0369a1" opacity="0.7"/>
+                <rect x="26" y="14" width="26" height="84" rx="13" fill="url(#${id}_tubeBlue)"/>
+                <ellipse cx="39" cy="16" rx="11" ry="5.5" fill="#e0f2fe"/>
+                <ellipse cx="39" cy="16" rx="5.5" ry="2.6" fill="#0369a1" opacity="0.7"/>
+                <rect x="56" y="28" width="24" height="70" rx="12" fill="url(#${id}_tubeBlue)"/>
+                <ellipse cx="68" cy="30" rx="10" ry="5" fill="#bae6fd"/>
+                <ellipse cx="68" cy="30" rx="5" ry="2.4" fill="#0369a1" opacity="0.7"/>
+                <rect x="84" y="42" width="20" height="56" rx="10" fill="url(#${id}_tubeBlue)"/>
+                <ellipse cx="94" cy="44" rx="8.5" ry="4.2" fill="#e0f2fe"/>
+                <ellipse cx="94" cy="44" rx="4.2" ry="2" fill="#0369a1" opacity="0.7"/>
+              </g>
             </g>
           </svg>
         `;
@@ -977,15 +1415,18 @@ window.GameEnvironments = (function () {
         return `
           <svg class="board-scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-              <!-- Subtle procedural lunar regolith grit filter for authentic rocky soil texture -->
-              <filter id="${id}_grit" x="0%" y="0%" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="11" result="noise"/>
-                <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
-                <feComponentTransfer in="mono" result="soft">
-                  <feFuncA type="linear" slope="0.16"/>
-                </feComponentTransfer>
-                <feBlend mode="overlay" in="SourceGraphic" in2="soft"/>
-              </filter>
+              <!-- Lightweight static lunar regolith pebble pattern (zero GPU feTurbulence filter cost on mobile) -->
+              <pattern id="${id}_gritPat" width="64" height="64" patternUnits="userSpaceOnUse">
+                <circle cx="9" cy="11" r="1.4" fill="#f8fafc" opacity="0.16"/>
+                <circle cx="28" cy="7" r="1.1" fill="#0f172a" opacity="0.18"/>
+                <circle cx="49" cy="16" r="1.8" fill="#cbd5e1" opacity="0.14"/>
+                <circle cx="17" cy="31" r="1.5" fill="#1e293b" opacity="0.16"/>
+                <circle cx="38" cy="27" r="1.2" fill="#e2e8f0" opacity="0.15"/>
+                <circle cx="57" cy="36" r="1.3" fill="#0f172a" opacity="0.17"/>
+                <circle cx="12" cy="52" r="1.7" fill="#94a3b8" opacity="0.14"/>
+                <circle cx="33" cy="48" r="1.1" fill="#f8fafc" opacity="0.14"/>
+                <circle cx="52" cy="56" r="1.5" fill="#1e293b" opacity="0.16"/>
+              </pattern>
               <!-- Pitch-Black Deep Space Void (Ref Image 2) -->
               <linearGradient id="${id}_space" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#020308"/>
@@ -1109,7 +1550,7 @@ window.GameEnvironments = (function () {
             <path d="M905 126 Q985 116 1045 130 Q975 142 905 126 Z" fill="#1e293b" opacity="0.44"/>
 
             <!-- Main Ultra-Textured Mineral Lunar Surface (Combines Image 1 Mineral Palette + Image 2 Gravel) -->
-            <g filter="url(#${id}_grit)">
+            <g>
               <path d="M-20 164 Q420 138 780 152 Q1010 138 1220 156 L1220 720 L-20 720 Z" fill="url(#${id}_regolith)"/>
               <!-- Subtle Andrew McCarthy Mineral Moon Basalt & Titanium Patches -->
               <ellipse cx="380" cy="360" rx="260" ry="110" fill="url(#${id}_mareDark)"/>
@@ -1119,6 +1560,7 @@ window.GameEnvironments = (function () {
               <!-- Subtle Rolling Gravel Regolith Swales -->
               <path d="M-20 315 Q340 278 680 318 T1220 296 L1220 720 L-20 720 Z" fill="#374151" opacity="0.18"/>
               <path d="M-20 512 Q320 475 660 518 T1220 492 L1220 720 L-20 720 Z" fill="#1f242e" opacity="0.24"/>
+              <path d="M-20 164 Q420 138 780 152 Q1010 138 1220 156 L1220 720 L-20 720 Z" fill="url(#${id}_gritPat)"/>
             </g>
 
             <!-- ESA 3D-Printed Regolith Lunar Dome Habitat + Metallic Airlock (Left Safe Zone, Ref Image 2!) -->
@@ -1432,30 +1874,73 @@ window.GameEnvironments = (function () {
           <svg class="season-banner-svg" viewBox="0 0 360 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
               <linearGradient id="${id}_bg" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#38bdf8"/>
-                <stop offset="50%" stop-color="#0284c7"/>
-                <stop offset="100%" stop-color="#082f49"/>
+                <stop offset="0%" stop-color="#a5f3fc"/>
+                <stop offset="32%" stop-color="#38bdf8"/>
+                <stop offset="72%" stop-color="#06b6d4"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <radialGradient id="${id}_sun" cx="50%" cy="0%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${id}_sand" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="55%" stop-color="#fdba74"/>
+                <stop offset="100%" stop-color="#fb923c"/>
               </linearGradient>
             </defs>
             <rect width="360" height="100" fill="url(#${id}_bg)"/>
-            <polygon points="70,0 125,0 170,100 90,100" fill="#e0f2fe" opacity="0.22"/>
-            <polygon points="210,0 265,0 300,100 225,100" fill="#e0f2fe" opacity="0.18"/>
-            <path d="M0 78 Q110 62 225 78 T360 72 L360 100 L0 100 Z" fill="#0f766e"/>
-            <!-- Mini colorful corals (branching staghorn + brain coral + tube sponges) -->
-            <g fill="#fb7185">
-              <path d="M52 96 C48 76, 44 62, 50 52 C54 48, 58 52, 56 62 C60 64, 64 52, 68 44 C72 40, 76 46, 72 58 C76 62, 82 54, 86 58 C84 72, 80 84, 82 96 Z"/>
+            <!-- Wavy turquoise water layers + centered sun burst & fan god rays -->
+            <path d="M0 0 L360 0 L360 22 Q270 32 180 22 T0 24 Z" fill="#e0f2fe" opacity="0.3"/>
+            <ellipse cx="180" cy="0" rx="105" ry="38" fill="url(#${id}_sun)"/>
+            <polygon points="150,0 168,0 105,86 68,86" fill="#ffffff" opacity="0.26"/>
+            <polygon points="172,0 190,0 202,86 164,86" fill="#ffffff" opacity="0.28"/>
+            <polygon points="194,0 212,0 294,86 254,86" fill="#ffffff" opacity="0.24"/>
+
+            <!-- Tiny teal silhouette fish -->
+            <g fill="#0e7490" opacity="0.52">
+              <path d="M122 30 C127 26 133 27 136 30 C133 33 127 34 122 30 M123 30 L119 27 L119 33 Z"/>
+              <path d="M142 22 C146 19 151 20 154 22 C151 24 146 25 142 22 M143 22 L139 20 L139 24 Z"/>
+              <path d="M234 26 C229 22 223 23 220 26 C223 29 229 30 234 26 M233 26 L237 23 L237 29 Z"/>
+              <path d="M252 36 C248 33 243 34 240 36 C243 38 248 39 252 36 M251 36 L255 34 L255 38 Z"/>
             </g>
-            <ellipse cx="104" cy="90" rx="18" ry="11" fill="#c084fc"/>
-            <path d="M90 90 Q98 85 104 90 T118 90" fill="none" stroke="#f3e8ff" stroke-width="1.8" opacity="0.75"/>
-            <g fill="#fbbf24">
-              <rect x="248" y="68" width="9" height="28" rx="4.5"/>
-              <rect x="260" y="58" width="10" height="38" rx="5"/>
-              <rect x="273" y="70" width="8" height="26" rx="4"/>
+
+            <!-- Mini Sculpted Lavender-Blue Stone Arch (left) & Terraced Rock + Purple-Gold Tubes (right) -->
+            <path d="M28 84 L32 42 L44 26 L68 24 L76 34 L72 52 L92 46 L104 56 L104 84 L82 84 L80 64 Q72 56 64 64 L62 84 Z" fill="#818cf8"/>
+            <path d="M44 26 L68 24 L64 46 L38 48 Z" fill="#e0e7ff" opacity="0.6"/>
+            <path d="M228 82 L242 54 L276 52 L292 66 L282 84 Z" fill="#0284c7"/>
+            <path d="M242 54 L276 52 L286 64 L256 68 L236 65 Z" fill="#bae6fd" opacity="0.72"/>
+            <rect x="214" y="58" width="9" height="24" rx="4.5" fill="#9333ea"/>
+            <ellipse cx="218.5" cy="59" rx="3.8" ry="2" fill="#fde047"/>
+            <rect x="225" y="52" width="10" height="30" rx="5" fill="#a855f7"/>
+            <ellipse cx="230" cy="53" rx="4.2" ry="2.2" fill="#fde047"/>
+
+            <!-- Warm sunlit golden-peach seabed shelf -->
+            <path d="M0 74 Q100 60 205 74 T360 68 L360 100 L0 100 Z" fill="url(#${id}_sand)"/>
+            <path d="M24 84 Q120 75 220 84 T345 80" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.38"/>
+
+            <!-- Starfish, Magenta Mushroom, Green Kelp & Red/Blue Corals -->
+            <g transform="translate(116, 86) scale(0.55) rotate(-14)">
+              <polygon points="0,-16 5,-5 16,-4 7,3 10,14 0,8 -10,14 -7,3 -16,-4 -5,-5" fill="#6366f1"/>
+              <circle cx="0" cy="-1" r="2" fill="#e0e7ff"/>
             </g>
-            <path d="M292 96 C290 76, 296 60, 304 48 C308 44, 312 48, 310 58 C314 60, 318 48, 324 44 C328 42, 330 50, 326 62 C324 74, 326 84, 328 96 Z" fill="#f97316"/>
-            <circle cx="155" cy="48" r="4" fill="#e0f2fe" opacity="0.72"/>
-            <circle cx="164" cy="32" r="2.5" fill="#e0f2fe" opacity="0.62"/>
-            <circle cx="212" cy="52" r="3.5" fill="#bae6fd" opacity="0.72"/>
+            <ellipse cx="164" cy="78" rx="10" ry="6.5" fill="#ec4899"/>
+            <circle cx="161" cy="77" r="1.4" fill="#ffffff"/>
+            <circle cx="167" cy="78" r="1.3" fill="#ffffff"/>
+            <path d="M188 100 Q180 82 190 66 Q198 80 195 100 Z" fill="#16a34a"/>
+            <path d="M196 100 Q204 84 196 70 Q189 84 192 100 Z" fill="#4ade80"/>
+            <path d="M294 98 C292 80 296 66 304 56 C308 52 312 56 310 66 C314 68 318 56 324 52 C328 50 330 58 326 70 C324 80 326 90 328 98 Z" fill="#f43f5e"/>
+            <rect x="334" y="70" width="9" height="28" rx="4.5" fill="#0284c7"/>
+            <ellipse cx="338.5" cy="71" rx="3.8" ry="2" fill="#bae6fd"/>
+            <rect x="345" y="76" width="9" height="22" rx="4.5" fill="#38bdf8"/>
+            <ellipse cx="349.5" cy="77" rx="3.8" ry="2" fill="#e0f2fe"/>
+
+            <!-- Crisp bubbles -->
+            <circle cx="160" cy="40" r="4" fill="none" stroke="#ffffff" stroke-width="1.2" opacity="0.78"/>
+            <circle cx="170" cy="26" r="2.5" fill="#ffffff" opacity="0.65"/>
+            <circle cx="218" cy="44" r="3.5" fill="none" stroke="#e0f2fe" stroke-width="1.2" opacity="0.78"/>
+            <circle cx="230" cy="36" r="2.8" fill="#ffffff" opacity="0.58"/>
           </svg>
         `;
 

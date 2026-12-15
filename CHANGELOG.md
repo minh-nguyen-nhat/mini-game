@@ -6,6 +6,51 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.7.0] - 2026-12-15 — Đập Chuột Chũi v5: Tối Ưu Giao Diện Điện Thoại & Dashboard Liếc Mắt 1 Màn Hình
+
+### Thêm mới
+- **Bảng Chọn Nhanh dạng Bottom Sheet (`#modal-quick-picker`):** Chạm trực tiếp vào thẻ **Búa** hoặc **Môi trường** trên Dashboard để mở bảng chọn nhanh trượt từ cạnh dưới (trên điện thoại) hoặc hộp thoại gọn (trên máy tính):
+  - **Chọn nhanh Búa:** Lưới 3 cột (4 cột trên desktop) hiển thị toàn bộ búa đã sở hữu với đồ họa SVG, tên ngắn, số kỹ năng (`⚔️ X/Y`) và hàng chuyển đổi nhanh skin ngay trong bảng.
+  - **Chọn nhanh Môi Trường:** Lưới 2 cột hiển thị toàn bộ môi trường đã sở hữu kèm mini-banner SVG cảnh quan v4, nhãn hiệu ứng ngắn và dòng lợi ích / đánh đổi rõ ràng; đổi môi trường áp dụng ngay lập tức.
+- **Thanh xem chi tiết Con Vật tương tác (`#critter-detail-bar`):** Chạm vào bất kỳ ô con vật nào trong lưới 6 con để xem luật chi tiết ngay 1 dòng bên dưới mà không chiếm diện tích trang.
+
+### Thay đổi & Cải tiến
+- **Dashboard tối giản vừa khít 1 màn hình điện thoại (One-Glance Mobile-First):**
+  - Thu gọn thanh **Top Bar** thành đúng 1 hàng duy nhất trên mobile (Avatar, tên, `🏆 kỷ lục • số màn`, vàng, âm thanh, nút icon đổi người chơi `⇄` và về Kho Game `←`), ẩn tiêu đề thừa trên mobile để toàn bộ sảnh chờ hiển thị gọn trong `1` màn hình trên cả iPhone `390×844` lẫn màn hình nhỏ iPhone SE `375×667` với `0px` tràn ngang.
+- **Tối giản khu vực Chế Độ Chơi:** Xếp gọn 6 chế độ thành lưới **3×2** sắc nét (Icon + thời gian/mạng + tên ngắn) kèm đúng **1 dòng tóm tắt súc tích** (`glanceDesc` trong `js/config.js`).
+- **Gộp Búa & Môi Trường thành 2 thẻ song song 50/50 (`.loadout-duo-grid`):**
+  - Thay thế hoàn toàn 2 khối danh sách pill dài cồng kềnh bằng 2 thẻ gọn đặt cạnh nhau: thẻ **Búa** (hình SVG bấm xem thử hiệu ứng + tên + số kỹ năng + nút `◀ ▶` + pill đổi skin gọn khi có ≥2 skin) và thẻ **Môi Trường / Bản Đồ** (mini-banner SVG v4 + tên + badge hiệu ứng 1 dòng + nút `◀ ▶`).
+- **Tối giản Bảng Điểm Con Vật:** Rút gọn từ 6 hàng chữ dài thành lưới thẻ mini trực quan (**3×2** trên mobile, **2×3** trên desktop) chỉ hiển thị hình SVG, nhãn điểm (`+1`, `+3`, `-2`, `-1`) và từ khóa hiệu ứng 1 từ (`Đập!`, `Hiếm 2s`, `Cào 1s`, `Phân 2s`, `Choáng`, `-2s giờ`).
+- **Tối giản Cửa Hàng (Búa & Môi Trường) theo mô hình Lưới thu nhỏ + Bảng chi tiết ghim sẵn (`.shop-workspace` + `#shop-inspector`):**
+  - **Tab Búa (10 búa):** Chuyển từ danh sách 1 cột dài (~4,000px) thành lưới **4 cột** gọn trên mobile (chỉ 3 hàng, thấy trọn 10/10 búa cùng lúc không cần cuộn trên `390×844`) và split-view 2 cột trên desktop; chạm bất kỳ búa nào để xem/mua/trang bị/xem thử & mở kỹ năng ngay tại bảng chi tiết ghim phía dưới (hoặc cột phải trên desktop).
+  - **Nút Icon Skin & Bảng Danh Sách Skin mở rộng (`#shop-skin-sheet`):** Di chuyển phần chọn skin lên góc trên cùng hàng với tên búa dưới dạng nút icon gọn (`.btn-skin-trigger`), giải phóng không gian giúp hiển thị trọn cả 3/3 kỹ năng của Búa Vũ Trụ không cần cuộn; chạm vào mở bảng danh sách skin dạng lưới (tự chuyển 2 → 3 cột khi có nhiều skin).
+  - **Tab Môi Trường (8 môi trường):** Lưới **2 cột** gọn (chỉ 4 hàng) kèm mini-banner SVG v4, nhãn trạng thái/giá và 1 dòng hiệu ứng chính (thấy trọn 8/8 môi trường không cần cuộn trên `390×844`); chạm để xem chi tiết lợi ích/đánh đổi, xem thử nền trực tiếp và mua/áp dụng ngay tại bảng chi tiết.
+- **Bổ sung 4 ngoại trang (Skin) búa cao cấp mới kèm đồ họa SVG & hiệu ứng hạt FX riêng biệt:**
+  - **🌈 Búa Cầu Vồng:** Tách bản gốc thành `🌈 Thất Sắc` và thêm skin **`🌌 Cực Quang`** (`+450 🪙` — pha lê tối ánh sao, dải lụa & hào quang Bắc Cực Quang xanh ngọc – lục bảo – tím đêm).
+  - **⚡ Búa Sấm Sét:** Đồng bộ tên bộ 3 skin thành **`⚡ Lam Lôi`** · **`🌩️ Tử Lôi`** · **`🩸 Huyết Lôi`** (`+600 🪙` — đầu búa obsidian đen – đỏ thẫm rãnh phát sáng đỏ neon, trụ Thiên Lôi & xoáy bão điện từ đỏ rực).
+  - **🔥 Búa Phượng Hoàng:** Thêm skin thứ 3 **`🌿 Bích Phượng`** (`+800 🪙` — cánh phượng chạm ngọc lục bảo & vàng kim, mưa lưu tinh phỉ thúy & tái sinh 5 tầng cánh xanh ngọc).
+  - **🪐 Búa Vũ Trụ:** Đồng bộ tên bộ 3 skin thành **`🌌 Ngân Tinh`** · **`🕳️ Hắc Tinh`** · **`☀️ Nhật Tinh`** (`+1100 🪙` — bạch kim – thiên thanh – vàng nhật thực sáng rực, bàn xoay thiên văn ánh sáng, Nhật Thực Thái Dương & Siêu Tân Tinh bạch kim).
+- **Nâng cấp `storage.js` quản lý skin theo dữ liệu (`config.js`)** và đổi nút đổi skin nhanh trên Dashboard thành nút xoay vòng gọn (`🎨 Tên skin (X/Y) ↻`), sẵn sàng mở rộng không giới hạn số lượng skin về sau.
+- **Tối ưu hiệu năng & giảm nóng máy trên điện thoại (`particles.js`, `environments.js`, `style.css`, `game.js`):**
+  - **Khóa DPR & nhịp vẽ thích ứng (Adaptive Frame Pacing):** Giới hạn DPR Canvas FX tối đa `1.25×` trên mobile (giảm ~61% pixel GPU cần vẽ), tự khóa `60 FPS` khi có hiệu ứng đập (chặn màn 120Hz vẽ thừa gấp đôi), hạ xuống `~26 FPS` khi chỉ có hạt nền trôi và **tạm dừng hoàn toàn (`0%` CPU/GPU)** khi ẩn tab (`visibilitychange`).
+  - **Giới hạn ngân sách hạt & tối ưu nền ambient:** Áp trần `96` hạt / `10` shockwave trên mobile (tỉa bớt ~35% hạt phụ dày đặc nhưng giữ nguyên 100% shockwave chính), giảm 50–60% hạt nền ambient, tắt vẽ dải sáng full-screen tạo gradient mỗi frame trên mobile, bỏ đọc layout `clientWidth/clientHeight` trong vòng lặp render và tính sẵn độ rộng chữ `floatTexts` 1 lần thay vì gọi `measureText` mỗi frame.
+  - **Xóa các bộ lọc GPU đắt đỏ trên mobile:** Thay `<feTurbulence numOctaves="3">` toàn màn hình Mặt Trăng bằng `<pattern>` hạt regolith vector tĩnh siêu nhẹ; tắt `backdrop-filter: blur(...)` và 20+ lớp `filter: drop-shadow(...)` tĩnh trên thiết bị cảm ứng/mobile; đổi animation `goldenShimmer` & `bossPulse` từ animate `filter` sang `transform: scale(...)` (GPU compositor).
+  - **Cô lập repaint & tránh tái parse DOM thừa:** Thêm `contain` cho sân chơi & ổ chuột, bật `body.in-gameplay` để tạm dừng animation mây/mặt trời phía sau khi đang chơi, chặn `applySeasonTheme` vẽ lại 22 SVG khi môi trường không đổi và giảm tần suất ghi DOM vòng đếm ngược Combo.
+- **Tinh gọn thông báo & chữ kỹ năng trong màn đấu:**
+  - Tắt toàn bộ thông báo toast khi đổi búa, đổi môi trường hoặc xem thử môi trường (chỉ giữ thông báo khi mua mới / báo lỗi).
+  - Tối giản hiển thị tên & hiệu ứng kỹ năng trong trận đấu thành micro-tag 2–3 từ gọn nhẹ (`17px` mobile / `20px` desktop) và tự kẹp mép màn hình chống tràn.
+  - Thu gọn `-30%` kích thước & tầm tỏa hiệu ứng của cả 3 kỹ năng **Búa Vũ Trụ** (*Thiên Hà Quỹ Đạo*, *Hố Đen Gargantua*, *Siêu Tân Tinh*) để gọn gàng, không che khuất sân chơi trên điện thoại.
+- **Nâng cấp đồ họa nền môi trường Đại Dương (`environments.js`, `style.css`, `config.js`):**
+  - Thiết kế lại hoàn toàn 3 lớp nền Đại Dương (nền bầu trời/Dashboard, mặt sân chơi và mini-banner Cửa Hàng) theo phong cách lòng biển nhiệt đới nắng xuyên tươi sáng: lớp nước xanh ngọc uốn sóng, mặt trời đỉnh kèm chùm tia sáng rẽ quạt, đàn cá bóng mờ, bọt khí nổi sắc nét, vòm đá tím-xanh cùng nấm san hô chấm bi, tảng đá san hô bậc thang kèm tua cam và san hô ống tím-vàng phát sáng, đồi cát san hô cam-hồng chuyển sang nền cát vàng nắng có lưới ánh sáng phản quang (caustics), sao biển xanh tím chấm bi, cụm hải quỳ tím-vàng có viền tua, san hô sừng hươu phân nhánh và rong biển/xà lách biển rìa uốn lượn.
+  - Bố trí toàn bộ điểm nhấn chủ đạo trong vùng an toàn trung tâm để hiển thị trọn vẹn trên cả màn hình dọc điện thoại (`390×844`) lẫn máy tính (`1280×800`), ẩn mây làm mờ cũ (`filter: blur`) và giữ `0` SVG `<filter>` để bảo toàn hiệu năng & nhiệt độ trên điện thoại.
+- **Đồng bộ thuật ngữ Bản Đồ, biểu tượng đồng vàng & icon skin áo (`index.html`, `config.js`, `game.js`, `particles.js`, `storage.js`, `style.css`):**
+  - Đổi đồng bộ tên gọi **Môi Trường → Bản Đồ** trên toàn bộ giao diện (Dashboard, bảng chọn nhanh, tab Cửa Hàng, thống kê, thành tựu) và gỡ bỏ các emoji thừa trong tên & mô tả bản đồ để giao diện tối giản, dễ đọc hơn.
+  - Đồng bộ vẽ biểu tượng **đồng vàng ngôi sao** trên dòng phụ `subText` của hiệu ứng xem thử kỹ năng (`particles.js`) cũng như nhãn skin khóa (`openShopSkinSheet`) và tăng nhẹ kích thước `.gold-coin-svg` trong mô tả kỹ năng để khớp hoàn toàn với phần còn lại của game.
+  - Bỏ icon thừa (`🎨`/`👕`) khỏi nút đổi skin nhanh trên Dashboard, dropdown chọn skin trong Cửa Hàng và tiêu đề danh sách skin để hiển thị gọn sắc nét.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=39`.
+
+---
+
 ## [1.6.0] - 2026-12-15 — Đập Chuột Chũi v4: Đại nâng cấp Đồ Họa 8 Môi Trường & Ổ Chuột Theo Chủ Đề
 
 ### Thêm mới

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=39" />
 </head>
 <body>
   <!-- Global Ambient Scenic Backdrop -->
@@ -79,7 +79,7 @@
           <div id="hub-avatar" class="avatar-circle">🧑‍🌾</div>
           <div class="player-chip-info">
             <div id="hub-player-name" class="player-name">Người chơi</div>
-            <div id="hub-player-best" class="player-sub">Kỷ lục: 0 vàng/màn</div>
+            <div id="hub-player-best" class="player-sub">🏆 0 • 0 màn</div>
           </div>
         </div>
 
@@ -88,63 +88,77 @@
             <span class="coin-icon">🪙</span>
             <span id="hub-gold">0</span>
           </div>
-          <button id="btn-hub-sound" class="btn-circle" title="Bật/tắt âm thanh">🔊</button>
-          <button id="btn-switch-player" class="btn btn-soft btn-sm">Đổi người chơi</button>
-          <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link">← Kho Game</a>
+          <button id="btn-hub-sound" class="btn-circle" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-switch-player" class="btn btn-soft btn-sm topbar-compact-btn" title="Đổi người chơi" aria-label="Đổi người chơi">
+            <span class="topbar-btn-icon" aria-hidden="true">⇄</span>
+            <span class="topbar-btn-label">Đổi người chơi</span>
+          </button>
+          <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link topbar-compact-btn" title="Về Kho Mini Game" aria-label="Về Kho Mini Game">
+            <span class="topbar-btn-icon" aria-hidden="true">←</span>
+            <span class="topbar-btn-label">Kho Game</span>
+          </a>
         </div>
       </header>
 
       <main class="hub-main">
         <div class="hub-hero panel-card">
           <div class="hub-hero-left">
-            <span id="hub-mode-pill" class="pill-badge pill-green">🎮 6 chế độ chơi</span>
-            <h1 class="hub-title">Sẵn sàng bảo vệ đồng cỏ!</h1>
-
-            <div class="mode-picker-wrap">
-              <div class="mode-picker-head">
-                <span class="equipped-label">Chọn chế độ chơi</span>
-              </div>
-              <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
-              <p id="mode-desc-text" class="mode-desc-text">Màn chuẩn 60 giây, độ khó tăng dần theo 3 giai đoạn quen thuộc.</p>
+            <div class="hub-headline-row">
+              <h1 class="hub-title">Đập Chuột Chũi</h1>
+              <span id="hub-mode-pill" class="pill-badge pill-green">🎮 6 chế độ</span>
             </div>
 
-            <div class="equipped-loadout">
-              <!-- Quick Switcher: Hammer -->
-              <div class="loadout-row">
-                <div class="loadout-head">
-                  <span class="equipped-label">🔨 Búa đang dùng</span>
+            <!-- 4. Compact 3x2 Mode Picker + 1-line Glance Description -->
+            <div class="mode-picker-wrap">
+              <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
+              <p id="mode-desc-text" class="mode-desc-text">60s chuẩn • Độ khó tăng dần 3 giai đoạn</p>
+            </div>
+
+            <!-- 2 & 3. Compact Side-by-Side Loadout Cards: Hammer & Environment -->
+            <div class="loadout-duo-grid">
+              <!-- Compact Hammer Card -->
+              <div class="loadout-card loadout-card-hammer">
+                <div class="loadout-card-top">
+                  <span class="equipped-label">🔨 Búa</span>
                   <div class="loadout-controls">
                     <span id="hub-hammer-count" class="loadout-count">1/10</span>
                     <button type="button" id="btn-prev-hammer" class="btn-mini-step" title="Búa trước" aria-label="Búa trước">◀</button>
                     <button type="button" id="btn-next-hammer" class="btn-mini-step" title="Búa tiếp theo" aria-label="Búa tiếp theo">▶</button>
                   </div>
                 </div>
-                <div class="loadout-hammer-main">
-                  <button type="button" id="hub-hammer-icon" class="equipped-hammer-icon" title="Bấm để xem thử hiệu ứng búa"></button>
-                  <div class="equipped-info">
-                    <strong id="hub-hammer-name">Búa Gỗ Cơ Bản</strong>
-                    <span id="hub-hammer-fx" class="equipped-fx">Hiệu ứng: Tia sao & mùn gỗ</span>
-                    <div id="hub-cosmic-skin-row" class="hub-cosmic-skin-row hidden"></div>
-                  </div>
+                <div class="loadout-card-main">
+                  <button type="button" id="hub-hammer-icon" class="equipped-hammer-icon" title="Chạm xem thử hiệu ứng búa" aria-label="Xem thử hiệu ứng búa"></button>
+                  <button type="button" id="btn-open-hammer-picker" class="loadout-select-trigger" title="Mở bảng chọn nhanh búa">
+                    <div class="loadout-trigger-head">
+                      <strong id="hub-hammer-name">Búa Gỗ</strong>
+                      <span class="loadout-chevron" aria-hidden="true">▾</span>
+                    </div>
+                    <span id="hub-hammer-fx" class="loadout-sub-chip">Tia sao & mùn gỗ</span>
+                  </button>
                 </div>
-                <div id="hub-hammer-pills" class="quick-pill-row"></div>
+                <div id="hub-cosmic-skin-row" class="hub-cosmic-skin-row hidden"></div>
               </div>
 
-              <!-- Quick Switcher: Environment -->
-              <div class="loadout-row loadout-row-env">
-                <div class="loadout-head">
-                  <span class="equipped-label">🌍 Môi trường</span>
+              <!-- Compact Environment Card -->
+              <div class="loadout-card loadout-card-env">
+                <div class="loadout-card-top">
+                  <span class="equipped-label">🌍 Bản đồ</span>
                   <div class="loadout-controls">
                     <span id="hub-env-count" class="loadout-count">1/8</span>
-                    <button type="button" id="btn-prev-env" class="btn-mini-step" title="Môi trường trước" aria-label="Môi trường trước">◀</button>
-                    <button type="button" id="btn-next-env" class="btn-mini-step" title="Môi trường tiếp theo" aria-label="Môi trường tiếp theo">▶</button>
+                    <button type="button" id="btn-prev-env" class="btn-mini-step" title="Bản đồ trước" aria-label="Bản đồ trước">◀</button>
+                    <button type="button" id="btn-next-env" class="btn-mini-step" title="Bản đồ tiếp theo" aria-label="Bản đồ tiếp theo">▶</button>
                   </div>
                 </div>
-                <div class="loadout-env-title-row">
-                  <strong id="hub-env-name">☀️ Mùa Hạ</strong>
-                </div>
-                <div id="hub-env-effect" class="env-effect-box"></div>
-                <div id="hub-env-pills" class="quick-pill-row"></div>
+                <button type="button" id="btn-open-env-picker" class="loadout-env-trigger" title="Mở bảng chọn nhanh bản đồ">
+                  <div id="hub-env-banner" class="loadout-env-mini-banner"></div>
+                  <div class="loadout-env-meta">
+                    <div class="loadout-trigger-head">
+                      <strong id="hub-env-name">Mùa Hạ</strong>
+                      <span class="loadout-chevron" aria-hidden="true">▾</span>
+                    </div>
+                    <span id="hub-env-effect" class="loadout-sub-chip loadout-env-chip">Chuẩn</span>
+                  </div>
+                </button>
               </div>
             </div>
 
@@ -162,63 +176,56 @@
             </div>
           </div>
 
+          <!-- 5. Compact At-a-Glance Critter Tiles + Tap-to-Inspect Bar -->
           <div class="hub-hero-right">
-            <h3 class="legend-title">Bảng Điểm Đồng Cỏ</h3>
-            <div class="critter-legend">
-              <div class="legend-item legend-good">
-                <div class="legend-sprite" data-sprite="mole"></div>
-                <div class="legend-text">
-                  <strong>Chuột Chũi</strong>
-                  <span>3 – 4 giây • +Combo thưởng vàng</span>
-                </div>
-                <span class="score-tag tag-plus">+1 🪙</span>
-              </div>
-
-              <div class="legend-item legend-special">
-                <div class="legend-sprite" data-sprite="special_mole"></div>
-                <div class="legend-text">
-                  <strong>Chuột Hoàng Kim</strong>
-                  <span>Siêu hiếm • Chỉ ở lại 2 giây!</span>
-                </div>
-                <span class="score-tag tag-gold">+3 🪙</span>
-              </div>
-
-              <div class="legend-item legend-bad">
-                <div class="legend-sprite" data-sprite="bear"></div>
-                <div class="legend-text">
-                  <strong>Gấu Nâu</strong>
-                  <span>Gấu rất dữ! Cào 3 vuốt giữa màn hình (1s)</span>
-                </div>
-                <span class="score-tag tag-danger">-2 🪙</span>
-              </div>
-
-              <div class="legend-item legend-bad">
-                <div class="legend-sprite" data-sprite="sparrow"></div>
-                <div class="legend-text">
-                  <strong>Chim Sẻ Vàng</strong>
-                  <span>Phịch phân to vào giữa màn hình (2s)!</span>
-                </div>
-                <span class="score-tag tag-minus">-1 🪙</span>
-              </div>
-
-              <div class="legend-item legend-tricky">
-                <div class="legend-sprite" data-sprite="hedgehog"></div>
-                <div class="legend-text">
-                  <strong>Nhím Nâu</strong>
-                  <span>Đập nhầm dính gai choáng búa 1.5s!</span>
-                </div>
-                <span class="score-tag tag-minus">-1 🪙</span>
-              </div>
-
-              <div class="legend-item legend-tricky">
-                <div class="legend-sprite" data-sprite="bee"></div>
-                <div class="legend-text">
-                  <strong>Ong Vàng</strong>
-                  <span>Đập nhầm bị ong đốt mất 2s thời gian!</span>
-                </div>
-                <span class="score-tag tag-minus">-1 🪙</span>
-              </div>
+            <div class="legend-header-row">
+              <h3 class="legend-title">🐾 Con Vật</h3>
+              <span class="legend-hint">Chạm để xem chi tiết</span>
             </div>
+            <div id="critter-legend" class="critter-legend" role="tablist" aria-label="Thông tin các con vật">
+              <button type="button" class="legend-item legend-good active" data-critter="mole" role="tab" aria-selected="true">
+                <span class="score-tag tag-plus">+1 🪙</span>
+                <div class="legend-sprite" data-sprite="mole"></div>
+                <strong class="legend-short-name">Chuột</strong>
+                <span class="legend-short-tag">Đập!</span>
+              </button>
+
+              <button type="button" class="legend-item legend-special" data-critter="special_mole" role="tab" aria-selected="false">
+                <span class="score-tag tag-gold">+3 🪙</span>
+                <div class="legend-sprite" data-sprite="special_mole"></div>
+                <strong class="legend-short-name">Hoàng Kim</strong>
+                <span class="legend-short-tag">Hiếm 2s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-bad" data-critter="bear" role="tab" aria-selected="false">
+                <span class="score-tag tag-danger">-2 🪙</span>
+                <div class="legend-sprite" data-sprite="bear"></div>
+                <strong class="legend-short-name">Gấu Nâu</strong>
+                <span class="legend-short-tag">Cào 1s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-bad" data-critter="sparrow" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="sparrow"></div>
+                <strong class="legend-short-name">Chim Sẻ</strong>
+                <span class="legend-short-tag">Phân 2s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-tricky" data-critter="hedgehog" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="hedgehog"></div>
+                <strong class="legend-short-name">Nhím Nâu</strong>
+                <span class="legend-short-tag">Choáng</span>
+              </button>
+
+              <button type="button" class="legend-item legend-tricky" data-critter="bee" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="bee"></div>
+                <strong class="legend-short-name">Ong Vàng</strong>
+                <span class="legend-short-tag">-2s giờ</span>
+              </button>
+            </div>
+            <div id="critter-detail-bar" class="critter-detail-bar" aria-live="polite"></div>
           </div>
         </div>
       </main>
@@ -241,7 +248,7 @@
 
         <div class="hud-center-group">
           <div class="mode-hud-chip" id="game-mode-chip">🌿 Cổ Điển</div>
-          <div class="env-hud-chip" id="game-env-chip" title="Hiệu ứng môi trường">☀️ Chuẩn</div>
+          <div class="env-hud-chip" id="game-env-chip" title="Hiệu ứng bản đồ">Chuẩn</div>
           <div class="timer-pill" id="game-timer-pill">
             <span class="timer-icon">⏱️</span>
             <span id="game-timer">01:00</span>
@@ -304,14 +311,18 @@
             🔨 Búa Đập (10)
           </button>
           <button id="tab-shop-seasons" class="shop-tab" data-tab="seasons" role="tab" aria-selected="false">
-            🌍 Môi Trường (8)
+            🌍 Bản Đồ (8)
           </button>
         </div>
       </div>
 
-      <div id="shop-body-scroll" class="shop-body-scroll">
-        <div id="shop-grid" class="shop-grid"></div>
+      <div class="shop-workspace">
+        <div id="shop-body-scroll" class="shop-body-scroll">
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+        <aside id="shop-inspector" class="shop-inspector" aria-live="polite"></aside>
       </div>
+      <div id="shop-skin-sheet" class="shop-skin-sheet hidden" role="dialog" aria-label="Danh sách skin búa"></div>
     </div>
   </div>
 
@@ -375,15 +386,36 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: QUICK PICKER (HAMMER / ENVIRONMENT) ==================== -->
+  <div id="modal-quick-picker" class="modal-backdrop modal-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quick-picker-title">
+    <div class="modal-card modal-quick-sheet">
+      <div class="sheet-grab-bar" aria-hidden="true"></div>
+      <div class="modal-header sheet-header">
+        <div class="sheet-title-wrap">
+          <h2 id="quick-picker-title">🔨 Chọn Búa</h2>
+          <span id="quick-picker-count" class="pill-badge">1/10</span>
+        </div>
+        <button id="btn-close-quick-picker" class="btn-icon-close" title="Đóng" aria-label="Đóng">✕</button>
+      </div>
+      <div id="quick-picker-body" class="quick-picker-body">
+        <div id="quick-picker-grid" class="quick-picker-grid"></div>
+        <div id="quick-picker-extra" class="quick-picker-extra hidden"></div>
+      </div>
+      <div class="quick-picker-footer">
+        <button id="btn-quick-picker-shop" class="btn btn-gold btn-sm">🛍️ Mở Cửa Hàng</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js?v=29"></script>
-  <script src="js/storage.js?v=29"></script>
-  <script src="js/audio.js?v=29"></script>
-  <script src="js/environments.js?v=29"></script>
-  <script src="js/sprites.js?v=29"></script>
-  <script src="js/particles.js?v=29"></script>
-  <script src="js/game.js?v=29"></script>
+  <script src="js/config.js?v=39"></script>
+  <script src="js/storage.js?v=39"></script>
+  <script src="js/audio.js?v=39"></script>
+  <script src="js/environments.js?v=39"></script>
+  <script src="js/sprites.js?v=39"></script>
+  <script src="js/particles.js?v=39"></script>
+  <script src="js/game.js?v=39"></script>
 </body>
 </html>

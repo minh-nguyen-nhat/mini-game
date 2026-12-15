@@ -8,47 +8,102 @@ window.FXEngine = (function () {
   let floatTexts = [];
   let ambientItems = [];
   let currentSeason = 'summer';
+  let currentRainbowStyle = 'prism';
   let currentCosmicStyle = 'indigo';
   let currentPhoenixStyle = 'crimson';
   let currentThunderStyle = 'storm';
 
+  function setRainbowStyle(styleId) {
+    currentRainbowStyle = styleId === 'aurora' ? 'aurora' : 'prism';
+  }
+
   function setCosmicStyle(styleId) {
-    currentCosmicStyle = styleId === 'obsidian' ? 'obsidian' : 'indigo';
+    currentCosmicStyle = ['indigo', 'obsidian', 'solar'].includes(styleId) ? styleId : 'indigo';
   }
 
   function setPhoenixStyle(styleId) {
-    currentPhoenixStyle = styleId === 'azure' ? 'azure' : 'crimson';
+    currentPhoenixStyle = ['crimson', 'azure', 'jade'].includes(styleId) ? styleId : 'crimson';
   }
 
   function setThunderStyle(styleId) {
-    currentThunderStyle = styleId === 'violet' ? 'violet' : 'storm';
+    currentThunderStyle = ['storm', 'violet', 'crimson'].includes(styleId) ? styleId : 'storm';
   }
   let logicalW = 1200;
   let logicalH = 800;
+  let isMobileMode = false;
   let rafId = null;
   let lastTime = 0;
+  let lastRenderTime = 0;
+  let visibilityBound = false;
 
-  function init(canvasEl) {
-    canvas = canvasEl;
-    ctx = canvas.getContext('2d');
-    resize();
-    window.addEventListener('resize', resize);
-    seedAmbient();
-    if (!rafId) {
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(loop);
+  function detectMobilePerf() {
+    const coarse =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    return coarse || window.innerWidth <= 680;
+  }
+
+  function trimBudgets() {
+    const maxP = isMobileMode ? 96 : 240;
+    const maxS = isMobileMode ? 10 : 18;
+    if (particles.length > maxP) {
+      particles.splice(0, particles.length - maxP);
+    }
+    if (shockwaves.length > maxS) {
+      shockwaves.splice(0, shockwaves.length - maxS);
     }
   }
 
+  function startLoop() {
+    if (rafId || document.hidden) return;
+    lastTime = performance.now();
+    lastRenderTime = lastTime;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    if (!rafId) return;
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  function init(canvasEl) {
+    canvas = canvasEl;
+    ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    isMobileMode = detectMobilePerf();
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    if (!visibilityBound) {
+      visibilityBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+    }
+    seedAmbient();
+    startLoop();
+  }
+
   function resize() {
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!canvas || !ctx) return;
+    const prevMobile = isMobileMode;
+    isMobileMode = detectMobilePerf();
+    // Cap DPR to 1.25 on mobile (cuts GPU pixel fill by ~61% vs 2x with negligible visual loss)
+    const maxDpr = isMobileMode ? 1.25 : 1.75;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const rect = canvas.getBoundingClientRect();
     logicalW = Math.max(1, Math.round(rect.width || window.innerWidth));
     logicalH = Math.max(1, Math.round(rect.height || window.innerHeight));
     canvas.width = Math.floor(logicalW * dpr);
     canvas.height = Math.floor(logicalH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (prevMobile !== isMobileMode && ambientItems.length > 0) {
+      seedAmbient();
+    }
   }
 
   function setSeason(seasonId) {
@@ -60,13 +115,15 @@ window.FXEngine = (function () {
   }
 
   function seedAmbient() {
-    const w = canvas ? Math.max(800, canvas.clientWidth) : 1200;
-    const h = canvas ? Math.max(600, canvas.clientHeight) : 760;
+    const w = logicalW || window.innerWidth || 1200;
+    const h = logicalH || window.innerHeight || 760;
+    const mob = isMobileMode;
     ambientItems = [];
 
     if (currentSeason === 'spring') {
       const cols = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff'];
-      for (let i = 0; i < 24; i++) {
+      const n = mob ? 10 : 24;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_petal',
           x: Math.random() * w,
@@ -82,7 +139,8 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'autumn') {
       const cols = ['#ea580c', '#dc2626', '#f59e0b', '#d97706', '#facc15'];
-      for (let i = 0; i < 24; i++) {
+      const n = mob ? 10 : 24;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_leaf',
           x: Math.random() * w,
@@ -98,7 +156,8 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'winter') {
       const cols = ['#ffffff', '#e0f2fe', '#bae6fd'];
-      for (let i = 0; i < 32; i++) {
+      const n = mob ? 14 : 32;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_snow',
           x: Math.random() * w,
@@ -113,9 +172,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'mucangchai') {
-      // Grand Mù Cang Chải: golden sunbeams, drifting valley mist, soaring golden rice grains & mountain butterflies
-      for (let i = 0; i < 42; i++) {
-        const kind = i < 7 ? 'butterfly' : i < 19 ? 'ambient_rice_grain' : 'ambient_rice_glint';
+      // Grand Mù Cang Chải: golden sunbeams, soaring golden rice grains & mountain butterflies
+      const n = mob ? 16 : 42;
+      const bCut = mob ? 3 : 7;
+      const gCut = mob ? 9 : 19;
+      for (let i = 0; i < n; i++) {
+        const kind = i < bCut ? 'butterfly' : i < gCut ? 'ambient_rice_grain' : 'ambient_rice_glint';
         ambientItems.push({
           kind,
           x: Math.random() * w,
@@ -131,10 +193,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'sahara') {
-      // Grand Sahara: sweeping golden sandstorm streaks, swirling sand dust & heat-wind ribbons
+      // Grand Sahara: sweeping golden sandstorm streaks & swirling sand dust
       const cols = ['#fef3c7', '#fde68a', '#fbbf24', '#f59e0b', '#fed7aa'];
-      for (let i = 0; i < 60; i++) {
-        const isRibbon = i < 8;
+      const n = mob ? 20 : 60;
+      const rCut = mob ? 3 : 8;
+      for (let i = 0; i < n; i++) {
+        const isRibbon = i < rCut;
         ambientItems.push({
           kind: isRibbon ? 'ambient_sand_ribbon' : 'ambient_sand',
           x: Math.random() * w,
@@ -151,8 +215,11 @@ window.FXEngine = (function () {
     } else if (currentSeason === 'ocean') {
       // Grand Deep Ocean: rising iridescent bubble columns, swimming colorful reef fish & glowing plankton
       const fishCols = ['#fb923c', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
-      for (let i = 0; i < 52; i++) {
-        const kind = i < 7 ? 'ambient_fish' : i < 36 ? 'ambient_ocean_bubble' : 'ambient_rice_glint';
+      const n = mob ? 20 : 52;
+      const fCut = mob ? 3 : 7;
+      const bCut = mob ? 14 : 36;
+      for (let i = 0; i < n; i++) {
+        const kind = i < fCut ? 'ambient_fish' : i < bCut ? 'ambient_ocean_bubble' : 'ambient_rice_glint';
         const dir = i % 2 === 0 ? 1 : -1;
         ambientItems.push({
           kind,
@@ -169,9 +236,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'moon') {
-      // Grand Lunar Cosmos: dense multi-color twinkling starfield, 8 blazing shooting stars & low-gravity moon dust
-      for (let i = 0; i < 76; i++) {
-        const kind = i < 8 ? 'ambient_shooting_star' : i < 62 ? 'ambient_moon_star' : 'ambient_moon_dust';
+      // Grand Lunar Cosmos: twinkling starfield, blazing shooting stars & low-gravity moon dust
+      const n = mob ? 24 : 76;
+      const shootCut = mob ? 3 : 8;
+      const starCut = mob ? 18 : 62;
+      for (let i = 0; i < n; i++) {
+        const kind = i < shootCut ? 'ambient_shooting_star' : i < starCut ? 'ambient_moon_star' : 'ambient_moon_dust';
         ambientItems.push({
           kind,
           x: Math.random() * w,
@@ -191,9 +261,11 @@ window.FXEngine = (function () {
       }
     } else {
       // Summer: fluttering butterflies & golden sunlit pollen
-      for (let i = 0; i < 16; i++) {
+      const n = mob ? 8 : 16;
+      const bCut = mob ? 3 : 5;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
-          kind: i < 5 ? 'butterfly' : 'pollen',
+          kind: i < bCut ? 'butterfly' : 'pollen',
           x: Math.random() * w,
           y: Math.random() * h,
           size: 2.2 + Math.random() * 2.5,
@@ -205,18 +277,71 @@ window.FXEngine = (function () {
     }
   }
 
-  function spawnFloatingText(x, y, text, subText, color) {
+  function spawnFloatingText(x, y, text, subText, color, compact = false) {
+    const str = String(text || '');
+    const subStr = subText ? String(subText) : '';
+    const fontSize = compact ? (isMobileMode ? 17 : 20) : (isMobileMode ? 24 : 28);
+    const coinR = compact ? 8 : 11.5;
+    const coinW = coinR * 2 + 4;
+    const subCoinR = 6.5;
+    const subCoinW = subCoinR * 2 + 3;
+    let coinParts = null;
+    let coinWidths = null;
+    let totalW = 0;
+    let subCoinParts = null;
+    let subCoinWidths = null;
+    let subTotalW = 0;
+    if (ctx) {
+      ctx.save();
+      ctx.font = `800 ${fontSize}px "Baloo 2", "Nunito", system-ui, sans-serif`;
+      if (str.includes('🪙')) {
+        coinParts = str.split('🪙');
+        coinWidths = coinParts.map((part) => ctx.measureText(part).width);
+        totalW = coinWidths.reduce((sum, w) => sum + w, 0) + (coinParts.length - 1) * coinW;
+      } else {
+        totalW = ctx.measureText(str).width;
+      }
+      if (subStr) {
+        ctx.font = '800 14px "Nunito", system-ui, sans-serif';
+        if (subStr.includes('🪙')) {
+          subCoinParts = subStr.split('🪙');
+          subCoinWidths = subCoinParts.map((part) => ctx.measureText(part).width);
+          subTotalW = subCoinWidths.reduce((sum, w) => sum + w, 0) + (subCoinParts.length - 1) * subCoinW;
+        } else {
+          subTotalW = ctx.measureText(subStr).width;
+        }
+      }
+      ctx.restore();
+    }
+    const halfW = Math.max(totalW, subTotalW) * 0.5 + 14;
+    const clampedX = Math.max(halfW, Math.min(Math.max(halfW, logicalW - halfW), x));
+    const maxLife = compact ? 0.85 : 1.05;
     floatTexts.push({
-      x,
+      x: clampedX,
       y,
-      vy: -84,
-      text,
-      subText,
+      vy: compact ? -72 : -84,
+      text: str,
+      compact,
+      fontSize,
+      coinR,
+      coinW,
+      coinParts,
+      coinWidths,
+      coinTotalW: totalW,
+      subText: subStr || null,
+      subCoinR,
+      subCoinW,
+      subCoinParts,
+      subCoinWidths,
+      subCoinTotalW: subTotalW,
       color,
-      life: 1.05,
-      maxLife: 1.05,
-      scale: 0.45,
+      life: maxLife,
+      maxLife,
+      scale: compact ? 0.65 : 0.45,
     });
+    if (floatTexts.length > 14) {
+      floatTexts.splice(0, floatTexts.length - 14);
+    }
   }
 
   function spawnImpactFlash(x, y, maxRadius, colorInner, colorOuter, duration = 0.28) {
@@ -257,7 +382,7 @@ window.FXEngine = (function () {
         spawnThunderEffect(x, y, scale, variant, skillKey);
         break;
       case 'rainbow':
-        spawnRainbowEffect(x, y, scale, skillKey);
+        spawnRainbowEffect(x, y, scale, variant, skillKey);
         break;
       case 'phoenix':
         spawnPhoenixEffect(x, y, scale, variant, skillKey);
@@ -274,6 +399,17 @@ window.FXEngine = (function () {
       particles[i].vx *= 1.28;
       particles[i].vy *= 1.24;
     }
+    // On mobile, thin out dense particle bursts by ~35% while keeping all hero shockwaves intact
+    if (isMobileMode && particles.length - startParticleIdx > 24) {
+      let writeIdx = startParticleIdx;
+      for (let i = startParticleIdx; i < particles.length; i++) {
+        if ((i - startParticleIdx) % 3 !== 2) {
+          particles[writeIdx++] = particles[i];
+        }
+      }
+      particles.length = writeIdx;
+    }
+    trimBudgets();
   }
 
   // 1. Basic Wooden Hammer (0): bold golden cartoon impact stars + wood sparks
@@ -568,7 +704,7 @@ window.FXEngine = (function () {
   //    (1) 'strike'       -> Thiên Lôi Giáng Trần (Sky-to-Ground Bolt Pillar + branching arcs)
   //    (2) 'storm_vortex' -> Bão Điện Quang (Counter-rotating Tesla Plasma Vortex + electric orb)
   function spawnThunderEffect(x, y, s, styleOverride = null, skillKey = null) {
-    const style = styleOverride === 'violet' || styleOverride === 'storm'
+    const style = ['storm', 'violet', 'crimson'].includes(styleOverride)
       ? styleOverride
       : currentThunderStyle;
     let chosen = 'strike';
@@ -588,16 +724,17 @@ window.FXEngine = (function () {
 
   function spawnThunderSkyStrike(x, y, s, style = 'storm') {
     const isViolet = style === 'violet';
-    const primary = isViolet ? '#e879f9' : '#fde047';
-    const secondary = isViolet ? '#9333ea' : '#38bdf8';
-    const bright = isViolet ? '#f5d0fe' : '#fef08a';
+    const isCrimson = style === 'crimson';
+    const primary = isViolet ? '#e879f9' : isCrimson ? '#ff4d6d' : '#fde047';
+    const secondary = isViolet ? '#9333ea' : isCrimson ? '#dc2626' : '#38bdf8';
+    const bright = isViolet ? '#f5d0fe' : isCrimson ? '#ffe4e6' : '#fef08a';
 
     spawnImpactFlash(
       x,
       y,
       104 * s,
-      isViolet ? 'rgba(245, 208, 254, 0.96)' : 'rgba(254, 249, 195, 0.96)',
-      isViolet ? 'rgba(124, 58, 237, 0)' : 'rgba(37, 99, 235, 0)',
+      isViolet ? 'rgba(245, 208, 254, 0.96)' : isCrimson ? 'rgba(255, 228, 230, 0.96)' : 'rgba(254, 249, 195, 0.96)',
+      isViolet ? 'rgba(124, 58, 237, 0)' : isCrimson ? 'rgba(185, 28, 28, 0)' : 'rgba(37, 99, 235, 0)',
       0.34
     );
 
@@ -708,16 +845,17 @@ window.FXEngine = (function () {
   // Thunder Ultimate #2: Bão Điện Quang — Swirling Tesla Plasma Vortex + Pulsing Plasma Core!
   function spawnThunderStormVortex(x, y, s, style = 'storm') {
     const isViolet = style === 'violet';
-    const primary = isViolet ? '#e879f9' : '#38bdf8';
-    const accent = isViolet ? '#c084fc' : '#fde047';
-    const deep = isViolet ? '#7c3aed' : '#1d4ed8';
+    const isCrimson = style === 'crimson';
+    const primary = isViolet ? '#e879f9' : isCrimson ? '#ff4d6d' : '#38bdf8';
+    const accent = isViolet ? '#c084fc' : isCrimson ? '#fda4af' : '#fde047';
+    const deep = isViolet ? '#7c3aed' : isCrimson ? '#b91c1c' : '#1d4ed8';
 
     spawnImpactFlash(
       x,
       y,
       112 * s,
-      isViolet ? 'rgba(250, 232, 255, 0.96)' : 'rgba(224, 242, 254, 0.96)',
-      isViolet ? 'rgba(124, 58, 237, 0)' : 'rgba(2, 132, 199, 0)',
+      isViolet ? 'rgba(250, 232, 255, 0.96)' : isCrimson ? 'rgba(255, 228, 230, 0.96)' : 'rgba(224, 242, 254, 0.96)',
+      isViolet ? 'rgba(124, 58, 237, 0)' : isCrimson ? 'rgba(185, 28, 28, 0)' : 'rgba(2, 132, 199, 0)',
       0.42
     );
 
@@ -796,7 +934,10 @@ window.FXEngine = (function () {
   // 7. Rainbow Hammer (900): 2 distinct prismatic visuals!
   //    (1) 'prism' -> Lăng Kính Biến Hóa (7-band rainbow arc + prism firework burst)
   //    (2) 'halo'  -> Hào Quang Xua Đuổi (16-ray radiant prismatic sunburst halo + luminous halo rings)
-  function spawnRainbowEffect(x, y, s, skillKey = null) {
+  function spawnRainbowEffect(x, y, s, styleOverride = null, skillKey = null) {
+    const style = styleOverride === 'aurora' || styleOverride === 'prism'
+      ? styleOverride
+      : currentRainbowStyle;
     let chosen = 'prism';
     if (Array.isArray(skillKey) && skillKey.length > 0) {
       chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
@@ -806,19 +947,27 @@ window.FXEngine = (function () {
       chosen = Math.random() < 0.5 ? 'prism' : 'halo';
     }
     if (chosen === 'halo') {
-      spawnRainbowHalo(x, y, s);
+      spawnRainbowHalo(x, y, s, style);
     } else {
-      spawnRainbowPrism(x, y, s);
+      spawnRainbowPrism(x, y, s, style);
     }
   }
 
-  function spawnRainbowPrism(x, y, s) {
-    spawnImpactFlash(x, y, 82 * s, 'rgba(255, 255, 255, 0.84)', 'rgba(192, 132, 252, 0)', 0.34);
+  function spawnRainbowPrism(x, y, s, style = 'prism') {
+    const isAurora = style === 'aurora';
+    spawnImpactFlash(
+      x, y, 82 * s,
+      isAurora ? 'rgba(204, 251, 241, 0.88)' : 'rgba(255, 255, 255, 0.84)',
+      isAurora ? 'rgba(139, 92, 246, 0)' : 'rgba(192, 132, 252, 0)',
+      0.34
+    );
     shockwaves.push({
       x, y, radius: 16, maxRadius: 125 * s,
-      life: 0.62, maxLife: 0.62, kind: 'rainbow_arc',
+      life: 0.62, maxLife: 0.62, kind: 'rainbow_arc', style,
     });
-    const rainbow = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
+    const rainbow = isAurora
+      ? ['#2dd4bf', '#4ade80', '#14b8a6', '#38bdf8', '#818cf8', '#a855f7', '#ccfbf1']
+      : ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
     for (let i = 0; i < 18; i++) {
       const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.12;
       const spd = 105 + Math.random() * 125;
@@ -857,8 +1006,14 @@ window.FXEngine = (function () {
     }
   }
 
-  function spawnRainbowHalo(x, y, s) {
-    spawnImpactFlash(x, y, 118 * s, 'rgba(255, 255, 255, 0.96)', 'rgba(254, 240, 138, 0)', 0.44);
+  function spawnRainbowHalo(x, y, s, style = 'prism') {
+    const isAurora = style === 'aurora';
+    spawnImpactFlash(
+      x, y, 118 * s,
+      isAurora ? 'rgba(204, 251, 241, 0.96)' : 'rgba(255, 255, 255, 0.96)',
+      isAurora ? 'rgba(20, 184, 166, 0)' : 'rgba(254, 240, 138, 0)',
+      0.44
+    );
     shockwaves.push({
       x,
       y,
@@ -867,8 +1022,11 @@ window.FXEngine = (function () {
       life: 0.72,
       maxLife: 0.72,
       kind: 'rainbow_halo',
+      style,
     });
-    const haloColors = ['#ffffff', '#fef08a', '#fda4af', '#6ee7b7', '#7dd3fc', '#d8b4fe'];
+    const haloColors = isAurora
+      ? ['#ffffff', '#99f6e4', '#4ade80', '#2dd4bf', '#38bdf8', '#a855f7']
+      : ['#ffffff', '#fef08a', '#fda4af', '#6ee7b7', '#7dd3fc', '#d8b4fe'];
     const moteCount = Math.round(32 * Math.max(1, s));
     for (let i = 0; i < moteCount; i++) {
       const ang = (Math.PI * 2 * i) / moteCount + (Math.random() - 0.5) * 0.16;
@@ -894,7 +1052,7 @@ window.FXEngine = (function () {
   //    (1) 'meteors' -> Phượng Hoàng Lưu Tinh Vũ
   //    (2) 'rebirth' -> Phượng Hoàng Niết Bàn
   function spawnPhoenixEffect(x, y, s, styleOverride = null, skillKey = null) {
-    const style = styleOverride === 'azure' || styleOverride === 'crimson'
+    const style = ['crimson', 'azure', 'jade'].includes(styleOverride)
       ? styleOverride
       : currentPhoenixStyle;
     let chosen = 'meteors';
@@ -914,6 +1072,7 @@ window.FXEngine = (function () {
 
   function spawnPhoenixMeteors(x, y, s, style = 'crimson') {
     const isAzure = style === 'azure';
+    const isJade = style === 'jade';
     const dir = Math.random() > 0.5 ? 1 : -1;
     const meteors = [
       { ox: 0, oy: 0, delay: 0, sz: 15 },
@@ -946,8 +1105,8 @@ window.FXEngine = (function () {
               tx,
               ty + 6,
               92 * s,
-              isAzure ? 'rgba(224, 242, 254, 0.94)' : 'rgba(254, 240, 138, 0.92)',
-              isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+              isAzure ? 'rgba(224, 242, 254, 0.94)' : isJade ? 'rgba(209, 250, 229, 0.94)' : 'rgba(254, 240, 138, 0.92)',
+              isAzure ? 'rgba(29, 78, 216, 0)' : isJade ? 'rgba(5, 150, 105, 0)' : 'rgba(220, 38, 38, 0)',
               0.36
             );
             shockwaves.push({
@@ -959,8 +1118,8 @@ window.FXEngine = (function () {
               tx,
               ty + 4,
               48 * s,
-              isAzure ? 'rgba(224, 242, 254, 0.76)' : 'rgba(254, 240, 138, 0.72)',
-              isAzure ? 'rgba(2, 132, 199, 0)' : 'rgba(234, 88, 12, 0)',
+              isAzure ? 'rgba(224, 242, 254, 0.76)' : isJade ? 'rgba(209, 250, 229, 0.78)' : 'rgba(254, 240, 138, 0.72)',
+              isAzure ? 'rgba(2, 132, 199, 0)' : isJade ? 'rgba(16, 185, 129, 0)' : 'rgba(234, 88, 12, 0)',
               0.24
             );
           }
@@ -1001,6 +1160,8 @@ window.FXEngine = (function () {
               size: 3.6 + Math.random() * 4.8,
               color: isAzure
                 ? (i % 3 === 0 ? '#e0f2fe' : i % 3 === 1 ? '#38bdf8' : '#2563eb')
+                : isJade
+                ? (i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? '#34d399' : '#059669')
                 : (i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? '#f97316' : '#dc2626'),
               life: 0.64 + Math.random() * 0.42,
               maxLife: 1.06,
@@ -1013,10 +1174,11 @@ window.FXEngine = (function () {
 
   // Single plunging Phoenix Meteor for Lưu Tinh Vũ spread/chain hits on other moles!
   function spawnPhoenixSpreadMeteor(x, y, s = 0.95, styleOverride = null) {
-    const style = styleOverride === 'azure' || styleOverride === 'crimson'
+    const style = ['crimson', 'azure', 'jade'].includes(styleOverride)
       ? styleOverride
       : currentPhoenixStyle;
     const isAzure = style === 'azure';
+    const isJade = style === 'jade';
     const dir = Math.random() > 0.5 ? 1 : -1;
     shockwaves.push({
       x,
@@ -1034,8 +1196,8 @@ window.FXEngine = (function () {
         x,
         y + 4,
         74 * s,
-        isAzure ? 'rgba(224, 242, 254, 0.92)' : 'rgba(254, 240, 138, 0.92)',
-        isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+        isAzure ? 'rgba(224, 242, 254, 0.92)' : isJade ? 'rgba(209, 250, 229, 0.92)' : 'rgba(254, 240, 138, 0.92)',
+        isAzure ? 'rgba(29, 78, 216, 0)' : isJade ? 'rgba(5, 150, 105, 0)' : 'rgba(220, 38, 38, 0)',
         0.3
       );
       shockwaves.push({
@@ -1081,6 +1243,8 @@ window.FXEngine = (function () {
           size: 3.5 + Math.random() * 4.5,
           color: isAzure
             ? (i % 2 === 0 ? '#e0f2fe' : '#38bdf8')
+            : isJade
+            ? (i % 2 === 0 ? '#fef08a' : '#34d399')
             : (i % 2 === 0 ? '#fef08a' : '#f97316'),
           life: 0.5 + Math.random() * 0.28,
           maxLife: 0.78,
@@ -1091,12 +1255,13 @@ window.FXEngine = (function () {
 
   function spawnPhoenixWingsRebirth(x, y, s, style = 'crimson') {
     const isAzure = style === 'azure';
+    const isJade = style === 'jade';
     spawnImpactFlash(
       x,
       y - 10,
       132 * s,
-      isAzure ? 'rgba(224, 242, 254, 0.98)' : 'rgba(254, 249, 195, 0.98)',
-      isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)',
+      isAzure ? 'rgba(224, 242, 254, 0.98)' : isJade ? 'rgba(209, 250, 229, 0.98)' : 'rgba(254, 249, 195, 0.98)',
+      isAzure ? 'rgba(29, 78, 216, 0)' : isJade ? 'rgba(5, 150, 105, 0)' : 'rgba(220, 38, 38, 0)',
       0.5
     );
     // Mythic Ascending Phoenix (giant 5-layer wings + crown crest + 3 flowing tail plumes + skyward light pillar — NO circle ring!)
@@ -1115,6 +1280,8 @@ window.FXEngine = (function () {
     const featherCount = Math.round(28 * Math.max(1, s));
     const featherPalette = isAzure
       ? ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8', '#2563eb']
+      : isJade
+      ? ['#ffffff', '#fef08a', '#a7f3d0', '#34d399', '#059669']
       : ['#ffffff', '#fef08a', '#facc15', '#f97316', '#dc2626'];
     for (let i = 0; i < featherCount; i++) {
       const side = i % 2 === 0 ? 1 : -1;
@@ -1153,6 +1320,8 @@ window.FXEngine = (function () {
         twinkle: Math.random() * Math.PI * 2,
         color: isAzure
           ? (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#bae6fd' : '#38bdf8')
+          : isJade
+          ? (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#34d399')
           : (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#fb923c'),
         life: 0.72 + Math.random() * 0.46,
         maxLife: 1.18,
@@ -1165,9 +1334,10 @@ window.FXEngine = (function () {
   //     (2) 'blackhole' -> Hố Đen Gargantua
   //     (3) 'supernova' -> Siêu Tân Tinh Bùng Nổ
   function spawnCosmicEffect(x, y, s, styleOverride = null, skillKey = null) {
-    const style = styleOverride === 'obsidian' || styleOverride === 'indigo'
+    const style = ['indigo', 'obsidian', 'solar'].includes(styleOverride)
       ? styleOverride
       : currentCosmicStyle;
+    const cs = s * 0.7; // -30% overall scale so Cosmic ultimates stay crisp without covering the screen
     let chosen = 'galaxy';
     if (Array.isArray(skillKey) && skillKey.length > 0) {
       chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
@@ -1178,11 +1348,11 @@ window.FXEngine = (function () {
       chosen = all[Math.floor(Math.random() * all.length)];
     }
     if (chosen === 'blackhole') {
-      spawnCosmicBlackHole(x, y, s, style);
+      spawnCosmicBlackHole(x, y, cs, style);
     } else if (chosen === 'supernova') {
-      spawnCosmicSupernova(x, y, s, style);
+      spawnCosmicSupernova(x, y, cs, style);
     } else {
-      spawnCosmicGalaxy(x, y, s, style);
+      spawnCosmicGalaxy(x, y, cs, style);
     }
   }
 
@@ -1272,10 +1442,11 @@ window.FXEngine = (function () {
 
   function spawnCosmicGalaxy(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
+    const isSolar = style === 'solar';
     spawnImpactFlash(
       x, y, 118 * s,
-      isObsidian ? 'rgba(254, 243, 199, 0.74)' : 'rgba(254, 240, 138, 0.68)',
-      isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
+      isSolar ? 'rgba(255, 255, 255, 0.94)' : isObsidian ? 'rgba(254, 243, 199, 0.74)' : 'rgba(254, 240, 138, 0.68)',
+      isSolar ? 'rgba(56, 189, 248, 0)' : isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
       0.42
     );
     shockwaves.push({
@@ -1285,12 +1456,14 @@ window.FXEngine = (function () {
     });
 
     // Celestial Astrolabe: crisp starlight ticks bursting along the outer rim
-    const rayColors = isObsidian
+    const rayColors = isSolar
+      ? ['#ffffff', '#fde047', '#38bdf8', '#fbbf24']
+      : isObsidian
       ? ['#fef08a', '#f59e0b', '#ffffff']
       : ['#fef08a', '#a78bfa', '#38bdf8', '#ffffff'];
     for (let i = 0; i < 12; i++) {
       const ang = (Math.PI * 2 * i) / 12;
-      const spd = 135 + Math.random() * 95;
+      const spd = (135 + Math.random() * 95) * 0.7;
       particles.push({
         kind: 'prism_ray',
         x: x + Math.cos(ang) * 28 * s,
@@ -1299,7 +1472,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 0,
         drag: 0.938,
-        size: 14 + Math.random() * 10,
+        size: (14 + Math.random() * 10) * 0.75,
         rot: ang,
         color: rayColors[i % rayColors.length],
         life: 0.54 + Math.random() * 0.28,
@@ -1307,13 +1480,15 @@ window.FXEngine = (function () {
       });
     }
 
-    const starColors = isObsidian
+    const starColors = isSolar
+      ? ['#ffffff', '#fef08a', '#bae6fd', '#38bdf8', '#fbbf24']
+      : isObsidian
       ? ['#fef08a', '#ffffff', '#fbbf24', '#fed7aa', '#f59e0b']
       : ['#fef08a', '#ffffff', '#c4b5fd', '#7dd3fc', '#fde047'];
     const count = Math.round(30 * Math.max(1, s));
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 65 + Math.random() * 195;
+      const spd = (65 + Math.random() * 195) * 0.7;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
         x: x + Math.cos(ang) * 14 * s,
@@ -1322,7 +1497,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 4,
         drag: 0.94,
-        size: 4.8 + Math.random() * 8.2,
+        size: (4.8 + Math.random() * 8.2) * 0.75,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 6.5,
         twinkle: Math.random() * Math.PI * 2,
@@ -1335,10 +1510,11 @@ window.FXEngine = (function () {
 
   function spawnCosmicBlackHole(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
+    const isSolar = style === 'solar';
     spawnImpactFlash(
       x, y, 126 * s,
-      isObsidian ? 'rgba(254, 240, 138, 0.85)' : 'rgba(233, 213, 255, 0.82)',
-      isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
+      isSolar ? 'rgba(255, 255, 255, 0.95)' : isObsidian ? 'rgba(254, 240, 138, 0.85)' : 'rgba(233, 213, 255, 0.82)',
+      isSolar ? 'rgba(56, 189, 248, 0)' : isObsidian ? 'rgba(15, 23, 42, 0)' : 'rgba(30, 27, 75, 0)',
       0.5
     );
     shockwaves.push({
@@ -1346,7 +1522,9 @@ window.FXEngine = (function () {
       life: 0.98, maxLife: 0.98, kind: 'black_hole', style,
     });
 
-    const haloColors = isObsidian
+    const haloColors = isSolar
+      ? ['rgba(224, 242, 254, 0.56)', 'rgba(56, 189, 248, 0.42)', 'rgba(251, 191, 36, 0.36)']
+      : isObsidian
       ? ['rgba(15, 23, 42, 0.58)', 'rgba(120, 53, 15, 0.44)', 'rgba(245, 158, 11, 0.34)']
       : ['rgba(15, 23, 42, 0.54)', 'rgba(88, 28, 135, 0.44)', 'rgba(245, 158, 11, 0.30)'];
     // 12 dark-cosmic nebula clouds being actively sucked inward into the Singularity
@@ -1367,7 +1545,7 @@ window.FXEngine = (function () {
         swirlStrength: 170,
         suctionKillR: 16 * s,
         drag: 0.96,
-        size: 22 + Math.random() * 22,
+        size: (22 + Math.random() * 22) * 0.72,
         color: haloColors[i % haloColors.length],
         life: 0.82 + Math.random() * 0.32,
         maxLife: 1.14,
@@ -1376,7 +1554,9 @@ window.FXEngine = (function () {
 
     const spawnSuctionWave = (waveScale, countBase) => {
       const streakCount = Math.round(countBase * Math.max(1, s));
-      const streakCols = isObsidian
+      const streakCols = isSolar
+        ? ['#ffffff', '#fef08a', '#38bdf8', '#fbbf24']
+        : isObsidian
         ? ['#fef08a', '#fb923c', '#ffffff', '#f59e0b']
         : ['#fef08a', '#c084fc', '#38bdf8', '#ffffff'];
       for (let i = 0; i < streakCount; i++) {
@@ -1388,7 +1568,7 @@ window.FXEngine = (function () {
         const tangentY = Math.cos(ang);
         const inwardX = -Math.cos(ang);
         const inwardY = -Math.sin(ang);
-        const initSpd = 95 + Math.random() * 85;
+        const initSpd = (95 + Math.random() * 85) * 0.72;
         particles.push({
           kind: 'suction_streak',
           x: px,
@@ -1402,7 +1582,7 @@ window.FXEngine = (function () {
           suctionKillR: 18 * s,
           gravity: 0,
           drag: 0.985,
-          size: 9 + Math.random() * 10,
+          size: (9 + Math.random() * 10) * 0.75,
           color: streakCols[i % streakCols.length],
           life: 0.78 + Math.random() * 0.26,
           maxLife: 1.04,
@@ -1420,7 +1600,7 @@ window.FXEngine = (function () {
         const tangentY = Math.cos(ang);
         const inwardX = -Math.cos(ang);
         const inwardY = -Math.sin(ang);
-        const initSpd = 75 + Math.random() * 90;
+        const initSpd = (75 + Math.random() * 90) * 0.72;
         particles.push({
           kind: i % 3 === 0 ? 'star' : i % 3 === 1 ? 'cosmic_star' : 'sparkle',
           x: px,
@@ -1434,11 +1614,11 @@ window.FXEngine = (function () {
           suctionKillR: 17 * s,
           gravity: 0,
           drag: 0.982,
-          size: 5 + Math.random() * 7.5,
+          size: (5 + Math.random() * 7.5) * 0.75,
           rot: Math.random() * Math.PI,
           vrot: (Math.random() - 0.5) * 10,
           twinkle: Math.random() * Math.PI * 2,
-          color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? (isObsidian ? '#f59e0b' : '#c4b5fd') : '#ffffff',
+          color: i % 3 === 0 ? '#fef08a' : i % 3 === 1 ? (isSolar ? '#38bdf8' : isObsidian ? '#f59e0b' : '#c4b5fd') : '#ffffff',
           life: 0.82 + Math.random() * 0.26,
           maxLife: 1.08,
         });
@@ -1454,11 +1634,12 @@ window.FXEngine = (function () {
 
   function spawnCosmicSupernova(x, y, s, style = 'indigo') {
     const isObsidian = style === 'obsidian';
+    const isSolar = style === 'solar';
     // Stage 0: Blinding core flash
     spawnImpactFlash(
       x, y, 172 * s,
       'rgba(255, 255, 255, 0.98)',
-      isObsidian ? 'rgba(234, 88, 12, 0)' : 'rgba(139, 92, 246, 0)',
+      isSolar ? 'rgba(56, 189, 248, 0)' : isObsidian ? 'rgba(234, 88, 12, 0)' : 'rgba(139, 92, 246, 0)',
       0.54
     );
     // Primary violent multi-stage detonation shockwave + twin gamma-ray pulsar jets
@@ -1469,7 +1650,15 @@ window.FXEngine = (function () {
       life: 0.96, maxLife: 0.96, kind: 'supernova_pulsar', style,
     });
 
-    const blastNebulaCols = isObsidian
+    const blastNebulaCols = isSolar
+      ? [
+          'rgba(255, 255, 255, 0.72)',
+          'rgba(254, 240, 138, 0.62)',
+          'rgba(186, 230, 253, 0.56)',
+          'rgba(56, 189, 248, 0.48)',
+          'rgba(251, 191, 36, 0.44)',
+        ]
+      : isObsidian
       ? [
           'rgba(254, 240, 138, 0.62)',
           'rgba(249, 115, 22, 0.54)',
@@ -1487,38 +1676,40 @@ window.FXEngine = (function () {
     // 20 fast-expanding fiery supernova plasma clouds blasting outward
     for (let i = 0; i < 20; i++) {
       const ang = (Math.PI * 2 * i) / 20 + (Math.random() - 0.5) * 0.25;
-      const spd = 125 + Math.random() * 185;
+      const spd = (125 + Math.random() * 185) * 0.7;
       particles.push({
         kind: 'nebula',
-        x: x + Math.cos(ang) * 10,
-        y: y + Math.sin(ang) * 10,
+        x: x + Math.cos(ang) * 7,
+        y: y + Math.sin(ang) * 7,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         drag: 0.93,
-        size: 24 + Math.random() * 28,
+        size: (24 + Math.random() * 28) * 0.72,
         color: blastNebulaCols[i % blastNebulaCols.length],
         life: 0.68 + Math.random() * 0.42,
         maxLife: 1.1,
       });
     }
 
-    const shrapnelCols = isObsidian
+    const shrapnelCols = isSolar
+      ? ['#ffffff', '#fef08a', '#bae6fd', '#38bdf8', '#fbbf24']
+      : isObsidian
       ? ['#ffffff', '#fef08a', '#fb923c', '#f97316', '#fde047']
       : ['#ffffff', '#fef08a', '#f472b6', '#38bdf8', '#c084fc'];
     // 36 ultra-fast exploding supernova shrapnel comets blasting radially outward!
     const streakCount = Math.round(36 * Math.max(1, s));
     for (let i = 0; i < streakCount; i++) {
       const ang = (Math.PI * 2 * i) / streakCount + (Math.random() - 0.5) * 0.16;
-      const spd = 260 + Math.random() * 310;
+      const spd = (260 + Math.random() * 310) * 0.7;
       particles.push({
         kind: 'blast_streak',
-        x: x + Math.cos(ang) * 8,
-        y: y + Math.sin(ang) * 8,
+        x: x + Math.cos(ang) * 6,
+        y: y + Math.sin(ang) * 6,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd,
         gravity: 16,
         drag: 0.932,
-        size: 14 + Math.random() * 16,
+        size: (14 + Math.random() * 16) * 0.75,
         color: shrapnelCols[i % shrapnelCols.length],
         life: 0.46 + Math.random() * 0.34,
         maxLife: 0.8,
@@ -1529,7 +1720,7 @@ window.FXEngine = (function () {
     const rayCount = Math.round(24 * Math.max(1, s));
     for (let i = 0; i < rayCount; i++) {
       const ang = (Math.PI * 2 * i) / rayCount + (Math.random() - 0.5) * 0.15;
-      const spd = 165 + Math.random() * 215;
+      const spd = (165 + Math.random() * 215) * 0.7;
       particles.push({
         kind: 'prism_ray',
         x, y,
@@ -1537,7 +1728,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 12,
         drag: 0.932,
-        size: 20 + Math.random() * 18,
+        size: (20 + Math.random() * 18) * 0.75,
         rot: ang,
         color: shrapnelCols[i % shrapnelCols.length],
         life: 0.54 + Math.random() * 0.32,
@@ -1549,7 +1740,7 @@ window.FXEngine = (function () {
     const starCount = Math.round(42 * Math.max(1, s));
     for (let i = 0; i < starCount; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 95 + Math.random() * 265;
+      const spd = (95 + Math.random() * 265) * 0.7;
       particles.push({
         kind: i % 3 === 0 ? 'star' : 'cosmic_star',
         x, y,
@@ -1557,7 +1748,7 @@ window.FXEngine = (function () {
         vy: Math.sin(ang) * spd,
         gravity: 10,
         drag: 0.934,
-        size: 6.5 + Math.random() * 10,
+        size: (6.5 + Math.random() * 10) * 0.75,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 9,
         twinkle: Math.random() * Math.PI * 2,
@@ -1571,28 +1762,28 @@ window.FXEngine = (function () {
     setTimeout(() => {
       spawnImpactFlash(
         x, y, 148 * s,
-        isObsidian ? 'rgba(254, 240, 138, 0.88)' : 'rgba(244, 114, 182, 0.84)',
-        isObsidian ? 'rgba(220, 38, 38, 0)' : 'rgba(99, 102, 241, 0)',
+        isSolar ? 'rgba(255, 255, 255, 0.94)' : isObsidian ? 'rgba(254, 240, 138, 0.88)' : 'rgba(244, 114, 182, 0.84)',
+        isSolar ? 'rgba(56, 189, 248, 0)' : isObsidian ? 'rgba(220, 38, 38, 0)' : 'rgba(99, 102, 241, 0)',
         0.38
       );
       shockwaves.push({
-        x, y, radius: 18, maxRadius: 218 * s,
+        x, y, radius: 14, maxRadius: 218 * s,
         seed: Math.random() * 100,
         life: 0.58, maxLife: 0.58, kind: 'supernova_blast_ring', style,
       });
       const wave2Count = Math.round(18 * Math.max(1, s));
       for (let i = 0; i < wave2Count; i++) {
         const ang = (Math.PI * 2 * i) / wave2Count + Math.random() * 0.25;
-        const spd = 290 + Math.random() * 260;
+        const spd = (290 + Math.random() * 260) * 0.7;
         particles.push({
           kind: 'blast_streak',
-          x: x + Math.cos(ang) * 14,
-          y: y + Math.sin(ang) * 14,
+          x: x + Math.cos(ang) * 10,
+          y: y + Math.sin(ang) * 10,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
           gravity: 12,
           drag: 0.935,
-          size: 13 + Math.random() * 14,
+          size: (13 + Math.random() * 14) * 0.75,
           color: shrapnelCols[(i + 1) % shrapnelCols.length],
           life: 0.42 + Math.random() * 0.28,
           maxLife: 0.7,
@@ -1742,9 +1933,10 @@ window.FXEngine = (function () {
 
   function drawFlameTongue(ctx, s, flicker, style = 'crimson') {
     const isAzure = style === 'azure';
+    const isJade = style === 'jade';
     const tipX = Math.sin(flicker) * s * 0.22;
     // Outer flame
-    ctx.fillStyle = isAzure ? '#1d4ed8' : '#ef4444';
+    ctx.fillStyle = isAzure ? '#1d4ed8' : isJade ? '#059669' : '#ef4444';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.65);
     ctx.bezierCurveTo(-s * 0.68, s * 0.35, -s * 0.52, -s * 0.42, tipX, -s * 1.05);
@@ -1752,7 +1944,7 @@ window.FXEngine = (function () {
     ctx.closePath();
     ctx.fill();
     // Middle flame
-    ctx.fillStyle = isAzure ? '#38bdf8' : '#f97316';
+    ctx.fillStyle = isAzure ? '#38bdf8' : isJade ? '#34d399' : '#f97316';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.54);
     ctx.bezierCurveTo(-s * 0.48, s * 0.26, -s * 0.36, -s * 0.26, tipX * 0.75, -s * 0.78);
@@ -1760,7 +1952,7 @@ window.FXEngine = (function () {
     ctx.closePath();
     ctx.fill();
     // Hot core
-    ctx.fillStyle = isAzure ? '#e0f2fe' : '#fef08a';
+    ctx.fillStyle = isAzure ? '#e0f2fe' : isJade ? '#fef9c3' : '#fef08a';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.42);
     ctx.bezierCurveTo(-s * 0.26, s * 0.18, -s * 0.18, -s * 0.12, tipX * 0.45, -s * 0.46);
@@ -1791,16 +1983,30 @@ window.FXEngine = (function () {
 
   // ==================== MAIN RENDER LOOP ====================
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
+    const hasActiveFX =
+      particles.length > 0 || shockwaves.length > 0 || floatTexts.length > 0;
+    // Adaptive frame pacing: 60fps during active whack FX, ~26fps idle on mobile (~40fps desktop)
+    // Prevents 120Hz ProMotion displays from burning double GPU/battery!
+    const targetInterval = hasActiveFX
+      ? 15.5
+      : isMobileMode
+      ? 36
+      : 24;
+    if (now - lastRenderTime < targetInterval) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
+    lastRenderTime = now;
 
     if (ctx && canvas) {
-      // Auto-sync canvas dimensions if viewport changed (e.g. mobile address bar or window resize)
-      const curW = Math.round(canvas.clientWidth || window.innerWidth);
-      const curH = Math.round(canvas.clientHeight || window.innerHeight);
-      if (Math.abs(curW - logicalW) > 1 || Math.abs(curH - logicalH) > 1) {
-        resize();
-      }
       const w = logicalW;
       const h = logicalH;
 
@@ -1810,9 +2016,9 @@ window.FXEngine = (function () {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.restore();
 
-      // 0. Atmospheric Light Rays / Volumetric Scenery Backdrop (for Grand Sceneries)
+      // 0. Atmospheric Light Rays / Volumetric Scenery Backdrop (Desktop only — mobile relies on crisp static SVG v4 backdrop to save GPU fillrate!)
       const secNow = now * 0.001;
-      if (currentSeason === 'mucangchai') {
+      if (!isMobileMode && currentSeason === 'mucangchai') {
         // Warm golden morning sunbeams sweeping diagonally over the rice terraces
         ctx.save();
         for (let r = 0; r < 5; r++) {
@@ -1832,7 +2038,7 @@ window.FXEngine = (function () {
           ctx.fill();
         }
         ctx.restore();
-      } else if (currentSeason === 'sahara') {
+      } else if (!isMobileMode && currentSeason === 'sahara') {
         // Blazing desert sun heat-haze aura + warm diagonal sand-glow sheen
         ctx.save();
         const pulse = 0.2 + 0.06 * Math.sin(secNow * 1.4);
@@ -1845,7 +2051,7 @@ window.FXEngine = (function () {
         ctx.fillStyle = sunGrad;
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
-      } else if (currentSeason === 'ocean') {
+      } else if (!isMobileMode && currentSeason === 'ocean') {
         // Shimmering underwater caustic god-rays pouring down from the surface
         ctx.save();
         for (let r = 0; r < 6; r++) {
@@ -1865,7 +2071,7 @@ window.FXEngine = (function () {
           ctx.fill();
         }
         ctx.restore();
-      } else if (currentSeason === 'moon') {
+      } else if (!isMobileMode && currentSeason === 'moon') {
         // Subtle cosmic nebula shimmer band across the deep lunar space sky
         ctx.save();
         const nebGrad = ctx.createRadialGradient(w * 0.28, h * 0.22, 10, w * 0.28, h * 0.22, w * 0.42);
@@ -2082,7 +2288,10 @@ window.FXEngine = (function () {
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fill();
         } else if (s.kind === 'rainbow_arc') {
-          const bands = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
+          const bands =
+            s.style === 'aurora'
+              ? ['#0f766e', '#14b8a6', '#2dd4bf', '#4ade80', '#38bdf8', '#818cf8', '#a855f7']
+              : ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
           bands.forEach((col, idx) => {
             const br = rad - idx * 6.8;
             if (br > 5) {
@@ -2098,10 +2307,11 @@ window.FXEngine = (function () {
         } else if (s.kind === 'galaxy_ring') {
           // Cosmic Ultimate #1: Celestial Astrolabe & Constellations + 6 Crisp Orbiting 3D Planets
           const isObs = s.style === 'obsidian';
+          const isSolar = s.style === 'solar';
           const bAlpha = alpha * 0.96;
-          const astroGold = isObs ? '#f59e0b' : '#eab308';
-          const astroAccent = isObs ? '#fed7aa' : '#6366f1';
-          const astroBright = isObs ? '#fef08a' : '#38bdf8';
+          const astroGold = isSolar ? '#f59e0b' : isObs ? '#f59e0b' : '#eab308';
+          const astroAccent = isSolar ? '#38bdf8' : isObs ? '#fed7aa' : '#6366f1';
+          const astroBright = isSolar ? '#ffffff' : isObs ? '#fef08a' : '#38bdf8';
 
           // 1. Outer Rotating Precision Astrolabe Compass Dial (36 degree ticks + 12 zodiac diamond pips)
           ctx.save();
@@ -2198,7 +2408,7 @@ window.FXEngine = (function () {
             [0, 1], [1, 2], [2, 3],
             [4, 5], [5, 6], [6, 7],
           ];
-          ctx.strokeStyle = isObs ? '#fde68a' : '#7dd3fc';
+          ctx.strokeStyle = isSolar ? '#ffffff' : isObs ? '#fde68a' : '#7dd3fc';
           ctx.globalAlpha = bAlpha * 0.78;
           ctx.lineWidth = 1.9;
           constEdges.forEach(([i1, i2]) => {
@@ -2230,8 +2440,8 @@ window.FXEngine = (function () {
           ctx.save();
           ctx.scale(1, squashY);
           const coreGlow = ctx.createRadialGradient(0, 0, rad * 0.04, 0, 0, rad * 0.62);
-          coreGlow.addColorStop(0, isObs ? 'rgba(254, 240, 138, 0.58)' : 'rgba(255, 255, 255, 0.52)');
-          coreGlow.addColorStop(0.45, isObs ? 'rgba(217, 119, 6, 0.24)' : 'rgba(99, 102, 241, 0.24)');
+          coreGlow.addColorStop(0, isSolar ? 'rgba(255, 255, 255, 0.78)' : isObs ? 'rgba(254, 240, 138, 0.58)' : 'rgba(255, 255, 255, 0.52)');
+          coreGlow.addColorStop(0.45, isSolar ? 'rgba(56, 189, 248, 0.34)' : isObs ? 'rgba(217, 119, 6, 0.24)' : 'rgba(99, 102, 241, 0.24)');
           coreGlow.addColorStop(1, 'rgba(15, 23, 42, 0)');
           ctx.globalAlpha = alpha * 0.78;
           ctx.fillStyle = coreGlow;
@@ -2242,21 +2452,21 @@ window.FXEngine = (function () {
           // 3 crisp glowing elliptical planetary orbits
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#f59e0b' : '#7c3aed';
+          ctx.strokeStyle = isSolar ? '#38bdf8' : isObs ? '#f59e0b' : '#7c3aed';
           ctx.globalAlpha = alpha * 0.9;
           ctx.lineWidth = 4.2;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.74, 0, Math.PI * 2);
-          ctx.strokeStyle = '#eab308';
+          ctx.strokeStyle = isSolar ? '#f59e0b' : '#eab308';
           ctx.globalAlpha = alpha * 0.88;
           ctx.lineWidth = 3.2;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.48, 0, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#fdba74' : '#38bdf8';
+          ctx.strokeStyle = isSolar ? '#ffffff' : isObs ? '#fdba74' : '#38bdf8';
           ctx.globalAlpha = alpha * 0.86;
           ctx.lineWidth = 2.6;
           ctx.stroke();
@@ -2277,7 +2487,16 @@ window.FXEngine = (function () {
           drawSparkle4(ctx, coreR * 1.7);
 
           // 6 Ultra-Crisp Orbiting 3D Planets & Moons with luminous orbital trails
-          const planets = isObs
+          const planets = isSolar
+            ? [
+                { orbit: rad, ang: prog * 2.6 + 0.35, r: 10.5, col1: '#ffffff', col2: '#f59e0b', hasRing: true, trail: '#fde047' },
+                { orbit: rad, ang: prog * 2.6 + 3.55, r: 8.8, col1: '#e0f2fe', col2: '#0284c7', hasRing: false, trail: '#38bdf8' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 1.85, r: 8.2, col1: '#fef08a', col2: '#d97706', hasRing: false, trail: '#fbbf24' },
+                { orbit: rad * 0.74, ang: -prog * 3.2 + 5.05, r: 6.6, col1: '#ffffff', col2: '#38bdf8', hasRing: false, trail: '#bae6fd' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 4.9, r: 7.2, col1: '#fef9c3', col2: '#0ea5e9', hasRing: false, trail: '#ffffff' },
+                { orbit: rad * 0.48, ang: prog * 4.2 + 1.7, r: 5.6, col1: '#ffffff', col2: '#f59e0b', hasRing: false, trail: '#fef08a' },
+              ]
+            : isObs
             ? [
                 { orbit: rad, ang: prog * 2.6 + 0.35, r: 10.5, col1: '#fef08a', col2: '#b45309', hasRing: true, trail: '#fbbf24' },
                 { orbit: rad, ang: prog * 2.6 + 3.55, r: 8.6, col1: '#e7e5e4', col2: '#1c1917', hasRing: false, trail: '#f59e0b' },
@@ -2339,16 +2558,19 @@ window.FXEngine = (function () {
             ctx.restore();
           });
         } else if (s.kind === 'rainbow_halo') {
-          // Rainbow Skill #2: Radiant 16-Ray Prismatic Sunburst Halo + Luminous Double Halo Crowns!
-          const haloCols = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9', '#fef08a'];
+          // Rainbow Skill #2: Radiant 16-Ray Prismatic / Aurora Sunburst Halo + Luminous Double Halo Crowns!
+          const isAurora = s.style === 'aurora';
+          const haloCols = isAurora
+            ? ['#14b8a6', '#2dd4bf', '#4ade80', '#38bdf8', '#818cf8', '#a855f7', '#5eead4', '#ccfbf1']
+            : ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9', '#fef08a'];
           ctx.save();
 
-          // Soft radiant golden-white aura backdrop
+          // Soft radiant golden-white or aurora aura backdrop
           const auraR = rad * 1.12;
           const aGrad = ctx.createRadialGradient(0, 0, rad * 0.12, 0, 0, auraR);
-          aGrad.addColorStop(0, 'rgba(255, 255, 255, 0.72)');
-          aGrad.addColorStop(0.45, 'rgba(254, 240, 138, 0.34)');
-          aGrad.addColorStop(0.75, 'rgba(216, 180, 254, 0.22)');
+          aGrad.addColorStop(0, isAurora ? 'rgba(204, 251, 241, 0.78)' : 'rgba(255, 255, 255, 0.72)');
+          aGrad.addColorStop(0.45, isAurora ? 'rgba(45, 212, 191, 0.36)' : 'rgba(254, 240, 138, 0.34)');
+          aGrad.addColorStop(0.75, isAurora ? 'rgba(139, 92, 246, 0.28)' : 'rgba(216, 180, 254, 0.22)');
           aGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
           ctx.globalAlpha = alpha;
           ctx.fillStyle = aGrad;
@@ -2418,6 +2640,7 @@ window.FXEngine = (function () {
         } else if (s.kind === 'phoenix_wings_rebirth') {
           // Phoenix Ultimate #2: Grand Mythic Ascending Phoenix (5-layer wings + crown crest + 3 tail plumes + skyward light pillar — NO circles!)
           const isAzure = s.style === 'azure';
+          const isJade = s.style === 'jade';
           ctx.save();
           const liftY = -prog * 34;
           ctx.translate(0, liftY);
@@ -2426,10 +2649,10 @@ window.FXEngine = (function () {
           const pillarH = rad * 1.65;
           const pillarW = (28 + (1 - prog) * 26);
           const pGrad = ctx.createLinearGradient(0, rad * 0.45, 0, -pillarH);
-          pGrad.addColorStop(0, isAzure ? 'rgba(56, 189, 248, 0)' : 'rgba(249, 115, 22, 0)');
-          pGrad.addColorStop(0.28, isAzure ? 'rgba(186, 230, 253, 0.72)' : 'rgba(254, 240, 138, 0.75)');
-          pGrad.addColorStop(0.62, isAzure ? 'rgba(56, 189, 248, 0.45)' : 'rgba(249, 115, 22, 0.45)');
-          pGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)');
+          pGrad.addColorStop(0, isAzure ? 'rgba(56, 189, 248, 0)' : isJade ? 'rgba(16, 185, 129, 0)' : 'rgba(249, 115, 22, 0)');
+          pGrad.addColorStop(0.28, isAzure ? 'rgba(186, 230, 253, 0.72)' : isJade ? 'rgba(254, 240, 138, 0.76)' : 'rgba(254, 240, 138, 0.75)');
+          pGrad.addColorStop(0.62, isAzure ? 'rgba(56, 189, 248, 0.45)' : isJade ? 'rgba(52, 211, 153, 0.5)' : 'rgba(249, 115, 22, 0.45)');
+          pGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : isJade ? 'rgba(5, 150, 105, 0)' : 'rgba(220, 38, 38, 0)');
           ctx.globalAlpha = alpha * 0.9;
           ctx.fillStyle = pGrad;
           ctx.beginPath();
@@ -2454,7 +2677,11 @@ window.FXEngine = (function () {
           // 2. 3 Graceful Flowing Phoenix Tail Plumes sweeping downward
           const tailLen = rad * (0.65 + Math.min(1, prog * 2) * 0.48);
           const tailSway = Math.sin(prog * Math.PI * 2.2) * 12;
-          const tailCols = isAzure ? ['#1d4ed8', '#38bdf8', '#e0f2fe'] : ['#dc2626', '#f97316', '#fef08a'];
+          const tailCols = isAzure
+            ? ['#1d4ed8', '#38bdf8', '#e0f2fe']
+            : isJade
+            ? ['#047857', '#34d399', '#fef08a']
+            : ['#dc2626', '#f97316', '#fef08a'];
           [-1, 0, 1].forEach((dir, idx) => {
             ctx.save();
             ctx.globalAlpha = alpha * (dir === 0 ? 0.92 : 0.78);
@@ -2487,6 +2714,14 @@ window.FXEngine = (function () {
                   { len: wingSpan * 0.94, lift: -wingSpan * 0.26, width: 18, col: '#0284c7', a: 0.92 },
                   { len: wingSpan * 0.76, lift: 0, width: 14, col: '#38bdf8', a: 0.95 },
                   { len: wingSpan * 0.56, lift: wingSpan * 0.22, width: 10, col: '#e0f2fe', a: 0.96 },
+                ]
+              : isJade
+              ? [
+                  { len: wingSpan * 1.18, lift: -wingSpan * 0.72, width: 26, col: '#064e3b', a: 0.76 },
+                  { len: wingSpan * 1.08, lift: -wingSpan * 0.52, width: 22, col: '#047857', a: 0.86 },
+                  { len: wingSpan * 0.94, lift: -wingSpan * 0.26, width: 18, col: '#10b981', a: 0.92 },
+                  { len: wingSpan * 0.76, lift: 0, width: 14, col: '#34d399', a: 0.95 },
+                  { len: wingSpan * 0.56, lift: wingSpan * 0.22, width: 10, col: '#fef08a', a: 0.96 },
                 ]
               : [
                   { len: wingSpan * 1.18, lift: -wingSpan * 0.72, width: 26, col: '#991b1b', a: 0.74 },
@@ -2522,7 +2757,7 @@ window.FXEngine = (function () {
 
           // 4. Sculpted Rising Phoenix Crown Crest & Radiant Core Star (diamond crest, not a flat circle!)
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = isAzure ? '#bae6fd' : '#fde047';
+          ctx.fillStyle = isAzure ? '#bae6fd' : isJade ? '#a7f3d0' : '#fde047';
           ctx.beginPath();
           ctx.moveTo(0, -rad * 0.58);
           ctx.quadraticCurveTo(-12, -rad * 0.22, -16, 4);
@@ -2536,8 +2771,9 @@ window.FXEngine = (function () {
           drawSparkle4(ctx, 22 + (1 - prog) * 14);
           ctx.restore();
         } else if (s.kind === 'black_hole') {
-          // Cosmic Ultimate #2: Gargantua Black Hole Singularity with VISIBLE INWARD GRAVITATIONAL SUCTION!
+          // Cosmic Ultimate #2: Gargantua Black Hole / Solar Eclipse Singularity with VISIBLE INWARD GRAVITATIONAL SUCTION!
           const isObs = s.style === 'obsidian';
+          const isSolar = s.style === 'solar';
           ctx.save();
           // Event horizon swells quickly, holds ominous gravity well, then collapses inward at the end
           const growCurve = prog < 0.16 ? prog / 0.16 : prog > 0.82 ? Math.max(0.12, (1 - prog) / 0.18) : 1;
@@ -2554,8 +2790,8 @@ window.FXEngine = (function () {
             ctx.beginPath();
             ctx.arc(0, 0, pullR, 0, Math.PI * 2);
             ctx.strokeStyle = ringIdx % 2 === 0
-              ? (isObs ? '#fbbf24' : '#a78bfa')
-              : (isObs ? '#f97316' : '#38bdf8');
+              ? (isSolar ? '#38bdf8' : isObs ? '#fbbf24' : '#a78bfa')
+              : (isSolar ? '#fbbf24' : isObs ? '#f97316' : '#38bdf8');
             ctx.globalAlpha = ringAlpha;
             ctx.lineWidth = (1.8 + pullCycle * 4.2);
             ctx.setLineDash([14, 10]);
@@ -2582,8 +2818,8 @@ window.FXEngine = (function () {
             const sx = Math.cos(baseA) * outerR;
             const sy = Math.sin(baseA) * outerR;
             const vGrad = ctx.createLinearGradient(sx, sy, 0, 0);
-            vGrad.addColorStop(0, isObs ? 'rgba(245, 158, 11, 0)' : 'rgba(139, 92, 246, 0)');
-            vGrad.addColorStop(0.5, isObs ? 'rgba(251, 191, 36, 0.78)' : 'rgba(167, 139, 250, 0.80)');
+            vGrad.addColorStop(0, isSolar ? 'rgba(56, 189, 248, 0)' : isObs ? 'rgba(245, 158, 11, 0)' : 'rgba(139, 92, 246, 0)');
+            vGrad.addColorStop(0.5, isSolar ? 'rgba(254, 240, 138, 0.85)' : isObs ? 'rgba(251, 191, 36, 0.78)' : 'rgba(167, 139, 250, 0.80)');
             vGrad.addColorStop(1, 'rgba(255, 255, 255, 0.96)');
             ctx.strokeStyle = vGrad;
             ctx.globalAlpha = alpha * 0.84;
@@ -2594,8 +2830,8 @@ window.FXEngine = (function () {
 
           // Deep gravitational well aura around the singularity
           const wellGrad = ctx.createRadialGradient(0, 0, horizonR * 0.85, 0, 0, horizonR * 2.5);
-          wellGrad.addColorStop(0, 'rgba(2, 6, 23, 0.92)');
-          wellGrad.addColorStop(0.45, isObs ? 'rgba(120, 53, 15, 0.52)' : 'rgba(49, 46, 129, 0.56)');
+          wellGrad.addColorStop(0, isSolar ? 'rgba(255, 255, 255, 0.92)' : 'rgba(2, 6, 23, 0.92)');
+          wellGrad.addColorStop(0.45, isSolar ? 'rgba(56, 189, 248, 0.56)' : isObs ? 'rgba(120, 53, 15, 0.52)' : 'rgba(49, 46, 129, 0.56)');
           wellGrad.addColorStop(1, 'rgba(2, 6, 23, 0)');
           ctx.globalAlpha = alpha;
           ctx.fillStyle = wellGrad;
@@ -2605,24 +2841,24 @@ window.FXEngine = (function () {
 
           ctx.rotate(tilt);
 
-          // Gravitational-lensed upper & lower light halo arcs curving over & under the black hole
+          // Gravitational-lensed upper & lower light halo arcs curving over & under the singularity
           ctx.beginPath();
           ctx.arc(0, 0, horizonR * 1.68, Math.PI * 1.05, Math.PI * 1.95);
-          ctx.strokeStyle = isObs ? '#f59e0b' : '#8b5cf6';
+          ctx.strokeStyle = isSolar ? '#38bdf8' : isObs ? '#f59e0b' : '#8b5cf6';
           ctx.globalAlpha = alpha * 0.88;
           ctx.lineWidth = 6.5 * (1 - prog * 0.22);
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, horizonR * 1.48, Math.PI * 1.08, Math.PI * 1.92);
-          ctx.strokeStyle = '#fef08a';
+          ctx.strokeStyle = isSolar ? '#ffffff' : '#fef08a';
           ctx.globalAlpha = alpha * 0.95;
           ctx.lineWidth = 3.6;
           ctx.stroke();
 
           ctx.beginPath();
           ctx.arc(0, 0, horizonR * 1.42, Math.PI * 0.12, Math.PI * 0.88);
-          ctx.strokeStyle = isObs ? '#fb923c' : '#c084fc';
+          ctx.strokeStyle = isSolar ? '#fbbf24' : isObs ? '#fb923c' : '#c084fc';
           ctx.globalAlpha = alpha * 0.72;
           ctx.lineWidth = 3.2;
           ctx.stroke();
@@ -2632,33 +2868,33 @@ window.FXEngine = (function () {
           ctx.scale(1, 0.34);
           ctx.beginPath();
           ctx.arc(0, 0, diskR, Math.PI, Math.PI * 2);
-          ctx.strokeStyle = isObs ? '#92400e' : '#4c1d95';
+          ctx.strokeStyle = isSolar ? '#0284c7' : isObs ? '#92400e' : '#4c1d95';
           ctx.globalAlpha = alpha * 0.84;
           ctx.lineWidth = 16 * (1 - prog * 0.25);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, diskR * 0.78, Math.PI, Math.PI * 2);
-          ctx.strokeStyle = '#facc15';
+          ctx.strokeStyle = isSolar ? '#fde047' : '#facc15';
           ctx.globalAlpha = alpha * 0.92;
           ctx.lineWidth = 8 * (1 - prog * 0.22);
           ctx.stroke();
           ctx.restore();
 
-          // Pitch-black Event Horizon Sphere + razor-bright Photon Ring + pulsing void core
+          // Pitch-black Event Horizon Sphere (or Blazing Golden-White Solar Eclipse Core!)
           ctx.globalAlpha = Math.min(1, alpha * 1.3);
-          ctx.fillStyle = '#020617';
+          ctx.fillStyle = isSolar ? '#0c4a6e' : '#020617';
           ctx.beginPath();
           ctx.arc(0, 0, horizonR, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.strokeStyle = '#fef9c3';
-          ctx.lineWidth = 3.4;
+          ctx.strokeStyle = isSolar ? '#ffffff' : '#fef9c3';
+          ctx.lineWidth = isSolar ? 4.2 : 3.4;
           ctx.beginPath();
           ctx.arc(0, 0, horizonR + 1.4, 0, Math.PI * 2);
           ctx.stroke();
 
           // Inner hot rim glow hugging the singularity edge
-          ctx.strokeStyle = isObs ? '#fb923c' : '#c084fc';
+          ctx.strokeStyle = isSolar ? '#fbbf24' : isObs ? '#fb923c' : '#c084fc';
           ctx.globalAlpha = alpha * 0.85;
           ctx.lineWidth = 2.2;
           ctx.beginPath();
@@ -2670,7 +2906,7 @@ window.FXEngine = (function () {
           ctx.scale(1, 0.34);
           ctx.beginPath();
           ctx.arc(0, 0, diskR, 0, Math.PI);
-          ctx.strokeStyle = isObs ? '#d97706' : '#6d28d9';
+          ctx.strokeStyle = isSolar ? '#38bdf8' : isObs ? '#d97706' : '#6d28d9';
           ctx.globalAlpha = alpha * 0.9;
           ctx.lineWidth = 15 * (1 - prog * 0.25);
           ctx.lineCap = 'round';
@@ -2722,6 +2958,7 @@ window.FXEngine = (function () {
           // Cosmic Ultimate #3: TRUE 2-STAGE SUPERNOVA DETONATION!
           // Stage 1 (prog < 0.12): Rapid Core Collapse Flash -> Stage 2: VIOLENT EXPLOSION FIREBALL + JAGGED BLAST FRONT + PULSAR JETS!
           const isObs = s.style === 'obsidian';
+          const isSolar = s.style === 'solar';
           ctx.save();
 
           if (prog < 0.12) {
@@ -2731,7 +2968,7 @@ window.FXEngine = (function () {
             const cGrad = ctx.createRadialGradient(0, 0, 2, 0, 0, coreR * 1.8);
             cGrad.addColorStop(0, 'rgba(255, 255, 255, 1)');
             cGrad.addColorStop(0.35, 'rgba(254, 240, 138, 0.96)');
-            cGrad.addColorStop(0.7, isObs ? 'rgba(249, 115, 22, 0.65)' : 'rgba(192, 132, 252, 0.65)');
+            cGrad.addColorStop(0.7, isSolar ? 'rgba(56, 189, 248, 0.72)' : isObs ? 'rgba(249, 115, 22, 0.65)' : 'rgba(192, 132, 252, 0.65)');
             cGrad.addColorStop(1, 'rgba(255, 255, 255, 0)');
             ctx.globalAlpha = 1;
             ctx.fillStyle = cGrad;
@@ -2753,12 +2990,16 @@ window.FXEngine = (function () {
             // 1. MASSIVE INCANDESCENT SUPERNOVA EXPLOSION FIREBALL!
             const fireballR = blastR * 0.92;
             const fbGrad = ctx.createRadialGradient(0, 0, fireballR * 0.06, 0, 0, fireballR);
-            fbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.95 * boomAlpha})`);
+            fbGrad.addColorStop(0, `rgba(255, 255, 255, ${0.98 * boomAlpha})`);
             fbGrad.addColorStop(0.24, `rgba(254, 240, 138, ${0.88 * boomAlpha})`);
-            fbGrad.addColorStop(0.52, isObs
+            fbGrad.addColorStop(0.52, isSolar
+              ? `rgba(186, 230, 253, ${0.76 * boomAlpha})`
+              : isObs
               ? `rgba(249, 115, 22, ${0.72 * boomAlpha})`
               : `rgba(244, 114, 182, ${0.68 * boomAlpha})`);
-            fbGrad.addColorStop(0.78, isObs
+            fbGrad.addColorStop(0.78, isSolar
+              ? `rgba(56, 189, 248, ${0.52 * boomAlpha})`
+              : isObs
               ? `rgba(185, 28, 28, ${0.46 * boomAlpha})`
               : `rgba(124, 58, 237, ${0.52 * boomAlpha})`);
             fbGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
@@ -2782,13 +3023,13 @@ window.FXEngine = (function () {
               else ctx.lineTo(px, py);
             }
             ctx.closePath();
-            ctx.strokeStyle = isObs ? '#f97316' : '#c084fc';
+            ctx.strokeStyle = isSolar ? '#38bdf8' : isObs ? '#f97316' : '#c084fc';
             ctx.globalAlpha = boomAlpha * 0.92;
             ctx.lineWidth = 10 * (1 - boomProg * 0.55);
             ctx.lineJoin = 'round';
             ctx.stroke();
 
-            ctx.strokeStyle = '#fef08a';
+            ctx.strokeStyle = isSolar ? '#ffffff' : '#fef08a';
             ctx.globalAlpha = boomAlpha * 0.95;
             ctx.lineWidth = 4.2 * (1 - boomProg * 0.5);
             ctx.stroke();
@@ -2806,10 +3047,10 @@ window.FXEngine = (function () {
             ctx.rotate((s.beamAngle || -0.42) + boomProg * 0.16);
             const beamLen = blastR * 1.62;
             const bGrad = ctx.createLinearGradient(-beamLen, 0, beamLen, 0);
-            bGrad.addColorStop(0, isObs ? 'rgba(234, 88, 12, 0)' : 'rgba(124, 58, 237, 0)');
-            bGrad.addColorStop(0.2, isObs ? 'rgba(249, 115, 22, 0.92)' : 'rgba(232, 121, 249, 0.90)');
+            bGrad.addColorStop(0, isSolar ? 'rgba(56, 189, 248, 0)' : isObs ? 'rgba(234, 88, 12, 0)' : 'rgba(124, 58, 237, 0)');
+            bGrad.addColorStop(0.2, isSolar ? 'rgba(56, 189, 248, 0.94)' : isObs ? 'rgba(249, 115, 22, 0.92)' : 'rgba(232, 121, 249, 0.90)');
             bGrad.addColorStop(0.5, 'rgba(255, 255, 255, 1)');
-            bGrad.addColorStop(0.8, isObs ? 'rgba(250, 204, 21, 0.92)' : 'rgba(56, 189, 248, 0.90)');
+            bGrad.addColorStop(0.8, isSolar ? 'rgba(254, 240, 138, 0.94)' : isObs ? 'rgba(250, 204, 21, 0.92)' : 'rgba(56, 189, 248, 0.90)');
             bGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
             ctx.globalAlpha = boomAlpha * 0.96;
             ctx.strokeStyle = bGrad;
@@ -2845,7 +3086,7 @@ window.FXEngine = (function () {
               ctx.lineTo(tipX, tipY);
               ctx.lineTo(-perpX, -perpY);
               ctx.closePath();
-              ctx.fillStyle = rIdx % 3 === 0 ? '#ffffff' : rIdx % 3 === 1 ? '#fef08a' : (isObs ? '#fb923c' : '#f472b6');
+              ctx.fillStyle = rIdx % 3 === 0 ? '#ffffff' : rIdx % 3 === 1 ? '#fef08a' : (isSolar ? '#38bdf8' : isObs ? '#fb923c' : '#f472b6');
               ctx.globalAlpha = boomAlpha * (isMajor ? 0.94 : 0.78);
               ctx.fill();
             }
@@ -2863,6 +3104,7 @@ window.FXEngine = (function () {
         } else if (s.kind === 'supernova_blast_ring') {
           // Staggered Secondary Supernova Detonation Wave
           const isObs = s.style === 'obsidian';
+          const isSolar = s.style === 'solar';
           ctx.save();
           const segs = 40;
           const seed = s.seed || 0;
@@ -2877,7 +3119,7 @@ window.FXEngine = (function () {
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = isObs ? '#facc15' : '#38bdf8';
+          ctx.strokeStyle = isSolar ? '#fde047' : isObs ? '#facc15' : '#38bdf8';
           ctx.globalAlpha = alpha * 0.9;
           ctx.lineWidth = 9 * (1 - prog * 0.55);
           ctx.stroke();
@@ -2890,9 +3132,10 @@ window.FXEngine = (function () {
         } else if (s.kind === 'storm_vortex') {
           // Thunder Ultimate #2: Swirling Tesla Coil Plasma Vortex + Pulsing Electric Orb!
           const isViolet = s.style === 'violet';
-          const colA = isViolet ? '#e879f9' : '#38bdf8';
-          const colB = isViolet ? '#7c3aed' : '#fde047';
-          const colCore = isViolet ? '#fae8ff' : '#e0f2fe';
+          const isCrimson = s.style === 'crimson';
+          const colA = isViolet ? '#e879f9' : isCrimson ? '#ff4d6d' : '#38bdf8';
+          const colB = isViolet ? '#7c3aed' : isCrimson ? '#dc2626' : '#fde047';
+          const colCore = isViolet ? '#fae8ff' : isCrimson ? '#ffe4e6' : '#e0f2fe';
           ctx.save();
 
           // 6 jagged swirling electric spiral arms rotating rapidly
@@ -2984,16 +3227,17 @@ window.FXEngine = (function () {
           }
         } else if (s.kind === 'meteor_strike') {
           const isAzure = s.style === 'azure';
+          const isJade = s.style === 'jade';
           const fallT = Math.min(1, prog / 0.52);
           const curX = s.startDx * (1 - fallT);
           const curY = s.startDy * (1 - fallT);
           const tailFade = prog <= 0.52 ? 1 : Math.max(0, 1 - (prog - 0.52) / 0.48);
 
           const tGrad = ctx.createLinearGradient(curX, curY, s.startDx, s.startDy);
-          tGrad.addColorStop(0, isAzure ? 'rgba(224, 242, 254, 0.98)' : 'rgba(254, 240, 138, 0.98)');
-          tGrad.addColorStop(0.35, isAzure ? 'rgba(56, 189, 248, 0.88)' : 'rgba(249, 115, 22, 0.85)');
-          tGrad.addColorStop(0.7, isAzure ? 'rgba(37, 99, 235, 0.48)' : 'rgba(220, 38, 38, 0.45)');
-          tGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : 'rgba(220, 38, 38, 0)');
+          tGrad.addColorStop(0, isAzure ? 'rgba(224, 242, 254, 0.98)' : isJade ? 'rgba(254, 249, 195, 0.98)' : 'rgba(254, 240, 138, 0.98)');
+          tGrad.addColorStop(0.35, isAzure ? 'rgba(56, 189, 248, 0.88)' : isJade ? 'rgba(52, 211, 153, 0.88)' : 'rgba(249, 115, 22, 0.85)');
+          tGrad.addColorStop(0.7, isAzure ? 'rgba(37, 99, 235, 0.48)' : isJade ? 'rgba(5, 150, 105, 0.48)' : 'rgba(220, 38, 38, 0.45)');
+          tGrad.addColorStop(1, isAzure ? 'rgba(29, 78, 216, 0)' : isJade ? 'rgba(6, 95, 70, 0)' : 'rgba(220, 38, 38, 0)');
           ctx.strokeStyle = tGrad;
           ctx.globalAlpha = tailFade;
           ctx.lineWidth = s.meteorSize * 1.45;
@@ -3016,9 +3260,9 @@ window.FXEngine = (function () {
             if (mr > 1) {
               const mGrad = ctx.createRadialGradient(curX - mr * 0.25, curY - mr * 0.25, 1, curX, curY, mr * 1.35);
               mGrad.addColorStop(0, '#ffffff');
-              mGrad.addColorStop(0.4, isAzure ? '#bae6fd' : '#fde047');
-              mGrad.addColorStop(0.75, isAzure ? '#0284c7' : '#ea580c');
-              mGrad.addColorStop(1, isAzure ? '#1e3a8a' : '#7f1d1d');
+              mGrad.addColorStop(0.4, isAzure ? '#bae6fd' : isJade ? '#fef08a' : '#fde047');
+              mGrad.addColorStop(0.75, isAzure ? '#0284c7' : isJade ? '#10b981' : '#ea580c');
+              mGrad.addColorStop(1, isAzure ? '#1e3a8a' : isJade ? '#064e3b' : '#7f1d1d');
               ctx.globalAlpha = 1;
               ctx.fillStyle = mGrad;
               ctx.beginPath();
@@ -3028,36 +3272,38 @@ window.FXEngine = (function () {
           }
         } else if (s.kind === 'ground_eruption') {
           const isAzure = s.style === 'azure';
+          const isJade = s.style === 'jade';
           ctx.scale(1, 0.42);
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#2563eb' : '#dc2626';
+          ctx.strokeStyle = isAzure ? '#2563eb' : isJade ? '#059669' : '#dc2626';
           ctx.globalAlpha = alpha * 0.8;
           ctx.lineWidth = 10 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#e0f2fe' : '#fef08a';
+          ctx.strokeStyle = isAzure ? '#e0f2fe' : isJade ? '#fef08a' : '#fef08a';
           ctx.globalAlpha = alpha * 0.88;
           ctx.lineWidth = 5 * (1 - prog * 0.4);
           ctx.stroke();
         } else if (s.kind === 'fire_ring') {
           const isAzure = s.style === 'azure';
+          const isJade = s.style === 'jade';
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#1d4ed8' : '#dc2626';
+          ctx.strokeStyle = isAzure ? '#1d4ed8' : isJade ? '#047857' : '#dc2626';
           ctx.globalAlpha = alpha * 0.82;
           ctx.lineWidth = 13 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.84, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#38bdf8' : '#f97316';
+          ctx.strokeStyle = isAzure ? '#38bdf8' : isJade ? '#34d399' : '#f97316';
           ctx.globalAlpha = alpha * 0.9;
           ctx.lineWidth = 7.5 * (1 - prog * 0.4);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.68, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#e0f2fe' : '#fef08a';
+          ctx.strokeStyle = isAzure ? '#e0f2fe' : isJade ? '#fef9c3' : '#fef08a';
           ctx.globalAlpha = alpha * 0.92;
           ctx.lineWidth = 4 * (1 - prog * 0.35);
           ctx.stroke();
@@ -3505,27 +3751,25 @@ window.FXEngine = (function () {
         ctx.translate(ft.x, ft.y);
         ctx.scale(ft.scale, ft.scale);
         ctx.globalAlpha = alpha;
-        ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
-        ctx.lineWidth = 6;
+        const fSize = ft.fontSize || 28;
+        ctx.font = `800 ${fSize}px "Baloo 2", "Nunito", system-ui, sans-serif`;
+        ctx.lineWidth = ft.compact ? 4.2 : 6;
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
         ctx.fillStyle = ft.color;
 
-        if (ft.text.includes('🪙')) {
-          const parts = ft.text.split('🪙');
-          const coinR = 11.5;
-          const coinW = coinR * 2 + 4;
-          const widths = parts.map((part) => ctx.measureText(part).width);
-          const totalW = widths.reduce((sum, w) => sum + w, 0) + (parts.length - 1) * coinW;
-          let curX = -totalW / 2;
+        if (ft.coinParts) {
+          const coinR = ft.coinR || 11.5;
+          const coinW = ft.coinW || 27;
+          let curX = -ft.coinTotalW / 2;
           ctx.textAlign = 'left';
-          parts.forEach((part, idx) => {
+          ft.coinParts.forEach((part, idx) => {
             if (part) {
               ctx.strokeText(part, curX, 0);
               ctx.fillText(part, curX, 0);
-              curX += widths[idx];
+              curX += ft.coinWidths[idx];
             }
-            if (idx < parts.length - 1) {
-              drawCanvasGoldCoin(curX + coinW / 2, -9, coinR);
+            if (idx < ft.coinParts.length - 1) {
+              drawCanvasGoldCoin(curX + coinW / 2, -(fSize * 0.31), coinR);
               curX += coinW;
             }
           });
@@ -3536,12 +3780,30 @@ window.FXEngine = (function () {
         }
 
         if (ft.subText) {
-          ctx.textAlign = 'center';
           ctx.font = '800 14px "Nunito", system-ui, sans-serif';
           ctx.lineWidth = 4;
-          ctx.strokeText(ft.subText, 0, 20);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(ft.subText, 0, 20);
+          if (ft.subCoinParts) {
+            const sCoinR = ft.subCoinR || 6.5;
+            const sCoinW = ft.subCoinW || 16;
+            let curX = -ft.subCoinTotalW / 2;
+            ctx.textAlign = 'left';
+            ft.subCoinParts.forEach((part, idx) => {
+              if (part) {
+                ctx.strokeText(part, curX, 20);
+                ctx.fillText(part, curX, 20);
+                curX += ft.subCoinWidths[idx];
+              }
+              if (idx < ft.subCoinParts.length - 1) {
+                drawCanvasGoldCoin(curX + sCoinW / 2, 15.5, sCoinR);
+                curX += sCoinW;
+              }
+            });
+          } else {
+            ctx.textAlign = 'center';
+            ctx.strokeText(ft.subText, 0, 20);
+            ctx.fillText(ft.subText, 0, 20);
+          }
         }
         ctx.restore();
       }
@@ -3554,6 +3816,7 @@ window.FXEngine = (function () {
     init,
     resize,
     setSeason,
+    setRainbowStyle,
     setCosmicStyle,
     setPhoenixStyle,
     setThunderStyle,
