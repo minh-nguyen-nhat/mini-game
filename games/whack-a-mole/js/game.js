@@ -976,7 +976,7 @@
         const activeIdx = Math.max(0, ownedVariants.findIndex((v) => v.id === activeSkin));
         const activeVar = ownedVariants[activeIdx] || ownedVariants[0];
         els.hubCosmicSkinRow.classList.remove('hidden');
-        els.hubCosmicSkinRow.innerHTML = `<button type="button" class="skin-mini-pill active" data-cycle-skin="1" title="Chạm đổi nhanh skin ${equippedHammer.shortName}">👕 ${activeVar.label} (${activeIdx + 1}/${ownedVariants.length}) ↻</button>`;
+        els.hubCosmicSkinRow.innerHTML = `<button type="button" class="skin-mini-pill active" data-cycle-skin="1" title="Chạm đổi nhanh skin ${equippedHammer.shortName}">${activeVar.label} (${activeIdx + 1}/${ownedVariants.length}) ↻</button>`;
         const cycleBtn = els.hubCosmicSkinRow.querySelector('[data-cycle-skin]');
         if (cycleBtn) {
           cycleBtn.addEventListener('click', () => {
@@ -1100,7 +1100,7 @@
         const activeSkin = getHammerVariant(eqHammer.id);
         els.quickPickerExtra.classList.remove('hidden');
         els.quickPickerExtra.innerHTML = `
-          <div class="picker-extra-label">👕 Đổi skin ${eqHammer.shortName}</div>
+          <div class="picker-extra-label">Đổi skin ${eqHammer.shortName}</div>
           <div class="picker-skin-pills">
             ${eqHammer.variants
               .filter((v) => ownedSkins.includes(v.id))
@@ -2790,7 +2790,7 @@
       <div class="skin-sheet-panel">
         <div class="skin-sheet-header">
           <div class="sheet-title-wrap">
-            <h3>👕 Skin ${h.shortName}</h3>
+            <h3>Skin ${h.shortName}</h3>
             <span class="pill-badge">${owned ? ownedSkins.length : 0}/${h.variants.length}</span>
           </div>
           <button type="button" class="btn-icon-close" data-close-skin-sheet="1" aria-label="Đóng danh sách skin">✕</button>
@@ -2998,7 +2998,6 @@
     const skinIconTriggerHTML = h.variants
       ? `<button type="button" class="btn-skin-trigger" title="Đổi skin ${h.shortName}" aria-label="Mở danh sách skin ${h.shortName}">
           ${hasAffordableSkin ? '<span class="skin-trigger-dot" title="Đủ vàng mở skin mới!"></span>' : ''}
-          <span class="skin-trigger-swatch" style="background:${activeVariant.badgeBg}">👕</span>
           <span class="skin-trigger-info">
             <span class="skin-trigger-label">${activeVariant.label}</span>
             <span class="skin-trigger-count">${owned ? ownedSkins.length : 0}/${h.variants.length} ▾</span>

@@ -46,8 +46,8 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Đồng bộ thuật ngữ Bản Đồ, biểu tượng đồng vàng & icon skin áo (`index.html`, `config.js`, `game.js`, `particles.js`, `storage.js`, `style.css`):**
   - Đổi đồng bộ tên gọi **Môi Trường → Bản Đồ** trên toàn bộ giao diện (Dashboard, bảng chọn nhanh, tab Cửa Hàng, thống kê, thành tựu) và gỡ bỏ các emoji thừa trong tên & mô tả bản đồ để giao diện tối giản, dễ đọc hơn.
   - Đồng bộ vẽ biểu tượng **đồng vàng ngôi sao** trên dòng phụ `subText` của hiệu ứng xem thử kỹ năng (`particles.js`) cũng như nhãn skin khóa (`openShopSkinSheet`) và tăng nhẹ kích thước `.gold-coin-svg` trong mô tả kỹ năng để khớp hoàn toàn với phần còn lại của game.
-  - Đổi toàn bộ icon chọn/xem danh sách skin từ bảng màu (`🎨`) sang biểu tượng chiếc áo (`👕`).
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=38`.
+  - Bỏ icon thừa (`🎨`/`👕`) khỏi nút đổi skin nhanh trên Dashboard, dropdown chọn skin trong Cửa Hàng và tiêu đề danh sách skin để hiển thị gọn sắc nét.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=39`.
 
 ---
 

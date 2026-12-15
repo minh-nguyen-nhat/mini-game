@@ -2540,8 +2540,8 @@ body.season-sahara .bush-slot.rustle .bush-front {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px 4px 5px;
-  border-radius: 999px;
+  padding: 5px 12px;
+  border-radius: 14px;
   border: 2px solid #cbd5e1;
   background: #f8fafc;
   color: #1e293b;
@@ -4403,8 +4403,8 @@ body.season-sahara .bush-slot.rustle .bush-front {
     font-size: 0.73rem;
   }
   .btn-skin-trigger {
-    padding: 3px 7px 3px 4px;
-    gap: 5px;
+    padding: 4px 9px;
+    gap: 4px;
   }
   .skin-trigger-swatch {
     width: 24px;
