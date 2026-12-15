@@ -2726,6 +2726,14 @@ body.season-sahara .bush-slot.rustle .bush-front {
   line-height: 1.15;
 }
 
+.skin-sheet-grid.cols-3 .skin-sheet-name {
+  font-size: 0.76rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
 .skin-sheet-footer {
   display: flex;
   padding-top: 4px;

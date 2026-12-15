@@ -26,65 +26,61 @@ window.ProfileStorage = (function () {
     }
   }
 
+  const SKIN_FIELD_MAP = {
+    rainbow: { ownedKey: 'ownedRainbowSkins', styleKey: 'rainbowStyle' },
+    thunder: { ownedKey: 'ownedThunderSkins', styleKey: 'thunderStyle' },
+    phoenix: { ownedKey: 'ownedPhoenixSkins', styleKey: 'phoenixStyle' },
+    cosmic: { ownedKey: 'ownedCosmicSkins', styleKey: 'cosmicStyle' },
+  };
+
+  function getSkinMeta(hammerId) {
+    const hammer = HAMMERS.find((h) => h.id === hammerId);
+    if (!hammer || !Array.isArray(hammer.variants) || hammer.variants.length === 0) return null;
+    const fields = SKIN_FIELD_MAP[hammerId] || {
+      ownedKey: `owned${hammerId.charAt(0).toUpperCase()}${hammerId.slice(1)}Skins`,
+      styleKey: `${hammerId}Style`,
+    };
+    const validIds = hammer.variants.map((v) => v.id);
+    return {
+      hammer,
+      ownedKey: fields.ownedKey,
+      styleKey: fields.styleKey,
+      validIds,
+      defaultId: validIds[0],
+      extraPrice: hammer.extraSkinPrice || 800,
+    };
+  }
+
+  function normalizeHammerSkins(p, ownedHammers, hammerId) {
+    const meta = getSkinMeta(hammerId);
+    if (!meta) return { ownedSkins: [], activeStyle: null };
+    const { ownedKey, styleKey, validIds, defaultId } = meta;
+    let ownedSkins = [];
+    if (ownedHammers.includes(hammerId)) {
+      if (Array.isArray(p[ownedKey]) && p[ownedKey].length > 0) {
+        ownedSkins = Array.from(new Set(p[ownedKey].filter((id) => validIds.includes(id))));
+      }
+      if (ownedSkins.length === 0) {
+        const fallback = validIds.includes(p[styleKey]) ? p[styleKey] : defaultId;
+        ownedSkins = [fallback];
+      }
+    }
+    const preferred = validIds.includes(p[styleKey]) ? p[styleKey] : defaultId;
+    const activeStyle =
+      ownedSkins.length > 0 && !ownedSkins.includes(preferred) ? ownedSkins[0] : preferred;
+    return { ownedSkins, activeStyle };
+  }
+
   function normalizeProfile(p) {
     const owned = Array.isArray(p.ownedHammers) && p.ownedHammers.length > 0
       ? Array.from(new Set(['wood', ...p.ownedHammers]))
       : ['wood'];
     const equipped = owned.includes(p.equippedHammer) ? p.equippedHammer : 'wood';
 
-    const validThunderSkins = ['storm', 'violet'];
-    let ownedThunderSkins = [];
-    if (owned.includes('thunder')) {
-      if (Array.isArray(p.ownedThunderSkins) && p.ownedThunderSkins.length > 0) {
-        ownedThunderSkins = Array.from(
-          new Set(p.ownedThunderSkins.filter((id) => validThunderSkins.includes(id)))
-        );
-      }
-      if (ownedThunderSkins.length === 0) {
-        ownedThunderSkins = [p.thunderStyle === 'violet' ? 'violet' : 'storm'];
-      }
-    }
-    const preferredThunder = p.thunderStyle === 'violet' ? 'violet' : 'storm';
-    const thunderStyle =
-      ownedThunderSkins.length > 0 && !ownedThunderSkins.includes(preferredThunder)
-        ? ownedThunderSkins[0]
-        : preferredThunder;
-
-    const validPhoenixSkins = ['crimson', 'azure'];
-    let ownedPhoenixSkins = [];
-    if (owned.includes('phoenix')) {
-      if (Array.isArray(p.ownedPhoenixSkins) && p.ownedPhoenixSkins.length > 0) {
-        ownedPhoenixSkins = Array.from(
-          new Set(p.ownedPhoenixSkins.filter((id) => validPhoenixSkins.includes(id)))
-        );
-      }
-      if (ownedPhoenixSkins.length === 0) {
-        ownedPhoenixSkins = [p.phoenixStyle === 'azure' ? 'azure' : 'crimson'];
-      }
-    }
-    const preferredPhoenix = p.phoenixStyle === 'azure' ? 'azure' : 'crimson';
-    const phoenixStyle =
-      ownedPhoenixSkins.length > 0 && !ownedPhoenixSkins.includes(preferredPhoenix)
-        ? ownedPhoenixSkins[0]
-        : preferredPhoenix;
-
-    const validCosmicSkins = ['indigo', 'obsidian'];
-    let ownedCosmicSkins = [];
-    if (owned.includes('cosmic')) {
-      if (Array.isArray(p.ownedCosmicSkins) && p.ownedCosmicSkins.length > 0) {
-        ownedCosmicSkins = Array.from(
-          new Set(p.ownedCosmicSkins.filter((id) => validCosmicSkins.includes(id)))
-        );
-      }
-      if (ownedCosmicSkins.length === 0) {
-        ownedCosmicSkins = [p.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo'];
-      }
-    }
-    const preferredCosmic = p.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo';
-    const cosmicStyle =
-      ownedCosmicSkins.length > 0 && !ownedCosmicSkins.includes(preferredCosmic)
-        ? ownedCosmicSkins[0]
-        : preferredCosmic;
+    const rainbowNorm = normalizeHammerSkins(p, owned, 'rainbow');
+    const thunderNorm = normalizeHammerSkins(p, owned, 'thunder');
+    const phoenixNorm = normalizeHammerSkins(p, owned, 'phoenix');
+    const cosmicNorm = normalizeHammerSkins(p, owned, 'cosmic');
 
     const ownedSeasons = Array.isArray(p.ownedSeasons) && p.ownedSeasons.length > 0
       ? Array.from(new Set(['summer', ...p.ownedSeasons]))
@@ -111,12 +107,14 @@ window.ProfileStorage = (function () {
       ownedHammers: owned,
       equippedHammer: equipped,
       ownedHammerSkills,
-      ownedThunderSkins,
-      thunderStyle,
-      ownedPhoenixSkins,
-      phoenixStyle,
-      ownedCosmicSkins,
-      cosmicStyle,
+      ownedRainbowSkins: rainbowNorm.ownedSkins,
+      rainbowStyle: rainbowNorm.activeStyle,
+      ownedThunderSkins: thunderNorm.ownedSkins,
+      thunderStyle: thunderNorm.activeStyle,
+      ownedPhoenixSkins: phoenixNorm.ownedSkins,
+      phoenixStyle: phoenixNorm.activeStyle,
+      ownedCosmicSkins: cosmicNorm.ownedSkins,
+      cosmicStyle: cosmicNorm.activeStyle,
       ownedSeasons,
       equippedSeason,
       createdAt: p.createdAt || Date.now(),
@@ -198,121 +196,59 @@ window.ProfileStorage = (function () {
     profile.gold -= hammer.price;
     profile.ownedHammers.push(hammerId);
     profile.equippedHammer = hammerId;
-    if (hammerId === 'thunder') {
-      const chosenSkin = initialSkinId === 'violet' ? 'violet' : 'storm';
-      profile.ownedThunderSkins = [chosenSkin];
-      profile.thunderStyle = chosenSkin;
-    }
-    if (hammerId === 'phoenix') {
-      const chosenSkin = initialSkinId === 'azure' ? 'azure' : 'crimson';
-      profile.ownedPhoenixSkins = [chosenSkin];
-      profile.phoenixStyle = chosenSkin;
-    }
-    if (hammerId === 'cosmic') {
-      const chosenSkin = initialSkinId === 'obsidian' ? 'obsidian' : 'indigo';
-      profile.ownedCosmicSkins = [chosenSkin];
-      profile.cosmicStyle = chosenSkin;
+    const skinMeta = getSkinMeta(hammerId);
+    if (skinMeta) {
+      const chosenSkin = skinMeta.validIds.includes(initialSkinId)
+        ? initialSkinId
+        : skinMeta.defaultId;
+      profile[skinMeta.ownedKey] = [chosenSkin];
+      profile[skinMeta.styleKey] = chosenSkin;
     }
     return { ok: true, profile: updateProfile(profile), purchased: true };
   }
 
   function buyHammerSkin(profileId, hammerId, skinId) {
-    if (hammerId === 'cosmic') return buyCosmicSkin(profileId, skinId);
-    if (hammerId === 'thunder') {
-      const thunder = HAMMERS.find((h) => h.id === 'thunder');
-      const validSkin = skinId === 'violet' ? 'violet' : 'storm';
-      const price = thunder?.extraSkinPrice || 600;
-      const profile = getProfile(profileId);
-      if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
-      if (!profile.ownedHammers.includes('thunder')) {
-        return { ok: false, error: 'Bạn cần sở hữu Búa Sấm Sét trước!' };
-      }
-      if (profile.ownedThunderSkins.includes(validSkin)) {
-        profile.thunderStyle = validSkin;
-        return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
-      }
-      if (profile.gold < price) {
-        return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
-      }
-      profile.gold -= price;
-      profile.ownedThunderSkins.push(validSkin);
-      profile.thunderStyle = validSkin;
-      return { ok: true, profile: updateProfile(profile), purchased: true };
-    }
-    if (hammerId === 'phoenix') {
-      const phoenix = HAMMERS.find((h) => h.id === 'phoenix');
-      const validSkin = skinId === 'azure' ? 'azure' : 'crimson';
-      const price = phoenix?.extraSkinPrice || 800;
-      const profile = getProfile(profileId);
-      if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
-      if (!profile.ownedHammers.includes('phoenix')) {
-        return { ok: false, error: 'Bạn cần sở hữu Búa Phượng Hoàng trước!' };
-      }
-      if (profile.ownedPhoenixSkins.includes(validSkin)) {
-        profile.phoenixStyle = validSkin;
-        return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
-      }
-      if (profile.gold < price) {
-        return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
-      }
-      profile.gold -= price;
-      profile.ownedPhoenixSkins.push(validSkin);
-      profile.phoenixStyle = validSkin;
-      return { ok: true, profile: updateProfile(profile), purchased: true };
-    }
-    return { ok: false, error: 'Búa này không có skin mở thêm.' };
-  }
-
-  function equipHammerSkin(profileId, hammerId, skinId) {
-    if (hammerId === 'cosmic') return equipCosmicSkin(profileId, skinId);
-    if (hammerId === 'thunder') {
-      const validSkin = skinId === 'violet' ? 'violet' : 'storm';
-      const profile = getProfile(profileId);
-      if (!profile) return { ok: false };
-      if (!profile.ownedThunderSkins.includes(validSkin)) return { ok: false };
-      profile.thunderStyle = validSkin;
-      return { ok: true, profile: updateProfile(profile) };
-    }
-    if (hammerId === 'phoenix') {
-      const validSkin = skinId === 'azure' ? 'azure' : 'crimson';
-      const profile = getProfile(profileId);
-      if (!profile) return { ok: false };
-      if (!profile.ownedPhoenixSkins.includes(validSkin)) return { ok: false };
-      profile.phoenixStyle = validSkin;
-      return { ok: true, profile: updateProfile(profile) };
-    }
-    return { ok: false };
-  }
-
-  function buyCosmicSkin(profileId, skinId) {
-    const cosmic = HAMMERS.find((h) => h.id === 'cosmic');
-    const validSkin = skinId === 'obsidian' ? 'obsidian' : 'indigo';
-    const price = cosmic?.extraSkinPrice || 1100;
+    const meta = getSkinMeta(hammerId);
+    if (!meta) return { ok: false, error: 'Búa này không có skin mở thêm.' };
+    const validSkin = meta.validIds.includes(skinId) ? skinId : meta.defaultId;
+    const price = meta.extraPrice;
     const profile = getProfile(profileId);
     if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
-    if (!profile.ownedHammers.includes('cosmic')) {
-      return { ok: false, error: 'Bạn cần sở hữu Búa Vũ Trụ trước!' };
+    if (!profile.ownedHammers.includes(hammerId)) {
+      return { ok: false, error: `Bạn cần sở hữu ${meta.hammer.name} trước!` };
     }
-    if (profile.ownedCosmicSkins.includes(validSkin)) {
-      profile.cosmicStyle = validSkin;
+    const currentOwned = Array.isArray(profile[meta.ownedKey]) ? profile[meta.ownedKey] : [];
+    if (currentOwned.includes(validSkin)) {
+      profile[meta.styleKey] = validSkin;
       return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
     }
     if (profile.gold < price) {
       return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở khóa skin này!` };
     }
     profile.gold -= price;
-    profile.ownedCosmicSkins.push(validSkin);
-    profile.cosmicStyle = validSkin;
+    profile[meta.ownedKey] = [...currentOwned, validSkin];
+    profile[meta.styleKey] = validSkin;
     return { ok: true, profile: updateProfile(profile), purchased: true };
   }
 
-  function equipCosmicSkin(profileId, skinId) {
-    const validSkin = skinId === 'obsidian' ? 'obsidian' : 'indigo';
+  function equipHammerSkin(profileId, hammerId, skinId) {
+    const meta = getSkinMeta(hammerId);
+    if (!meta) return { ok: false };
+    const validSkin = meta.validIds.includes(skinId) ? skinId : meta.defaultId;
     const profile = getProfile(profileId);
     if (!profile) return { ok: false };
-    if (!profile.ownedCosmicSkins.includes(validSkin)) return { ok: false };
-    profile.cosmicStyle = validSkin;
+    const currentOwned = Array.isArray(profile[meta.ownedKey]) ? profile[meta.ownedKey] : [];
+    if (!currentOwned.includes(validSkin)) return { ok: false };
+    profile[meta.styleKey] = validSkin;
     return { ok: true, profile: updateProfile(profile) };
+  }
+
+  function buyCosmicSkin(profileId, skinId) {
+    return buyHammerSkin(profileId, 'cosmic', skinId);
+  }
+
+  function equipCosmicSkin(profileId, skinId) {
+    return equipHammerSkin(profileId, 'cosmic', skinId);
   }
 
   function equipHammer(profileId, hammerId) {

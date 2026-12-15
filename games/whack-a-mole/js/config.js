@@ -266,6 +266,19 @@ window.GAME_CONFIG = {
       effectLabel: 'Đôi cầu vồng • 2 Kỹ năng',
       accent: '#8b5cf6',
       badgeBg: 'linear-gradient(135deg, #fda4af, #fde047, #6ee7b7, #93c5fd, #c4b5fd)',
+      extraSkinPrice: 450,
+      variants: [
+        {
+          id: 'prism',
+          label: '🌈 Thất Sắc',
+          badgeBg: 'linear-gradient(135deg, #fda4af, #fde047, #6ee7b7, #93c5fd, #c4b5fd)',
+        },
+        {
+          id: 'aurora',
+          label: '🌌 Cực Quang',
+          badgeBg: 'linear-gradient(135deg, #0f172a, #134e4a, #14b8a6, #4ade80, #8b5cf6)',
+        },
+      ],
       skills: [
         {
           id: 'rainbow_transmute',
@@ -305,6 +318,11 @@ window.GAME_CONFIG = {
           id: 'violet',
           label: '🌩️ Tử Lôi',
           badgeBg: 'linear-gradient(135deg, #2e1065, #7c3aed, #e879f9)',
+        },
+        {
+          id: 'crimson',
+          label: '🩸 Huyết Lôi',
+          badgeBg: 'linear-gradient(135deg, #09090b, #7f1d1d, #dc2626, #ff4d6d)',
         },
       ],
       skills: [
@@ -346,6 +364,11 @@ window.GAME_CONFIG = {
           id: 'azure',
           label: '🩵 Lam Phượng',
           badgeBg: 'linear-gradient(135deg, #e0f2fe, #38bdf8, #1d4ed8)',
+        },
+        {
+          id: 'jade',
+          label: '🌿 Bích Phượng',
+          badgeBg: 'linear-gradient(135deg, #064e3b, #059669, #10b981, #fde047)',
         },
       ],
       skills: [
@@ -413,6 +436,11 @@ window.GAME_CONFIG = {
           id: 'obsidian',
           label: '🕳️ Hắc Tinh',
           badgeBg: 'linear-gradient(135deg, #020617, #1c1917, #78350f, #facc15)',
+        },
+        {
+          id: 'solar',
+          label: '☀️ Nhật Tinh',
+          badgeBg: 'linear-gradient(135deg, #e0f2fe, #f8fafc, #38bdf8, #fbbf24)',
         },
       ],
     },

@@ -752,28 +752,39 @@ window.GameSprites = (function () {
       case 'thunder': {
         const boltId = nextId('thunderBolt');
         const arcId = nextId('thunderArc');
-        const isViolet = variant === 'violet';
-        const pal = isViolet
-          ? {
-              h0: '#c084fc', h1: '#7c3aed', h2: '#3b0764', h3: '#0f0720',
-              s0: '#f5d0fe', s1: '#a855f7', s2: '#3b0764', sStroke: '#2e1065',
-              gripBg: '#2e1065', gripStroke: '#e879f9', gripWrap: '#f0abfc',
-              collarFill: '#e879f9', collarStroke: '#4c1d95',
-              b0: '#ffffff', b1: '#f5d0fe', b2: '#d946ef', bStroke: '#701a75',
-              a0: '#fae8ff', a1: '#e879f9', a2: '#7c3aed', aStroke: '#3b0764',
-              wingStroke: '#f5d0fe', headStroke: '#e879f9', bevelStroke: '#c084fc',
-              runeStroke: '#f0abfc', haloFill: '#e879f9',
-            }
-          : {
-              h0: '#38bdf8', h1: '#1d4ed8', h2: '#1e1b4b', h3: '#0f172a',
-              s0: '#fef08a', s1: '#eab308', s2: '#854d0e', sStroke: '#451a03',
-              gripBg: '#1e3a8a', gripStroke: '#60a5fa', gripWrap: '#fde047',
-              collarFill: '#fde047', collarStroke: '#713f12',
-              b0: '#ffffff', b1: '#fef08a', b2: '#f59e0b', bStroke: '#b45309',
-              a0: '#e0f2fe', a1: '#38bdf8', a2: '#2563eb', aStroke: '#1e3a8a',
-              wingStroke: '#fef08a', headStroke: '#fde047', bevelStroke: '#60a5fa',
-              runeStroke: '#38bdf8', haloFill: '#38bdf8',
-            };
+        const pal =
+          variant === 'violet'
+            ? {
+                h0: '#c084fc', h1: '#7c3aed', h2: '#3b0764', h3: '#0f0720',
+                s0: '#f5d0fe', s1: '#a855f7', s2: '#3b0764', sStroke: '#2e1065',
+                gripBg: '#2e1065', gripStroke: '#e879f9', gripWrap: '#f0abfc',
+                collarFill: '#e879f9', collarStroke: '#4c1d95',
+                b0: '#ffffff', b1: '#f5d0fe', b2: '#d946ef', bStroke: '#701a75',
+                a0: '#fae8ff', a1: '#e879f9', a2: '#7c3aed', aStroke: '#3b0764',
+                wingStroke: '#f5d0fe', headStroke: '#e879f9', bevelStroke: '#c084fc',
+                runeStroke: '#f0abfc', haloFill: '#e879f9',
+              }
+            : variant === 'crimson'
+            ? {
+                h0: '#52525b', h1: '#27272a', h2: '#18181b', h3: '#09090b',
+                s0: '#fca5a5', s1: '#dc2626', s2: '#450a0a', sStroke: '#18181b',
+                gripBg: '#18181b', gripStroke: '#ff4d6d', gripWrap: '#fda4af',
+                collarFill: '#ef4444', collarStroke: '#450a0a',
+                b0: '#ffffff', b1: '#fda4af', b2: '#e11d48', bStroke: '#881337',
+                a0: '#ffe4e6', a1: '#ff4d6d', a2: '#b91c1c', aStroke: '#450a0a',
+                wingStroke: '#fda4af', headStroke: '#ff4d6d', bevelStroke: '#ef4444',
+                runeStroke: '#ff4d6d', haloFill: '#f43f5e',
+              }
+            : {
+                h0: '#38bdf8', h1: '#1d4ed8', h2: '#1e1b4b', h3: '#0f172a',
+                s0: '#fef08a', s1: '#eab308', s2: '#854d0e', sStroke: '#451a03',
+                gripBg: '#1e3a8a', gripStroke: '#60a5fa', gripWrap: '#fde047',
+                collarFill: '#fde047', collarStroke: '#713f12',
+                b0: '#ffffff', b1: '#fef08a', b2: '#f59e0b', bStroke: '#b45309',
+                a0: '#e0f2fe', a1: '#38bdf8', a2: '#2563eb', aStroke: '#1e3a8a',
+                wingStroke: '#fef08a', headStroke: '#fde047', bevelStroke: '#60a5fa',
+                runeStroke: '#38bdf8', haloFill: '#38bdf8',
+              };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
@@ -834,70 +845,100 @@ window.GameSprites = (function () {
       case 'rainbow': {
         const ribbonId = nextId('rainbowRibbon');
         const cloudId = nextId('rainbowCloud');
+        const isAurora = variant === 'aurora';
+        const pal = isAurora
+          ? {
+              stops: ['#0f172a', '#134e4a', '#14b8a6', '#4ade80', '#38bdf8', '#8b5cf6'],
+              s0: '#ccfbf1', s1: '#0f766e', s2: '#1e1b4b', sStroke: '#2dd4bf',
+              r0: '#5eead4', r1: '#4ade80', r2: '#38bdf8', r3: '#a855f7',
+              c0: '#ecfeff', c1: '#99f6e4',
+              collarFill: '#1e1b4b', collarStroke: '#5eead4',
+              tailL: '#14b8a6', tailLStroke: '#0f766e',
+              tailR: '#8b5cf6', tailRStroke: '#4c1d95',
+              tailCStroke: '#0f172a',
+              starFill: '#5eead4', starStroke: '#0d9488',
+              cloudStroke: '#5eead4', wingStroke: '#2dd4bf', wingHi: '#4ade80',
+              headStroke: '#99f6e4', arcStroke: '#5eead4',
+              emblemStroke: '#5eead4', emblemCore: '#99f6e4',
+            }
+          : {
+              stops: ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'],
+              s0: '#ffffff', s1: '#fef08a', s2: '#f472b6', sStroke: '#7c3aed',
+              r0: '#fb7185', r1: '#facc15', r2: '#38bdf8', r3: '#a855f7',
+              c0: '#ffffff', c1: '#e0e7ff',
+              collarFill: '#ffffff', collarStroke: '#a855f7',
+              tailL: '#fb7185', tailLStroke: '#be123c',
+              tailR: '#38bdf8', tailRStroke: '#0369a1',
+              tailCStroke: '#6d28d9',
+              starFill: '#fef08a', starStroke: '#d97706',
+              cloudStroke: '#c4b5fd', wingStroke: '#a855f7', wingHi: '#f472b6',
+              headStroke: '#ffffff', arcStroke: '#ffffff',
+              emblemStroke: '#fde047', emblemCore: '#fef08a',
+            };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#fb7185"/>
-                <stop offset="20%" stop-color="#fb923c"/>
-                <stop offset="40%" stop-color="#facc15"/>
-                <stop offset="60%" stop-color="#4ade80"/>
-                <stop offset="80%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#c084fc"/>
+                <stop offset="0%" stop-color="${pal.stops[0]}"/>
+                <stop offset="20%" stop-color="${pal.stops[1]}"/>
+                <stop offset="40%" stop-color="${pal.stops[2]}"/>
+                <stop offset="60%" stop-color="${pal.stops[3]}"/>
+                <stop offset="80%" stop-color="${pal.stops[4]}"/>
+                <stop offset="100%" stop-color="${pal.stops[5]}"/>
               </linearGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="48%" stop-color="#fef08a"/>
-                <stop offset="100%" stop-color="#f472b6"/>
+                <stop offset="0%" stop-color="${pal.s0}"/>
+                <stop offset="48%" stop-color="${pal.s1}"/>
+                <stop offset="100%" stop-color="${pal.s2}"/>
               </linearGradient>
               <linearGradient id="${ribbonId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fb7185"/>
-                <stop offset="33%" stop-color="#facc15"/>
-                <stop offset="66%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#a855f7"/>
+                <stop offset="0%" stop-color="${pal.r0}"/>
+                <stop offset="33%" stop-color="${pal.r1}"/>
+                <stop offset="66%" stop-color="${pal.r2}"/>
+                <stop offset="100%" stop-color="${pal.r3}"/>
               </linearGradient>
               <linearGradient id="${cloudId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="100%" stop-color="#e0e7ff"/>
+                <stop offset="0%" stop-color="${pal.c0}"/>
+                <stop offset="100%" stop-color="${pal.c1}"/>
               </linearGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
-              <!-- Pearl Prism Handle with Rainbow Spiral Ribbon -->
-              <rect x="49.5" y="46" width="11" height="42" rx="5.5" fill="url(#${handleId})" stroke="#7c3aed" stroke-width="2"/>
+              <!-- Pearl Prism Handle with Flowing Spiral Ribbon -->
+              <rect x="49.5" y="46" width="11" height="42" rx="5.5" fill="url(#${handleId})" stroke="${pal.sStroke}" stroke-width="2"/>
               <path d="M50 58 L60 63 M50 67 L60 72 M50 76 L60 81" stroke="url(#${ribbonId})" stroke-width="2.4" stroke-linecap="round"/>
 
-              <!-- Rainbow Ribbon Tail Pommel (3 Flowing Prismatic Ribbons + Star) -->
-              <rect x="46.5" y="83" width="17" height="6" rx="3" fill="#ffffff" stroke="#a855f7" stroke-width="1.6"/>
-              <path d="M51 88 C44 94, 42 100, 39 107 C44 106, 48 102, 52 94 Z" fill="#fb7185" stroke="#be123c" stroke-width="1.2" stroke-linejoin="round"/>
-              <path d="M59 88 C66 94, 68 100, 71 107 C66 106, 62 102, 58 94 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2" stroke-linejoin="round"/>
-              <path d="M55 87 C50 96, 59 102, 55 112 C51 103, 60 96, 55 87 Z" fill="url(#${ribbonId})" stroke="#6d28d9" stroke-width="1.3" stroke-linejoin="round"/>
+              <!-- Flowing Ribbon Tail Pommel (3 Ribbons + Star) -->
+              <rect x="46.5" y="83" width="17" height="6" rx="3" fill="${pal.collarFill}" stroke="${pal.collarStroke}" stroke-width="1.6"/>
+              <path d="M51 88 C44 94, 42 100, 39 107 C44 106, 48 102, 52 94 Z" fill="${pal.tailL}" stroke="${pal.tailLStroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M59 88 C66 94, 68 100, 71 107 C66 106, 62 102, 58 94 Z" fill="${pal.tailR}" stroke="${pal.tailRStroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M55 87 C50 96, 59 102, 55 112 C51 103, 60 96, 55 87 Z" fill="url(#${ribbonId})" stroke="${pal.tailCStroke}" stroke-width="1.3" stroke-linejoin="round"/>
               <!-- Hanging Prism Star Jewel -->
-              <path d="M55 103 L57 107 L61.5 107.5 L58 110.5 L59 115 L55 112.5 L51 115 L52 110.5 L48.5 107.5 L53 107 Z" fill="#fef08a" stroke="#d97706" stroke-width="1.1"/>
+              <path d="M55 103 L57 107 L61.5 107.5 L58 110.5 L59 115 L55 112.5 L51 115 L52 110.5 L48.5 107.5 L53 107 Z" fill="${pal.starFill}" stroke="${pal.starStroke}" stroke-width="1.1"/>
 
-              <!-- Fluffy Rainbow Cloud Collar Under Head -->
-              <g fill="url(#${cloudId})" stroke="#c4b5fd" stroke-width="1.6">
+              <!-- Fluffy Cloud/Crystal Collar Under Head -->
+              <g fill="url(#${cloudId})" stroke="${pal.cloudStroke}" stroke-width="1.6">
                 <circle cx="43" cy="51" r="6.5"/>
                 <circle cx="55" cy="53" r="7.5"/>
                 <circle cx="67" cy="51" r="6.5"/>
               </g>
 
-              <!-- Pair of Mini Angelic Cloud-Prism Wings -->
-              <g stroke="#a855f7" stroke-width="1.5" stroke-linejoin="round">
+              <!-- Pair of Mini Cloud/Aurora Wings -->
+              <g stroke="${pal.wingStroke}" stroke-width="1.5" stroke-linejoin="round">
                 <path d="M22 23 C14 16, 7 16, 3 21 C7 24, 12 25, 16 27 C10 28, 7 30, 6 33 C11 34, 15 34, 18 33 C13 37, 11 39, 11 42 C16 42, 20 39, 23 36 Z" fill="url(#${cloudId})"/>
                 <path d="M88 23 C96 16, 103 16, 107 21 C103 24, 98 25, 94 27 C100 28, 103 30, 104 33 C99 34, 95 34, 92 33 C97 37, 99 39, 99 42 C94 42, 90 39, 87 36 Z" fill="url(#${cloudId})"/>
               </g>
-              <path d="M20 26 C14 22, 10 21, 6 22 M90 26 C96 22, 100 21, 104 22" fill="none" stroke="#f472b6" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+              <path d="M20 26 C14 22, 10 21, 6 22 M90 26 C96 22, 100 21, 104 22" fill="none" stroke="${pal.wingHi}" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
 
-              <!-- Prismatic 7-Color Hammer Head -->
-              <rect x="20" y="13" width="70" height="36" rx="14" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.8"/>
-              <!-- Glossy Top Highlight & Prism Facet Sheen -->
+              <!-- Prismatic / Aurora Hammer Head -->
+              <rect x="20" y="13" width="70" height="36" rx="14" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.8"/>
+              <!-- Glossy Top Highlight & Facet Sheen -->
               <path d="M28 18 L48 18" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
               <path d="M68 18 L82 18" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
 
-              <!-- Center Emblem: Glowing Prism Star + Rainbow Arc -->
-              <path d="M40 37 A15 15 0 0 1 70 37" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.75" stroke-linecap="round"/>
-              <path d="M55 18 L57.8 27.5 L67.5 30.5 L57.8 33.5 L55 43 L52.2 33.5 L42.5 30.5 L52.2 27.5 Z" fill="#ffffff" stroke="#fde047" stroke-width="1.2" stroke-linejoin="round"/>
-              <circle cx="55" cy="30.5" r="3.4" fill="#fef08a"/>
+              <!-- Center Emblem: Glowing Prism Star + Arc -->
+              <path d="M40 37 A15 15 0 0 1 70 37" fill="none" stroke="${pal.arcStroke}" stroke-width="2.2" opacity="0.78" stroke-linecap="round"/>
+              <path d="M55 18 L57.8 27.5 L67.5 30.5 L57.8 33.5 L55 43 L52.2 33.5 L42.5 30.5 L52.2 27.5 Z" fill="#ffffff" stroke="${pal.emblemStroke}" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle cx="55" cy="30.5" r="3.4" fill="${pal.emblemCore}"/>
               <circle cx="33" cy="29" r="2" fill="#ffffff" opacity="0.9"/>
               <circle cx="77" cy="29" r="2" fill="#ffffff" opacity="0.9"/>
             </g>
@@ -908,28 +949,39 @@ window.GameSprites = (function () {
       case 'phoenix': {
         const wingId = nextId('phoenixWing');
         const tailId = nextId('phoenixTail');
-        const isAzure = variant === 'azure';
-        const pal = isAzure
-          ? {
-              h0: '#38bdf8', h1: '#2563eb', h2: '#1e3a8a', h3: '#0f172a',
-              s0: '#e0f2fe', s1: '#0ea5e9', s2: '#1e3a8a', sStroke: '#1e3a8a',
-              collarFill: '#bae6fd', collarStroke: '#0369a1',
-              w0: '#ecfeff', w1: '#38bdf8', w2: '#1d4ed8', wStroke: '#0369a1',
-              t0: '#e0f2fe', t1: '#38bdf8', t2: '#1d4ed8', tStroke: '#1e3a8a',
-              eyeOuter: '#e0f2fe', eyeStroke: '#0284c7', eyeInner: '#1d4ed8', eyeDot: '#ecfeff',
-              wingHi: '#ffffff', headStroke: '#7dd3fc', rimLine: '#bae6fd',
-              flameOuter: '#38bdf8', flameStroke: '#e0f2fe', flameMid: '#e0f2fe',
-            }
-          : {
-              h0: '#fb923c', h1: '#dc2626', h2: '#991b1b', h3: '#450a0a',
-              s0: '#fde047', s1: '#f97316', s2: '#991b1b', sStroke: '#7f1d1d',
-              collarFill: '#fde047', collarStroke: '#9a3412',
-              w0: '#fef08a', w1: '#f97316', w2: '#dc2626', wStroke: '#9a3412',
-              t0: '#fde047', t1: '#f97316', t2: '#dc2626', tStroke: '#7f1d1d',
-              eyeOuter: '#fef08a', eyeStroke: '#ea580c', eyeInner: '#dc2626', eyeDot: '#fef08a',
-              wingHi: '#fef9c3', headStroke: '#fde047', rimLine: '#fde047',
-              flameOuter: '#facc15', flameStroke: '#fef9c3', flameMid: '#fef9c3',
-            };
+        const pal =
+          variant === 'azure'
+            ? {
+                h0: '#38bdf8', h1: '#2563eb', h2: '#1e3a8a', h3: '#0f172a',
+                s0: '#e0f2fe', s1: '#0ea5e9', s2: '#1e3a8a', sStroke: '#1e3a8a',
+                collarFill: '#bae6fd', collarStroke: '#0369a1',
+                w0: '#ecfeff', w1: '#38bdf8', w2: '#1d4ed8', wStroke: '#0369a1',
+                t0: '#e0f2fe', t1: '#38bdf8', t2: '#1d4ed8', tStroke: '#1e3a8a',
+                eyeOuter: '#e0f2fe', eyeStroke: '#0284c7', eyeInner: '#1d4ed8', eyeDot: '#ecfeff',
+                wingHi: '#ffffff', headStroke: '#7dd3fc', rimLine: '#bae6fd',
+                flameOuter: '#38bdf8', flameStroke: '#e0f2fe', flameMid: '#e0f2fe',
+              }
+            : variant === 'jade'
+            ? {
+                h0: '#34d399', h1: '#059669', h2: '#065f46', h3: '#022c22',
+                s0: '#fef08a', s1: '#10b981', s2: '#064e3b', sStroke: '#064e3b',
+                collarFill: '#fde047', collarStroke: '#065f46',
+                w0: '#fef9c3', w1: '#34d399', w2: '#047857', wStroke: '#065f46',
+                t0: '#fef08a', t1: '#10b981', t2: '#065f46', tStroke: '#022c22',
+                eyeOuter: '#fef08a', eyeStroke: '#059669', eyeInner: '#047857', eyeDot: '#fef9c3',
+                wingHi: '#fef9c3', headStroke: '#fde047', rimLine: '#a7f3d0',
+                flameOuter: '#34d399', flameStroke: '#fef08a', flameMid: '#fef9c3',
+              }
+            : {
+                h0: '#fb923c', h1: '#dc2626', h2: '#991b1b', h3: '#450a0a',
+                s0: '#fde047', s1: '#f97316', s2: '#991b1b', sStroke: '#7f1d1d',
+                collarFill: '#fde047', collarStroke: '#9a3412',
+                w0: '#fef08a', w1: '#f97316', w2: '#dc2626', wStroke: '#9a3412',
+                t0: '#fde047', t1: '#f97316', t2: '#dc2626', tStroke: '#7f1d1d',
+                eyeOuter: '#fef08a', eyeStroke: '#ea580c', eyeInner: '#dc2626', eyeDot: '#fef08a',
+                wingHi: '#fef9c3', headStroke: '#fde047', rimLine: '#fde047',
+                flameOuter: '#facc15', flameStroke: '#fef9c3', flameMid: '#fef9c3',
+              };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
@@ -1005,26 +1057,36 @@ window.GameSprites = (function () {
       case 'cosmic': {
         const cometId = nextId('cosmicComet');
         const crescentId = nextId('cosmicCrescent');
-        const isObsidian = variant === 'obsidian';
-        const pal = isObsidian
-          ? {
-              h0: '#f59e0b', h1: '#78350f', h2: '#1c1917', h3: '#020617',
-              s0: '#facc15', s1: '#292524', s2: '#020617', sStroke: '#f59e0b',
-              c0: '#ffffff', c1: '#facc15', c2: '#78350f',
-              crStroke: '#451a03',
-              tLeft: '#b45309', tRight: '#292524', tStroke: '#1c1917',
-              orbit2: '#fed7aa', p1: '#fef3c7', p3: '#fbbf24', coreGlow: '#f59e0b',
-              stud2: '#fbbf24', speck3: '#fde68a',
-            }
-          : {
-              h0: '#8b5cf6', h1: '#4c1d95', h2: '#1e1b4b', h3: '#020617',
-              s0: '#a78bfa', s1: '#312e81', s2: '#020617', sStroke: '#a78bfa',
-              c0: '#fef08a', c1: '#7c3aed', c2: '#1e1b4b',
-              crStroke: '#312e81',
-              tLeft: '#6d28d9', tRight: '#4338ca', tStroke: '#1e1b4b',
-              orbit2: '#a78bfa', p1: '#93c5fd', p3: '#c4b5fd', coreGlow: '#a78bfa',
-              stud2: '#c4b5fd', speck3: '#c4b5fd',
-            };
+        const pal =
+          variant === 'obsidian'
+            ? {
+                h0: '#f59e0b', h1: '#78350f', h2: '#1c1917', h3: '#020617',
+                s0: '#facc15', s1: '#292524', s2: '#020617', sStroke: '#f59e0b',
+                c0: '#ffffff', c1: '#facc15', c2: '#78350f',
+                crStroke: '#451a03',
+                tLeft: '#b45309', tRight: '#292524', tStroke: '#1c1917',
+                orbit2: '#fed7aa', p1: '#fef3c7', p3: '#fbbf24', coreGlow: '#f59e0b',
+                stud2: '#fbbf24', speck3: '#fde68a', headStroke: '#fde047',
+              }
+            : variant === 'solar'
+            ? {
+                h0: '#ffffff', h1: '#e0f2fe', h2: '#38bdf8', h3: '#0369a1',
+                s0: '#ffffff', s1: '#fde68a', s2: '#0284c7', sStroke: '#b45309',
+                c0: '#ffffff', c1: '#fde047', c2: '#38bdf8',
+                crStroke: '#b45309',
+                tLeft: '#38bdf8', tRight: '#fbbf24', tStroke: '#0369a1',
+                orbit2: '#ffffff', p1: '#fde047', p3: '#e0f2fe', coreGlow: '#fbbf24',
+                stud2: '#38bdf8', speck3: '#ffffff', headStroke: '#f59e0b',
+              }
+            : {
+                h0: '#8b5cf6', h1: '#4c1d95', h2: '#1e1b4b', h3: '#020617',
+                s0: '#a78bfa', s1: '#312e81', s2: '#020617', sStroke: '#a78bfa',
+                c0: '#fef08a', c1: '#7c3aed', c2: '#1e1b4b',
+                crStroke: '#312e81',
+                tLeft: '#6d28d9', tRight: '#4338ca', tStroke: '#1e1b4b',
+                orbit2: '#a78bfa', p1: '#93c5fd', p3: '#c4b5fd', coreGlow: '#a78bfa',
+                stud2: '#c4b5fd', speck3: '#c4b5fd', headStroke: '#fde047',
+              };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
@@ -1071,7 +1133,7 @@ window.GameSprites = (function () {
               <path d="M88 17 C100 17, 106 24, 106 31 C106 38, 100 45, 88 45 C96 42, 99 37, 99 31 C99 25, 96 20, 88 17 Z" fill="url(#${crescentId})" stroke="${pal.crStroke}" stroke-width="1.5" stroke-linejoin="round"/>
 
               <!-- Cosmic Galaxy Head -->
-              <rect x="20" y="13" width="70" height="36" rx="15" fill="url(#${headId})" stroke="#fde047" stroke-width="2.4"/>
+              <rect x="20" y="13" width="70" height="36" rx="15" fill="url(#${headId})" stroke="${pal.headStroke || '#fde047'}" stroke-width="2.4"/>
               <ellipse cx="55" cy="31" rx="44" ry="9" fill="none" stroke="#fde047" stroke-width="2.1" opacity="0.92" transform="rotate(-14 55 31)"/>
               <ellipse cx="55" cy="31" rx="41" ry="8" fill="none" stroke="${pal.orbit2}" stroke-width="1.7" opacity="0.84" transform="rotate(14 55 31)"/>
 

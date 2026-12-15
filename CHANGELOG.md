@@ -25,7 +25,13 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - **Tab Búa (10 búa):** Chuyển từ danh sách 1 cột dài (~4,000px) thành lưới **4 cột** gọn trên mobile (chỉ 3 hàng, thấy trọn 10/10 búa cùng lúc không cần cuộn trên `390×844`) và split-view 2 cột trên desktop; chạm bất kỳ búa nào để xem/mua/trang bị/xem thử & mở kỹ năng ngay tại bảng chi tiết ghim phía dưới (hoặc cột phải trên desktop).
   - **Nút Icon Skin & Bảng Danh Sách Skin mở rộng (`#shop-skin-sheet`):** Di chuyển phần chọn skin lên góc trên cùng hàng với tên búa dưới dạng nút icon gọn (`.btn-skin-trigger`), giải phóng không gian giúp hiển thị trọn cả 3/3 kỹ năng của Búa Vũ Trụ không cần cuộn; chạm vào mở bảng danh sách skin dạng lưới (tự chuyển 2 → 3 cột khi có nhiều skin).
   - **Tab Môi Trường (8 môi trường):** Lưới **2 cột** gọn (chỉ 4 hàng) kèm mini-banner SVG v4, nhãn trạng thái/giá và 1 dòng hiệu ứng chính (thấy trọn 8/8 môi trường không cần cuộn trên `390×844`); chạm để xem chi tiết lợi ích/đánh đổi, xem thử nền trực tiếp và mua/áp dụng ngay tại bảng chi tiết.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=32`.
+- **Bổ sung 4 ngoại trang (Skin) búa cao cấp mới kèm đồ họa SVG & hiệu ứng hạt FX riêng biệt:**
+  - **🌈 Búa Cầu Vồng:** Tách bản gốc thành `🌈 Thất Sắc` và thêm skin **`🌌 Cực Quang`** (`+450 🪙` — pha lê tối ánh sao, dải lụa & hào quang Bắc Cực Quang xanh ngọc – lục bảo – tím đêm).
+  - **⚡ Búa Sấm Sét:** Thêm skin thứ 3 **`🩸 Huyết Lôi`** (`+600 🪙` — đầu búa obsidian đen – đỏ thẫm rãnh phát sáng đỏ neon, trụ Thiên Lôi & xoáy bão điện từ đỏ rực).
+  - **🔥 Búa Phượng Hoàng:** Thêm skin thứ 3 **`🌿 Bích Phượng`** (`+800 🪙` — cánh phượng chạm ngọc lục bảo & vàng kim, mưa lưu tinh phỉ thúy & tái sinh 5 tầng cánh xanh ngọc).
+  - **🪐 Búa Vũ Trụ:** Thêm skin thứ 3 **`☀️ Nhật Tinh`** (`+1100 🪙` — bạch kim – thiên thanh – vàng nhật thực sáng rực, bàn xoay thiên văn ánh sáng, Nhật Thực Thái Dương & Siêu Tân Tinh bạch kim).
+- **Nâng cấp `storage.js` quản lý skin theo dữ liệu (`config.js`)** và đổi nút đổi skin nhanh trên Dashboard thành nút xoay vòng gọn (`🎨 Tên skin (X/Y) ↻`), sẵn sàng mở rộng không giới hạn số lượng skin về sau.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=33`.
 
 ---
 

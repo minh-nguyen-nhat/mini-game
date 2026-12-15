@@ -30,7 +30,7 @@
   let selectedShopSeasonId = SEASONS[0].id;
   let currentQuickPickerType = null;
   let activeLegendCritterId = 'mole';
-  let previewSkins = { thunder: 'storm', phoenix: 'crimson', cosmic: 'indigo' };
+  let previewSkins = { rainbow: 'prism', thunder: 'storm', phoenix: 'crimson', cosmic: 'indigo' };
   let activeSeasonId = 'summer';
   let isPlaying = false;
   let timeLeftSec = ROUND_DURATION_SEC;
@@ -229,33 +229,21 @@
   }
 
   function getHammerVariant(hammerId) {
-    if (hammerId === 'thunder') {
-      return currentProfile?.thunderStyle === 'violet' ? 'violet' : 'storm';
-    }
-    if (hammerId === 'phoenix') {
-      return currentProfile?.phoenixStyle === 'azure' ? 'azure' : 'crimson';
-    }
-    if (hammerId === 'cosmic') {
-      return currentProfile?.cosmicStyle === 'obsidian' ? 'obsidian' : 'indigo';
-    }
-    return null;
+    const h = getHammer(hammerId);
+    if (!h || !Array.isArray(h.variants) || h.variants.length === 0) return null;
+    const styleKey = `${hammerId}Style`;
+    const saved = currentProfile?.[styleKey];
+    return h.variants.some((v) => v.id === saved) ? saved : h.variants[0].id;
   }
 
   function getOwnedHammerSkins(hammerId) {
     if (!currentProfile) return [];
-    if (hammerId === 'thunder') {
-      return Array.isArray(currentProfile.ownedThunderSkins) ? currentProfile.ownedThunderSkins : [];
-    }
-    if (hammerId === 'phoenix') {
-      return Array.isArray(currentProfile.ownedPhoenixSkins) ? currentProfile.ownedPhoenixSkins : [];
-    }
-    if (hammerId === 'cosmic') {
-      return Array.isArray(currentProfile.ownedCosmicSkins) ? currentProfile.ownedCosmicSkins : [];
-    }
-    return [];
+    const ownedKey = `owned${hammerId.charAt(0).toUpperCase()}${hammerId.slice(1)}Skins`;
+    return Array.isArray(currentProfile[ownedKey]) ? currentProfile[ownedKey] : [];
   }
 
   function applyHammerStyleFX(hammerId, styleId) {
+    if (hammerId === 'rainbow') window.FXEngine.setRainbowStyle(styleId);
     if (hammerId === 'thunder') window.FXEngine.setThunderStyle(styleId);
     if (hammerId === 'phoenix') window.FXEngine.setPhoenixStyle(styleId);
     if (hammerId === 'cosmic') window.FXEngine.setCosmicStyle(styleId);
@@ -911,6 +899,7 @@
     const season = getSeason(currentProfile.equippedSeason);
 
     applySeasonTheme(season.id);
+    window.FXEngine.setRainbowStyle(currentProfile.rainbowStyle || 'prism');
     window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle || 'indigo');
     window.FXEngine.setPhoenixStyle(currentProfile.phoenixStyle || 'crimson');
     window.FXEngine.setThunderStyle(currentProfile.thunderStyle || 'storm');
@@ -970,26 +959,23 @@
     if (els.btnPrevHammer) els.btnPrevHammer.disabled = ownedHammers.length <= 1;
     if (els.btnNextHammer) els.btnNextHammer.disabled = ownedHammers.length <= 1;
 
-    // Compact inline skin toggle when equipped hammer owns 2+ skins
+    // Compact inline skin switcher when equipped hammer owns 2+ skins
     if (els.hubCosmicSkinRow) {
       const ownedSkins = getOwnedHammerSkins(equippedHammer.id);
       const activeSkin = getHammerVariant(equippedHammer.id);
       if (equippedHammer.variants && ownedSkins.length > 1) {
+        const ownedVariants = equippedHammer.variants.filter((v) => ownedSkins.includes(v.id));
+        const activeIdx = Math.max(0, ownedVariants.findIndex((v) => v.id === activeSkin));
+        const activeVar = ownedVariants[activeIdx] || ownedVariants[0];
         els.hubCosmicSkinRow.classList.remove('hidden');
-        els.hubCosmicSkinRow.innerHTML = equippedHammer.variants
-          .filter((v) => ownedSkins.includes(v.id))
-          .map(
-            (v) =>
-              `<button type="button" class="skin-mini-pill ${activeSkin === v.id ? 'active' : ''}" data-quick-skin="${v.id}">${v.label}</button>`
-          )
-          .join('');
-        els.hubCosmicSkinRow.querySelectorAll('[data-quick-skin]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const skinId = btn.dataset.quickSkin;
-            if (skinId === getHammerVariant(equippedHammer.id)) return;
-            equipHammerSkinQuick(equippedHammer, skinId);
+        els.hubCosmicSkinRow.innerHTML = `<button type="button" class="skin-mini-pill active" data-cycle-skin="1" title="Chạm đổi nhanh skin ${equippedHammer.shortName}">🎨 ${activeVar.label} (${activeIdx + 1}/${ownedVariants.length}) ↻</button>`;
+        const cycleBtn = els.hubCosmicSkinRow.querySelector('[data-cycle-skin]');
+        if (cycleBtn) {
+          cycleBtn.addEventListener('click', () => {
+            const nextVar = ownedVariants[(activeIdx + 1) % ownedVariants.length];
+            equipHammerSkinQuick(equippedHammer, nextVar.id);
           });
-        });
+        }
       } else {
         els.hubCosmicSkinRow.classList.add('hidden');
         els.hubCosmicSkinRow.innerHTML = '';
@@ -2053,7 +2039,8 @@
         }
         case 'thunder_chain': {
           const bonusChain = unlockedIds.has('thunder_charge') ? 1 : 0;
-          const boltCol = getHammerVariant('thunder') === 'violet' ? '#e879f9' : '#facc15';
+          const tStyle = getHammerVariant('thunder');
+          const boltCol = tStyle === 'violet' ? '#e879f9' : tStyle === 'crimson' ? '#ff4d6d' : '#facc15';
           if (otherMoles.length > 0) {
             const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
             chainWhackMoleBush(target, clientX, clientY, bonusChain, boltCol, 'lightning');
@@ -2067,7 +2054,8 @@
         case 'thunder_charge': {
           comboRemainingMs = Math.min(comboDurationMs + 1000, comboRemainingMs + 1000);
           updateComboRingVisual();
-          const boltCol = getHammerVariant('thunder') === 'violet' ? '#e879f9' : '#38bdf8';
+          const tStyle = getHammerVariant('thunder');
+          const boltCol = tStyle === 'violet' ? '#e879f9' : tStyle === 'crimson' ? '#ff4d6d' : '#38bdf8';
           if (otherMoles.length > 0) {
             const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
             chainWhackMoleBush(target, clientX, clientY, 1, boltCol, 'lightning');
@@ -2079,7 +2067,8 @@
           break;
         }
         case 'rainbow_transmute': {
-          const ok = transmuteOneNormalMoleToGolden(clientX, clientY, '#fde047', hitBush);
+          const rCol = getHammerVariant('rainbow') === 'aurora' ? '#2dd4bf' : '#fde047';
+          const ok = transmuteOneNormalMoleToGolden(clientX, clientY, rCol, hitBush);
           if (ok) {
             callout = '🌈 Biến Chuột Hoàng Kim!';
           } else {
@@ -2089,7 +2078,8 @@
           break;
         }
         case 'rainbow_banish': {
-          const banished = banishDecoyBushes(1, clientX, clientY, '#c084fc');
+          const rCol = getHammerVariant('rainbow') === 'aurora' ? '#2dd4bf' : '#c084fc';
+          const banished = banishDecoyBushes(1, clientX, clientY, rCol);
           bonusGold += 2;
           callout = banished > 0 ? '✨ Xua Thú Bạn +2 🪙!' : '✨ Hào Quang +2 🪙!';
           break;
@@ -2097,7 +2087,7 @@
         case 'phoenix_meteors': {
           const targets = otherMoles.slice(0, 2);
           const pStyle = getHammerVariant('phoenix');
-          const meteorBeamColor = pStyle === 'azure' ? '#38bdf8' : '#f97316';
+          const meteorBeamColor = pStyle === 'azure' ? '#38bdf8' : pStyle === 'jade' ? '#34d399' : '#f97316';
           if (targets.length > 0) {
             targets.forEach((t, idx) => {
               const pos = getBushCenter(t);
@@ -2597,6 +2587,8 @@
     const { cx, cy, scale, spreadX } = getShopPreviewStagePoint();
     window.SoundFX.playHitMole(hammer.id);
     const isAzurePhoenix = hammer.id === 'phoenix' && variantId === 'azure';
+    const isJadePhoenix = hammer.id === 'phoenix' && variantId === 'jade';
+    const phoenixTextColor = isAzurePhoenix ? '#bae6fd' : isJadePhoenix ? '#a7f3d0' : '#fef08a';
 
     switch (skill.id) {
       case 'bubble_cleanse':
@@ -2623,27 +2615,33 @@
         window.FXEngine.spawnFloatingText(cx, cy - 44, '👑 Mưa Ngọc +4 🪙!', 'Combo x5 / x10 / x15...', '#fef08a');
         break;
       case 'thunder_chain': {
-        const boltCol = variantId === 'violet' ? '#e879f9' : '#facc15';
+        const boltCol = variantId === 'violet' ? '#e879f9' : variantId === 'crimson' ? '#ff4d6d' : '#facc15';
+        const txtCol = variantId === 'violet' ? '#f5d0fe' : variantId === 'crimson' ? '#fecdd3' : '#fde047';
         window.FXEngine.spawnHammerEffect('thunder', cx, cy, scale, variantId, 'strike');
         window.FXEngine.spawnSkillLinkBeam(cx, cy, cx - spreadX, cy + 16, boltCol, 'lightning');
         setTimeout(() => window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy - 14, boltCol, 'lightning'), 80);
-        window.FXEngine.spawnFloatingText(cx, cy - 46, '⚡ Thiên Lôi Lan Truyền!', 'Đập lan + 2 HP Trùm', variantId === 'violet' ? '#f5d0fe' : '#fde047');
+        window.FXEngine.spawnFloatingText(cx, cy - 46, '⚡ Thiên Lôi Lan Truyền!', 'Đập lan + 2 HP Trùm', txtCol);
         break;
       }
       case 'thunder_charge': {
+        const txtCol = variantId === 'violet' ? '#f5d0fe' : variantId === 'crimson' ? '#fecdd3' : '#bae6fd';
         window.FXEngine.spawnHammerEffect('thunder', cx, cy, scale * 1.04, variantId, 'storm_vortex');
-        window.FXEngine.spawnFloatingText(cx, cy - 46, '🌩️ Bão Điện Quang +1.0s!', 'Xoáy điện từ · Giảm ½ choáng', variantId === 'violet' ? '#f5d0fe' : '#bae6fd');
+        window.FXEngine.spawnFloatingText(cx, cy - 46, '🌩️ Bão Điện Quang +1.0s!', 'Xoáy điện từ · Giảm ½ choáng', txtCol);
         break;
       }
-      case 'rainbow_transmute':
-        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale, null, 'prism');
-        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy, '#fde047', 'transmute');
-        window.FXEngine.spawnFloatingText(cx, cy - 44, '🌈 Lăng Kính Biến Hóa!', 'Biến chuột thành Hoàng Kim (+3 🪙)', '#fde047');
+      case 'rainbow_transmute': {
+        const isAurora = variantId === 'aurora';
+        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale, variantId, 'prism');
+        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy, isAurora ? '#2dd4bf' : '#fde047', 'transmute');
+        window.FXEngine.spawnFloatingText(cx, cy - 44, isAurora ? '🌌 Cực Quang Biến Hóa!' : '🌈 Lăng Kính Biến Hóa!', 'Biến chuột thành Hoàng Kim (+3 🪙)', isAurora ? '#99f6e4' : '#fde047');
         break;
-      case 'rainbow_banish':
-        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale * 1.04, null, 'halo');
-        window.FXEngine.spawnFloatingText(cx, cy - 46, '✨ Hào Quang Xua Đuổi!', 'Xua thú bạn · +2 🪙', '#fef08a');
+      }
+      case 'rainbow_banish': {
+        const isAurora = variantId === 'aurora';
+        window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale * 1.04, variantId, 'halo');
+        window.FXEngine.spawnFloatingText(cx, cy - 46, isAurora ? '🌌 Hào Quang Cực Quang!' : '✨ Hào Quang Xua Đuổi!', 'Xua thú bạn · +2 🪙', isAurora ? '#99f6e4' : '#fef08a');
         break;
+      }
       case 'phoenix_meteors':
         window.FXEngine.spawnHammerEffect('phoenix', cx, cy, scale, variantId, 'meteors');
         setTimeout(() => {
@@ -2652,28 +2650,29 @@
         setTimeout(() => {
           window.FXEngine.spawnPhoenixSpreadMeteor(cx + spreadX, cy + 12, scale * 0.72, variantId);
         }, 185);
-        window.FXEngine.spawnFloatingText(cx, cy - 48, '☄️ Lưu Tinh Vũ!', 'Thiên thạch đập lan 2 chuột · 2 HP Trùm', isAzurePhoenix ? '#bae6fd' : '#fef08a');
+        window.FXEngine.spawnFloatingText(cx, cy - 48, '☄️ Lưu Tinh Vũ!', 'Thiên thạch đập lan 2 chuột · 2 HP Trùm', phoenixTextColor);
         break;
       case 'phoenix_rebirth':
         window.FXEngine.spawnHammerEffect('phoenix', cx, cy, scale * 1.05, variantId, 'rebirth');
-        window.FXEngine.spawnFloatingText(cx, cy - 52, '🔥 Phượng Hoàng Niết Bàn!', '+3 🪙 · Đầy Combo · +1s · Xóa phạt', isAzurePhoenix ? '#bae6fd' : '#fef08a');
+        window.FXEngine.spawnFloatingText(cx, cy - 52, '🔥 Phượng Hoàng Niết Bàn!', '+3 🪙 · Đầy Combo · +1s · Xóa phạt', phoenixTextColor);
         break;
       case 'cosmic_galaxy':
         window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale, variantId, 'galaxy');
         window.FXEngine.spawnSkillBurst(cx + spreadX * 0.9, cy, '#fde047', 'transmute');
-        window.FXEngine.spawnFloatingText(cx, cy - 52, '🪐 Thiên Hà Quỹ Đạo!', '+3 🪙 · +1.8s · Hóa Vàng', '#fef08a');
+        window.FXEngine.spawnFloatingText(cx, cy - 52, '🪐 Thiên Hà Quỹ Đạo!', '+3 🪙 · +1.8s · Hóa Vàng', variantId === 'solar' ? '#ffffff' : '#fef08a');
         break;
       case 'cosmic_blackhole': {
         const isObsCosmic = variantId === 'obsidian';
+        const isSolarCosmic = variantId === 'solar';
         window.FXEngine.spawnHammerEffect('cosmic', cx, cy, scale, variantId, 'blackhole');
         setTimeout(() => {
           const pullR = Math.round(spreadX * 1.38);
           window.FXEngine.spawnSkillLinkBeam(cx - pullR, cy - 36, cx, cy, '#fbbf24', 'blackhole');
-          window.FXEngine.spawnSkillLinkBeam(cx + pullR, cy + 28, cx, cy, isObsCosmic ? '#f97316' : '#38bdf8', 'blackhole');
-          window.FXEngine.spawnSkillLinkBeam(cx - 28, cy + Math.round(pullR * 0.78), cx, cy, isObsCosmic ? '#fde047' : '#c084fc', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx + pullR, cy + 28, cx, cy, isSolarCosmic ? '#38bdf8' : isObsCosmic ? '#f97316' : '#38bdf8', 'blackhole');
+          window.FXEngine.spawnSkillLinkBeam(cx - 28, cy + Math.round(pullR * 0.78), cx, cy, isSolarCosmic ? '#ffffff' : isObsCosmic ? '#fde047' : '#c084fc', 'blackhole');
           window.FXEngine.spawnSkillLinkBeam(cx + 38, cy - Math.round(pullR * 0.72), cx, cy, '#fbbf24', 'blackhole');
         }, 85);
-        window.FXEngine.spawnFloatingText(cx, cy - 52, '🕳️ Hố Đen Gargantua!', 'Hút sạch chuột trên sân!', '#fef08a');
+        window.FXEngine.spawnFloatingText(cx, cy - 52, isSolarCosmic ? '☀️ Nhật Thực Hút Sạch!' : '🕳️ Hố Đen Gargantua!', 'Hút sạch chuột trên sân!', isSolarCosmic ? '#ffffff' : '#fef08a');
         break;
       }
       case 'cosmic_supernova':
@@ -2693,6 +2692,7 @@
     selectedShopHammerId = currentProfile.equippedHammer || HAMMERS[0].id;
     selectedShopSeasonId = currentProfile.equippedSeason || SEASONS[0].id;
     previewSkins = {
+      rainbow: currentProfile.rainbowStyle || 'prism',
       thunder: currentProfile.thunderStyle || 'storm',
       phoenix: currentProfile.phoenixStyle || 'crimson',
       cosmic: currentProfile.cosmicStyle || 'indigo',
@@ -2708,6 +2708,7 @@
     els.modalShop.classList.add('hidden');
     if (currentProfile) {
       applySeasonTheme(currentProfile.equippedSeason || 'summer');
+      window.FXEngine.setRainbowStyle(currentProfile.rainbowStyle || 'prism');
       window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle || 'indigo');
       window.FXEngine.setPhoenixStyle(currentProfile.phoenixStyle || 'crimson');
       window.FXEngine.setThunderStyle(currentProfile.thunderStyle || 'storm');
