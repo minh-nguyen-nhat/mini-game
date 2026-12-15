@@ -565,7 +565,7 @@ window.GAME_CONFIG = {
       price: 1200,
       description: 'Khám phá lòng đại dương rực rỡ với rạn san hô nhiều màu, rong biển đung đưa và hàng loạt bọt khí nổi lên mặt nước.',
       ambientLabel: 'Bọt khí & san hô biển sâu',
-      previewBg: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 36%, #0369a1 66%, #082f49 100%)',
+      previewBg: 'linear-gradient(180deg, #7dd3fc 0%, #22d3ee 38%, #06b6d4 66%, #fde047 100%)',
       effect: {
         title: 'Thủy Triều Dâng',
         badge: '🌊 +25% nhịp · +1 ô',

@@ -40,7 +40,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - Tắt toàn bộ thông báo toast khi đổi búa, đổi môi trường hoặc xem thử môi trường (chỉ giữ thông báo khi mua mới / báo lỗi).
   - Tối giản hiển thị tên & hiệu ứng kỹ năng trong trận đấu thành micro-tag 2–3 từ gọn nhẹ (`17px` mobile / `20px` desktop) và tự kẹp mép màn hình chống tràn.
   - Thu gọn `-30%` kích thước & tầm tỏa hiệu ứng của cả 3 kỹ năng **Búa Vũ Trụ** (*Thiên Hà Quỹ Đạo*, *Hố Đen Gargantua*, *Siêu Tân Tinh*) để gọn gàng, không che khuất sân chơi trên điện thoại.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=36`.
+- **Nâng cấp đồ họa nền môi trường Đại Dương (`environments.js`, `style.css`, `config.js`):**
+  - Thiết kế lại hoàn toàn 3 lớp nền Đại Dương (nền bầu trời/Dashboard, mặt sân chơi và mini-banner Cửa Hàng) theo phong cách lòng biển nhiệt đới nắng xuyên tươi sáng: lớp nước xanh ngọc uốn sóng, mặt trời đỉnh kèm chùm tia sáng rẽ quạt, đàn cá bóng mờ, bọt khí nổi sắc nét, vòm đá tím-xanh cùng nấm san hô chấm bi, tảng đá san hô bậc thang kèm tua cam và san hô ống tím-vàng phát sáng, đồi cát san hô cam-hồng chuyển sang nền cát vàng nắng có lưới ánh sáng phản quang (caustics), sao biển xanh tím chấm bi, cụm hải quỳ tím-vàng có viền tua, san hô sừng hươu phân nhánh và rong biển/xà lách biển rìa uốn lượn.
+  - Bố trí toàn bộ điểm nhấn chủ đạo trong vùng an toàn trung tâm để hiển thị trọn vẹn trên cả màn hình dọc điện thoại (`390×844`) lẫn máy tính (`1280×800`), ẩn mây làm mờ cũ (`filter: blur`) và giữ `0` SVG `<filter>` để bảo toàn hiệu năng & nhiệt độ trên điện thoại.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=37`.
 
 ---
 
