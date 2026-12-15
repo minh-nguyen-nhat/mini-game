@@ -27,16 +27,19 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - **Tab Môi Trường (8 môi trường):** Lưới **2 cột** gọn (chỉ 4 hàng) kèm mini-banner SVG v4, nhãn trạng thái/giá và 1 dòng hiệu ứng chính (thấy trọn 8/8 môi trường không cần cuộn trên `390×844`); chạm để xem chi tiết lợi ích/đánh đổi, xem thử nền trực tiếp và mua/áp dụng ngay tại bảng chi tiết.
 - **Bổ sung 4 ngoại trang (Skin) búa cao cấp mới kèm đồ họa SVG & hiệu ứng hạt FX riêng biệt:**
   - **🌈 Búa Cầu Vồng:** Tách bản gốc thành `🌈 Thất Sắc` và thêm skin **`🌌 Cực Quang`** (`+450 🪙` — pha lê tối ánh sao, dải lụa & hào quang Bắc Cực Quang xanh ngọc – lục bảo – tím đêm).
-  - **⚡ Búa Sấm Sét:** Thêm skin thứ 3 **`🩸 Huyết Lôi`** (`+600 🪙` — đầu búa obsidian đen – đỏ thẫm rãnh phát sáng đỏ neon, trụ Thiên Lôi & xoáy bão điện từ đỏ rực).
+  - **⚡ Búa Sấm Sét:** Đồng bộ tên bộ 3 skin thành **`⚡ Lam Lôi`** · **`🌩️ Tử Lôi`** · **`🩸 Huyết Lôi`** (`+600 🪙` — đầu búa obsidian đen – đỏ thẫm rãnh phát sáng đỏ neon, trụ Thiên Lôi & xoáy bão điện từ đỏ rực).
   - **🔥 Búa Phượng Hoàng:** Thêm skin thứ 3 **`🌿 Bích Phượng`** (`+800 🪙` — cánh phượng chạm ngọc lục bảo & vàng kim, mưa lưu tinh phỉ thúy & tái sinh 5 tầng cánh xanh ngọc).
-  - **🪐 Búa Vũ Trụ:** Thêm skin thứ 3 **`☀️ Nhật Tinh`** (`+1100 🪙` — bạch kim – thiên thanh – vàng nhật thực sáng rực, bàn xoay thiên văn ánh sáng, Nhật Thực Thái Dương & Siêu Tân Tinh bạch kim).
+  - **🪐 Búa Vũ Trụ:** Đồng bộ tên bộ 3 skin thành **`🌌 Ngân Tinh`** · **`🕳️ Hắc Tinh`** · **`☀️ Nhật Tinh`** (`+1100 🪙` — bạch kim – thiên thanh – vàng nhật thực sáng rực, bàn xoay thiên văn ánh sáng, Nhật Thực Thái Dương & Siêu Tân Tinh bạch kim).
 - **Nâng cấp `storage.js` quản lý skin theo dữ liệu (`config.js`)** và đổi nút đổi skin nhanh trên Dashboard thành nút xoay vòng gọn (`🎨 Tên skin (X/Y) ↻`), sẵn sàng mở rộng không giới hạn số lượng skin về sau.
 - **Tối ưu hiệu năng & giảm nóng máy trên điện thoại (`particles.js`, `environments.js`, `style.css`, `game.js`):**
   - **Khóa DPR & nhịp vẽ thích ứng (Adaptive Frame Pacing):** Giới hạn DPR Canvas FX tối đa `1.25×` trên mobile (giảm ~61% pixel GPU cần vẽ), tự khóa `60 FPS` khi có hiệu ứng đập (chặn màn 120Hz vẽ thừa gấp đôi), hạ xuống `~26 FPS` khi chỉ có hạt nền trôi và **tạm dừng hoàn toàn (`0%` CPU/GPU)** khi ẩn tab (`visibilitychange`).
   - **Giới hạn ngân sách hạt & tối ưu nền ambient:** Áp trần `96` hạt / `10` shockwave trên mobile (tỉa bớt ~35% hạt phụ dày đặc nhưng giữ nguyên 100% shockwave chính), giảm 50–60% hạt nền ambient, tắt vẽ dải sáng full-screen tạo gradient mỗi frame trên mobile, bỏ đọc layout `clientWidth/clientHeight` trong vòng lặp render và tính sẵn độ rộng chữ `floatTexts` 1 lần thay vì gọi `measureText` mỗi frame.
   - **Xóa các bộ lọc GPU đắt đỏ trên mobile:** Thay `<feTurbulence numOctaves="3">` toàn màn hình Mặt Trăng bằng `<pattern>` hạt regolith vector tĩnh siêu nhẹ; tắt `backdrop-filter: blur(...)` và 20+ lớp `filter: drop-shadow(...)` tĩnh trên thiết bị cảm ứng/mobile; đổi animation `goldenShimmer` & `bossPulse` từ animate `filter` sang `transform: scale(...)` (GPU compositor).
   - **Cô lập repaint & tránh tái parse DOM thừa:** Thêm `contain` cho sân chơi & ổ chuột, bật `body.in-gameplay` để tạm dừng animation mây/mặt trời phía sau khi đang chơi, chặn `applySeasonTheme` vẽ lại 22 SVG khi môi trường không đổi và giảm tần suất ghi DOM vòng đếm ngược Combo.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=34`.
+- **Tinh gọn thông báo & chữ kỹ năng trong màn đấu:**
+  - Tắt toàn bộ thông báo toast khi đổi búa, đổi môi trường hoặc xem thử môi trường (chỉ giữ thông báo khi mua mới / báo lỗi).
+  - Tối giản hiển thị tên & hiệu ứng kỹ năng trong trận đấu thành micro-tag 2–3 từ gọn nhẹ (`17px` mobile / `20px` desktop) và tự kẹp mép màn hình chống tràn.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=35`.
 
 ---
 

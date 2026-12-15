@@ -277,32 +277,46 @@ window.FXEngine = (function () {
     }
   }
 
-  function spawnFloatingText(x, y, text, subText, color) {
+  function spawnFloatingText(x, y, text, subText, color, compact = false) {
     const str = String(text || '');
+    const fontSize = compact ? (isMobileMode ? 17 : 20) : (isMobileMode ? 24 : 28);
+    const coinR = compact ? 8 : 11.5;
+    const coinW = coinR * 2 + 4;
     let coinParts = null;
     let coinWidths = null;
-    let coinTotalW = 0;
-    if (ctx && str.includes('🪙')) {
+    let totalW = 0;
+    if (ctx) {
       ctx.save();
-      ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
-      coinParts = str.split('🪙');
-      coinWidths = coinParts.map((part) => ctx.measureText(part).width);
-      coinTotalW = coinWidths.reduce((sum, w) => sum + w, 0) + (coinParts.length - 1) * 27;
+      ctx.font = `800 ${fontSize}px "Baloo 2", "Nunito", system-ui, sans-serif`;
+      if (str.includes('🪙')) {
+        coinParts = str.split('🪙');
+        coinWidths = coinParts.map((part) => ctx.measureText(part).width);
+        totalW = coinWidths.reduce((sum, w) => sum + w, 0) + (coinParts.length - 1) * coinW;
+      } else {
+        totalW = ctx.measureText(str).width;
+      }
       ctx.restore();
     }
+    const halfW = totalW * 0.5 + 14;
+    const clampedX = Math.max(halfW, Math.min(Math.max(halfW, logicalW - halfW), x));
+    const maxLife = compact ? 0.85 : 1.05;
     floatTexts.push({
-      x,
+      x: clampedX,
       y,
-      vy: -84,
+      vy: compact ? -72 : -84,
       text: str,
+      compact,
+      fontSize,
+      coinR,
+      coinW,
       coinParts,
       coinWidths,
-      coinTotalW,
+      coinTotalW: totalW,
       subText,
       color,
-      life: 1.05,
-      maxLife: 1.05,
-      scale: 0.45,
+      life: maxLife,
+      maxLife,
+      scale: compact ? 0.65 : 0.45,
     });
     if (floatTexts.length > 14) {
       floatTexts.splice(0, floatTexts.length - 14);
@@ -3715,14 +3729,15 @@ window.FXEngine = (function () {
         ctx.translate(ft.x, ft.y);
         ctx.scale(ft.scale, ft.scale);
         ctx.globalAlpha = alpha;
-        ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
-        ctx.lineWidth = 6;
+        const fSize = ft.fontSize || 28;
+        ctx.font = `800 ${fSize}px "Baloo 2", "Nunito", system-ui, sans-serif`;
+        ctx.lineWidth = ft.compact ? 4.2 : 6;
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
         ctx.fillStyle = ft.color;
 
         if (ft.coinParts) {
-          const coinR = 11.5;
-          const coinW = 27;
+          const coinR = ft.coinR || 11.5;
+          const coinW = ft.coinW || 27;
           let curX = -ft.coinTotalW / 2;
           ctx.textAlign = 'left';
           ft.coinParts.forEach((part, idx) => {
@@ -3732,7 +3747,7 @@ window.FXEngine = (function () {
               curX += ft.coinWidths[idx];
             }
             if (idx < ft.coinParts.length - 1) {
-              drawCanvasGoldCoin(curX + coinW / 2, -9, coinR);
+              drawCanvasGoldCoin(curX + coinW / 2, -(fSize * 0.31), coinR);
               curX += coinW;
             }
           });

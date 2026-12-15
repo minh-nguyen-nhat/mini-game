@@ -311,7 +311,7 @@ window.GAME_CONFIG = {
       variants: [
         {
           id: 'storm',
-          label: '⚡ Lôi Lam',
+          label: '⚡ Lam Lôi',
           badgeBg: 'linear-gradient(135deg, #1e3a8a, #2563eb, #facc15)',
         },
         {
@@ -429,7 +429,7 @@ window.GAME_CONFIG = {
       variants: [
         {
           id: 'indigo',
-          label: '🌌 Đêm Chàm',
+          label: '🌌 Ngân Tinh',
           badgeBg: 'linear-gradient(135deg, #0f172a, #312e81, #6d28d9, #fde047)',
         },
         {

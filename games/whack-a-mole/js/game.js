@@ -1179,7 +1179,6 @@
       getHammerVariant(hammerId),
       getUnlockedVisualKeys(hammerId)
     );
-    showToast(`Đã đổi sang ${h.name}!`);
     renderHubScreen();
   }
 
@@ -1200,7 +1199,6 @@
     const env = getSeason(envId);
     window.SoundFX.playClick();
     applySeasonTheme(env.id);
-    showToast(`Đã đổi môi trường sang ${env.shortName} ${env.icon}!`);
     renderHubScreen();
   }
 
@@ -1924,7 +1922,7 @@
 
     const pos = getBushCenter(targetBush);
     window.FXEngine.spawnSkillLinkBeam(sourceX, sourceY, pos.x, pos.y, beamColor, beamStyle);
-    window.FXEngine.spawnFloatingText(pos.x, pos.y - 22, `+${totalGain} 🪙`, critter.id === 'special_mole' ? 'HOÀNG KIM!' : 'Đập lan!', '#fef08a');
+    window.FXEngine.spawnFloatingText(pos.x, pos.y - 22, `+${totalGain} 🪙`, null, '#fef08a', true);
 
     startComboCountdown();
     updateComboBadge();
@@ -1959,7 +1957,7 @@
 
     const pos = getBushCenter(target);
     window.FXEngine.spawnSkillLinkBeam(sourceX, sourceY, pos.x, pos.y, beamColor, 'transmute');
-    window.FXEngine.spawnFloatingText(pos.x, pos.y - 24, '✨ HOÀNG KIM!', '+3 🪙', '#fde047');
+    window.FXEngine.spawnFloatingText(pos.x, pos.y - 22, '✨ Vàng', null, '#fde047', true);
     return true;
   }
 
@@ -2037,17 +2035,17 @@
           const hadSplat = els.splatLayer && els.splatLayer.children.length > 0;
           if (hadSplat) clearSplats();
           extendActiveMolesStay(500, false, hitBush);
-          callout = hadSplat ? '🫧 Thanh Tẩy màn hình!' : '🫧 Bọt Nước +0.5s chuột!';
+          callout = hadSplat ? '🫧 Thanh Tẩy' : '🫧 +0.5s';
           break;
         }
         case 'frost_freeze': {
           const frozenCount = extendActiveMolesStay(1200, true, hitBush);
-          callout = frozenCount > 0 ? `❄️ Đóng Băng ${frozenCount} chuột +1.2s!` : '❄️ Sóng Băng Giá!';
+          callout = frozenCount > 0 ? '❄️ +1.2s' : '❄️ Băng Giá';
           break;
         }
         case 'diamond_crit': {
           bonusGold += 2;
-          callout = '💎 Chí Mạng +2 🪙!';
+          callout = '💎 +2 🪙';
           break;
         }
         case 'thunder_chain': {
@@ -2057,10 +2055,10 @@
           if (otherMoles.length > 0) {
             const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
             chainWhackMoleBush(target, clientX, clientY, bonusChain, boltCol, 'lightning');
-            callout = bonusChain > 0 ? '⚡ Sét Lan Cường Hóa!' : '⚡ Sét Giật Lan Truyền!';
+            callout = '⚡ Sét Lan';
           } else {
             bonusGold += 1 + bonusChain;
-            callout = `⚡ Sét Tích Điện +${1 + bonusChain} 🪙!`;
+            callout = `⚡ +${1 + bonusChain} 🪙`;
           }
           break;
         }
@@ -2072,29 +2070,31 @@
           if (otherMoles.length > 0) {
             const target = otherMoles[Math.floor(Math.random() * otherMoles.length)];
             chainWhackMoleBush(target, clientX, clientY, 1, boltCol, 'lightning');
-            callout = '🌩️ Bão Điện Quang +1.0s Combo!';
+            callout = '🌩️ +1s Combo';
           } else {
             bonusGold += 1;
-            callout = '🌩️ Bão Điện Quang +1.0s & +1 🪙!';
+            callout = '🌩️ +1s · +1 🪙';
           }
           break;
         }
         case 'rainbow_transmute': {
-          const rCol = getHammerVariant('rainbow') === 'aurora' ? '#2dd4bf' : '#fde047';
+          const isAurora = getHammerVariant('rainbow') === 'aurora';
+          const rCol = isAurora ? '#2dd4bf' : '#fde047';
           const ok = transmuteOneNormalMoleToGolden(clientX, clientY, rCol, hitBush);
           if (ok) {
-            callout = '🌈 Biến Chuột Hoàng Kim!';
+            callout = isAurora ? '🌌 Hóa Vàng' : '🌈 Hóa Vàng';
           } else {
             bonusGold += 2;
-            callout = '🌈 Lăng Kính May Mắn +2 🪙!';
+            callout = isAurora ? '🌌 +2 🪙' : '🌈 +2 🪙';
           }
           break;
         }
         case 'rainbow_banish': {
-          const rCol = getHammerVariant('rainbow') === 'aurora' ? '#2dd4bf' : '#c084fc';
+          const isAurora = getHammerVariant('rainbow') === 'aurora';
+          const rCol = isAurora ? '#2dd4bf' : '#c084fc';
           const banished = banishDecoyBushes(1, clientX, clientY, rCol);
           bonusGold += 2;
-          callout = banished > 0 ? '✨ Xua Thú Bạn +2 🪙!' : '✨ Hào Quang +2 🪙!';
+          callout = banished > 0 ? '✨ Xua +2 🪙' : '✨ +2 🪙';
           break;
         }
         case 'phoenix_meteors': {
@@ -2109,10 +2109,10 @@
               }, idx * 70);
               chainWhackMoleBush(t, clientX, clientY, 0, meteorBeamColor, 'meteor');
             });
-            callout = `☄️ Lưu Tinh Vũ đập lan ${targets.length} chuột!`;
+            callout = `☄️ Lan x${targets.length}`;
           } else {
             bonusGold += 2;
-            callout = '☄️ Lưu Tinh Vũ +2 🪙!';
+            callout = '☄️ +2 🪙';
           }
           break;
         }
@@ -2126,39 +2126,37 @@
           let timeNote = '';
           if (selectedModeId === 'survival') {
             extendActiveMolesStay(2000, false, hitBush);
-            timeNote = '+2.0s chuột';
+            timeNote = '+2s';
           } else {
             extendActiveMolesStay(1200, false, hitBush);
             timeNote = addSkillTimeBonus(1, hitBush);
           }
-          callout = timeNote ? `🔥 Niết Bàn +3 🪙 · ${timeNote}!` : '🔥 Phượng Hoàng Niết Bàn +3 🪙!';
+          callout = timeNote ? `🔥 +3 🪙 · ${timeNote}` : '🔥 +3 🪙';
           break;
         }
         case 'cosmic_galaxy': {
           extendActiveMolesStay(1800, false, hitBush);
           const transmuted = transmuteOneNormalMoleToGolden(clientX, clientY, '#fde047', hitBush);
           bonusGold += 3;
-          callout = transmuted ? '🪐 Thiên Hà +3 🪙 · Hóa Vàng!' : '🪐 Thiên Hà +3 🪙 · +1.8s chuột!';
+          callout = transmuted ? '🪐 +3 🪙 · Vàng' : '🪐 +3 🪙 · +1.8s';
           break;
         }
         case 'cosmic_blackhole': {
+          const isSolar = getHammerVariant('cosmic') === 'solar';
           if (otherMoles.length > 0) {
             otherMoles.forEach((t) => chainWhackMoleBush(t, clientX, clientY, 0, '#fbbf24', 'blackhole'));
-            callout = `🕳️ Hố Đen hút sạch ${otherMoles.length} chuột!`;
+            callout = `${isSolar ? '☀️' : '🕳️'} Hút x${otherMoles.length}`;
           } else {
             bonusGold += 3;
-            callout = '🕳️ Hố Đen Gargantua +3 🪙!';
+            callout = `${isSolar ? '☀️' : '🕳️'} +3 🪙`;
           }
           break;
         }
         case 'cosmic_supernova': {
           bonusGold += Math.max(2, hitGain);
-          const banished = banishDecoyBushes(99, clientX, clientY, '#fde047');
+          banishDecoyBushes(99, clientX, clientY, '#fde047');
           const timeNote = addSkillTimeBonus(1, hitBush);
-          const parts = ['💥 Siêu Tân Tinh x2'];
-          if (banished > 0) parts.push(`xua ${banished} thú`);
-          if (timeNote) parts.push(timeNote);
-          callout = parts.join(' · ') + '!';
+          callout = timeNote ? `💥 x2 · ${timeNote}` : '💥 x2 🪙';
           break;
         }
         default:
@@ -2175,7 +2173,7 @@
     ) {
       bonusGold += 4;
       window.FXEngine.spawnSkillBurst(clientX, clientY - 12, '#38bdf8', 'spark');
-      callout = callout ? `${callout} · 👑 Mưa Ngọc +4 🪙` : '👑 Mưa Ngọc Hoàng Gia +4 🪙!';
+      callout = callout ? `${callout} · 👑 +4 🪙` : '👑 +4 🪙';
     }
 
     if (bonusGold > 0) {
@@ -2184,7 +2182,7 @@
     }
 
     if (callout) {
-      window.FXEngine.spawnFloatingText(clientX, clientY - 58, callout, null, '#fef08a');
+      window.FXEngine.spawnFloatingText(clientX, clientY - 46, callout, null, '#fef08a', true);
     }
 
     return { bonusGold, callout };
@@ -3208,7 +3206,6 @@
             getHammerVariant(h.id),
             getUnlockedVisualKeys(h.id)
           );
-          showToast(`Đã trang bị ${h.name}!`);
           renderShopContent();
           renderHubScreen();
         }
@@ -3342,7 +3339,6 @@
           currentProfile = res.profile;
           window.SoundFX.playClick();
           applySeasonTheme(s.id);
-          showToast(`Đã đổi môi trường sang ${s.shortName} ${s.icon}!`);
           renderShopContent();
           renderHubScreen();
         }
@@ -3352,7 +3348,6 @@
     els.shopInspector.querySelector('.btn-preview-season').addEventListener('click', () => {
       window.SoundFX.playClick();
       applySeasonTheme(s.id);
-      showToast(`Đang xem thử môi trường ${s.shortName} ${s.icon}`);
     });
   }
 
