@@ -2375,9 +2375,9 @@ body.season-sahara .bush-slot.rustle .bush-front {
 }
 
 .modal-shop-card {
-  max-width: 880px;
-  height: 88dvh;
-  max-height: 88dvh;
+  max-width: 960px;
+  height: 86dvh;
+  max-height: 760px;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -2385,7 +2385,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
 }
 .shop-sticky-top {
   flex-shrink: 0;
-  padding: 20px 24px 14px;
+  padding: 16px 22px 12px;
   background: #ffffff;
   border-bottom: 1.5px solid #e2e8f0;
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
@@ -2395,7 +2395,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
   align-items: center;
   flex-wrap: nowrap;
   gap: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .shop-modal-header .modal-header-right {
   flex-shrink: 0;
@@ -2404,12 +2404,128 @@ body.season-sahara .bush-slot.rustle .bush-front {
 .shop-sticky-top .shop-tabs {
   margin-bottom: 0;
 }
+.shop-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1.22fr 0.98fr;
+  overflow: hidden;
+}
 .shop-body-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px 18px;
+  background: #f8fafc;
+}
+.shop-inspector {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-left: 2px solid #e2e8f0;
+  padding: 16px 18px;
+  gap: 10px;
+  overflow: hidden;
+}
+.inspector-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+}
+.inspector-art-mini {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.55);
+}
+.inspector-art-mini .hammer-svg {
+  width: 46px;
+  height: 46px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.22));
+}
+.inspector-env-thumb {
+  width: 68px;
+  height: 46px;
+  border-radius: 11px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+.inspector-env-thumb .season-banner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.inspector-meta {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+.inspector-title {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  color: #0f172a;
+  line-height: 1.18;
+}
+.inspector-sub-price {
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+.inspector-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.inspector-top-actions .btn {
+  padding: 8px 12px;
+  font-size: 0.86rem;
+  border-radius: 12px;
+}
+.inspector-top-actions .btn:not(.btn-preview-fx) {
+  flex: 1;
+}
+.inspector-body-scroll {
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 18px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 2px;
+}
+.inspector-variant-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.inspector-skills-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.inspector-desc-line {
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.4;
+}
+.inspector-env-box {
+  padding: 10px 12px;
 }
 .modal-stats-card { max-width: 760px; }
 .modal-summary-card { max-width: 440px; padding: 22px 20px; text-align: center; }
@@ -2505,58 +2621,184 @@ body.season-sahara .bush-slot.rustle .bush-front {
 
 .shop-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-  gap: 16px;
+  gap: 9px;
 }
 
-.shop-item {
-  border-radius: 22px;
-  border: 2.5px solid #e2e8f0;
-  background: #f8fafc;
-  padding: 16px;
+.shop-grid-hammers {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shop-grid-seasons {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shop-mini-card {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  transition: transform 0.16s ease, border-color 0.16s ease;
-}
-
-.shop-item:hover {
-  transform: translateY(-3px);
-}
-
-.shop-item.equipped {
-  border-color: #22c55e;
-  background: #f0fdf4;
-  box-shadow: 0 8px 20px rgba(34, 197, 94, 0.16);
-}
-
-.shop-item-top {
-  display: flex;
   align-items: center;
-  gap: 12px;
+  border-radius: 16px;
+  border: 2px solid #e2e8f0;
+  background: #ffffff;
+  padding: 8px 6px 7px;
+  gap: 4px;
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  min-width: 0;
 }
 
-.shop-hammer-stage {
-  width: 76px;
-  height: 76px;
-  border-radius: 18px;
+.shop-mini-card:hover {
+  transform: translateY(-2px);
+  border-color: #94a3b8;
+}
+
+.shop-mini-card.equipped {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.shop-mini-card.selected {
+  border-color: #16a34a;
+  background: #f0fdf4;
+  box-shadow: 0 6px 14px rgba(22, 163, 74, 0.22), 0 0 0 2px rgba(34, 197, 94, 0.28);
+}
+
+.shop-mini-card.unowned:not(.selected) {
+  background: #ffffff;
+}
+
+.mini-afford-dot {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #ffffff;
+  z-index: 3;
+  box-shadow: 0 1px 4px rgba(239, 68, 68, 0.45);
+}
+
+.mini-skill-chip {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.74);
+  color: #fde047;
+  font-size: 0.62rem;
+  font-weight: 900;
+  line-height: 1.2;
+  z-index: 2;
+}
+
+.mini-hammer-art {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  box-shadow: inset 0 2px 8px rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.55);
 }
 
-.shop-hammer-stage .hammer-svg {
-  width: 68px;
-  height: 68px;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+.mini-hammer-art .hammer-svg {
+  width: 48px;
+  height: 48px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.22));
 }
 
-.shop-item-title {
+.mini-card-name {
   font-family: var(--font-display);
-  font-size: 1.08rem;
+  font-size: 0.84rem;
   color: #1f2937;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.mini-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.status-equipped {
+  background: #16a34a;
+  color: #ffffff;
+}
+
+.status-owned {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.status-afford {
+  background: #fef08a;
+  color: #92400e;
+}
+
+.status-locked {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.shop-mini-season {
+  padding: 5px;
+  align-items: stretch;
+  text-align: left;
+  gap: 5px;
+}
+
+.mini-season-banner {
+  position: relative;
+  width: 100%;
+  height: 58px;
+  border-radius: 11px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+}
+
+.mini-season-banner .season-banner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.mini-season-banner .mini-status {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.mini-season-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 0 3px 1px;
+  min-width: 0;
+}
+
+.mini-season-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #0369a1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Hammer Combat Skills Box in Shop */
@@ -3261,6 +3503,16 @@ body.season-sahara .bush-slot.rustle .bush-front {
     padding: 18px 8px 16px;
     min-height: 460px;
   }
+  .shop-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .shop-inspector {
+    flex: 0 0 auto;
+    max-height: 54%;
+    border-left: none;
+    border-top: 2px solid #bbf7d0;
+  }
 }
 
 @media (max-width: 600px) {
@@ -3754,42 +4006,167 @@ body.season-sahara .bush-slot.rustle .bush-front {
   }
   .modal-shop-card {
     padding: 0;
-    height: 90dvh;
-    max-height: 90dvh;
+    height: 92dvh;
+    max-height: 92dvh;
   }
   .shop-sticky-top {
-    padding: 14px 14px 10px;
+    padding: 10px 12px 8px;
   }
   .shop-modal-header {
     flex-wrap: nowrap;
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     gap: 8px;
   }
   .shop-modal-header h2 {
-    font-size: 1.24rem;
+    font-size: 1.18rem;
     white-space: nowrap;
   }
   .shop-modal-header .modal-header-right {
-    gap: 7px;
+    gap: 6px;
   }
   .shop-modal-header .gold-pill {
-    padding: 5px 10px;
-    font-size: 0.92rem;
+    padding: 4px 9px;
+    font-size: 0.88rem;
   }
   .shop-sticky-top .shop-tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     width: 100%;
-    gap: 6px;
-    padding: 4px;
+    gap: 5px;
+    padding: 3px;
   }
   .shop-tab {
-    padding: 7px 8px;
-    font-size: 0.88rem;
+    padding: 6px 6px;
+    font-size: 0.84rem;
     text-align: center;
   }
+  .shop-workspace {
+    display: flex;
+    flex-direction: column;
+  }
   .shop-body-scroll {
-    padding: 12px 14px 18px;
+    flex: 1 1 auto;
+    padding: 8px 8px;
+  }
+  .shop-grid {
+    gap: 6px;
+  }
+  .shop-grid-hammers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shop-grid-seasons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shop-mini-hammer {
+    padding: 5px 3px 5px;
+    border-radius: 12px;
+    gap: 2px;
+  }
+  .mini-hammer-art {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .mini-hammer-art .hammer-svg {
+    width: 34px;
+    height: 34px;
+  }
+  .mini-skill-chip {
+    top: 2px;
+    right: 2px;
+    font-size: 0.54rem;
+    padding: 1px 3px;
+  }
+  .mini-afford-dot {
+    top: 3px;
+    left: 3px;
+    width: 8px;
+    height: 8px;
+  }
+  .mini-card-name {
+    font-size: 0.68rem;
+  }
+  .mini-status {
+    font-size: 0.6rem;
+    padding: 1px 5px;
+  }
+  .shop-mini-season {
+    padding: 4px;
+    border-radius: 12px;
+    gap: 3px;
+  }
+  .mini-season-banner {
+    height: 38px;
+    border-radius: 8px;
+  }
+  .mini-season-badge {
+    font-size: 0.6rem;
+  }
+  .shop-inspector {
+    flex: 0 0 auto;
+    max-height: 54%;
+    border-left: none;
+    border-top: 2px solid #bbf7d0;
+    box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
+    padding: 9px 11px 10px;
+    gap: 7px;
+  }
+  .inspector-top {
+    gap: 7px;
+  }
+  .inspector-art-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+  .inspector-art-mini .hammer-svg {
+    width: 34px;
+    height: 34px;
+  }
+  .inspector-env-thumb {
+    width: 52px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .inspector-title {
+    font-size: 0.94rem;
+  }
+  .inspector-sub-price {
+    font-size: 0.72rem;
+  }
+  .inspector-top-actions {
+    gap: 5px;
+  }
+  .inspector-top-actions .btn {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    border-radius: 10px;
+  }
+  .inspector-body-scroll {
+    gap: 5px;
+  }
+  .skill-row {
+    padding: 5px 7px;
+  }
+  .skill-name {
+    font-size: 0.78rem;
+  }
+  .skill-desc {
+    font-size: 0.69rem;
+    line-height: 1.25;
+  }
+  .variant-pill {
+    padding: 5px 6px;
+    font-size: 0.72rem;
+  }
+  .inspector-desc-line {
+    padding: 7px 9px;
+    font-size: 0.74rem;
+    line-height: 1.3;
+  }
+  .inspector-env-box {
+    padding: 7px 9px;
+    font-size: 0.73rem;
   }
   .modal-header {
     flex-wrap: nowrap;
@@ -3798,9 +4175,6 @@ body.season-sahara .bush-slot.rustle .bush-front {
   }
   .modal-header h2 {
     font-size: 1.32rem;
-  }
-  .shop-grid {
-    grid-template-columns: 1fr;
   }
   .summary-actions {
     display: grid;

@@ -21,7 +21,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Gộp Búa & Môi Trường thành 2 thẻ song song 50/50 (`.loadout-duo-grid`):**
   - Thay thế hoàn toàn 2 khối danh sách pill dài cồng kềnh bằng 2 thẻ gọn đặt cạnh nhau: thẻ **Búa** (hình SVG bấm xem thử hiệu ứng + tên + số kỹ năng + nút `◀ ▶` + pill đổi skin gọn khi có ≥2 skin) và thẻ **Môi Trường / Bản Đồ** (mini-banner SVG v4 + tên + badge hiệu ứng 1 dòng + nút `◀ ▶`).
 - **Tối giản Bảng Điểm Con Vật:** Rút gọn từ 6 hàng chữ dài thành lưới thẻ mini trực quan (**3×2** trên mobile, **2×3** trên desktop) chỉ hiển thị hình SVG, nhãn điểm (`+1`, `+3`, `-2`, `-1`) và từ khóa hiệu ứng 1 từ (`Đập!`, `Hiếm 2s`, `Cào 1s`, `Phân 2s`, `Choáng`, `-2s giờ`).
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=30`.
+- **Tối giản Cửa Hàng (Búa & Môi Trường) theo mô hình Lưới thu nhỏ + Bảng chi tiết ghim sẵn (`.shop-workspace` + `#shop-inspector`):**
+  - **Tab Búa (10 búa):** Chuyển từ danh sách 1 cột dài (~4,000px) thành lưới **4 cột** gọn trên mobile (chỉ 3 hàng, thấy trọn 10/10 búa cùng lúc không cần cuộn trên `390×844`) và split-view 2 cột trên desktop; chạm bất kỳ búa nào để xem/mua/trang bị/đổi skin/xem thử & mở kỹ năng ngay tại bảng chi tiết ghim phía dưới (hoặc cột phải trên desktop).
+  - **Tab Môi Trường (8 môi trường):** Lưới **2 cột** gọn (chỉ 4 hàng) kèm mini-banner SVG v4, nhãn trạng thái/giá và 1 dòng hiệu ứng chính (thấy trọn 8/8 môi trường không cần cuộn trên `390×844`); chạm để xem chi tiết lợi ích/đánh đổi, xem thử nền trực tiếp và mua/áp dụng ngay tại bảng chi tiết.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=31`.
 
 ---
 
