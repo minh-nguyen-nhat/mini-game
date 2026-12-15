@@ -1172,111 +1172,18 @@ window.GameSprites = (function () {
     }
   }
 
+  function getBushBackSVG(variant = 0, seasonId = 'summer') {
+    if (window.GameEnvironments && window.GameEnvironments.getBushBackSVG) {
+      return window.GameEnvironments.getBushBackSVG(variant, seasonId);
+    }
+    return '';
+  }
+
   function getBushFrontSVG(variant = 0, seasonId = 'summer') {
-    const grassId = nextId('grassFront');
-    const seasonThemes = {
-      summer: {
-        g1: '#4ade80', g2: '#22c55e', g3: '#15803d', hi: '#86efac',
-        palettes: [
-          { c1: '#fb7185', c2: '#fde047', c3: '#ffffff' },
-          { c1: '#facc15', c2: '#ffffff', c3: '#c084fc' },
-          { c1: '#f472b6', c2: '#38bdf8', c3: '#fef08a' },
-          { c1: '#ffffff', c2: '#fb923c', c3: '#fde047' },
-        ],
-      },
-      spring: {
-        g1: '#86efac', g2: '#4ade80', g3: '#16a34a', hi: '#dcfce7',
-        palettes: [
-          { c1: '#fbcfe8', c2: '#f472b6', c3: '#ffffff' },
-          { c1: '#f9a8d4', c2: '#fef08a', c3: '#fbcfe8' },
-          { c1: '#ffffff', c2: '#f472b6', c3: '#fda4af' },
-        ],
-      },
-      autumn: {
-        g1: '#f59e0b', g2: '#d97706', g3: '#92400e', hi: '#fde68a',
-        palettes: [
-          { c1: '#ef4444', c2: '#fde047', c3: '#fb923c' },
-          { c1: '#fb923c', c2: '#dc2626', c3: '#fef08a' },
-          { c1: '#facc15', c2: '#ea580c', c3: '#ffffff' },
-        ],
-      },
-      winter: {
-        g1: '#e0f2fe', g2: '#67e8f9', g3: '#0e7490', hi: '#ffffff',
-        palettes: [
-          { c1: '#ffffff', c2: '#bae6fd', c3: '#e0f2fe' },
-          { c1: '#cffafe', c2: '#ffffff', c3: '#7dd3fc' },
-          { c1: '#ffffff', c2: '#a5f3fc', c3: '#ffffff' },
-        ],
-      },
-      mucangchai: {
-        g1: '#fde047', g2: '#eab308', g3: '#65a30d', hi: '#fef9c3',
-        palettes: [
-          { c1: '#fef08a', c2: '#ffffff', c3: '#facc15' },
-          { c1: '#facc15', c2: '#fb923c', c3: '#fef9c3' },
-          { c1: '#ffffff', c2: '#fde047', c3: '#84cc16' },
-        ],
-      },
-      sahara: {
-        g1: '#84cc16', g2: '#ca8a04', g3: '#92400e', hi: '#fde68a',
-        palettes: [
-          { c1: '#fb7185', c2: '#fde047', c3: '#f97316' },
-          { c1: '#facc15', c2: '#f43f5e', c3: '#fef08a' },
-          { c1: '#fb923c', c2: '#ffffff', c3: '#facc15' },
-        ],
-      },
-      ocean: {
-        g1: '#2dd4bf', g2: '#0d9488', g3: '#115e59', hi: '#99f6e4',
-        palettes: [
-          { c1: '#fb7185', c2: '#fde047', c3: '#f472b6' },
-          { c1: '#f97316', c2: '#e879f9', c3: '#bae6fd' },
-          { c1: '#f472b6', c2: '#38bdf8', c3: '#fef08a' },
-        ],
-      },
-      moon: {
-        g1: '#cbd5e1', g2: '#64748b', g3: '#334155', hi: '#e2e8f0',
-        palettes: [
-          { c1: '#38bdf8', c2: '#e879f9', c3: '#fef08a' },
-          { c1: '#c084fc', c2: '#7dd3fc', c3: '#ffffff' },
-          { c1: '#fde047', c2: '#a78bfa', c3: '#38bdf8' },
-        ],
-      },
-    };
-    const theme = seasonThemes[seasonId] || seasonThemes.summer;
-    const p = theme.palettes[variant % theme.palettes.length];
-    return `
-      <svg viewBox="0 0 180 78" class="bush-front-svg" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="${grassId}" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="${theme.g1}"/>
-            <stop offset="55%" stop-color="${theme.g2}"/>
-            <stop offset="100%" stop-color="${theme.g3}"/>
-          </linearGradient>
-        </defs>
-        <path d="M6 76 C4 48, 12 24, 24 18 C22 36, 26 44, 34 46 C34 28, 45 14, 56 12 C52 32, 58 44, 68 46 C72 24, 84 12, 94 10 C92 30, 98 44, 108 46 C114 26, 124 14, 134 15 C132 34, 138 44, 146 46 C152 28, 162 20, 170 22 C168 42, 176 54, 174 76 Z" fill="url(#${grassId})"/>
-        <path d="M20 74 C22 50, 32 34, 42 30 C40 48, 46 54, 56 54 C62 36, 74 26, 86 24 C84 44, 92 54, 104 54 C112 36, 124 28, 136 30 C134 48, 142 56, 156 54 C162 60, 164 68, 162 74 Z" fill="${theme.hi}" opacity="${seasonId === 'winter' ? '0.68' : '0.35'}"/>
-        <g transform="translate(28, 49)">
-          <circle cx="-4" cy="0" r="3.6" fill="${p.c1}"/>
-          <circle cx="4" cy="0" r="3.6" fill="${p.c1}"/>
-          <circle cx="0" cy="-4" r="3.6" fill="${p.c1}"/>
-          <circle cx="0" cy="4" r="3.6" fill="${p.c1}"/>
-          <circle cx="0" cy="0" r="2.6" fill="#fef08a"/>
-        </g>
-        <g transform="translate(144, 53)">
-          <circle cx="-3.5" cy="0" r="3.2" fill="${p.c2}"/>
-          <circle cx="3.5" cy="0" r="3.2" fill="${p.c2}"/>
-          <circle cx="0" cy="-3.5" r="3.2" fill="${p.c2}"/>
-          <circle cx="0" cy="3.5" r="3.2" fill="${p.c2}"/>
-          <circle cx="0" cy="0" r="2.2" fill="#f59e0b"/>
-        </g>
-        <g transform="translate(92, 58)">
-          <circle cx="-3" cy="0" r="2.8" fill="${p.c3}"/>
-          <circle cx="3" cy="0" r="2.8" fill="${p.c3}"/>
-          <circle cx="0" cy="-3" r="2.8" fill="${p.c3}"/>
-          <circle cx="0" cy="3" r="2.8" fill="${p.c3}"/>
-          <circle cx="0" cy="0" r="2" fill="#fb7185"/>
-        </g>
-      </svg>
-    `;
+    if (window.GameEnvironments && window.GameEnvironments.getBushFrontSVG) {
+      return window.GameEnvironments.getBushFrontSVG(variant, seasonId);
+    }
+    return '';
   }
 
   function getGoldCoinSVG() {
@@ -1288,6 +1195,7 @@ window.GameSprites = (function () {
     getBirdSplatSVG,
     getBearClawSVG,
     getHammerSVG,
+    getBushBackSVG,
     getBushFrontSVG,
     getGoldCoinSVG,
   };

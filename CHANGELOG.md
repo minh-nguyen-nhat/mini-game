@@ -6,6 +6,32 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.6.0] - 2026-12-15 — Đập Chuột Chũi v4: Đại nâng cấp Đồ Họa 8 Môi Trường & Ổ Chuột Theo Chủ Đề
+
+### Thêm mới
+- **Module đồ họa cảnh quan chuyên biệt (`games/whack-a-mole/js/environments.js`):** Xây dựng hệ thống vector SVG nhiều lớp đồng bộ cho cả 8 môi trường gồm: nền toàn cảnh (`.sky-scene-layer`), mặt sân chơi (`.board-scene-layer`), thẻ xem trước Cửa Hàng (`.season-banner-svg`) và bộ ổ/khóm 2 lớp trước–sau (`getBushBackSVG` & `getBushFrontSVG`, chung hệ tọa độ `200×100` để sinh vật trồi lên chuẩn khớp trên cả desktop lẫn mobile).
+- **Thiết kế hình dáng ổ chui hoàn toàn riêng biệt cho 4 môi trường đặc biệt:**
+  - **🌾 Mù Cang Chải:** Đổi các khóm cỏ thành **bụi lúa Việt Nam chín vàng trĩu bông** với các cành bông lúa xếp hạt uốn cong nặng trĩu, lá lúa dài mảnh và viền bùn nước ánh nắng.
+  - **🏜️ Sa Mạc Sahara:** Đổi thành **hang hóc cát & đá sa thạch nhiều lớp** với miệng hang tối sâu, gờ cát gợn sóng gió, sỏi đá nứt và bụi gai / xương rồng nhỏ bên miệng hang (kèm hiệu ứng rung nhẹ khi chuột trồi lên thay vì nhún mềm như cỏ).
+  - **🌊 Đại Dương Xanh Thẳm:** Đổi thành **rặng san hô đa sắc** gồm san hô sừng hươu, san hô não có vân, san hô ống, rong biển, hải quỳ, sao biển và vỏ sò ngọc trai dưới đáy biển.
+  - **🌙 Bề Mặt Mặt Trăng:** Đổi thành **hố tròn thiên thạch va chạm 3D chân thực** mô phỏng ảnh khoáng sản Mặt Trăng với ánh sáng tương phản cao (mép ngoài hứng nắng bạc gắt, thành trong ngược sáng sâu thẳm phân bậc đá bazan), sắc khoáng chất xám–nâu đồng–xanh titan tự nhiên, vầng bụi phóng xạ kiểu Tycho, đá tảng sắc cạnh đổ bóng dài và các hố thiên thạch phụ li ti quanh vành hố (kèm hiệu ứng rung đá nhẹ).
+- **Nâng cấp chi tiết khóm cỏ cho 4 mùa:**
+  - *☀️ Mùa Hạ:* Khóm cỏ xanh đa tầng bo gốc mềm mại, hoa cúc 6 cánh, cỏ 4 lá, giọt sương sáng và bọ rùa nhỏ.
+  - *🌸 Mùa Xuân:* Cỏ non mơn mởn, hoa anh đào 5 cánh nhụy vàng, cánh hoa rụng vương trên cỏ và nụ hoa tulip.
+  - *🍁 Mùa Thu:* Cỏ úa vàng cam, lá phong 5 thùy có gân sắc nét, quả sồi và nấm rừng đỏ chấm kem.
+  - *❄️ Mùa Đông:* Cành thông xanh phủ mũ tuyết trắng phồng mịn, tinh thể băng 6 cánh và trái nhựa ruồi đỏ nổi bật.
+- **Nâng cấp toàn diện Background cảnh quan cho cả 8 môi trường:**
+  - **🌾 Mù Cang Chải:** Hiển thị **Đồi lúa hình Mâm Xôi (La Pán Tẩn)** với các vòng ruộng bậc thang đồng tâm tầng tầng lớp lớp vàng–xanh, chòm cây đỉnh đồi, chòi gỗ canh lúa và các dải bậc thang uốn lượn phủ khắp sân chơi.
+  - **🏜️ Sa Mạc Sahara:** Các **đồi cát lớn gợn sóng sắc cạnh** chia mảng sáng–tối, mặt trời sa mạc rực rỡ, nhiều **cây xương rồng Saguaro** có hoa nhỏ và vân cát gió thổi trên mặt sân.
+  - **🌙 Bề Mặt Mặt Trăng (*Bề Mặt Khoáng Sản & Căn Cứ Regolith*):** Không gian đen sâu thẳm đầy sao sắc nét, **Trái Đất chân thực** (lục địa xanh–vàng, chỏm băng, mây xoáy trắng & ranh sáng–tối gắt), dãy gò đá Mặt Trăng gồ ghề tự nhiên, **căn cứ mái vòm phủ đất regolith có khoang khí nén kim loại & cửa vòm phát sáng**, **phi hành gia đứng đổ bóng dài**, **xe tự hành bánh xích có cần gầu**, nền đất đá sỏi hạt mịn (`feTurbulence`) cùng mảng khoáng chất bazan/titan, hố va chạm ngược sáng và dấu chân phi hành gia.
+  - **🌊 Đại Dương & 4 Mùa:** Tia nắng xuyên nước (`god rays`) + vân ánh sáng đáy biển (`caustics`) cho Đại Dương; hàng rào đồng cỏ (Mùa Hạ), cành anh đào rủ góc sân (Mùa Xuân), tán rừng phong hoàng hôn (Mùa Thu) và dãy núi tuyết + rừng thông phủ tuyết + hồ băng (Mùa Đông).
+
+### Thay đổi & Cải tiến
+- **Xóa sạch toàn bộ 6 icon emoji nổi** (`.meadow-decor` / `.flower-cluster`) trên mặt sân chơi và dải emoji `decorEmojis` trong thẻ Cửa Hàng, thay hoàn toàn bằng nền cảnh quan SVG tích hợp và bưu thiếp minh họa sắc nét.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=29`.
+
+---
+
 ## [1.5.0] - 2026-12-14 — Đập Chuột Chũi v3: Môi Trường thực chiến, Kỹ Năng Búa, Vòng Combo & Tối ưu Mobile
 
 ### Thêm mới
