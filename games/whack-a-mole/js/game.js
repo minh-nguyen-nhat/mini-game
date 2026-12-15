@@ -327,9 +327,9 @@
   function renderEnvEffectHTML(env) {
     const eff = env.effect || {};
     return `
-      <div class="env-effect-title">✨ ${eff.title || 'Cân Bằng Chuẩn'}</div>
-      <div class="env-buff-line">✅ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm số nguyên bản')}</div>
-      ${eff.tradeoffText ? `<div class="env-tradeoff-line">⚠️ ${withGoldCoin(eff.tradeoffText)}</div>` : ''}
+      <div class="env-effect-title">${eff.title || 'Cân Bằng Chuẩn'}</div>
+      <div class="env-buff-line">+ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm số nguyên bản')}</div>
+      ${eff.tradeoffText ? `<div class="env-tradeoff-line">- ${withGoldCoin(eff.tradeoffText)}</div>` : ''}
     `;
   }
 
@@ -976,7 +976,7 @@
         const activeIdx = Math.max(0, ownedVariants.findIndex((v) => v.id === activeSkin));
         const activeVar = ownedVariants[activeIdx] || ownedVariants[0];
         els.hubCosmicSkinRow.classList.remove('hidden');
-        els.hubCosmicSkinRow.innerHTML = `<button type="button" class="skin-mini-pill active" data-cycle-skin="1" title="Chạm đổi nhanh skin ${equippedHammer.shortName}">🎨 ${activeVar.label} (${activeIdx + 1}/${ownedVariants.length}) ↻</button>`;
+        els.hubCosmicSkinRow.innerHTML = `<button type="button" class="skin-mini-pill active" data-cycle-skin="1" title="Chạm đổi nhanh skin ${equippedHammer.shortName}">👕 ${activeVar.label} (${activeIdx + 1}/${ownedVariants.length}) ↻</button>`;
         const cycleBtn = els.hubCosmicSkinRow.querySelector('[data-cycle-skin]');
         if (cycleBtn) {
           cycleBtn.addEventListener('click', () => {
@@ -1004,12 +1004,12 @@
         : '';
     }
     if (els.hubEnvName) {
-      els.hubEnvName.textContent = `${equippedEnv.icon} ${equippedEnv.shortName}`;
+      els.hubEnvName.textContent = equippedEnv.shortName;
       els.hubEnvName.title = equippedEnv.name;
     }
     if (els.hubEnvEffect) {
       const eff = equippedEnv.effect || {};
-      const badge = eff.badge || `${equippedEnv.icon} Chuẩn`;
+      const badge = eff.badge || 'Chuẩn';
       els.hubEnvEffect.innerHTML = withGoldCoin(badge);
       els.hubEnvEffect.title = `${eff.title || ''}: ${eff.buffText || ''}${eff.tradeoffText ? ' | ' + eff.tradeoffText : ''}`;
     }
@@ -1100,7 +1100,7 @@
         const activeSkin = getHammerVariant(eqHammer.id);
         els.quickPickerExtra.classList.remove('hidden');
         els.quickPickerExtra.innerHTML = `
-          <div class="picker-extra-label">✨ Đổi skin ${eqHammer.shortName}</div>
+          <div class="picker-extra-label">👕 Đổi skin ${eqHammer.shortName}</div>
           <div class="picker-skin-pills">
             ${eqHammer.variants
               .filter((v) => ownedSkins.includes(v.id))
@@ -1123,10 +1123,10 @@
       return;
     }
 
-    // Environments Quick Picker
+    // Maps Quick Picker
     const ownedEnvs = SEASONS.filter((s) => currentProfile.ownedSeasons.includes(s.id));
     const remainingEnvs = SEASONS.length - ownedEnvs.length;
-    els.quickPickerTitle.textContent = '🌍 Đổi Môi Trường';
+    els.quickPickerTitle.textContent = '🌍 Đổi Bản Đồ';
     els.quickPickerCount.textContent = `${ownedEnvs.length}/${SEASONS.length}`;
     els.quickPickerGrid.className = 'quick-picker-grid picker-grid-envs';
 
@@ -1142,10 +1142,10 @@
           ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(env.id) : ''}
         </div>
         <div class="picker-env-info">
-          <strong class="picker-tile-name">${env.icon} ${env.shortName}</strong>
-          <span class="picker-env-badge">${withGoldCoin(eff.badge || '☀️ Chuẩn')}</span>
-          <span class="picker-env-buff">✅ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm nguyên bản')}</span>
-          ${eff.tradeoffText ? `<span class="picker-env-tradeoff">⚠️ ${withGoldCoin(eff.tradeoffText)}</span>` : ''}
+          <strong class="picker-tile-name">${env.shortName}</strong>
+          <span class="picker-env-badge">${withGoldCoin(eff.badge || 'Chuẩn')}</span>
+          <span class="picker-env-buff">+ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm nguyên bản')}</span>
+          ${eff.tradeoffText ? `<span class="picker-env-tradeoff">- ${withGoldCoin(eff.tradeoffText)}</span>` : ''}
         </div>
       `;
       card.addEventListener('click', () => {
@@ -1160,7 +1160,7 @@
     });
 
     els.btnQuickPickerShop.textContent =
-      remainingEnvs > 0 ? `🛍️ Mở thêm môi trường (Còn ${remainingEnvs})` : '🛍️ Xem chi tiết Cửa Hàng';
+      remainingEnvs > 0 ? `🛍️ Mở thêm bản đồ (Còn ${remainingEnvs})` : '🛍️ Xem chi tiết Cửa Hàng';
   }
 
   function quickEquipHammer(hammerId) {
@@ -2758,7 +2758,7 @@
         } else if (!owned) {
           badgeHTML = `<span class="mini-status ${isSelected ? 'status-equipped' : 'status-owned'}">${isSelected ? '✓ Chọn kèm' : 'Chọn kèm'}</span>`;
         } else {
-          badgeHTML = `<span class="mini-status ${canAffordExtraSkin ? 'status-afford' : 'status-locked'}">🔒 ${extraSkinPrice}</span>`;
+          badgeHTML = `<span class="mini-status ${canAffordExtraSkin ? 'status-afford' : 'status-locked'}">🔒 ${goldCoinHTML()} ${extraSkinPrice}</span>`;
         }
         return `
           <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${skinLocked ? 'locked' : ''}" data-sheet-variant="${v.id}">
@@ -2790,7 +2790,7 @@
       <div class="skin-sheet-panel">
         <div class="skin-sheet-header">
           <div class="sheet-title-wrap">
-            <h3>🎨 Skin ${h.shortName}</h3>
+            <h3>👕 Skin ${h.shortName}</h3>
             <span class="pill-badge">${owned ? ownedSkins.length : 0}/${h.variants.length}</span>
           </div>
           <button type="button" class="btn-icon-close" data-close-skin-sheet="1" aria-label="Đóng danh sách skin">✕</button>
@@ -2998,7 +2998,7 @@
     const skinIconTriggerHTML = h.variants
       ? `<button type="button" class="btn-skin-trigger" title="Đổi skin ${h.shortName}" aria-label="Mở danh sách skin ${h.shortName}">
           ${hasAffordableSkin ? '<span class="skin-trigger-dot" title="Đủ vàng mở skin mới!"></span>' : ''}
-          <span class="skin-trigger-swatch" style="background:${activeVariant.badgeBg}">🎨</span>
+          <span class="skin-trigger-swatch" style="background:${activeVariant.badgeBg}">👕</span>
           <span class="skin-trigger-info">
             <span class="skin-trigger-label">${activeVariant.label}</span>
             <span class="skin-trigger-count">${owned ? ownedSkins.length : 0}/${h.variants.length} ▾</span>
@@ -3257,8 +3257,8 @@
           ${statusHTML}
         </div>
         <div class="mini-season-meta">
-          <strong class="mini-card-name">${s.icon} ${s.shortName}</strong>
-          <span class="mini-season-badge">${withGoldCoin(eff.badge || '☀️ Chuẩn')}</span>
+          <strong class="mini-card-name">${s.shortName}</strong>
+          <span class="mini-season-badge">${withGoldCoin(eff.badge || 'Chuẩn')}</span>
         </div>
       `;
 
@@ -3299,13 +3299,13 @@
           ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(s.id) : ''}
         </div>
         <div class="inspector-meta">
-          <div class="inspector-title">${s.icon} ${s.shortName}</div>
+          <div class="inspector-title">${s.shortName}</div>
           <div class="inspector-sub-price" style="color:${owned ? '#16a34a' : '#b45309'}">
             ${owned ? 'Đã sở hữu' : s.price === 0 ? 'Miễn phí' : `${goldCoinHTML()} ${s.price} vàng`} • ${s.ambientLabel}
           </div>
         </div>
         <div class="inspector-top-actions">
-          <button type="button" class="btn btn-preview-fx btn-preview-season" data-season="${s.id}" title="Xem thử môi trường này">Thử ✨</button>
+          <button type="button" class="btn btn-preview-fx btn-preview-season" data-season="${s.id}" title="Xem thử bản đồ này">Thử ✨</button>
           ${actionBtnHTML}
         </div>
       </div>
@@ -3325,7 +3325,7 @@
         currentProfile = res.profile;
         window.SoundFX.playBuySuccess();
         applySeasonTheme(s.id);
-        showToast(`Đã mở khóa môi trường ${s.shortName} ${s.icon}!`);
+        showToast(`Đã mở khóa bản đồ ${s.shortName}!`);
         renderShopContent();
         renderHubScreen();
       });
@@ -3373,7 +3373,7 @@
       { val: formatTime(s.bestSurvivalSec || 0), label: 'Kỷ lục Sinh Tồn' },
       { val: `${s.bossesDefeated || 0} 👑`, label: 'Chuột Vua hạ gục' },
       { val: `${currentProfile.ownedHammers.length}/${HAMMERS.length}`, label: 'Búa đã sưu tầm' },
-      { val: `${currentProfile.ownedSeasons.length}/${SEASONS.length}`, label: 'Môi trường đã mở' },
+      { val: `${currentProfile.ownedSeasons.length}/${SEASONS.length}`, label: 'Bản đồ đã mở' },
       { val: `${(s.modesPlayed || []).length}/${GAME_MODES.length}`, label: 'Chế độ đã chơi' },
     ];
 

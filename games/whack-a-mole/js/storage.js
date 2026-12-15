@@ -291,7 +291,7 @@ window.ProfileStorage = (function () {
 
   function buySeason(profileId, seasonId) {
     const season = SEASONS.find((s) => s.id === seasonId);
-    if (!season) return { ok: false, error: 'Không tìm thấy môi trường này.' };
+    if (!season) return { ok: false, error: 'Không tìm thấy bản đồ này.' };
     const profile = getProfile(profileId);
     if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
     if (profile.ownedSeasons.includes(seasonId)) {

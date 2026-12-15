@@ -458,7 +458,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 45%, #4ade80 65%, #15803d 100%)',
       effect: {
         title: 'Cân Bằng Chuẩn',
-        badge: '☀️ Chuẩn',
+        badge: 'Chuẩn',
         buffText: 'Tốc độ & điểm số nguyên bản ở mọi chế độ',
         tradeoffText: '',
       },
@@ -474,7 +474,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #f9a8d4 0%, #fce7f3 44%, #86efac 66%, #22c55e 100%)',
       effect: {
         title: 'Khiên Anh Đào',
-        badge: '🌸 Khiên Combo · +15% tg',
+        badge: 'Khiên Combo · +15% tg',
         buffText: 'Lần đập nhầm đầu tiên không đứt Combo • Chuột ở lâu hơn +15%',
         tradeoffText: 'Nhịp xuất hiện chậm hơn 12%',
         comboShieldCount: 1,
@@ -493,7 +493,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #fb923c 0%, #fde68a 44%, #d97706 68%, #92400e 100%)',
       effect: {
         title: 'Mùa Thu Hoạch',
-        badge: '🍁 Combo +1 🪙 · Nhầm -1 🪙',
+        badge: 'Combo +1 🪙 · Nhầm -1 🪙',
         buffText: 'Thưởng vàng từ Combo tăng +1 🪙 ở mọi mốc (+2/+3/+4/+5)',
         tradeoffText: 'Đập nhầm thú bạn bị trừ thêm -1 🪙',
         comboBonusDelta: 1,
@@ -511,7 +511,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #0284c7 0%, #bae6fd 42%, #e0f2fe 68%, #94a3b8 100%)',
       effect: {
         title: 'Đóng Băng Chậm Rãi',
-        badge: '❄️ +30% tg · Giảm ½ phạt',
+        badge: '+30% tg · Giảm ½ phạt',
         buffText: 'Chuột ở lâu hơn +30% • Thời gian choáng & phân chim giảm một nửa',
         tradeoffText: 'Nhịp xuất hiện chậm hơn 20%',
         stayMult: 1.3,
@@ -531,7 +531,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #38bdf8 0%, #fef9c3 40%, #eab308 66%, #65a30d 100%)',
       effect: {
         title: 'Mùa Vàng Bội Thu',
-        badge: '🌾 +40% Chuột Vàng',
+        badge: '+40% Chuột Vàng',
         buffText: 'Tăng +40% tỷ lệ Chuột Hoàng Kim (Săn Vàng vẫn giữ luật ≤50%)',
         tradeoffText: 'Chuột Hoàng Kim chui xuống nhanh hơn 20%',
         goldenRateBoost: 0.4,
@@ -549,7 +549,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #0284c7 0%, #fb923c 38%, #fbbf24 66%, #b45309 100%)',
       effect: {
         title: 'Nắng Cháy x2 Vàng',
-        badge: '🏜️ x2 Vàng · -35% tg',
+        badge: 'x2 Vàng · -35% tg',
         buffText: 'x2 vàng cơ bản khi đập chuột (Thường +2, Hoàng Kim +6, Trùm x2)',
         tradeoffText: 'Chuột biến mất nhanh hơn 35% • Ong đốt -3s',
         baseGoldMult: 2,
@@ -568,7 +568,7 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #7dd3fc 0%, #22d3ee 38%, #06b6d4 66%, #fde047 100%)',
       effect: {
         title: 'Thủy Triều Dâng',
-        badge: '🌊 +25% nhịp · +1 ô',
+        badge: '+25% nhịp · +1 ô',
         buffText: 'Chuột ra nhanh hơn +25% & +1 ô đồng thời • Rửa phân chim/vuốt gấu nhanh x2',
         tradeoffText: 'Chuột ở ngắn hơn 15% • Sóng đẩy đổi vị trí khóm cỏ giữa màn',
         spawnDelayMult: 0.75,
@@ -590,8 +590,8 @@ window.GAME_CONFIG = {
       previewBg: 'linear-gradient(180deg, #020617 0%, #1e1b4b 44%, #64748b 72%, #334155 100%)',
       effect: {
         title: 'Trọng Lực Thấp',
-        badge: '🌙 x1.5 Vàng · +5s / +1 ❤️',
-        buffText: 'x1.5 tổng vàng đập chuột • +5s màn tính giờ (hoặc +1 ❤️ ở Sinh Tồn)',
+        badge: 'x1.5 Vàng · +5s / +1 mạng',
+        buffText: 'x1.5 tổng vàng đập chuột • +5s màn tính giờ (hoặc +1 mạng ở Sinh Tồn)',
         tradeoffText: 'Chuột nảy nhanh biến mất -30% • Nhím choáng lâu hơn (2.2s)',
         totalGoldMult: 1.5,
         stayMult: 0.7,
@@ -802,14 +802,14 @@ window.GAME_CONFIG = {
       id: 'explorer_4',
       icon: '🗺️',
       title: 'Nhà thám hiểm',
-      desc: 'Mở khóa ít nhất 4 môi trường trong Cửa Hàng',
+      desc: 'Mở khóa ít nhất 4 bản đồ trong Cửa Hàng',
       check: (p) => p.ownedSeasons.length >= 4,
     },
     {
       id: 'world_traveler',
       icon: '🌍',
       title: 'Du hành vạn cảnh',
-      desc: 'Sở hữu đầy đủ cả 8 môi trường trong Cửa Hàng',
+      desc: 'Sở hữu đầy đủ cả 8 bản đồ trong Cửa Hàng',
       check: (p) => p.ownedSeasons.length >= 8,
     },
     {

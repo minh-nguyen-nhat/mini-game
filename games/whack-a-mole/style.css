@@ -3090,6 +3090,14 @@ body.season-sahara .bush-slot.rustle .bush-front {
   line-height: 1.35;
 }
 
+.skill-desc .gold-coin-svg,
+.skill-pill .gold-coin-svg,
+.btn-buy-skill .gold-coin-svg {
+  width: 1.16em;
+  height: 1.16em;
+  vertical-align: -0.2em;
+}
+
 .skill-pill {
   display: inline-flex;
   align-items: center;

@@ -279,12 +279,18 @@ window.FXEngine = (function () {
 
   function spawnFloatingText(x, y, text, subText, color, compact = false) {
     const str = String(text || '');
+    const subStr = subText ? String(subText) : '';
     const fontSize = compact ? (isMobileMode ? 17 : 20) : (isMobileMode ? 24 : 28);
     const coinR = compact ? 8 : 11.5;
     const coinW = coinR * 2 + 4;
+    const subCoinR = 6.5;
+    const subCoinW = subCoinR * 2 + 3;
     let coinParts = null;
     let coinWidths = null;
     let totalW = 0;
+    let subCoinParts = null;
+    let subCoinWidths = null;
+    let subTotalW = 0;
     if (ctx) {
       ctx.save();
       ctx.font = `800 ${fontSize}px "Baloo 2", "Nunito", system-ui, sans-serif`;
@@ -295,9 +301,19 @@ window.FXEngine = (function () {
       } else {
         totalW = ctx.measureText(str).width;
       }
+      if (subStr) {
+        ctx.font = '800 14px "Nunito", system-ui, sans-serif';
+        if (subStr.includes('🪙')) {
+          subCoinParts = subStr.split('🪙');
+          subCoinWidths = subCoinParts.map((part) => ctx.measureText(part).width);
+          subTotalW = subCoinWidths.reduce((sum, w) => sum + w, 0) + (subCoinParts.length - 1) * subCoinW;
+        } else {
+          subTotalW = ctx.measureText(subStr).width;
+        }
+      }
       ctx.restore();
     }
-    const halfW = totalW * 0.5 + 14;
+    const halfW = Math.max(totalW, subTotalW) * 0.5 + 14;
     const clampedX = Math.max(halfW, Math.min(Math.max(halfW, logicalW - halfW), x));
     const maxLife = compact ? 0.85 : 1.05;
     floatTexts.push({
@@ -312,7 +328,12 @@ window.FXEngine = (function () {
       coinParts,
       coinWidths,
       coinTotalW: totalW,
-      subText,
+      subText: subStr || null,
+      subCoinR,
+      subCoinW,
+      subCoinParts,
+      subCoinWidths,
+      subCoinTotalW: subTotalW,
       color,
       life: maxLife,
       maxLife,
@@ -3759,12 +3780,30 @@ window.FXEngine = (function () {
         }
 
         if (ft.subText) {
-          ctx.textAlign = 'center';
           ctx.font = '800 14px "Nunito", system-ui, sans-serif';
           ctx.lineWidth = 4;
-          ctx.strokeText(ft.subText, 0, 20);
           ctx.fillStyle = '#ffffff';
-          ctx.fillText(ft.subText, 0, 20);
+          if (ft.subCoinParts) {
+            const sCoinR = ft.subCoinR || 6.5;
+            const sCoinW = ft.subCoinW || 16;
+            let curX = -ft.subCoinTotalW / 2;
+            ctx.textAlign = 'left';
+            ft.subCoinParts.forEach((part, idx) => {
+              if (part) {
+                ctx.strokeText(part, curX, 20);
+                ctx.fillText(part, curX, 20);
+                curX += ft.subCoinWidths[idx];
+              }
+              if (idx < ft.subCoinParts.length - 1) {
+                drawCanvasGoldCoin(curX + sCoinW / 2, 15.5, sCoinR);
+                curX += sCoinW;
+              }
+            });
+          } else {
+            ctx.textAlign = 'center';
+            ctx.strokeText(ft.subText, 0, 20);
+            ctx.fillText(ft.subText, 0, 20);
+          }
         }
         ctx.restore();
       }
