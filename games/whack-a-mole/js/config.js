@@ -422,7 +422,6 @@ window.GAME_CONFIG = {
       description: 'Bầu trời xanh ngắt, nắng vàng rực rỡ, thảm cỏ xanh mướt đầy hoa dại và bướm lượn bay.',
       ambientLabel: 'Bướm lượn & nắng hạ',
       previewBg: 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 45%, #4ade80 65%, #15803d 100%)',
-      decorEmojis: ['🌼🌸', '🌷🌼', '🌸🍀', '🌼🌻', '🍀🌷', '🌸🌼'],
       effect: {
         title: 'Cân Bằng Chuẩn',
         badge: '☀️ Chuẩn',
@@ -439,7 +438,6 @@ window.GAME_CONFIG = {
       description: 'Sắc xuân hồng pastel ngọt ngào, thảm cỏ non mơn mởn ngập tràn cánh hoa anh đào bay trong gió.',
       ambientLabel: 'Cánh hoa anh đào rơi',
       previewBg: 'linear-gradient(180deg, #f9a8d4 0%, #fce7f3 44%, #86efac 66%, #22c55e 100%)',
-      decorEmojis: ['🌸🌷', '🌺🌸', '🌸🍀', '🌷🌸', '🌸🌼', '🌺🌷'],
       effect: {
         title: 'Khiên Anh Đào',
         badge: '🌸 Khiên Combo · +15% tg',
@@ -459,7 +457,6 @@ window.GAME_CONFIG = {
       description: 'Hoàng hôn cam vàng ấm áp, những đồi cỏ thu rực rỡ sắc phong đỏ và lá vàng rơi xào xạc.',
       ambientLabel: 'Lá phong đỏ vàng rơi',
       previewBg: 'linear-gradient(180deg, #fb923c 0%, #fde68a 44%, #d97706 68%, #92400e 100%)',
-      decorEmojis: ['🍁🍂', '🍂🌻', '🍁🌾', '🌰🍁', '🍂🍁', '🌾🍂'],
       effect: {
         title: 'Mùa Thu Hoạch',
         badge: '🍁 Combo +1 🪙 · Nhầm -1 🪙',
@@ -478,7 +475,6 @@ window.GAME_CONFIG = {
       description: 'Bầu trời băng giá trong trẻo, thảm tuyết trắng phau phủ lên những khóm thông xanh và tuyết rơi nhẹ nhàng.',
       ambientLabel: 'Tuyết trắng rơi nhẹ',
       previewBg: 'linear-gradient(180deg, #0284c7 0%, #bae6fd 42%, #e0f2fe 68%, #94a3b8 100%)',
-      decorEmojis: ['❄️⛄', '🌲❄️', '❄️✨', '⛄❄️', '❄️🌲', '✨❄️'],
       effect: {
         title: 'Đóng Băng Chậm Rãi',
         badge: '❄️ +30% tg · Giảm ½ phạt',
@@ -499,7 +495,6 @@ window.GAME_CONFIG = {
       description: 'Ruộng bậc thang Tây Bắc mùa lúa chín vàng óng ả uốn lượn quanh sườn núi, nắng sớm trong lành và hương lúa thơm.',
       ambientLabel: 'Lúa chín vàng & nắng núi',
       previewBg: 'linear-gradient(180deg, #38bdf8 0%, #fef9c3 40%, #eab308 66%, #65a30d 100%)',
-      decorEmojis: ['🌾⛰️', '🌾☀️', '🌿🌾', '🌾🦋', '⛰️🌾', '🌻🌾'],
       effect: {
         title: 'Mùa Vàng Bội Thu',
         badge: '🌾 +40% Chuột Vàng',
@@ -518,7 +513,6 @@ window.GAME_CONFIG = {
       description: 'Những đồi cát vàng rực trải dài bất tận dưới nắng sa mạc chói chang, xương rồng gai và làn gió cát thổi lấp lánh.',
       ambientLabel: 'Gió cát sa mạc bay',
       previewBg: 'linear-gradient(180deg, #0284c7 0%, #fb923c 38%, #fbbf24 66%, #b45309 100%)',
-      decorEmojis: ['🌵🐪', '🏜️☀️', '🌴🌵', '🐪🏜️', '🌵☀️', '🌴🐪'],
       effect: {
         title: 'Nắng Cháy x2 Vàng',
         badge: '🏜️ x2 Vàng · -35% tg',
@@ -538,7 +532,6 @@ window.GAME_CONFIG = {
       description: 'Khám phá lòng đại dương rực rỡ với rạn san hô nhiều màu, rong biển đung đưa và hàng loạt bọt khí nổi lên mặt nước.',
       ambientLabel: 'Bọt khí & san hô biển sâu',
       previewBg: 'linear-gradient(180deg, #38bdf8 0%, #0284c7 36%, #0369a1 66%, #082f49 100%)',
-      decorEmojis: ['🐠🪸', '🫧🐚', '🐙🌊', '⭐🐟', '🪸🫧', '🐚🐠'],
       effect: {
         title: 'Thủy Triều Dâng',
         badge: '🌊 +25% nhịp · +1 ô',
@@ -561,7 +554,6 @@ window.GAME_CONFIG = {
       description: 'Vũ trụ bao la đầy sao băng rực rỡ, ngắm nhìn Trái Đất xanh mọc phía chân trời từ mặt đất bạc đầy miệng hố Mặt Trăng.',
       ambientLabel: 'Bầu trời sao & sao băng',
       previewBg: 'linear-gradient(180deg, #020617 0%, #1e1b4b 44%, #64748b 72%, #334155 100%)',
-      decorEmojis: ['🚀🛸', '🪐⭐', '☄️🌙', '✨👩‍🚀', '🛸🪐', '⭐🚀'],
       effect: {
         title: 'Trọng Lực Thấp',
         badge: '🌙 x1.5 Vàng · +5s / +1 ❤️',

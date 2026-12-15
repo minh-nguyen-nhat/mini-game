@@ -109,63 +109,32 @@ html, body {
   100% { transform: translateX(-30px); }
 }
 
-.hill {
+.sky-scene-layer {
   position: absolute;
-  border-radius: 50% 50% 0 0;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
 }
 
-.hill-back {
-  bottom: 24%;
-  left: -12%;
-  width: 72%;
-  height: 340px;
-  background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
+.sky-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.hill-mid {
-  bottom: 18%;
-  right: -14%;
-  width: 76%;
-  height: 360px;
-  background: linear-gradient(180deg, #4ade80 0%, #22c55e 100%);
-}
-
-.hill-front {
-  bottom: -140px;
-  left: -15%;
-  width: 130%;
-  height: 55%;
-  background: radial-gradient(ellipse at 50% 0%, #4ade80 0%, #22c55e 45%, #15803d 100%);
-}
-
-/* ==================== 4-SEASON ENVIRONMENT THEMES ==================== */
+/* ==================== 8 ENVIRONMENT THEMES ==================== */
 /* Spring (Mùa Xuân — Vườn Hoa Anh Đào) */
 body.season-spring .sky-backdrop {
-  background: linear-gradient(180deg, #f9a8d4 0%, #fce7f3 38%, #dcfce7 56%, #86efac 68%, #22c55e 100%);
+  background: linear-gradient(180deg, #f9a8d4 0%, #fce7f3 42%, #dcfce7 66%, #86efac 100%);
 }
 body.season-spring .sun-orb {
   background: radial-gradient(circle, #fff1f2 0%, #fde68a 55%, rgba(251, 207, 232, 0) 76%);
   box-shadow: 0 0 60px rgba(249, 168, 212, 0.8);
 }
-body.season-spring .hill-back {
-  background: linear-gradient(180deg, #bbf7d0 0%, #86efac 100%);
-}
-body.season-spring .hill-mid {
-  background: linear-gradient(180deg, #86efac 0%, #4ade80 100%);
-}
-body.season-spring .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #86efac 0%, #4ade80 48%, #16a34a 100%);
-}
-body.season-spring .meadow-board {
-  background:
-    radial-gradient(circle at 22% 18%, rgba(252, 231, 243, 0.45) 0%, transparent 45%),
-    radial-gradient(circle at 82% 30%, rgba(249, 168, 212, 0.28) 0%, transparent 44%),
-    linear-gradient(180deg, #bbf7d0 0%, #86efac 28%, #4ade80 72%, #22c55e 100%);
-}
 
 /* Autumn (Mùa Thu — Rừng Lá Đỏ Hoàng Hôn) */
 body.season-autumn .sky-backdrop {
-  background: linear-gradient(180deg, #ea580c 0%, #fb923c 26%, #fde68a 48%, #f59e0b 66%, #92400e 100%);
+  background: linear-gradient(180deg, #ea580c 0%, #fb923c 28%, #fde68a 52%, #f59e0b 75%, #92400e 100%);
 }
 body.season-autumn .sun-orb {
   background: radial-gradient(circle, #fef3c7 0%, #f97316 58%, rgba(234, 88, 12, 0) 76%);
@@ -174,115 +143,40 @@ body.season-autumn .sun-orb {
 body.season-autumn .cloud {
   background: rgba(255, 247, 237, 0.85);
 }
-body.season-autumn .hill-back {
-  background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
-}
-body.season-autumn .hill-mid {
-  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
-}
-body.season-autumn .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #f59e0b 0%, #b45309 48%, #78350f 100%);
-}
-body.season-autumn .meadow-board {
-  background:
-    radial-gradient(circle at 24% 20%, rgba(254, 243, 199, 0.34) 0%, transparent 46%),
-    radial-gradient(circle at 78% 36%, rgba(251, 146, 60, 0.3) 0%, transparent 45%),
-    linear-gradient(180deg, #fcd34d 0%, #f59e0b 32%, #d97706 72%, #92400e 100%);
-}
-body.season-autumn .bush-back {
-  background: radial-gradient(ellipse at center, #451a03 0%, #78350f 62%, #92400e 100%);
-}
-body.season-autumn .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #b45309 0%, #78350f 100%);
-}
 
 /* Winter (Mùa Đông — Đồng Tuyết Lung Linh) */
 body.season-winter .sky-backdrop {
-  background: linear-gradient(180deg, #0369a1 0%, #38bdf8 32%, #bae6fd 52%, #e0f2fe 70%, #cbd5e1 100%);
+  background: linear-gradient(180deg, #0369a1 0%, #38bdf8 34%, #bae6fd 58%, #e0f2fe 100%);
 }
 body.season-winter .sun-orb {
   background: radial-gradient(circle, #ffffff 0%, #e0f2fe 58%, rgba(186, 230, 253, 0) 76%);
   box-shadow: 0 0 60px rgba(224, 242, 254, 0.95);
 }
-body.season-winter .hill-back {
-  background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
-}
-body.season-winter .hill-mid {
-  background: linear-gradient(180deg, #f0f9ff 0%, #bae6fd 100%);
-}
-body.season-winter .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #ffffff 0%, #e0f2fe 48%, #93c5fd 100%);
-}
 body.season-winter .meadow-board {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.72) 0%, transparent 46%),
-    radial-gradient(circle at 80% 35%, rgba(186, 230, 253, 0.52) 0%, transparent 45%),
-    linear-gradient(180deg, #f8fafc 0%, #e0f2fe 34%, #bae6fd 74%, #7dd3fc 100%);
   box-shadow:
-    inset 0 12px 30px rgba(255, 255, 255, 0.8),
+    inset 0 12px 30px rgba(255, 255, 255, 0.78),
     inset 0 -18px 34px rgba(14, 116, 144, 0.22),
     0 18px 40px rgba(14, 116, 144, 0.22);
-}
-body.season-winter .bush-back {
-  background: radial-gradient(ellipse at center, #083344 0%, #155e75 62%, #0e7490 100%);
-}
-body.season-winter .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #0e7490 0%, #164e63 100%);
 }
 
 /* Mù Cang Chải (Cánh Đồng Lúa Bậc Thang Vàng Óng) */
 body.season-mucangchai .sky-backdrop {
-  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 30%, #fef9c3 50%, #eab308 66%, #65a30d 100%);
+  background: linear-gradient(180deg, #38bdf8 0%, #bae6fd 32%, #fef9c3 54%, #eab308 82%, #65a30d 100%);
 }
 body.season-mucangchai .sun-orb {
   background: radial-gradient(circle, #fffbeb 0%, #fde047 55%, rgba(250, 204, 21, 0) 76%);
   box-shadow: 0 0 70px rgba(254, 240, 138, 0.92);
 }
-body.season-mucangchai .hill-back {
-  background: repeating-linear-gradient(
-    180deg,
-    #84cc16 0px, #84cc16 20px,
-    #facc15 20px, #facc15 38px,
-    #65a30d 38px, #65a30d 42px
-  );
-}
-body.season-mucangchai .hill-mid {
-  background: repeating-linear-gradient(
-    180deg,
-    #facc15 0px, #facc15 22px,
-    #eab308 22px, #eab308 40px,
-    #4d7c0f 40px, #4d7c0f 45px
-  );
-}
-body.season-mucangchai .hill-front {
-  background: repeating-linear-gradient(
-    180deg,
-    #fde047 0px, #eab308 28px,
-    #ca8a04 28px, #84cc16 54px,
-    #4d7c0f 54px, #4d7c0f 58px
-  );
-}
 body.season-mucangchai .meadow-board {
-  background:
-    repeating-linear-gradient(
-      176deg,
-      rgba(254, 240, 138, 0.24) 0px,
-      rgba(254, 240, 138, 0.24) 36px,
-      rgba(101, 163, 13, 0.16) 36px,
-      rgba(101, 163, 13, 0.16) 44px
-    ),
-    linear-gradient(180deg, #fde047 0%, #eab308 38%, #ca8a04 72%, #65a30d 100%);
-}
-body.season-mucangchai .bush-back {
-  background: radial-gradient(ellipse at center, #365314 0%, #4d7c0f 62%, #65a30d 100%);
-}
-body.season-mucangchai .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #a16207 0%, #4d7c0f 100%);
+  box-shadow:
+    inset 0 10px 26px rgba(254, 249, 195, 0.45),
+    inset 0 -18px 34px rgba(63, 98, 18, 0.34),
+    0 18px 40px rgba(63, 98, 18, 0.3);
 }
 
 /* Sa Mạc Sahara (Đồi Cát Nắng Vàng Rực) */
 body.season-sahara .sky-backdrop {
-  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 22%, #fb923c 44%, #fbbf24 66%, #b45309 100%);
+  background: linear-gradient(180deg, #0284c7 0%, #38bdf8 22%, #fb923c 48%, #fbbf24 72%, #b45309 100%);
 }
 body.season-sahara .sun-orb {
   width: 112px;
@@ -291,28 +185,13 @@ body.season-sahara .sun-orb {
   box-shadow: 0 0 80px rgba(251, 146, 60, 0.95);
 }
 body.season-sahara .cloud {
-  opacity: 0.35;
-}
-body.season-sahara .hill-back {
-  background: linear-gradient(180deg, #fcd34d 0%, #d97706 100%);
-}
-body.season-sahara .hill-mid {
-  background: linear-gradient(180deg, #fbbf24 0%, #b45309 100%);
-}
-body.season-sahara .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #f59e0b 0%, #d97706 48%, #92400e 100%);
+  opacity: 0.28;
 }
 body.season-sahara .meadow-board {
-  background:
-    radial-gradient(ellipse at 25% 24%, rgba(254, 243, 199, 0.42) 0%, transparent 50%),
-    radial-gradient(ellipse at 78% 68%, rgba(180, 83, 9, 0.25) 0%, transparent 52%),
-    linear-gradient(180deg, #fde68a 0%, #fbbf24 32%, #f59e0b 68%, #b45309 100%);
-}
-body.season-sahara .bush-back {
-  background: radial-gradient(ellipse at center, #451a03 0%, #78350f 62%, #92400e 100%);
-}
-body.season-sahara .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #92400e 0%, #78350f 100%);
+  box-shadow:
+    inset 0 10px 28px rgba(254, 243, 199, 0.42),
+    inset 0 -18px 34px rgba(124, 45, 18, 0.36),
+    0 18px 40px rgba(124, 45, 18, 0.32);
 }
 
 /* Đại Dương Xanh Thẳm (Lòng Biển & San Hô) */
@@ -320,81 +199,38 @@ body.season-ocean .sky-backdrop {
   background: linear-gradient(180deg, #38bdf8 0%, #0284c7 26%, #0369a1 54%, #0c4a6e 78%, #082f49 100%);
 }
 body.season-ocean .sun-orb {
+  top: -18px;
+  opacity: 0.6;
   background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(125, 211, 252, 0.5) 48%, rgba(56, 189, 248, 0) 76%);
   box-shadow: 0 0 85px rgba(125, 211, 252, 0.85);
 }
 body.season-ocean .cloud {
-  background: rgba(186, 230, 253, 0.28);
-  filter: blur(4px);
-}
-body.season-ocean .hill-back {
-  background: linear-gradient(180deg, #0d9488 0%, #115e59 100%);
-}
-body.season-ocean .hill-mid {
-  background: linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%);
-}
-body.season-ocean .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #14b8a6 0%, #0f766e 46%, #082f49 100%);
+  background: rgba(186, 230, 253, 0.22);
+  filter: blur(5px);
 }
 body.season-ocean .meadow-board {
-  background:
-    radial-gradient(circle at 50% 0%, rgba(125, 211, 252, 0.42) 0%, transparent 52%),
-    radial-gradient(circle at 18% 82%, rgba(45, 212, 191, 0.28) 0%, transparent 46%),
-    linear-gradient(180deg, #0ea5e9 0%, #0284c7 34%, #0369a1 72%, #0c4a6e 100%);
+  border-color: rgba(186, 230, 253, 0.85);
   box-shadow:
     inset 0 14px 36px rgba(186, 230, 253, 0.45),
     inset 0 -18px 34px rgba(8, 47, 73, 0.45),
     0 18px 40px rgba(8, 47, 73, 0.4);
 }
-body.season-ocean .bush-back {
-  background: radial-gradient(ellipse at center, #042f2e 0%, #115e59 62%, #0f766e 100%);
-}
-body.season-ocean .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #0d9488 0%, #134e4a 100%);
-}
 
-/* Bề Mặt Mặt Trăng (Vũ Trụ & Trái Đất Xanh) */
+/* Bề Mặt Mặt Trăng (Khoáng Sản Mặt Trăng & Căn Cứ Regolith — 1500g Prestige) */
 body.season-moon .sky-backdrop {
-  background: linear-gradient(180deg, #020617 0%, #0f172a 32%, #1e1b4b 54%, #334155 74%, #1e293b 100%);
+  background: linear-gradient(180deg, #020308 0%, #060810 42%, #181c26 76%, #11151d 100%);
 }
-body.season-moon .sun-orb {
-  /* Rising Blue Planet Earth in the lunar sky! */
-  width: 104px;
-  height: 104px;
-  background:
-    radial-gradient(circle at 38% 36%, #4ade80 0%, #22c55e 18%, transparent 22%),
-    radial-gradient(circle at 64% 58%, #4ade80 0%, #16a34a 16%, transparent 21%),
-    radial-gradient(circle at 35% 32%, #93c5fd 0%, #2563eb 52%, #1e3a8a 88%);
-  box-shadow: 0 0 55px rgba(96, 165, 250, 0.8), inset -16px -14px 26px rgba(2, 6, 23, 0.65);
-}
+body.season-moon .sun-orb,
 body.season-moon .cloud {
   display: none;
 }
-body.season-moon .hill-back {
-  background: linear-gradient(180deg, #64748b 0%, #334155 100%);
-}
-body.season-moon .hill-mid {
-  background: linear-gradient(180deg, #94a3b8 0%, #475569 100%);
-}
-body.season-moon .hill-front {
-  background: radial-gradient(ellipse at 50% 0%, #cbd5e1 0%, #64748b 48%, #334155 100%);
-}
 body.season-moon .meadow-board {
-  background:
-    radial-gradient(ellipse at 22% 28%, rgba(51, 65, 85, 0.35) 0%, transparent 16%),
-    radial-gradient(ellipse at 74% 34%, rgba(51, 65, 85, 0.32) 0%, transparent 14%),
-    radial-gradient(ellipse at 48% 72%, rgba(51, 65, 85, 0.3) 0%, transparent 18%),
-    linear-gradient(180deg, #cbd5e1 0%, #94a3b8 34%, #64748b 74%, #475569 100%);
+  border-color: rgba(203, 213, 225, 0.72);
   box-shadow:
-    inset 0 12px 30px rgba(248, 250, 252, 0.45),
-    inset 0 -18px 34px rgba(15, 23, 42, 0.45),
-    0 18px 40px rgba(2, 6, 23, 0.45);
-}
-body.season-moon .bush-back {
-  background: radial-gradient(ellipse at center, #0f172a 0%, #1e293b 62%, #334155 100%);
-}
-body.season-moon .bush-back-leaves {
-  background: radial-gradient(circle at 50% 80%, #475569 0%, #1e293b 100%);
+    0 0 28px rgba(148, 163, 184, 0.18),
+    inset 0 10px 26px rgba(248, 250, 252, 0.18),
+    inset 0 -22px 38px rgba(2, 4, 10, 0.65),
+    0 20px 46px rgba(0, 0, 0, 0.65);
 }
 body.season-moon .game-subtitle {
   color: #e2e8f0;
@@ -1801,29 +1637,20 @@ body.season-moon .game-subtitle {
   80% { transform: translateX(5px); }
 }
 
-.meadow-decor {
+/* Integrated Illustrated Playfield Background Layer */
+.board-scene-layer {
   position: absolute;
   inset: 0;
+  z-index: 0;
   pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
-.flower-cluster {
-  position: absolute;
-  font-size: 1.45rem;
-  opacity: 0.85;
-  animation: swayFlower 4s ease-in-out infinite;
-}
-
-.fc-1 { top: 18px; left: 24px; animation-delay: 0s; }
-.fc-2 { top: 24px; right: 32px; animation-delay: 0.8s; }
-.fc-3 { top: 46%; left: 16px; animation-delay: 1.6s; }
-.fc-4 { top: 52%; right: 18px; animation-delay: 2.2s; }
-.fc-5 { bottom: 16px; left: 36px; animation-delay: 1.1s; }
-.fc-6 { bottom: 18px; right: 42px; animation-delay: 0.4s; }
-
-@keyframes swayFlower {
-  0%, 100% { transform: rotate(-6deg); }
-  50% { transform: rotate(6deg); }
+.board-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* Compact sparkling Combo Badge with perimeter countdown ring (no extra text!) */
@@ -2117,30 +1944,22 @@ body.season-moon .game-subtitle {
   transition: left 0.35s ease, top 0.35s ease;
 }
 
-/* Soft dark grass shadow / burrow bed behind the critter */
-.bush-back {
+/* Back Layer: Burrow / Crater Bowl / Reef Grotto / Back Foliage (shares 200x100 coords with .bush-front) */
+.bush-back-wrap {
   position: absolute;
-  bottom: 10px;
-  left: 8%;
-  right: 8%;
-  height: 46px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at center, #052e16 0%, #14532d 58%, #166534 100%);
-  box-shadow: 0 8px 18px rgba(20, 83, 45, 0.35);
+  bottom: 0;
+  left: -8%;
+  right: -8%;
+  height: 88px;
   z-index: 1;
+  pointer-events: none;
 }
 
-/* Back tall grass silhouette behind critter */
-.bush-back-leaves {
-  position: absolute;
-  bottom: 24px;
-  left: 6%;
-  right: 6%;
-  height: 52px;
-  border-radius: 50% 50% 35% 35%;
-  background: radial-gradient(circle at 50% 80%, #15803d 0%, #166534 100%);
-  z-index: 1;
-  opacity: 0.92;
+.bush-back-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  filter: drop-shadow(0 6px 8px rgba(15, 23, 42, 0.24));
 }
 
 /* Critter Clipping Window */
@@ -2224,13 +2043,13 @@ body.season-moon .game-subtitle {
   to { filter: drop-shadow(0 0 22px rgba(250, 204, 21, 1)) brightness(1.12); }
 }
 
-/* Front Layered Grass Bush with Flowers (hides critter bottom) */
+/* Front Layer: Themed Foliage / Rice / Reef / Desert Lip / Crater Rim (shares 200x100 coords with .bush-back-wrap) */
 .bush-front {
   position: absolute;
   bottom: 0;
-  left: -4%;
-  right: -4%;
-  height: 66px;
+  left: -8%;
+  right: -8%;
+  height: 88px;
   z-index: 5;
   pointer-events: none;
   transition: transform 0.18s ease;
@@ -2240,16 +2059,28 @@ body.season-moon .game-subtitle {
   animation: grassRustle 0.24s ease;
 }
 
+body.season-moon .bush-slot.rustle .bush-front,
+body.season-sahara .bush-slot.rustle .bush-front {
+  animation: craterTremor 0.2s ease;
+}
+
 @keyframes grassRustle {
   0%, 100% { transform: scale(1, 1); }
   40% { transform: scale(1.07, 0.92); }
   75% { transform: scale(0.97, 1.03); }
 }
 
+@keyframes craterTremor {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(-2px, 1px); }
+  65% { transform: translate(2px, -0.5px); }
+}
+
 .bush-front-svg {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 5px 6px rgba(20, 83, 45, 0.35));
+  display: block;
+  filter: drop-shadow(0 5px 6px rgba(15, 23, 42, 0.28));
 }
 
 /* Subtle remaining-time bar on active critter bush */
@@ -2408,24 +2239,35 @@ body.season-moon .game-subtitle {
 }
 
 .season-banner-preview {
+  position: relative;
   width: 100%;
-  height: 82px;
+  height: 96px;
   border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 18px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: inset 0 2px 10px rgba(255, 255, 255, 0.45);
-  font-size: 2.2rem;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
 }
 
-.season-banner-emojis {
-  font-size: 1.35rem;
-  letter-spacing: 3px;
-  background: rgba(255, 255, 255, 0.72);
-  padding: 4px 10px;
-  border-radius: 999px;
+.season-banner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.season-banner-icon-chip {
+  position: absolute;
+  top: 8px;
+  left: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
 }
 
 .shop-grid {
@@ -3206,11 +3048,9 @@ body.season-moon .game-subtitle {
   .critter-wrap {
     height: 84px;
   }
+  .bush-back-wrap,
   .bush-front {
-    height: 48px;
-  }
-  .flower-cluster {
-    font-size: 1.05rem;
+    height: 62px;
   }
 
   .combo-badge {

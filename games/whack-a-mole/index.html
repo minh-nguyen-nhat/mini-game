@@ -7,18 +7,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=26" />
+  <link rel="stylesheet" href="style.css?v=29" />
 </head>
 <body>
-  <!-- Global Ambient Meadow Background -->
+  <!-- Global Ambient Scenic Backdrop -->
   <div class="sky-backdrop" aria-hidden="true">
     <div class="sun-orb"></div>
     <div class="cloud cloud-1"></div>
     <div class="cloud cloud-2"></div>
     <div class="cloud cloud-3"></div>
-    <div class="hill hill-back"></div>
-    <div class="hill hill-mid"></div>
-    <div class="hill hill-front"></div>
+    <div id="sky-scene-layer" class="sky-scene-layer"></div>
   </div>
 
   <!-- Global FX Canvas Overlay (runs over arena & shop previews) -->
@@ -263,15 +261,8 @@
 
       <!-- Lush Sunlit Meadow Playfield -->
       <div id="meadow-board" class="meadow-board">
-        <!-- Decorative background fence & extra wildflowers -->
-        <div class="meadow-decor" aria-hidden="true">
-          <div class="flower-cluster fc-1">🌼🌸</div>
-          <div class="flower-cluster fc-2">🌷🌼</div>
-          <div class="flower-cluster fc-3">🌸🍀</div>
-          <div class="flower-cluster fc-4">🌼🌻</div>
-          <div class="flower-cluster fc-5">🍀🌷</div>
-          <div class="flower-cluster fc-6">🌸🌼</div>
-        </div>
+        <!-- Integrated Illustrated Environment Playfield Background -->
+        <div id="board-scene-layer" class="board-scene-layer" aria-hidden="true"></div>
 
         <!-- Combo Pill, Mode Event Pill & Stun Pill floating inside board -->
         <div id="combo-badge" class="combo-badge hidden">
@@ -387,11 +378,12 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js?v=26"></script>
-  <script src="js/storage.js?v=26"></script>
-  <script src="js/audio.js?v=26"></script>
-  <script src="js/sprites.js?v=26"></script>
-  <script src="js/particles.js?v=26"></script>
-  <script src="js/game.js?v=26"></script>
+  <script src="js/config.js?v=29"></script>
+  <script src="js/storage.js?v=29"></script>
+  <script src="js/audio.js?v=29"></script>
+  <script src="js/environments.js?v=29"></script>
+  <script src="js/sprites.js?v=29"></script>
+  <script src="js/particles.js?v=29"></script>
+  <script src="js/game.js?v=29"></script>
 </body>
 </html>

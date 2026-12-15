@@ -82,6 +82,8 @@
 
   const els = {
     fxCanvas: document.getElementById('fx-canvas'),
+    skySceneLayer: document.getElementById('sky-scene-layer'),
+    boardSceneLayer: document.getElementById('board-scene-layer'),
     hammerCursor: document.getElementById('hammer-cursor'),
     hammerCursorInner: document.getElementById('hammer-cursor-inner'),
     hammerStunIcon: document.getElementById('hammer-stun-icon'),
@@ -284,12 +286,18 @@
     document.body.classList.add(`season-${season.id}`);
     window.FXEngine.setSeason(season.id);
 
-    const clusters = document.querySelectorAll('.meadow-decor .flower-cluster');
-    clusters.forEach((node, idx) => {
-      node.textContent = season.decorEmojis[idx % season.decorEmojis.length];
-    });
+    if (els.skySceneLayer && window.GameEnvironments) {
+      els.skySceneLayer.innerHTML = window.GameEnvironments.getSkyBackdropSVG(season.id);
+    }
+    if (els.boardSceneLayer && window.GameEnvironments) {
+      els.boardSceneLayer.innerHTML = window.GameEnvironments.getBoardBackgroundSVG(season.id);
+    }
 
     bushStates.forEach((bush, idx) => {
+      const back = bush.slotEl.querySelector('.bush-back-wrap');
+      if (back) {
+        back.innerHTML = window.GameSprites.getBushBackSVG(idx, season.id);
+      }
       const front = bush.slotEl.querySelector('.bush-front');
       if (front) {
         front.innerHTML = window.GameSprites.getBushFrontSVG(idx, season.id);
@@ -601,12 +609,11 @@
           <div class="boss-hp-fill"></div>
           <span class="boss-hp-text"></span>
         </div>
-        <div class="bush-back-leaves"></div>
-        <div class="bush-back"></div>
+        <div class="bush-back-wrap">${window.GameSprites.getBushBackSVG(i, activeSeasonId)}</div>
         <div class="critter-stage">
           <div class="critter-wrap"></div>
         </div>
-        <div class="bush-front">${window.GameSprites.getBushFrontSVG(i)}</div>
+        <div class="bush-front">${window.GameSprites.getBushFrontSVG(i, activeSeasonId)}</div>
         <div class="bush-timer-track"><div class="bush-timer-fill"></div></div>
       `;
 
@@ -2840,8 +2847,8 @@
 
       card.innerHTML = `
         <div class="season-banner-preview" style="background:${s.previewBg}">
-          <span>${s.icon}</span>
-          <span class="season-banner-emojis">${s.decorEmojis[0]} ${s.decorEmojis[1]}</span>
+          ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(s.id) : ''}
+          <span class="season-banner-icon-chip">${s.icon}</span>
         </div>
         <div>
           <div class="shop-item-title">${s.name}</div>
