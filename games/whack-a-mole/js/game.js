@@ -50,6 +50,7 @@
   let comboRemainingMs = 0;
   let comboDurationMs = 3500;
   let comboLastTickTs = 0;
+  let lastComboDashOffset = -1;
   let comboRafId = null;
   let skillMissStreak = 0;
   let skillBonusTimeAdded = 0;
@@ -287,6 +288,13 @@
 
   function applySeasonTheme(seasonId) {
     const season = getSeason(seasonId);
+    const alreadyRendered =
+      activeSeasonId === season.id &&
+      document.body.classList.contains(`season-${season.id}`) &&
+      (!els.skySceneLayer || els.skySceneLayer.childElementCount > 0) &&
+      (!els.boardSceneLayer || els.boardSceneLayer.childElementCount > 0);
+    if (alreadyRendered) return;
+
     activeSeasonId = season.id;
     SEASONS.forEach((s) => document.body.classList.remove(`season-${s.id}`));
     document.body.classList.add(`season-${season.id}`);
@@ -498,7 +506,7 @@
     Object.entries(screens).forEach(([key, el]) => {
       el.classList.toggle('active', key === name);
     });
-    document.body.classList.remove('in-gameplay');
+    document.body.classList.toggle('in-gameplay', name === 'game');
     if (name !== 'game') {
       els.hammerCursor.classList.add('hidden');
     }
@@ -1507,7 +1515,11 @@
   function updateComboRingVisual() {
     if (!els.comboRingBar || !els.comboBadge) return;
     const ratio = comboDurationMs > 0 ? Math.max(0, Math.min(1, comboRemainingMs / comboDurationMs)) : 0;
-    els.comboRingBar.style.strokeDashoffset = ((1 - ratio) * 100).toFixed(2);
+    const nextOffset = (1 - ratio) * 100;
+    if (nextOffset === 0 || nextOffset >= 99.5 || Math.abs(nextOffset - lastComboDashOffset) >= 0.6) {
+      lastComboDashOffset = nextOffset;
+      els.comboRingBar.style.strokeDashoffset = nextOffset.toFixed(1);
+    }
     els.comboBadge.classList.toggle('combo-urgent', roundStats.combo >= 2 && comboRemainingMs > 0 && comboRemainingMs <= 1000);
   }
 
@@ -1517,6 +1529,7 @@
       comboRafId = null;
     }
     comboRemainingMs = 0;
+    lastComboDashOffset = -1;
     if (els.comboBadge) {
       els.comboBadge.classList.remove('combo-urgent');
     }

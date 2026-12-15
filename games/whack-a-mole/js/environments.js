@@ -977,15 +977,18 @@ window.GameEnvironments = (function () {
         return `
           <svg class="board-scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-              <!-- Subtle procedural lunar regolith grit filter for authentic rocky soil texture -->
-              <filter id="${id}_grit" x="0%" y="0%" width="100%" height="100%">
-                <feTurbulence type="fractalNoise" baseFrequency="0.65" numOctaves="3" seed="11" result="noise"/>
-                <feColorMatrix type="saturate" values="0" in="noise" result="mono"/>
-                <feComponentTransfer in="mono" result="soft">
-                  <feFuncA type="linear" slope="0.16"/>
-                </feComponentTransfer>
-                <feBlend mode="overlay" in="SourceGraphic" in2="soft"/>
-              </filter>
+              <!-- Lightweight static lunar regolith pebble pattern (zero GPU feTurbulence filter cost on mobile) -->
+              <pattern id="${id}_gritPat" width="64" height="64" patternUnits="userSpaceOnUse">
+                <circle cx="9" cy="11" r="1.4" fill="#f8fafc" opacity="0.16"/>
+                <circle cx="28" cy="7" r="1.1" fill="#0f172a" opacity="0.18"/>
+                <circle cx="49" cy="16" r="1.8" fill="#cbd5e1" opacity="0.14"/>
+                <circle cx="17" cy="31" r="1.5" fill="#1e293b" opacity="0.16"/>
+                <circle cx="38" cy="27" r="1.2" fill="#e2e8f0" opacity="0.15"/>
+                <circle cx="57" cy="36" r="1.3" fill="#0f172a" opacity="0.17"/>
+                <circle cx="12" cy="52" r="1.7" fill="#94a3b8" opacity="0.14"/>
+                <circle cx="33" cy="48" r="1.1" fill="#f8fafc" opacity="0.14"/>
+                <circle cx="52" cy="56" r="1.5" fill="#1e293b" opacity="0.16"/>
+              </pattern>
               <!-- Pitch-Black Deep Space Void (Ref Image 2) -->
               <linearGradient id="${id}_space" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stop-color="#020308"/>
@@ -1109,7 +1112,7 @@ window.GameEnvironments = (function () {
             <path d="M905 126 Q985 116 1045 130 Q975 142 905 126 Z" fill="#1e293b" opacity="0.44"/>
 
             <!-- Main Ultra-Textured Mineral Lunar Surface (Combines Image 1 Mineral Palette + Image 2 Gravel) -->
-            <g filter="url(#${id}_grit)">
+            <g>
               <path d="M-20 164 Q420 138 780 152 Q1010 138 1220 156 L1220 720 L-20 720 Z" fill="url(#${id}_regolith)"/>
               <!-- Subtle Andrew McCarthy Mineral Moon Basalt & Titanium Patches -->
               <ellipse cx="380" cy="360" rx="260" ry="110" fill="url(#${id}_mareDark)"/>
@@ -1119,6 +1122,7 @@ window.GameEnvironments = (function () {
               <!-- Subtle Rolling Gravel Regolith Swales -->
               <path d="M-20 315 Q340 278 680 318 T1220 296 L1220 720 L-20 720 Z" fill="#374151" opacity="0.18"/>
               <path d="M-20 512 Q320 475 660 518 T1220 492 L1220 720 L-20 720 Z" fill="#1f242e" opacity="0.24"/>
+              <path d="M-20 164 Q420 138 780 152 Q1010 138 1220 156 L1220 720 L-20 720 Z" fill="url(#${id}_gritPat)"/>
             </g>
 
             <!-- ESA 3D-Printed Regolith Lunar Dome Habitat + Metallic Airlock (Left Safe Zone, Ref Image 2!) -->

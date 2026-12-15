@@ -30,30 +30,80 @@ window.FXEngine = (function () {
   }
   let logicalW = 1200;
   let logicalH = 800;
+  let isMobileMode = false;
   let rafId = null;
   let lastTime = 0;
+  let lastRenderTime = 0;
+  let visibilityBound = false;
 
-  function init(canvasEl) {
-    canvas = canvasEl;
-    ctx = canvas.getContext('2d');
-    resize();
-    window.addEventListener('resize', resize);
-    seedAmbient();
-    if (!rafId) {
-      lastTime = performance.now();
-      rafId = requestAnimationFrame(loop);
+  function detectMobilePerf() {
+    const coarse =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(pointer: coarse)').matches;
+    return coarse || window.innerWidth <= 680;
+  }
+
+  function trimBudgets() {
+    const maxP = isMobileMode ? 96 : 240;
+    const maxS = isMobileMode ? 10 : 18;
+    if (particles.length > maxP) {
+      particles.splice(0, particles.length - maxP);
+    }
+    if (shockwaves.length > maxS) {
+      shockwaves.splice(0, shockwaves.length - maxS);
     }
   }
 
+  function startLoop() {
+    if (rafId || document.hidden) return;
+    lastTime = performance.now();
+    lastRenderTime = lastTime;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stopLoop() {
+    if (!rafId) return;
+    cancelAnimationFrame(rafId);
+    rafId = null;
+  }
+
+  function init(canvasEl) {
+    canvas = canvasEl;
+    ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    isMobileMode = detectMobilePerf();
+    resize();
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', resize);
+    if (!visibilityBound) {
+      visibilityBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopLoop();
+        } else {
+          startLoop();
+        }
+      });
+    }
+    seedAmbient();
+    startLoop();
+  }
+
   function resize() {
-    if (!canvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!canvas || !ctx) return;
+    const prevMobile = isMobileMode;
+    isMobileMode = detectMobilePerf();
+    // Cap DPR to 1.25 on mobile (cuts GPU pixel fill by ~61% vs 2x with negligible visual loss)
+    const maxDpr = isMobileMode ? 1.25 : 1.75;
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
     const rect = canvas.getBoundingClientRect();
     logicalW = Math.max(1, Math.round(rect.width || window.innerWidth));
     logicalH = Math.max(1, Math.round(rect.height || window.innerHeight));
     canvas.width = Math.floor(logicalW * dpr);
     canvas.height = Math.floor(logicalH * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (prevMobile !== isMobileMode && ambientItems.length > 0) {
+      seedAmbient();
+    }
   }
 
   function setSeason(seasonId) {
@@ -65,13 +115,15 @@ window.FXEngine = (function () {
   }
 
   function seedAmbient() {
-    const w = canvas ? Math.max(800, canvas.clientWidth) : 1200;
-    const h = canvas ? Math.max(600, canvas.clientHeight) : 760;
+    const w = logicalW || window.innerWidth || 1200;
+    const h = logicalH || window.innerHeight || 760;
+    const mob = isMobileMode;
     ambientItems = [];
 
     if (currentSeason === 'spring') {
       const cols = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff'];
-      for (let i = 0; i < 24; i++) {
+      const n = mob ? 10 : 24;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_petal',
           x: Math.random() * w,
@@ -87,7 +139,8 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'autumn') {
       const cols = ['#ea580c', '#dc2626', '#f59e0b', '#d97706', '#facc15'];
-      for (let i = 0; i < 24; i++) {
+      const n = mob ? 10 : 24;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_leaf',
           x: Math.random() * w,
@@ -103,7 +156,8 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'winter') {
       const cols = ['#ffffff', '#e0f2fe', '#bae6fd'];
-      for (let i = 0; i < 32; i++) {
+      const n = mob ? 14 : 32;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_snow',
           x: Math.random() * w,
@@ -118,9 +172,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'mucangchai') {
-      // Grand Mù Cang Chải: golden sunbeams, drifting valley mist, soaring golden rice grains & mountain butterflies
-      for (let i = 0; i < 42; i++) {
-        const kind = i < 7 ? 'butterfly' : i < 19 ? 'ambient_rice_grain' : 'ambient_rice_glint';
+      // Grand Mù Cang Chải: golden sunbeams, soaring golden rice grains & mountain butterflies
+      const n = mob ? 16 : 42;
+      const bCut = mob ? 3 : 7;
+      const gCut = mob ? 9 : 19;
+      for (let i = 0; i < n; i++) {
+        const kind = i < bCut ? 'butterfly' : i < gCut ? 'ambient_rice_grain' : 'ambient_rice_glint';
         ambientItems.push({
           kind,
           x: Math.random() * w,
@@ -136,10 +193,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'sahara') {
-      // Grand Sahara: sweeping golden sandstorm streaks, swirling sand dust & heat-wind ribbons
+      // Grand Sahara: sweeping golden sandstorm streaks & swirling sand dust
       const cols = ['#fef3c7', '#fde68a', '#fbbf24', '#f59e0b', '#fed7aa'];
-      for (let i = 0; i < 60; i++) {
-        const isRibbon = i < 8;
+      const n = mob ? 20 : 60;
+      const rCut = mob ? 3 : 8;
+      for (let i = 0; i < n; i++) {
+        const isRibbon = i < rCut;
         ambientItems.push({
           kind: isRibbon ? 'ambient_sand_ribbon' : 'ambient_sand',
           x: Math.random() * w,
@@ -156,8 +215,11 @@ window.FXEngine = (function () {
     } else if (currentSeason === 'ocean') {
       // Grand Deep Ocean: rising iridescent bubble columns, swimming colorful reef fish & glowing plankton
       const fishCols = ['#fb923c', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
-      for (let i = 0; i < 52; i++) {
-        const kind = i < 7 ? 'ambient_fish' : i < 36 ? 'ambient_ocean_bubble' : 'ambient_rice_glint';
+      const n = mob ? 20 : 52;
+      const fCut = mob ? 3 : 7;
+      const bCut = mob ? 14 : 36;
+      for (let i = 0; i < n; i++) {
+        const kind = i < fCut ? 'ambient_fish' : i < bCut ? 'ambient_ocean_bubble' : 'ambient_rice_glint';
         const dir = i % 2 === 0 ? 1 : -1;
         ambientItems.push({
           kind,
@@ -174,9 +236,12 @@ window.FXEngine = (function () {
         });
       }
     } else if (currentSeason === 'moon') {
-      // Grand Lunar Cosmos: dense multi-color twinkling starfield, 8 blazing shooting stars & low-gravity moon dust
-      for (let i = 0; i < 76; i++) {
-        const kind = i < 8 ? 'ambient_shooting_star' : i < 62 ? 'ambient_moon_star' : 'ambient_moon_dust';
+      // Grand Lunar Cosmos: twinkling starfield, blazing shooting stars & low-gravity moon dust
+      const n = mob ? 24 : 76;
+      const shootCut = mob ? 3 : 8;
+      const starCut = mob ? 18 : 62;
+      for (let i = 0; i < n; i++) {
+        const kind = i < shootCut ? 'ambient_shooting_star' : i < starCut ? 'ambient_moon_star' : 'ambient_moon_dust';
         ambientItems.push({
           kind,
           x: Math.random() * w,
@@ -196,9 +261,11 @@ window.FXEngine = (function () {
       }
     } else {
       // Summer: fluttering butterflies & golden sunlit pollen
-      for (let i = 0; i < 16; i++) {
+      const n = mob ? 8 : 16;
+      const bCut = mob ? 3 : 5;
+      for (let i = 0; i < n; i++) {
         ambientItems.push({
-          kind: i < 5 ? 'butterfly' : 'pollen',
+          kind: i < bCut ? 'butterfly' : 'pollen',
           x: Math.random() * w,
           y: Math.random() * h,
           size: 2.2 + Math.random() * 2.5,
@@ -211,17 +278,35 @@ window.FXEngine = (function () {
   }
 
   function spawnFloatingText(x, y, text, subText, color) {
+    const str = String(text || '');
+    let coinParts = null;
+    let coinWidths = null;
+    let coinTotalW = 0;
+    if (ctx && str.includes('🪙')) {
+      ctx.save();
+      ctx.font = '800 28px "Baloo 2", "Nunito", system-ui, sans-serif';
+      coinParts = str.split('🪙');
+      coinWidths = coinParts.map((part) => ctx.measureText(part).width);
+      coinTotalW = coinWidths.reduce((sum, w) => sum + w, 0) + (coinParts.length - 1) * 27;
+      ctx.restore();
+    }
     floatTexts.push({
       x,
       y,
       vy: -84,
-      text,
+      text: str,
+      coinParts,
+      coinWidths,
+      coinTotalW,
       subText,
       color,
       life: 1.05,
       maxLife: 1.05,
       scale: 0.45,
     });
+    if (floatTexts.length > 14) {
+      floatTexts.splice(0, floatTexts.length - 14);
+    }
   }
 
   function spawnImpactFlash(x, y, maxRadius, colorInner, colorOuter, duration = 0.28) {
@@ -279,6 +364,17 @@ window.FXEngine = (function () {
       particles[i].vx *= 1.28;
       particles[i].vy *= 1.24;
     }
+    // On mobile, thin out dense particle bursts by ~35% while keeping all hero shockwaves intact
+    if (isMobileMode && particles.length - startParticleIdx > 24) {
+      let writeIdx = startParticleIdx;
+      for (let i = startParticleIdx; i < particles.length; i++) {
+        if ((i - startParticleIdx) % 3 !== 2) {
+          particles[writeIdx++] = particles[i];
+        }
+      }
+      particles.length = writeIdx;
+    }
+    trimBudgets();
   }
 
   // 1. Basic Wooden Hammer (0): bold golden cartoon impact stars + wood sparks
@@ -1851,16 +1947,30 @@ window.FXEngine = (function () {
 
   // ==================== MAIN RENDER LOOP ====================
   function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
+    const hasActiveFX =
+      particles.length > 0 || shockwaves.length > 0 || floatTexts.length > 0;
+    // Adaptive frame pacing: 60fps during active whack FX, ~26fps idle on mobile (~40fps desktop)
+    // Prevents 120Hz ProMotion displays from burning double GPU/battery!
+    const targetInterval = hasActiveFX
+      ? 15.5
+      : isMobileMode
+      ? 36
+      : 24;
+    if (now - lastRenderTime < targetInterval) {
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
+    const dt = Math.min(0.05, Math.max(0.004, (now - lastTime) / 1000));
     lastTime = now;
+    lastRenderTime = now;
 
     if (ctx && canvas) {
-      // Auto-sync canvas dimensions if viewport changed (e.g. mobile address bar or window resize)
-      const curW = Math.round(canvas.clientWidth || window.innerWidth);
-      const curH = Math.round(canvas.clientHeight || window.innerHeight);
-      if (Math.abs(curW - logicalW) > 1 || Math.abs(curH - logicalH) > 1) {
-        resize();
-      }
       const w = logicalW;
       const h = logicalH;
 
@@ -1870,9 +1980,9 @@ window.FXEngine = (function () {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.restore();
 
-      // 0. Atmospheric Light Rays / Volumetric Scenery Backdrop (for Grand Sceneries)
+      // 0. Atmospheric Light Rays / Volumetric Scenery Backdrop (Desktop only — mobile relies on crisp static SVG v4 backdrop to save GPU fillrate!)
       const secNow = now * 0.001;
-      if (currentSeason === 'mucangchai') {
+      if (!isMobileMode && currentSeason === 'mucangchai') {
         // Warm golden morning sunbeams sweeping diagonally over the rice terraces
         ctx.save();
         for (let r = 0; r < 5; r++) {
@@ -1892,7 +2002,7 @@ window.FXEngine = (function () {
           ctx.fill();
         }
         ctx.restore();
-      } else if (currentSeason === 'sahara') {
+      } else if (!isMobileMode && currentSeason === 'sahara') {
         // Blazing desert sun heat-haze aura + warm diagonal sand-glow sheen
         ctx.save();
         const pulse = 0.2 + 0.06 * Math.sin(secNow * 1.4);
@@ -1905,7 +2015,7 @@ window.FXEngine = (function () {
         ctx.fillStyle = sunGrad;
         ctx.fillRect(0, 0, w, h);
         ctx.restore();
-      } else if (currentSeason === 'ocean') {
+      } else if (!isMobileMode && currentSeason === 'ocean') {
         // Shimmering underwater caustic god-rays pouring down from the surface
         ctx.save();
         for (let r = 0; r < 6; r++) {
@@ -1925,7 +2035,7 @@ window.FXEngine = (function () {
           ctx.fill();
         }
         ctx.restore();
-      } else if (currentSeason === 'moon') {
+      } else if (!isMobileMode && currentSeason === 'moon') {
         // Subtle cosmic nebula shimmer band across the deep lunar space sky
         ctx.save();
         const nebGrad = ctx.createRadialGradient(w * 0.28, h * 0.22, 10, w * 0.28, h * 0.22, w * 0.42);
@@ -3610,21 +3720,18 @@ window.FXEngine = (function () {
         ctx.strokeStyle = 'rgba(15, 23, 42, 0.78)';
         ctx.fillStyle = ft.color;
 
-        if (ft.text.includes('🪙')) {
-          const parts = ft.text.split('🪙');
+        if (ft.coinParts) {
           const coinR = 11.5;
-          const coinW = coinR * 2 + 4;
-          const widths = parts.map((part) => ctx.measureText(part).width);
-          const totalW = widths.reduce((sum, w) => sum + w, 0) + (parts.length - 1) * coinW;
-          let curX = -totalW / 2;
+          const coinW = 27;
+          let curX = -ft.coinTotalW / 2;
           ctx.textAlign = 'left';
-          parts.forEach((part, idx) => {
+          ft.coinParts.forEach((part, idx) => {
             if (part) {
               ctx.strokeText(part, curX, 0);
               ctx.fillText(part, curX, 0);
-              curX += widths[idx];
+              curX += ft.coinWidths[idx];
             }
-            if (idx < parts.length - 1) {
+            if (idx < ft.coinParts.length - 1) {
               drawCanvasGoldCoin(curX + coinW / 2, -9, coinR);
               curX += coinW;
             }

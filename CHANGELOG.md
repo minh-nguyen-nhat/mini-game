@@ -31,7 +31,12 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - **🔥 Búa Phượng Hoàng:** Thêm skin thứ 3 **`🌿 Bích Phượng`** (`+800 🪙` — cánh phượng chạm ngọc lục bảo & vàng kim, mưa lưu tinh phỉ thúy & tái sinh 5 tầng cánh xanh ngọc).
   - **🪐 Búa Vũ Trụ:** Thêm skin thứ 3 **`☀️ Nhật Tinh`** (`+1100 🪙` — bạch kim – thiên thanh – vàng nhật thực sáng rực, bàn xoay thiên văn ánh sáng, Nhật Thực Thái Dương & Siêu Tân Tinh bạch kim).
 - **Nâng cấp `storage.js` quản lý skin theo dữ liệu (`config.js`)** và đổi nút đổi skin nhanh trên Dashboard thành nút xoay vòng gọn (`🎨 Tên skin (X/Y) ↻`), sẵn sàng mở rộng không giới hạn số lượng skin về sau.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=33`.
+- **Tối ưu hiệu năng & giảm nóng máy trên điện thoại (`particles.js`, `environments.js`, `style.css`, `game.js`):**
+  - **Khóa DPR & nhịp vẽ thích ứng (Adaptive Frame Pacing):** Giới hạn DPR Canvas FX tối đa `1.25×` trên mobile (giảm ~61% pixel GPU cần vẽ), tự khóa `60 FPS` khi có hiệu ứng đập (chặn màn 120Hz vẽ thừa gấp đôi), hạ xuống `~26 FPS` khi chỉ có hạt nền trôi và **tạm dừng hoàn toàn (`0%` CPU/GPU)** khi ẩn tab (`visibilitychange`).
+  - **Giới hạn ngân sách hạt & tối ưu nền ambient:** Áp trần `96` hạt / `10` shockwave trên mobile (tỉa bớt ~35% hạt phụ dày đặc nhưng giữ nguyên 100% shockwave chính), giảm 50–60% hạt nền ambient, tắt vẽ dải sáng full-screen tạo gradient mỗi frame trên mobile, bỏ đọc layout `clientWidth/clientHeight` trong vòng lặp render và tính sẵn độ rộng chữ `floatTexts` 1 lần thay vì gọi `measureText` mỗi frame.
+  - **Xóa các bộ lọc GPU đắt đỏ trên mobile:** Thay `<feTurbulence numOctaves="3">` toàn màn hình Mặt Trăng bằng `<pattern>` hạt regolith vector tĩnh siêu nhẹ; tắt `backdrop-filter: blur(...)` và 20+ lớp `filter: drop-shadow(...)` tĩnh trên thiết bị cảm ứng/mobile; đổi animation `goldenShimmer` & `bossPulse` từ animate `filter` sang `transform: scale(...)` (GPU compositor).
+  - **Cô lập repaint & tránh tái parse DOM thừa:** Thêm `contain` cho sân chơi & ổ chuột, bật `body.in-gameplay` để tạm dừng animation mây/mặt trời phía sau khi đang chơi, chặn `applySeasonTheme` vẽ lại 22 SVG khi môi trường không đổi và giảm tần suất ghi DOM vòng đếm ngược Combo.
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=34`.
 
 ---
 
