@@ -47,7 +47,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - Đổi đồng bộ tên gọi **Môi Trường → Bản Đồ** trên toàn bộ giao diện (Dashboard, bảng chọn nhanh, tab Cửa Hàng, thống kê, thành tựu) và gỡ bỏ các emoji thừa trong tên & mô tả bản đồ để giao diện tối giản, dễ đọc hơn.
   - Đồng bộ vẽ biểu tượng **đồng vàng ngôi sao** trên dòng phụ `subText` của hiệu ứng xem thử kỹ năng (`particles.js`) cũng như nhãn skin khóa (`openShopSkinSheet`) và tăng nhẹ kích thước `.gold-coin-svg` trong mô tả kỹ năng để khớp hoàn toàn với phần còn lại của game.
   - Bỏ icon thừa (`🎨`/`👕`) khỏi nút đổi skin nhanh trên Dashboard, dropdown chọn skin trong Cửa Hàng và tiêu đề danh sách skin để hiển thị gọn sắc nét.
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=39`.
+- **Sửa lỗi nhảy giao diện thanh HUD khi chơi bản đồ Mặt Trăng (`style.css`, `game.js`):**
+  - Khóa thanh `.game-hud` & `.hud-group` ở đúng 1 hàng cố định (`flex-wrap: nowrap`), thêm `font-variant-numeric: tabular-nums` cho tổng vàng / vàng màn này và bổ sung breakpoint responsive mượt mà cho mọi độ rộng (`<= 1060px`, `<= 900px`, `<= 720px`, `<= 600px`) để tránh nhảy xuống dòng giữa ván khi số vàng tăng từ `+0` lên `+244+`.
+  - Rút gọn badge hiệu ứng Mặt Trăng trên HUD theo đúng chế độ đang chơi (`x1.5 Vàng · +5s` ở các chế độ tính giờ, `x1.5 Vàng · +1 mạng` ở **Sinh Tồn**) và tự động tinh gọn HUD khi hiện thanh tim ở chế độ Sinh Tồn (`hud-survival`).
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=40`.
 
 ---
 

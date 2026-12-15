@@ -1265,9 +1265,17 @@
     els.gamePlayerName.textContent = currentProfile.name;
     els.gameModeChip.textContent = `${mode.icon} ${mode.name}`;
     if (els.gameEnvChip) {
-      els.gameEnvChip.innerHTML = withGoldCoin(envEff.badge || `${env.icon} ${env.shortName}`);
+      let hudEnvBadge = envEff.badge || `${env.icon} ${env.shortName}`;
+      if (env.id === 'moon') {
+        hudEnvBadge = mode.id === 'survival' ? 'x1.5 Vàng · +1 mạng' : 'x1.5 Vàng · +5s';
+      }
+      els.gameEnvChip.innerHTML = withGoldCoin(hudEnvBadge);
       els.gameEnvChip.classList.toggle('env-standard', env.id === 'summer');
       els.gameEnvChip.title = `${env.shortName} — ${envEff.title || ''}: ${envEff.buffText || ''}${envEff.tradeoffText ? ' | ' + envEff.tradeoffText : ''}`;
+    }
+    const gameHudEl = document.querySelector('#screen-game .game-hud');
+    if (gameHudEl) {
+      gameHudEl.classList.toggle('hud-survival', mode.id === 'survival');
     }
     els.gameLivesPill.classList.toggle('hidden', mode.id !== 'survival');
     els.gameHammerMini.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
