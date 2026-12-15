@@ -69,7 +69,9 @@ window.FXEngine = (function () {
 
   function init(canvasEl) {
     canvas = canvasEl;
-    ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    // Never use `desynchronized: true` on transparent overlay canvases: Android/Samsung Internet
+    // promotes desynchronized canvases to hardware overlays that render alpha=0 as solid black.
+    ctx = canvas.getContext('2d', { alpha: true });
     isMobileMode = detectMobilePerf();
     resize();
     window.addEventListener('resize', resize);
