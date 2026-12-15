@@ -50,7 +50,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Sửa lỗi nhảy giao diện thanh HUD khi chơi bản đồ Mặt Trăng (`style.css`, `game.js`):**
   - Khóa thanh `.game-hud` & `.hud-group` ở đúng 1 hàng cố định (`flex-wrap: nowrap`), thêm `font-variant-numeric: tabular-nums` cho tổng vàng / vàng màn này và bổ sung breakpoint responsive mượt mà cho mọi độ rộng (`<= 1060px`, `<= 900px`, `<= 720px`, `<= 600px`) để tránh nhảy xuống dòng giữa ván khi số vàng tăng từ `+0` lên `+244+`.
   - Rút gọn badge hiệu ứng Mặt Trăng trên HUD theo đúng chế độ đang chơi (`x1.5 Vàng · +5s` ở các chế độ tính giờ, `x1.5 Vàng · +1 mạng` ở **Sinh Tồn**) và tự động tinh gọn HUD khi hiện thanh tim ở chế độ Sinh Tồn (`hud-survival`).
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=40`.
+- **Tắt/giảm hạt thời tiết bản đồ đè lên sân chơi trên mobile (`particles.js`):**
+  - Tự động ẩn lớp hạt nền/thời tiết của bản đồ (dải gió cát, bong bóng, cá, sao băng, tuyết, lá/hoa rơi...) trên `#fx-canvas` khi đang trong màn chơi hoặc khi mở Cửa Hàng/Modal trên mobile để không che khuất ổ chuột và con vật, đồng thời tiết kiệm thêm GPU/pin khi sân chơi nghỉ.
+  - Thu nhỏ kích thước, giảm ~55% số lượng và hạ 50% độ mờ của hạt nền trên Dashboard mobile (Desktop giữ nguyên 100% hiệu ứng đầy đủ).
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=41`.
 
 ---
 

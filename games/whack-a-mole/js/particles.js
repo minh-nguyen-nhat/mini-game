@@ -31,6 +31,7 @@ window.FXEngine = (function () {
   let logicalW = 1200;
   let logicalH = 800;
   let isMobileMode = false;
+  let canvasHasContent = true;
   let rafId = null;
   let lastTime = 0;
   let lastRenderTime = 0;
@@ -41,6 +42,14 @@ window.FXEngine = (function () {
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(pointer: coarse)').matches;
     return coarse || window.innerWidth <= 680;
+  }
+
+  function shouldSuppressAmbient() {
+    if (!isMobileMode) return false;
+    if (document.body.classList.contains('in-gameplay')) return true;
+    return Boolean(
+      document.querySelector('.modal-backdrop:not(.hidden), #shop-skin-sheet:not(.hidden)')
+    );
   }
 
   function trimBudgets() {
@@ -122,13 +131,13 @@ window.FXEngine = (function () {
 
     if (currentSeason === 'spring') {
       const cols = ['#fbcfe8', '#f9a8d4', '#f472b6', '#ffffff'];
-      const n = mob ? 10 : 24;
+      const n = mob ? 5 : 24;
       for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_petal',
           x: Math.random() * w,
           y: Math.random() * h,
-          size: 5 + Math.random() * 5,
+          size: mob ? 3.5 + Math.random() * 2.5 : 5 + Math.random() * 5,
           phase: Math.random() * Math.PI * 2,
           vx: 14 + Math.random() * 20,
           vy: 24 + Math.random() * 26,
@@ -139,13 +148,13 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'autumn') {
       const cols = ['#ea580c', '#dc2626', '#f59e0b', '#d97706', '#facc15'];
-      const n = mob ? 10 : 24;
+      const n = mob ? 5 : 24;
       for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_leaf',
           x: Math.random() * w,
           y: Math.random() * h,
-          size: 7 + Math.random() * 6,
+          size: mob ? 4.5 + Math.random() * 3 : 7 + Math.random() * 6,
           phase: Math.random() * Math.PI * 2,
           vx: 16 + Math.random() * 22,
           vy: 28 + Math.random() * 30,
@@ -156,13 +165,13 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'winter') {
       const cols = ['#ffffff', '#e0f2fe', '#bae6fd'];
-      const n = mob ? 14 : 32;
+      const n = mob ? 7 : 32;
       for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: 'ambient_snow',
           x: Math.random() * w,
           y: Math.random() * h,
-          size: 4 + Math.random() * 5.5,
+          size: mob ? 3 + Math.random() * 2.5 : 4 + Math.random() * 5.5,
           phase: Math.random() * Math.PI * 2,
           vx: (Math.random() - 0.5) * 14,
           vy: 26 + Math.random() * 34,
@@ -173,16 +182,20 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'mucangchai') {
       // Grand Mù Cang Chải: golden sunbeams, soaring golden rice grains & mountain butterflies
-      const n = mob ? 16 : 42;
-      const bCut = mob ? 3 : 7;
-      const gCut = mob ? 9 : 19;
+      const n = mob ? 6 : 42;
+      const bCut = mob ? 1 : 7;
+      const gCut = mob ? 4 : 19;
       for (let i = 0; i < n; i++) {
         const kind = i < bCut ? 'butterfly' : i < gCut ? 'ambient_rice_grain' : 'ambient_rice_glint';
         ambientItems.push({
           kind,
           x: Math.random() * w,
           y: Math.random() * h,
-          size: kind === 'butterfly' ? 3.5 : kind === 'ambient_rice_grain' ? 5 + Math.random() * 4.5 : 3.5 + Math.random() * 5.5,
+          size: kind === 'butterfly'
+            ? (mob ? 2.6 : 3.5)
+            : kind === 'ambient_rice_grain'
+            ? (mob ? 3.2 + Math.random() * 2.5 : 5 + Math.random() * 4.5)
+            : (mob ? 2.4 + Math.random() * 3 : 3.5 + Math.random() * 5.5),
           phase: Math.random() * Math.PI * 2,
           speed: 18 + Math.random() * 24,
           vx: 16 + Math.random() * 26,
@@ -195,15 +208,17 @@ window.FXEngine = (function () {
     } else if (currentSeason === 'sahara') {
       // Grand Sahara: sweeping golden sandstorm streaks & swirling sand dust
       const cols = ['#fef3c7', '#fde68a', '#fbbf24', '#f59e0b', '#fed7aa'];
-      const n = mob ? 20 : 60;
-      const rCut = mob ? 3 : 8;
+      const n = mob ? 7 : 60;
+      const rCut = mob ? 1 : 8;
       for (let i = 0; i < n; i++) {
         const isRibbon = i < rCut;
         ambientItems.push({
           kind: isRibbon ? 'ambient_sand_ribbon' : 'ambient_sand',
           x: Math.random() * w,
           y: Math.random() * h,
-          size: isRibbon ? 48 + Math.random() * 54 : 2.8 + Math.random() * 4.5,
+          size: isRibbon
+            ? (mob ? 22 + Math.random() * 18 : 48 + Math.random() * 54)
+            : (mob ? 1.8 + Math.random() * 2.2 : 2.8 + Math.random() * 4.5),
           phase: Math.random() * Math.PI * 2,
           vx: isRibbon ? 150 + Math.random() * 90 : 120 + Math.random() * 145,
           vy: isRibbon ? 18 + Math.random() * 16 : 16 + Math.random() * 28,
@@ -215,9 +230,9 @@ window.FXEngine = (function () {
     } else if (currentSeason === 'ocean') {
       // Grand Deep Ocean: rising iridescent bubble columns, swimming colorful reef fish & glowing plankton
       const fishCols = ['#fb923c', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
-      const n = mob ? 20 : 52;
-      const fCut = mob ? 3 : 7;
-      const bCut = mob ? 14 : 36;
+      const n = mob ? 7 : 52;
+      const fCut = mob ? 1 : 7;
+      const bCut = mob ? 5 : 36;
       for (let i = 0; i < n; i++) {
         const kind = i < fCut ? 'ambient_fish' : i < bCut ? 'ambient_ocean_bubble' : 'ambient_rice_glint';
         const dir = i % 2 === 0 ? 1 : -1;
@@ -225,7 +240,11 @@ window.FXEngine = (function () {
           kind,
           x: Math.random() * w,
           y: kind === 'ambient_fish' ? h * (0.14 + Math.random() * 0.7) : Math.random() * h,
-          size: kind === 'ambient_fish' ? 10 + Math.random() * 8 : kind === 'ambient_ocean_bubble' ? 5 + Math.random() * 13 : 3 + Math.random() * 4,
+          size: kind === 'ambient_fish'
+            ? (mob ? 6 + Math.random() * 3 : 10 + Math.random() * 8)
+            : kind === 'ambient_ocean_bubble'
+            ? (mob ? 3 + Math.random() * 4 : 5 + Math.random() * 13)
+            : (mob ? 2 + Math.random() * 2.4 : 3 + Math.random() * 4),
           phase: Math.random() * Math.PI * 2,
           dir,
           vx: kind === 'ambient_fish' ? dir * (38 + Math.random() * 34) : (Math.random() - 0.5) * 14,
@@ -237,9 +256,9 @@ window.FXEngine = (function () {
       }
     } else if (currentSeason === 'moon') {
       // Grand Lunar Cosmos: twinkling starfield, blazing shooting stars & low-gravity moon dust
-      const n = mob ? 24 : 76;
-      const shootCut = mob ? 3 : 8;
-      const starCut = mob ? 18 : 62;
+      const n = mob ? 8 : 76;
+      const shootCut = mob ? 1 : 8;
+      const starCut = mob ? 6 : 62;
       for (let i = 0; i < n; i++) {
         const kind = i < shootCut ? 'ambient_shooting_star' : i < starCut ? 'ambient_moon_star' : 'ambient_moon_dust';
         ambientItems.push({
@@ -250,7 +269,11 @@ window.FXEngine = (function () {
             : kind === 'ambient_moon_star'
             ? Math.random() * (h * 0.68)
             : h * (0.55 + Math.random() * 0.45),
-          size: kind === 'ambient_shooting_star' ? 3.2 + Math.random() * 2.2 : kind === 'ambient_moon_star' ? 2.2 + Math.random() * 5.2 : 2 + Math.random() * 3,
+          size: kind === 'ambient_shooting_star'
+            ? (mob ? 2 + Math.random() * 1.2 : 3.2 + Math.random() * 2.2)
+            : kind === 'ambient_moon_star'
+            ? (mob ? 1.6 + Math.random() * 2.6 : 2.2 + Math.random() * 5.2)
+            : (mob ? 1.5 + Math.random() * 1.8 : 2 + Math.random() * 3),
           phase: Math.random() * Math.PI * 2,
           vx: kind === 'ambient_shooting_star' ? 300 + Math.random() * 200 : (Math.random() - 0.5) * 12,
           vy: kind === 'ambient_shooting_star' ? 115 + Math.random() * 85 : kind === 'ambient_moon_dust' ? -(12 + Math.random() * 18) : 0,
@@ -261,14 +284,14 @@ window.FXEngine = (function () {
       }
     } else {
       // Summer: fluttering butterflies & golden sunlit pollen
-      const n = mob ? 8 : 16;
-      const bCut = mob ? 3 : 5;
+      const n = mob ? 4 : 16;
+      const bCut = mob ? 1 : 5;
       for (let i = 0; i < n; i++) {
         ambientItems.push({
           kind: i < bCut ? 'butterfly' : 'pollen',
           x: Math.random() * w,
           y: Math.random() * h,
-          size: 2.2 + Math.random() * 2.5,
+          size: mob ? 1.6 + Math.random() * 1.8 : 2.2 + Math.random() * 2.5,
           phase: Math.random() * Math.PI * 2,
           speed: 14 + Math.random() * 18,
           color: ['#fef08a', '#fbcfe8', '#bae6fd', '#fde68a'][i % 4],
@@ -1990,6 +2013,24 @@ window.FXEngine = (function () {
 
     const hasActiveFX =
       particles.length > 0 || shockwaves.length > 0 || floatTexts.length > 0;
+    const skipAmbient = shouldSuppressAmbient();
+
+    // When ambient is suppressed on mobile (gameplay / open modal) and no whack FX are active,
+    // clear once and skip idle redraws to keep the playfield 100% clear and save mobile GPU/battery.
+    if (skipAmbient && !hasActiveFX) {
+      if (canvasHasContent && ctx && canvas) {
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        canvasHasContent = false;
+      }
+      lastTime = now;
+      lastRenderTime = now;
+      rafId = requestAnimationFrame(loop);
+      return;
+    }
+
     // Adaptive frame pacing: 60fps during active whack FX, ~26fps idle on mobile (~40fps desktop)
     // Prevents 120Hz ProMotion displays from burning double GPU/battery!
     const targetInterval = hasActiveFX
@@ -2015,6 +2056,7 @@ window.FXEngine = (function () {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.restore();
+      canvasHasContent = true;
 
       // 0. Atmospheric Light Rays / Volumetric Scenery Backdrop (Desktop only — mobile relies on crisp static SVG v4 backdrop to save GPU fillrate!)
       const secNow = now * 0.001;
@@ -2083,8 +2125,9 @@ window.FXEngine = (function () {
         ctx.restore();
       }
 
-      // 1. Seasonal Ambience (Summer butterflies, Spring petals, Autumn leaves, Winter snow, Grand 4 Sceneries)
-      for (const a of ambientItems) {
+      // 1. Seasonal Ambience (Suppressed during active mobile gameplay & open mobile modals so weather never obscures moles or cards)
+      const ambAlpha = isMobileMode ? 0.5 : 1;
+      if (!skipAmbient) for (const a of ambientItems) {
         ctx.save();
         if (a.kind === 'butterfly' || a.kind === 'pollen') {
           a.phase += dt * (a.kind === 'butterfly' ? 3.2 : 1.1);
@@ -2098,14 +2141,14 @@ window.FXEngine = (function () {
           if (a.kind === 'butterfly') {
             const flap = Math.abs(Math.sin(a.phase * 3.5));
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.72;
+            ctx.globalAlpha = 0.72 * ambAlpha;
             ctx.beginPath();
             ctx.ellipse(-3, 0, 5 * flap + 1.5, 4, -0.3, 0, Math.PI * 2);
             ctx.ellipse(3, 0, 5 * flap + 1.5, 4, 0.3, 0, Math.PI * 2);
             ctx.fill();
           } else {
             ctx.fillStyle = '#fef9c3';
-            ctx.globalAlpha = 0.35 + 0.25 * Math.sin(a.phase);
+            ctx.globalAlpha = (0.35 + 0.25 * Math.sin(a.phase)) * ambAlpha;
             ctx.beginPath();
             ctx.arc(0, 0, a.size, 0, Math.PI * 2);
             ctx.fill();
@@ -2115,7 +2158,7 @@ window.FXEngine = (function () {
           ctx.translate(a.x, a.y);
           ctx.fillStyle = a.color;
           const tw = 0.4 + 0.6 * Math.abs(Math.sin(a.phase));
-          ctx.globalAlpha = tw;
+          ctx.globalAlpha = tw * ambAlpha;
           drawSparkle4(ctx, a.size * (0.8 + 0.35 * tw));
         } else if (a.kind === 'ambient_shooting_star') {
           a.x += a.vx * dt;
@@ -2125,8 +2168,8 @@ window.FXEngine = (function () {
             a.y = Math.random() * (h * 0.36);
           }
           ctx.translate(a.x, a.y);
-          const tailX = -96;
-          const tailY = -38;
+          const tailX = isMobileMode ? -46 : -96;
+          const tailY = isMobileMode ? -18 : -38;
           const grad = ctx.createLinearGradient(0, 0, tailX, tailY);
           grad.addColorStop(0, '#ffffff');
           grad.addColorStop(0.35, a.color);
@@ -2134,7 +2177,7 @@ window.FXEngine = (function () {
           ctx.strokeStyle = grad;
           ctx.lineWidth = a.size;
           ctx.lineCap = 'round';
-          ctx.globalAlpha = 0.92;
+          ctx.globalAlpha = 0.92 * ambAlpha;
           ctx.beginPath();
           ctx.moveTo(0, 0);
           ctx.lineTo(tailX, tailY);
@@ -2150,7 +2193,7 @@ window.FXEngine = (function () {
           if (a.dir < 0 && a.x < -40) a.x = w + 40;
           ctx.translate(a.x, a.y);
           ctx.scale(a.dir, 1);
-          ctx.globalAlpha = 0.62;
+          ctx.globalAlpha = 0.62 * ambAlpha;
           ctx.fillStyle = a.color;
           const s = a.size;
           // Cute silhouette tropical fish body + wagging tail
@@ -2178,12 +2221,13 @@ window.FXEngine = (function () {
           }
           if (a.y > h + 40) a.y = -20;
           ctx.translate(a.x, a.y);
+          ctx.globalAlpha = ambAlpha;
           const rGrad = ctx.createLinearGradient(-a.size, 0, a.size, 0);
           rGrad.addColorStop(0, 'rgba(253, 230, 138, 0)');
           rGrad.addColorStop(0.5, 'rgba(254, 243, 199, 0.42)');
           rGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
           ctx.strokeStyle = rGrad;
-          ctx.lineWidth = 4;
+          ctx.lineWidth = isMobileMode ? 2.2 : 4;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(-a.size, -8);
@@ -2208,45 +2252,45 @@ window.FXEngine = (function () {
           ctx.rotate(a.rot);
           if (a.kind === 'ambient_petal') {
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.78;
+            ctx.globalAlpha = 0.78 * ambAlpha;
             drawSakuraPetal(ctx, a.size);
           } else if (a.kind === 'ambient_leaf') {
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.82;
+            ctx.globalAlpha = 0.82 * ambAlpha;
             drawAutumnLeaf(ctx, a.size);
           } else if (a.kind === 'ambient_snow') {
             ctx.strokeStyle = a.color;
-            ctx.globalAlpha = 0.82;
+            ctx.globalAlpha = 0.82 * ambAlpha;
             drawSnowflake(ctx, a.size);
           } else if (a.kind === 'ambient_rice_grain') {
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.86;
+            ctx.globalAlpha = 0.86 * ambAlpha;
             ctx.beginPath();
             ctx.ellipse(0, 0, a.size * 1.15, a.size * 0.45, 0, 0, Math.PI * 2);
             ctx.fill();
             ctx.fillStyle = '#ffffff';
-            ctx.globalAlpha = 0.55;
+            ctx.globalAlpha = 0.55 * ambAlpha;
             ctx.beginPath();
             ctx.ellipse(-a.size * 0.25, -a.size * 0.1, a.size * 0.4, a.size * 0.14, 0, 0, Math.PI * 2);
             ctx.fill();
           } else if (a.kind === 'ambient_rice_glint') {
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.52 + 0.45 * Math.sin(a.phase * 1.8);
+            ctx.globalAlpha = (0.52 + 0.45 * Math.sin(a.phase * 1.8)) * ambAlpha;
             drawSparkle4(ctx, a.size);
           } else if (a.kind === 'ambient_sand') {
             ctx.fillStyle = a.color;
-            ctx.globalAlpha = 0.58;
+            ctx.globalAlpha = 0.58 * ambAlpha;
             ctx.beginPath();
             ctx.ellipse(0, 0, a.size * 3.2, a.size * 0.72, 0.16, 0, Math.PI * 2);
             ctx.fill();
           } else if (a.kind === 'ambient_moon_dust') {
             ctx.fillStyle = '#e2e8f0';
-            ctx.globalAlpha = 0.45 + 0.3 * Math.sin(a.phase);
+            ctx.globalAlpha = (0.45 + 0.3 * Math.sin(a.phase)) * ambAlpha;
             ctx.beginPath();
             ctx.arc(0, 0, a.size, 0, Math.PI * 2);
             ctx.fill();
           } else if (a.kind === 'ambient_ocean_bubble') {
-            ctx.globalAlpha = 0.72;
+            ctx.globalAlpha = 0.72 * ambAlpha;
             ctx.strokeStyle = '#ffffff';
             ctx.lineWidth = 1.6;
             ctx.beginPath();
