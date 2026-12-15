@@ -166,6 +166,7 @@
     shopBodyScroll: document.getElementById('shop-body-scroll'),
     shopGrid: document.getElementById('shop-grid'),
     shopInspector: document.getElementById('shop-inspector'),
+    shopSkinSheet: document.getElementById('shop-skin-sheet'),
     tabShopHammers: document.getElementById('tab-shop-hammers'),
     tabShopSeasons: document.getElementById('tab-shop-seasons'),
     btnCloseShop: document.getElementById('btn-close-shop'),
@@ -2703,12 +2704,151 @@
   }
 
   function closeShop() {
+    closeShopSkinSheet();
     els.modalShop.classList.add('hidden');
     if (currentProfile) {
       applySeasonTheme(currentProfile.equippedSeason || 'summer');
       window.FXEngine.setCosmicStyle(currentProfile.cosmicStyle || 'indigo');
       window.FXEngine.setPhoenixStyle(currentProfile.phoenixStyle || 'crimson');
       window.FXEngine.setThunderStyle(currentProfile.thunderStyle || 'storm');
+    }
+  }
+
+  function closeShopSkinSheet() {
+    if (!els.shopSkinSheet) return;
+    els.shopSkinSheet.classList.add('hidden');
+    els.shopSkinSheet.innerHTML = '';
+  }
+
+  function openShopSkinSheet(h) {
+    if (!els.shopSkinSheet || !h || !h.variants || !currentProfile) return;
+    const owned = currentProfile.ownedHammers.includes(h.id);
+    const ownedSkins = getOwnedHammerSkins(h.id);
+    const activeVariantId = previewSkins[h.id] || h.variants[0].id;
+    const activeVariant =
+      h.variants.find((v) => v.id === activeVariantId) || h.variants[0];
+    const extraSkinPrice = h.extraSkinPrice || 800;
+    const isViewingLockedSkin = owned && !ownedSkins.includes(activeVariant.id);
+    const canAffordExtraSkin = currentProfile.gold >= extraSkinPrice;
+    const hammerSkills = Array.isArray(h.skills) ? h.skills : [];
+
+    const gridColsClass = h.variants.length >= 3 ? 'cols-3' : 'cols-2';
+    const cardsHTML = h.variants
+      .map((v) => {
+        const skinOwned = owned && ownedSkins.includes(v.id);
+        const skinLocked = owned && !skinOwned;
+        const isSelected = v.id === activeVariant.id;
+        let badgeHTML = '';
+        if (skinOwned && isSelected) {
+          badgeHTML = `<span class="mini-status status-equipped">✓ Đang chọn</span>`;
+        } else if (skinOwned) {
+          badgeHTML = `<span class="mini-status status-owned">Đã có</span>`;
+        } else if (!owned) {
+          badgeHTML = `<span class="mini-status ${isSelected ? 'status-equipped' : 'status-owned'}">${isSelected ? '✓ Chọn kèm' : 'Chọn kèm'}</span>`;
+        } else {
+          badgeHTML = `<span class="mini-status ${canAffordExtraSkin ? 'status-afford' : 'status-locked'}">🔒 ${extraSkinPrice}</span>`;
+        }
+        return `
+          <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${skinLocked ? 'locked' : ''}" data-sheet-variant="${v.id}">
+            <div class="skin-sheet-art" style="background:${v.badgeBg}">
+              ${window.GameSprites.getHammerSVG(h.id, '', v.id)}
+            </div>
+            <strong class="skin-sheet-name">${v.label}</strong>
+            ${badgeHTML}
+          </button>
+        `;
+      })
+      .join('');
+
+    let footerHTML = '';
+    if (isViewingLockedSkin) {
+      footerHTML = `
+        <div class="skin-sheet-footer">
+          <button type="button" class="btn ${canAffordExtraSkin ? 'btn-gold' : 'btn-soft'} btn-sheet-buy-skin" data-skin="${activeVariant.id}" ${canAffordExtraSkin ? '' : 'disabled'}>
+            ${goldCoinHTML()} Mở khóa ${activeVariant.label} (${extraSkinPrice})
+          </button>
+        </div>
+      `;
+    } else if (!owned) {
+      footerHTML = `<div class="skin-sheet-hint">Chọn 1 skin kèm miễn phí khi mua búa • Skin khác: ${extraSkinPrice} vàng</div>`;
+    }
+
+    els.shopSkinSheet.innerHTML = `
+      <div class="skin-sheet-backdrop" data-close-skin-sheet="1"></div>
+      <div class="skin-sheet-panel">
+        <div class="skin-sheet-header">
+          <div class="sheet-title-wrap">
+            <h3>🎨 Skin ${h.shortName}</h3>
+            <span class="pill-badge">${owned ? ownedSkins.length : 0}/${h.variants.length}</span>
+          </div>
+          <button type="button" class="btn-icon-close" data-close-skin-sheet="1" aria-label="Đóng danh sách skin">✕</button>
+        </div>
+        <div class="skin-sheet-grid ${gridColsClass}">
+          ${cardsHTML}
+        </div>
+        ${footerHTML}
+      </div>
+    `;
+
+    els.shopSkinSheet.classList.remove('hidden');
+
+    els.shopSkinSheet.querySelectorAll('[data-close-skin-sheet]').forEach((el) => {
+      el.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        closeShopSkinSheet();
+      });
+    });
+
+    els.shopSkinSheet.querySelectorAll('[data-sheet-variant]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextStyle = btn.dataset.sheetVariant;
+        previewSkins[h.id] = nextStyle;
+        const ownsNext = owned && ownedSkins.includes(nextStyle);
+        if (ownsNext) {
+          const res = window.ProfileStorage.equipHammerSkin(currentProfile.id, h.id, nextStyle);
+          if (res.ok) {
+            currentProfile = res.profile;
+            applyHammerStyleFX(h.id, nextStyle);
+          }
+        }
+        window.SoundFX.playHitMole(h.id);
+        const { cx, cy, scale } = getShopPreviewStagePoint();
+        const previewKeys = owned ? getUnlockedVisualKeys(h.id) : (hammerSkills[0]?.visualKey || null);
+        renderShopContent();
+        renderHubScreen();
+        openShopSkinSheet(h);
+        window.FXEngine.spawnHammerEffect(h.id, cx, cy, scale, nextStyle, previewKeys);
+      });
+    });
+
+    const buySkinBtn = els.shopSkinSheet.querySelector('.btn-sheet-buy-skin');
+    if (buySkinBtn) {
+      buySkinBtn.addEventListener('click', (e) => {
+        const targetSkin = buySkinBtn.dataset.skin;
+        const res = window.ProfileStorage.buyHammerSkin(currentProfile.id, h.id, targetSkin);
+        if (!res.ok) {
+          showToast(res.error);
+          return;
+        }
+        currentProfile = res.profile;
+        previewSkins[h.id] = targetSkin;
+        applyHammerStyleFX(h.id, targetSkin);
+        window.SoundFX.playBuySuccess();
+        const rect = e.currentTarget.getBoundingClientRect();
+        window.FXEngine.spawnHammerEffect(
+          h.id,
+          rect.left + rect.width / 2,
+          rect.top,
+          1.35,
+          targetSkin,
+          getUnlockedVisualKeys(h.id)
+        );
+        const skinObj = h.variants.find((v) => v.id === targetSkin);
+        showToast(`Đã mở khóa skin ${skinObj ? skinObj.label : targetSkin} cho ${h.name}! ✨`);
+        renderShopContent();
+        renderHubScreen();
+        openShopSkinSheet(h);
+      });
     }
   }
 
@@ -2794,6 +2934,7 @@
 
       tile.addEventListener('click', () => {
         window.SoundFX.playClick();
+        closeShopSkinSheet();
         selectedShopHammerId = h.id;
         els.shopGrid.querySelectorAll('.shop-mini-card').forEach((el) => {
           el.classList.toggle('selected', el.dataset.id === h.id);
@@ -2836,18 +2977,21 @@
       actionBtnHTML = `<button class="btn ${canAfford ? 'btn-gold' : 'btn-soft'} btn-buy" data-id="${h.id}" ${canAfford ? '' : 'disabled'}>${goldCoinHTML()} Mua (${h.price})</button>`;
     }
 
-    const variantSwitcherHTML = h.variants
-      ? `<div class="inspector-variant-row" role="group" aria-label="Chọn skin búa">
-          ${h.variants
-            .map((v) => {
-              const skinOwned = owned && ownedSkins.includes(v.id);
-              const skinLocked = owned && !skinOwned;
-              const isSelected = v.id === activeVariant.id;
-              const suffix = skinLocked ? ` 🔒 ${extraSkinPrice}` : skinOwned ? ' ✓' : '';
-              return `<button type="button" class="variant-pill ${isSelected ? 'active' : ''} ${skinLocked ? 'locked' : ''}" data-variant="${v.id}">${v.label}${suffix}</button>`;
-            })
-            .join('')}
-        </div>`
+    const hasAffordableSkin =
+      Boolean(h.variants) &&
+      owned &&
+      ownedSkins.length < h.variants.length &&
+      canAffordExtraSkin;
+
+    const skinIconTriggerHTML = h.variants
+      ? `<button type="button" class="btn-skin-trigger" title="Đổi skin ${h.shortName}" aria-label="Mở danh sách skin ${h.shortName}">
+          ${hasAffordableSkin ? '<span class="skin-trigger-dot" title="Đủ vàng mở skin mới!"></span>' : ''}
+          <span class="skin-trigger-swatch" style="background:${activeVariant.badgeBg}">🎨</span>
+          <span class="skin-trigger-info">
+            <span class="skin-trigger-label">${activeVariant.label}</span>
+            <span class="skin-trigger-count">${owned ? ownedSkins.length : 0}/${h.variants.length} ▾</span>
+          </span>
+        </button>`
       : '';
 
     const hammerSkills = Array.isArray(h.skills) ? h.skills : [];
@@ -2897,19 +3041,27 @@
           <div class="inspector-title">${h.name}</div>
           <div class="inspector-sub-price" style="color:${owned ? '#16a34a' : '#b45309'}">
             ${owned ? 'Đã sở hữu' : h.price === 0 ? 'Miễn phí' : `${goldCoinHTML()} ${h.price} vàng`}
-            ${h.variants && !owned ? ` • Chọn 1 skin kèm` : ''}
+            ${h.variants && !owned ? ` • Kèm 1 skin` : ''}
           </div>
         </div>
+        ${skinIconTriggerHTML}
         <div class="inspector-top-actions">
           <button type="button" class="btn btn-preview-fx" data-preview="${h.id}" title="Xem thử hiệu ứng đập">Thử ✨</button>
           ${actionBtnHTML}
         </div>
       </div>
       <div class="inspector-body-scroll">
-        ${variantSwitcherHTML}
         ${skillsHTML}
       </div>
     `;
+
+    const skinTriggerBtn = els.shopInspector.querySelector('.btn-skin-trigger');
+    if (skinTriggerBtn) {
+      skinTriggerBtn.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        openShopSkinSheet(h);
+      });
+    }
 
     els.shopInspector.querySelectorAll('.btn-buy-skill').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3369,6 +3521,7 @@
     });
     els.tabShopHammers.addEventListener('click', () => {
       window.SoundFX.playClick();
+      closeShopSkinSheet();
       currentShopTab = 'hammers';
       syncShopTabs();
       renderShopContent();
@@ -3376,6 +3529,7 @@
     });
     els.tabShopSeasons.addEventListener('click', () => {
       window.SoundFX.playClick();
+      closeShopSkinSheet();
       currentShopTab = 'seasons';
       syncShopTabs();
       renderShopContent();
@@ -3409,6 +3563,10 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
+        if (els.shopSkinSheet && !els.shopSkinSheet.classList.contains('hidden')) {
+          closeShopSkinSheet();
+          return;
+        }
         if (!els.modalShop.classList.contains('hidden')) closeShop();
         if (els.modalQuickPicker && !els.modalQuickPicker.classList.contains('hidden')) closeQuickPicker();
         els.modalStats.classList.add('hidden');

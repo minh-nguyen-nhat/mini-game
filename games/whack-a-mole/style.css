@@ -2375,6 +2375,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
 }
 
 .modal-shop-card {
+  position: relative;
   max-width: 960px;
   height: 86dvh;
   max-height: 760px;
@@ -2465,7 +2466,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
   display: block;
 }
 .inspector-meta {
-  flex: 1 1 130px;
+  flex: 1 1 0;
   min-width: 0;
 }
 .inspector-title {
@@ -2473,6 +2474,9 @@ body.season-sahara .bush-slot.rustle .bush-front {
   font-size: 1.08rem;
   color: #0f172a;
   line-height: 1.18;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .inspector-sub-price {
   font-size: 0.78rem;
@@ -2526,6 +2530,218 @@ body.season-sahara .bush-slot.rustle .bush-front {
 }
 .inspector-env-box {
   padding: 10px 12px;
+}
+
+/* Compact Skin Icon Trigger in Shop Inspector Header (scales to many skins) */
+.btn-skin-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 5px;
+  border-radius: 999px;
+  border: 2px solid #cbd5e1;
+  background: #f8fafc;
+  color: #1e293b;
+  font-family: var(--font-body);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-skin-trigger:hover {
+  transform: translateY(-1px);
+  border-color: #6366f1;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.18);
+}
+
+.skin-trigger-dot {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 2px solid #ffffff;
+  animation: pulseDot 1.4s infinite;
+}
+
+.skin-trigger-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.86rem;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.22);
+  flex-shrink: 0;
+}
+
+.skin-trigger-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+  min-width: 0;
+}
+
+.skin-trigger-label {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f172a;
+  max-width: 90px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.skin-trigger-count {
+  font-size: 0.66rem;
+  font-weight: 900;
+  color: #4f46e5;
+}
+
+/* Skin List Sheet Overlay inside Shop Modal */
+.shop-skin-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.skin-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
+  animation: fadeIn 0.16s ease;
+}
+
+.skin-sheet-panel {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 520px;
+  max-height: 76%;
+  background: #ffffff;
+  border-radius: 24px 24px 0 0;
+  border-top: 3px solid #c7d2fe;
+  box-shadow: 0 -14px 36px rgba(15, 23, 42, 0.28);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: sheetSlideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.skin-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.skin-sheet-header h3 {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: #1e1b4b;
+}
+
+.skin-sheet-grid {
+  display: grid;
+  gap: 9px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 2px;
+}
+
+.skin-sheet-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.skin-sheet-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.skin-sheet-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 8px 9px;
+  border-radius: 16px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: center;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.skin-sheet-card:hover {
+  transform: translateY(-2px);
+  border-color: #818cf8;
+  background: #ffffff;
+}
+
+.skin-sheet-card.selected {
+  border-color: #4f46e5;
+  background: #eef2ff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.2), 0 0 0 2px rgba(99, 102, 241, 0.22);
+}
+
+.skin-sheet-card.locked:not(.selected) {
+  border-style: dashed;
+  opacity: 0.9;
+}
+
+.skin-sheet-art {
+  width: 60px;
+  height: 60px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.55);
+}
+
+.skin-sheet-art .hammer-svg {
+  width: 52px;
+  height: 52px;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.24));
+}
+
+.skin-sheet-name {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: #1e293b;
+  line-height: 1.15;
+}
+
+.skin-sheet-footer {
+  display: flex;
+  padding-top: 4px;
+}
+
+.skin-sheet-footer .btn {
+  width: 100%;
+  padding: 10px 14px;
+  font-size: 0.92rem;
+}
+
+.skin-sheet-hint {
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #64748b;
 }
 .modal-stats-card { max-width: 760px; }
 .modal-summary-card { max-width: 440px; padding: 22px 20px; text-align: center; }
@@ -4167,6 +4383,34 @@ body.season-sahara .bush-slot.rustle .bush-front {
   .inspector-env-box {
     padding: 7px 9px;
     font-size: 0.73rem;
+  }
+  .btn-skin-trigger {
+    padding: 3px 7px 3px 4px;
+    gap: 5px;
+  }
+  .skin-trigger-swatch {
+    width: 24px;
+    height: 24px;
+    font-size: 0.76rem;
+  }
+  .skin-trigger-label {
+    font-size: 0.72rem;
+    max-width: 76px;
+  }
+  .skin-trigger-count {
+    font-size: 0.62rem;
+  }
+  .skin-sheet-panel {
+    padding: 12px 12px 14px;
+    border-radius: 20px 20px 0 0;
+  }
+  .skin-sheet-art {
+    width: 52px;
+    height: 52px;
+  }
+  .skin-sheet-art .hammer-svg {
+    width: 44px;
+    height: 44px;
   }
   .modal-header {
     flex-wrap: nowrap;
