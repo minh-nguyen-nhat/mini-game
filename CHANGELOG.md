@@ -50,10 +50,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Sửa lỗi nhảy giao diện thanh HUD khi chơi bản đồ Mặt Trăng (`style.css`, `game.js`):**
   - Khóa thanh `.game-hud` & `.hud-group` ở đúng 1 hàng cố định (`flex-wrap: nowrap`), thêm `font-variant-numeric: tabular-nums` cho tổng vàng / vàng màn này và bổ sung breakpoint responsive mượt mà cho mọi độ rộng (`<= 1060px`, `<= 900px`, `<= 720px`, `<= 600px`) để tránh nhảy xuống dòng giữa ván khi số vàng tăng từ `+0` lên `+244+`.
   - Rút gọn badge hiệu ứng Mặt Trăng trên HUD theo đúng chế độ đang chơi (`x1.5 Vàng · +5s` ở các chế độ tính giờ, `x1.5 Vàng · +1 mạng` ở **Sinh Tồn**) và tự động tinh gọn HUD khi hiện thanh tim ở chế độ Sinh Tồn (`hud-survival`).
-- **Tắt/giảm hạt thời tiết bản đồ đè lên sân chơi trên mobile (`particles.js`):**
-  - Tự động ẩn lớp hạt nền/thời tiết của bản đồ (dải gió cát, bong bóng, cá, sao băng, tuyết, lá/hoa rơi...) trên `#fx-canvas` khi đang trong màn chơi hoặc khi mở Cửa Hàng/Modal trên mobile để không che khuất ổ chuột và con vật, đồng thời tiết kiệm thêm GPU/pin khi sân chơi nghỉ.
-  - Thu nhỏ kích thước, giảm ~55% số lượng và hạ 50% độ mờ của hạt nền trên Dashboard mobile (Desktop giữ nguyên 100% hiệu ứng đầy đủ).
-- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=41`.
+- **Sửa lỗi màn hình đen che kín khung hình trên điện thoại Android / Samsung Internet (`particles.js`, `style.css`):**
+  - Gỡ bỏ tùy chọn `desynchronized: true` khỏi `canvas.getContext('2d', { alpha: true })` của `#fx-canvas` (tùy chọn này khiến trình duyệt Android / Samsung Internet đẩy canvas trong suốt lên hardware overlay và tô đặc nền trong suốt thành màu đen `#000000` che toàn bộ giao diện phía sau, chỉ hiện các hạt trên canvas).
+  - Giữ nguyên đầy đủ hiệu ứng hạt thời tiết bản đồ và hiệu ứng đập búa trên mobile cùng nền trong suốt an toàn (`background: transparent`).
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=42`.
 
 ---
 
