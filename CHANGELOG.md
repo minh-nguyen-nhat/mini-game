@@ -6,6 +6,25 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.7.0] - 2026-12-15 — Đập Chuột Chũi v5: Tối Ưu Giao Diện Điện Thoại & Dashboard Liếc Mắt 1 Màn Hình
+
+### Thêm mới
+- **Bảng Chọn Nhanh dạng Bottom Sheet (`#modal-quick-picker`):** Chạm trực tiếp vào thẻ **Búa** hoặc **Môi trường** trên Dashboard để mở bảng chọn nhanh trượt từ cạnh dưới (trên điện thoại) hoặc hộp thoại gọn (trên máy tính):
+  - **Chọn nhanh Búa:** Lưới 3 cột (4 cột trên desktop) hiển thị toàn bộ búa đã sở hữu với đồ họa SVG, tên ngắn, số kỹ năng (`⚔️ X/Y`) và hàng chuyển đổi nhanh skin ngay trong bảng.
+  - **Chọn nhanh Môi Trường:** Lưới 2 cột hiển thị toàn bộ môi trường đã sở hữu kèm mini-banner SVG cảnh quan v4, nhãn hiệu ứng ngắn và dòng lợi ích / đánh đổi rõ ràng; đổi môi trường áp dụng ngay lập tức.
+- **Thanh xem chi tiết Con Vật tương tác (`#critter-detail-bar`):** Chạm vào bất kỳ ô con vật nào trong lưới 6 con để xem luật chi tiết ngay 1 dòng bên dưới mà không chiếm diện tích trang.
+
+### Thay đổi & Cải tiến
+- **Dashboard tối giản vừa khít 1 màn hình điện thoại (One-Glance Mobile-First):**
+  - Thu gọn thanh **Top Bar** thành đúng 1 hàng duy nhất trên mobile (Avatar, tên, `🏆 kỷ lục • số màn`, vàng, âm thanh, nút icon đổi người chơi `⇄` và về Kho Game `←`), ẩn tiêu đề thừa trên mobile để toàn bộ sảnh chờ hiển thị gọn trong `1` màn hình trên cả iPhone `390×844` lẫn màn hình nhỏ iPhone SE `375×667` với `0px` tràn ngang.
+- **Tối giản khu vực Chế Độ Chơi:** Xếp gọn 6 chế độ thành lưới **3×2** sắc nét (Icon + thời gian/mạng + tên ngắn) kèm đúng **1 dòng tóm tắt súc tích** (`glanceDesc` trong `js/config.js`).
+- **Gộp Búa & Môi Trường thành 2 thẻ song song 50/50 (`.loadout-duo-grid`):**
+  - Thay thế hoàn toàn 2 khối danh sách pill dài cồng kềnh bằng 2 thẻ gọn đặt cạnh nhau: thẻ **Búa** (hình SVG bấm xem thử hiệu ứng + tên + số kỹ năng + nút `◀ ▶` + pill đổi skin gọn khi có ≥2 skin) và thẻ **Môi Trường / Bản Đồ** (mini-banner SVG v4 + tên + badge hiệu ứng 1 dòng + nút `◀ ▶`).
+- **Tối giản Bảng Điểm Con Vật:** Rút gọn từ 6 hàng chữ dài thành lưới thẻ mini trực quan (**3×2** trên mobile, **2×3** trên desktop) chỉ hiển thị hình SVG, nhãn điểm (`+1`, `+3`, `-2`, `-1`) và từ khóa hiệu ứng 1 từ (`Đập!`, `Hiếm 2s`, `Cào 1s`, `Phân 2s`, `Choáng`, `-2s giờ`).
+- Tăng cache-buster tài nguyên tĩnh của *Đập Chuột Chũi* lên `?v=30`.
+
+---
+
 ## [1.6.0] - 2026-12-15 — Đập Chuột Chũi v4: Đại nâng cấp Đồ Họa 8 Môi Trường & Ổ Chuột Theo Chủ Đề
 
 ### Thêm mới

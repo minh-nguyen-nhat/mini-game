@@ -28,6 +28,7 @@ window.GAME_CONFIG = {
       tag: '60s',
       durationSec: 60,
       accent: '#16a34a',
+      glanceDesc: '60s chuẩn • Độ khó tăng dần 3 giai đoạn',
       shortDesc: 'Màn chuẩn 60 giây, độ khó tăng dần theo 3 giai đoạn quen thuộc.',
     },
     {
@@ -37,6 +38,7 @@ window.GAME_CONFIG = {
       tag: '30s',
       durationSec: 30,
       accent: '#f59e0b',
+      glanceDesc: '30s siêu nhanh • Thú bạn dày đặc, Chuột Vàng 1.4s',
       shortDesc: '30 giây nhịp độ cực nhanh! Thú bạn xuất hiện dày đặc cần né chuẩn, Chuột Hoàng Kim siêu hiếm (chỉ ở 1.4s).',
     },
     {
@@ -47,6 +49,7 @@ window.GAME_CONFIG = {
       durationSec: 0,
       maxLives: 3,
       accent: '#e11d48',
+      glanceDesc: 'Vô tận 3 ❤️ • Đập nhầm mất tim, càng lâu càng nhanh',
       shortDesc: 'Vô tận với 3 tim! Đập nhầm thú bạn mất tim (Gấu -2 ❤️). Càng chơi lâu chuột xuất hiện & biến mất càng nhanh!',
     },
     {
@@ -56,6 +59,7 @@ window.GAME_CONFIG = {
       tag: '45s',
       durationSec: 45,
       accent: '#eab308',
+      glanceDesc: '45s tinh mắt • Chỉ Chuột Vàng, Chim Sẻ & Ong Vàng',
       shortDesc: 'Chỉ có Chuột Hoàng Kim (≤50%) xen lẫn Chim Sẻ Vàng & Ong Vàng cực hại mắt! Tinh mắt hốt vàng!',
     },
     {
@@ -67,6 +71,7 @@ window.GAME_CONFIG = {
       shuffleIntervalSec: 15,
       feverLastSec: 10,
       accent: '#8b5cf6',
+      glanceDesc: '60s đổi chỗ mỗi 15s • 10s cuối Bão Chuột Fever',
       shortDesc: 'Mỗi 15s toàn bộ khóm cỏ tự đổi vị trí! 10s cuối nổ Cơn Bão Chuột Fever!',
     },
     {
@@ -81,6 +86,7 @@ window.GAME_CONFIG = {
       bossStayMs: 5200,
       bossRewardGold: 25,
       accent: '#ea580c',
+      glanceDesc: '60s • 5s cuối hạ Chuột Vua (7 HP) nổ hũ +25 🪙',
       shortDesc: 'Đúng 5s cuối Chuột Vua khổng lồ xuất hiện! Đập thật nhanh 7 nhát trước khi hết giờ để nổ hũ +25 🪙.',
     },
   ],

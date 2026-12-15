@@ -26,6 +26,8 @@
   let selectedAvatarId = AVATARS[0].id;
   let selectedModeId = GAME_MODES[0].id;
   let currentShopTab = 'hammers';
+  let currentQuickPickerType = null;
+  let activeLegendCritterId = 'mole';
   let previewSkins = { thunder: 'storm', phoenix: 'crimson', cosmic: 'indigo' };
   let activeSeasonId = 'summer';
   let isPlaying = false;
@@ -110,14 +112,17 @@
     hubHammerCount: document.getElementById('hub-hammer-count'),
     btnPrevHammer: document.getElementById('btn-prev-hammer'),
     btnNextHammer: document.getElementById('btn-next-hammer'),
+    btnOpenHammerPicker: document.getElementById('btn-open-hammer-picker'),
     hubCosmicSkinRow: document.getElementById('hub-cosmic-skin-row'),
-    hubHammerPills: document.getElementById('hub-hammer-pills'),
     hubEnvCount: document.getElementById('hub-env-count'),
     btnPrevEnv: document.getElementById('btn-prev-env'),
     btnNextEnv: document.getElementById('btn-next-env'),
+    btnOpenEnvPicker: document.getElementById('btn-open-env-picker'),
+    hubEnvBanner: document.getElementById('hub-env-banner'),
     hubEnvName: document.getElementById('hub-env-name'),
     hubEnvEffect: document.getElementById('hub-env-effect'),
-    hubEnvPills: document.getElementById('hub-env-pills'),
+    critterLegend: document.getElementById('critter-legend'),
+    critterDetailBar: document.getElementById('critter-detail-bar'),
     modePickerGrid: document.getElementById('mode-picker-grid'),
     modeDescText: document.getElementById('mode-desc-text'),
     shopAffordDot: document.getElementById('shop-afford-dot'),
@@ -168,6 +173,15 @@
     achCountPill: document.getElementById('ach-count-pill'),
     achievementsGrid: document.getElementById('achievements-grid'),
     btnCloseStats: document.getElementById('btn-close-stats'),
+
+    modalQuickPicker: document.getElementById('modal-quick-picker'),
+    quickPickerTitle: document.getElementById('quick-picker-title'),
+    quickPickerCount: document.getElementById('quick-picker-count'),
+    quickPickerBody: document.getElementById('quick-picker-body'),
+    quickPickerGrid: document.getElementById('quick-picker-grid'),
+    quickPickerExtra: document.getElementById('quick-picker-extra'),
+    btnCloseQuickPicker: document.getElementById('btn-close-quick-picker'),
+    btnQuickPickerShop: document.getElementById('btn-quick-picker-shop'),
 
     modalSummary: document.getElementById('modal-summary'),
     summaryModeTag: document.getElementById('summary-mode-tag'),
@@ -512,16 +526,88 @@
   }
 
   // ==================== INIT ====================
+  const CRITTER_LEGEND_INFO = {
+    mole: {
+      name: 'Chuột Chũi',
+      tag: '+1 🪙',
+      tone: 'good',
+      desc: 'Ở lại 3–4s • Đập liên tiếp để tích Combo thưởng thêm vàng.',
+    },
+    special_mole: {
+      name: 'Chuột Hoàng Kim',
+      tag: '+3 🪙',
+      tone: 'special',
+      desc: 'Siêu hiếm • Chỉ lộ mặt 2 giây, nhanh tay hốt thưởng lớn!',
+    },
+    bear: {
+      name: 'Gấu Nâu',
+      tag: '-2 🪙',
+      tone: 'bad',
+      desc: 'Rất dữ! Đập nhầm bị cào 3 vuốt che giữa màn hình (1s).',
+    },
+    sparrow: {
+      name: 'Chim Sẻ Vàng',
+      tag: '-1 🪙',
+      tone: 'bad',
+      desc: 'Đập nhầm bị phịch phân to che giữa màn hình (2s).',
+    },
+    hedgehog: {
+      name: 'Nhím Nâu',
+      tag: '-1 🪙',
+      tone: 'tricky',
+      desc: 'Đập nhầm dính gai làm choáng búa 1.5 giây!',
+    },
+    bee: {
+      name: 'Ong Vàng',
+      tag: '-1 🪙',
+      tone: 'tricky',
+      desc: 'Đập nhầm bị ong đốt trừ ngay 2 giây thời gian!',
+    },
+  };
+
   function init() {
     window.FXEngine.init(els.fxCanvas);
     upgradeStaticCoins();
     populateLegendSprites();
+    initCritterLegend();
     buildAvatarPicker();
     buildModePicker();
     buildMeadowBushes();
     applySeasonTheme('summer');
     bindEvents();
     renderProfilesScreen();
+  }
+
+  function initCritterLegend() {
+    if (!els.critterLegend) return;
+    els.critterLegend.querySelectorAll('.legend-item[data-critter]').forEach((item) => {
+      item.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        selectLegendCritter(item.dataset.critter);
+      });
+    });
+    selectLegendCritter(activeLegendCritterId);
+  }
+
+  function selectLegendCritter(critterId) {
+    const info = CRITTER_LEGEND_INFO[critterId] || CRITTER_LEGEND_INFO.mole;
+    activeLegendCritterId = critterId in CRITTER_LEGEND_INFO ? critterId : 'mole';
+    if (els.critterLegend) {
+      els.critterLegend.querySelectorAll('.legend-item[data-critter]').forEach((item) => {
+        const isActive = item.dataset.critter === activeLegendCritterId;
+        item.classList.toggle('active', isActive);
+        item.setAttribute('aria-selected', String(isActive));
+      });
+    }
+    if (els.critterDetailBar) {
+      els.critterDetailBar.className = `critter-detail-bar tone-${info.tone}`;
+      els.critterDetailBar.innerHTML = `
+        <strong class="detail-name">${info.name}</strong>
+        <span class="detail-badge">${withGoldCoin(info.tag)}</span>
+        <span class="detail-sep">•</span>
+        <span class="detail-text">${withGoldCoin(info.desc)}</span>
+      `;
+    }
   }
 
   function buildModePicker() {
@@ -562,7 +648,8 @@
       });
     }
     if (els.modeDescText) {
-      els.modeDescText.innerHTML = withGoldCoin(mode.shortDesc);
+      els.modeDescText.innerHTML = withGoldCoin(mode.glanceDesc || mode.shortDesc);
+      els.modeDescText.title = mode.shortDesc;
     }
     if (els.btnStartGame) {
       const envEff = getActiveEnvEffect();
@@ -827,17 +914,20 @@
     els.hubAvatar.textContent = av.emoji;
     els.hubAvatar.style.background = av.bg;
     els.hubPlayerName.textContent = currentProfile.name;
-    els.hubPlayerBest.textContent = `Kỷ lục: ${currentProfile.stats.bestRoundGold} vàng/màn • ${currentProfile.stats.gamesPlayed} màn đã chơi`;
+    els.hubPlayerBest.textContent = `🏆 ${currentProfile.stats.bestRoundGold} • ${currentProfile.stats.gamesPlayed} màn`;
     els.hubGold.textContent = currentProfile.gold;
 
     els.hubHammerIcon.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
-    els.hubHammerName.textContent = hammer.name;
+    els.hubHammerName.textContent = hammer.shortName;
+    els.hubHammerName.title = hammer.name;
     const allHammerSkills = getHammerSkills(hammer.id);
     if (allHammerSkills.length > 0) {
       const unlockedSkills = getUnlockedHammerSkills(hammer.id);
-      els.hubHammerFx.textContent = `Kỹ năng (${unlockedSkills.length}/${allHammerSkills.length}): ${unlockedSkills.map((s) => s.name).join(' • ')}`;
+      els.hubHammerFx.textContent = `⚔️ ${unlockedSkills.length}/${allHammerSkills.length} kỹ năng`;
+      els.hubHammerFx.title = unlockedSkills.map((s) => s.name).join(' • ');
     } else {
-      els.hubHammerFx.textContent = `Hiệu ứng: ${hammer.effectLabel}`;
+      els.hubHammerFx.textContent = hammer.effectLabel;
+      els.hubHammerFx.title = hammer.effectLabel;
     }
     renderHubQuickLoadout(hammer, season);
 
@@ -876,7 +966,7 @@
     if (els.btnPrevHammer) els.btnPrevHammer.disabled = ownedHammers.length <= 1;
     if (els.btnNextHammer) els.btnNextHammer.disabled = ownedHammers.length <= 1;
 
-    // Hammer skin quick-toggle right in Hub when equipped hammer owns 2+ skins (Phoenix & Cosmic)
+    // Compact inline skin toggle when equipped hammer owns 2+ skins
     if (els.hubCosmicSkinRow) {
       const ownedSkins = getOwnedHammerSkins(equippedHammer.id);
       const activeSkin = getHammerVariant(equippedHammer.id);
@@ -886,59 +976,19 @@
           .filter((v) => ownedSkins.includes(v.id))
           .map(
             (v) =>
-              `<button type="button" class="quick-pill ${activeSkin === v.id ? 'active' : ''}" data-quick-skin="${v.id}">${v.label}</button>`
+              `<button type="button" class="skin-mini-pill ${activeSkin === v.id ? 'active' : ''}" data-quick-skin="${v.id}">${v.label}</button>`
           )
           .join('');
         els.hubCosmicSkinRow.querySelectorAll('[data-quick-skin]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const skinId = btn.dataset.quickSkin;
-            const res = window.ProfileStorage.equipHammerSkin(currentProfile.id, equippedHammer.id, skinId);
-            if (!res.ok) return;
-            currentProfile = res.profile;
-            applyHammerStyleFX(equippedHammer.id, skinId);
-            window.SoundFX.playHitMole(equippedHammer.id);
-            const rect = els.hubHammerIcon.getBoundingClientRect();
-            window.FXEngine.spawnHammerEffect(
-              equippedHammer.id,
-              rect.left + rect.width / 2,
-              rect.top + rect.height / 2,
-              1.05,
-              skinId,
-              getUnlockedVisualKeys(equippedHammer.id)
-            );
-            renderHubScreen();
+            if (skinId === getHammerVariant(equippedHammer.id)) return;
+            equipHammerSkinQuick(equippedHammer, skinId);
           });
         });
       } else {
         els.hubCosmicSkinRow.classList.add('hidden');
         els.hubCosmicSkinRow.innerHTML = '';
-      }
-    }
-
-    if (els.hubHammerPills) {
-      els.hubHammerPills.innerHTML = '';
-      ownedHammers.forEach((h) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'quick-pill' + (h.id === equippedHammer.id ? ' active' : '');
-        pill.textContent = h.shortName;
-        pill.title = `Đổi sang ${h.name}`;
-        pill.addEventListener('click', () => {
-          if (h.id === currentProfile.equippedHammer) return;
-          quickEquipHammer(h.id);
-        });
-        els.hubHammerPills.appendChild(pill);
-      });
-      if (ownedHammers.length < HAMMERS.length) {
-        const moreBtn = document.createElement('button');
-        moreBtn.type = 'button';
-        moreBtn.className = 'quick-pill quick-pill-shop';
-        moreBtn.textContent = '+ Mở thêm 🛍️';
-        moreBtn.addEventListener('click', () => {
-          window.SoundFX.playClick();
-          openShop('hammers');
-        });
-        els.hubHammerPills.appendChild(moreBtn);
       }
     }
 
@@ -949,39 +999,170 @@
     }
     if (els.btnPrevEnv) els.btnPrevEnv.disabled = ownedEnvs.length <= 1;
     if (els.btnNextEnv) els.btnNextEnv.disabled = ownedEnvs.length <= 1;
+    if (els.hubEnvBanner) {
+      els.hubEnvBanner.style.background = equippedEnv.previewBg;
+      els.hubEnvBanner.innerHTML = window.GameEnvironments
+        ? window.GameEnvironments.getShopBannerSVG(equippedEnv.id)
+        : '';
+    }
     if (els.hubEnvName) {
-      els.hubEnvName.textContent = `${equippedEnv.icon} ${equippedEnv.name}`;
+      els.hubEnvName.textContent = `${equippedEnv.icon} ${equippedEnv.shortName}`;
+      els.hubEnvName.title = equippedEnv.name;
     }
     if (els.hubEnvEffect) {
-      els.hubEnvEffect.innerHTML = renderEnvEffectHTML(equippedEnv);
+      const eff = equippedEnv.effect || {};
+      const badge = eff.badge || `${equippedEnv.icon} Chuẩn`;
+      els.hubEnvEffect.innerHTML = withGoldCoin(badge);
+      els.hubEnvEffect.title = `${eff.title || ''}: ${eff.buffText || ''}${eff.tradeoffText ? ' | ' + eff.tradeoffText : ''}`;
+    }
+  }
+
+  function equipHammerSkinQuick(hammer, skinId) {
+    if (!currentProfile) return;
+    const res = window.ProfileStorage.equipHammerSkin(currentProfile.id, hammer.id, skinId);
+    if (!res.ok) return;
+    currentProfile = res.profile;
+    applyHammerStyleFX(hammer.id, skinId);
+    window.SoundFX.playHitMole(hammer.id);
+    const anchor = els.hubHammerIcon ? els.hubHammerIcon.getBoundingClientRect() : null;
+    const fxX = anchor && anchor.width ? anchor.left + anchor.width / 2 : window.innerWidth / 2;
+    const fxY = anchor && anchor.height ? anchor.top + anchor.height / 2 : window.innerHeight * 0.45;
+    window.FXEngine.spawnHammerEffect(
+      hammer.id,
+      fxX,
+      fxY,
+      1.05,
+      skinId,
+      getUnlockedVisualKeys(hammer.id)
+    );
+    renderHubScreen();
+    if (currentQuickPickerType === 'hammers' && !els.modalQuickPicker.classList.contains('hidden')) {
+      renderQuickPicker();
+    }
+  }
+
+  function openQuickPicker(type) {
+    if (!currentProfile) return;
+    currentProfile = window.ProfileStorage.getProfile(currentProfile.id) || currentProfile;
+    currentQuickPickerType = type;
+    renderQuickPicker();
+    if (els.quickPickerBody) els.quickPickerBody.scrollTop = 0;
+    els.modalQuickPicker.classList.remove('hidden');
+  }
+
+  function closeQuickPicker() {
+    els.modalQuickPicker.classList.add('hidden');
+    currentQuickPickerType = null;
+  }
+
+  function renderQuickPicker() {
+    if (!currentProfile || !currentQuickPickerType) return;
+    els.quickPickerGrid.innerHTML = '';
+    els.quickPickerExtra.classList.add('hidden');
+    els.quickPickerExtra.innerHTML = '';
+
+    if (currentQuickPickerType === 'hammers') {
+      const owned = HAMMERS.filter((h) => currentProfile.ownedHammers.includes(h.id));
+      const remaining = HAMMERS.length - owned.length;
+      els.quickPickerTitle.textContent = '🔨 Đổi Búa Nhanh';
+      els.quickPickerCount.textContent = `${owned.length}/${HAMMERS.length}`;
+      els.quickPickerGrid.className = 'quick-picker-grid picker-grid-hammers';
+
+      owned.forEach((h) => {
+        const isEquipped = currentProfile.equippedHammer === h.id;
+        const variantId = getHammerVariant(h.id);
+        const allSkills = getHammerSkills(h.id);
+        const unlockedSkills = getUnlockedHammerSkills(h.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'picker-tile picker-hammer-tile' + (isEquipped ? ' active' : '');
+        card.innerHTML = `
+          ${isEquipped ? '<span class="picker-check">✓</span>' : ''}
+          <div class="picker-hammer-art" style="background:${h.badgeBg}">
+            ${window.GameSprites.getHammerSVG(h.id, '', variantId)}
+          </div>
+          <strong class="picker-tile-name">${h.shortName}</strong>
+          <span class="picker-tile-sub">${allSkills.length > 0 ? `⚔️ ${unlockedSkills.length}/${allSkills.length}` : 'Cơ bản'}</span>
+        `;
+        card.addEventListener('click', () => {
+          if (h.id !== currentProfile.equippedHammer) {
+            quickEquipHammer(h.id);
+          } else {
+            window.SoundFX.playClick();
+          }
+          closeQuickPicker();
+        });
+        els.quickPickerGrid.appendChild(card);
+      });
+
+      // Show skin switcher inside picker if equipped hammer has 2+ owned skins
+      const eqHammer = getHammer(currentProfile.equippedHammer);
+      const ownedSkins = getOwnedHammerSkins(eqHammer.id);
+      if (eqHammer.variants && ownedSkins.length > 1) {
+        const activeSkin = getHammerVariant(eqHammer.id);
+        els.quickPickerExtra.classList.remove('hidden');
+        els.quickPickerExtra.innerHTML = `
+          <div class="picker-extra-label">✨ Đổi skin ${eqHammer.shortName}</div>
+          <div class="picker-skin-pills">
+            ${eqHammer.variants
+              .filter((v) => ownedSkins.includes(v.id))
+              .map(
+                (v) =>
+                  `<button type="button" class="quick-pill ${activeSkin === v.id ? 'active' : ''}" data-picker-skin="${v.id}">${v.label}</button>`
+              )
+              .join('')}
+          </div>
+        `;
+        els.quickPickerExtra.querySelectorAll('[data-picker-skin]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            equipHammerSkinQuick(eqHammer, btn.dataset.pickerSkin);
+          });
+        });
+      }
+
+      els.btnQuickPickerShop.textContent =
+        remaining > 0 ? `🛍️ Mua thêm búa (Còn ${remaining})` : '🛍️ Nâng cấp kỹ năng & skin';
+      return;
     }
 
-    if (els.hubEnvPills) {
-      els.hubEnvPills.innerHTML = '';
-      ownedEnvs.forEach((env) => {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'quick-pill' + (env.id === equippedEnv.id ? ' active' : '');
-        pill.textContent = `${env.icon} ${env.shortName}`;
-        pill.title = `${env.name} — ${env.effect?.title || ''}`;
-        pill.addEventListener('click', () => {
-          if (env.id === currentProfile.equippedSeason) return;
+    // Environments Quick Picker
+    const ownedEnvs = SEASONS.filter((s) => currentProfile.ownedSeasons.includes(s.id));
+    const remainingEnvs = SEASONS.length - ownedEnvs.length;
+    els.quickPickerTitle.textContent = '🌍 Đổi Môi Trường';
+    els.quickPickerCount.textContent = `${ownedEnvs.length}/${SEASONS.length}`;
+    els.quickPickerGrid.className = 'quick-picker-grid picker-grid-envs';
+
+    ownedEnvs.forEach((env) => {
+      const isEquipped = currentProfile.equippedSeason === env.id;
+      const eff = env.effect || {};
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'picker-tile picker-env-tile' + (isEquipped ? ' active' : '');
+      card.innerHTML = `
+        ${isEquipped ? '<span class="picker-check">✓</span>' : ''}
+        <div class="picker-env-banner" style="background:${env.previewBg}">
+          ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(env.id) : ''}
+        </div>
+        <div class="picker-env-info">
+          <strong class="picker-tile-name">${env.icon} ${env.shortName}</strong>
+          <span class="picker-env-badge">${withGoldCoin(eff.badge || '☀️ Chuẩn')}</span>
+          <span class="picker-env-buff">✅ ${withGoldCoin(eff.buffText || 'Tốc độ & điểm nguyên bản')}</span>
+          ${eff.tradeoffText ? `<span class="picker-env-tradeoff">⚠️ ${withGoldCoin(eff.tradeoffText)}</span>` : ''}
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        if (env.id !== currentProfile.equippedSeason) {
           quickEquipEnv(env.id);
-        });
-        els.hubEnvPills.appendChild(pill);
-      });
-      if (ownedEnvs.length < SEASONS.length) {
-        const moreBtn = document.createElement('button');
-        moreBtn.type = 'button';
-        moreBtn.className = 'quick-pill quick-pill-shop';
-        moreBtn.textContent = '+ Mở thêm 🛍️';
-        moreBtn.addEventListener('click', () => {
+        } else {
           window.SoundFX.playClick();
-          openShop('seasons');
-        });
-        els.hubEnvPills.appendChild(moreBtn);
-      }
-    }
+        }
+        closeQuickPicker();
+      });
+      els.quickPickerGrid.appendChild(card);
+    });
+
+    els.btnQuickPickerShop.textContent =
+      remainingEnvs > 0 ? `🛍️ Mở thêm môi trường (Còn ${remainingEnvs})` : '🛍️ Xem chi tiết Cửa Hàng';
   }
 
   function quickEquipHammer(hammerId) {
@@ -2969,6 +3150,7 @@
     els.modalShop.classList.add('hidden');
     els.modalStats.classList.add('hidden');
     els.modalSummary.classList.add('hidden');
+    if (els.modalQuickPicker) closeQuickPicker();
   }
 
   // ==================== EVENTS ====================
@@ -2987,6 +3169,37 @@
     if (els.btnNextHammer) els.btnNextHammer.addEventListener('click', () => cycleOwnedHammer(1));
     if (els.btnPrevEnv) els.btnPrevEnv.addEventListener('click', () => cycleOwnedEnv(-1));
     if (els.btnNextEnv) els.btnNextEnv.addEventListener('click', () => cycleOwnedEnv(1));
+    if (els.btnOpenHammerPicker) {
+      els.btnOpenHammerPicker.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        openQuickPicker('hammers');
+      });
+    }
+    if (els.btnOpenEnvPicker) {
+      els.btnOpenEnvPicker.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        openQuickPicker('seasons');
+      });
+    }
+    if (els.btnCloseQuickPicker) {
+      els.btnCloseQuickPicker.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        closeQuickPicker();
+      });
+    }
+    if (els.modalQuickPicker) {
+      els.modalQuickPicker.addEventListener('click', (e) => {
+        if (e.target === els.modalQuickPicker) closeQuickPicker();
+      });
+    }
+    if (els.btnQuickPickerShop) {
+      els.btnQuickPickerShop.addEventListener('click', () => {
+        const targetTab = currentQuickPickerType === 'seasons' ? 'seasons' : 'hammers';
+        window.SoundFX.playClick();
+        closeQuickPicker();
+        openShop(targetTab);
+      });
+    }
     if (els.hubHammerIcon) {
       els.hubHammerIcon.addEventListener('click', () => {
         if (!currentProfile) return;
@@ -3095,6 +3308,7 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         if (!els.modalShop.classList.contains('hidden')) closeShop();
+        if (els.modalQuickPicker && !els.modalQuickPicker.classList.contains('hidden')) closeQuickPicker();
         els.modalStats.classList.add('hidden');
       }
     });
