@@ -6,6 +6,22 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.8.1] - 2026-12-16 — Đường Đua Tứ Quý v3.1: Điều Khiển Cử Chỉ Đa Điểm & Tối Giản HUD Màn Hình Ngang
+
+### Thay đổi & Cải tiến
+- **Loại bỏ hoàn toàn bộ phím giả lập (bao gồm Trái / Phải) & thay bằng cử chỉ trực tiếp trên màn hình (`index.html`, `styles.css`, `js/main.js`, `js/engine.js`):**
+  - Gỡ bỏ cụm phím ảo (`◀`, `▶`, `▼`, `▲`) và nút bật/tắt `🎮 Phím ảo` để giải phóng toàn bộ không gian sân chơi trên điện thoại; cho phép chọn chế độ, chọn nhân vật và chơi trực tiếp bằng **touch** hoặc **click/kéo chuột**.
+  - **Chạm / Click màn hình = Nhảy** (luôn đạt đủ độ cao nhảy đơn chuẩn, không bị cắt nhảy khi chạm nhanh) và **Chạm / Click đúp (hoặc chạm thêm khi đang trên không) = Nhảy kép**.
+  - **Kéo tay xuống (`≥ 16px`) = Trượt / Rơi nhanh:** Giữ tay để trượt liên tục hoặc vuốt nhanh vẫn duy trì nhịp trượt tối thiểu (`0.45s`, kéo dài mượt khi vuốt giữa không trung) để chui gọn qua gạch treo; kèm hiệu ứng vòng gợn khi nhảy, mũi tên `▼` khi trượt và dòng gợi ý nhỏ tự ẩn sau vài giây đầu.
+- **Hỗ trợ cảm ứng đa điểm tự do (Multi-touch 2 tay & 2 người chơi):**
+  - Theo dõi độc lập từng ngón tay theo `pointerId`, không cố định vùng trái/phải: một tay kéo trượt, tay kia chạm nhảy (hoặc ngược lại) hoạt động mượt mà với ưu tiên thao tác mới nhất; hỗ trợ đa điểm đồng thời cho cả 2 khung ở chế độ *2 Người*.
+- **Tối giản hiển thị cho màn hình quay ngang & chia ngang (`styles.css`, `js/main.js`):**
+  - Thu gọn thanh **Top Bar** xuống `30px` (ẩn logo và chữ nhãn phụ), thu mỏng thanh đua 500m (`18px`) và ẩn huy hiệu `VS` ở vạch chia ngang `3px`.
+  - Chuyển **HUD người chơi** sang 2 cụm mini trong suốt nép sát 2 góc trên trái & phải (`P1`/`P2` + thanh năng lượng gọn bên trái; tim + món ăn + mét chạy bên phải, ẩn tên nhân vật & mô tả dài), giải phóng hoàn toàn vùng trời trung tâm không bị vướng tầm nhìn.
+- Nâng cache-buster tài nguyên tĩnh (`styles.css?v=12`, `engine.js?v=9`, `main.js?v=10`).
+
+---
+
 ## [1.8.0] - 2026-12-16 — Đường Đua Tứ Quý v3: Giao Diện Mobile Toàn Diện, Phím Ảo Đa Chạm, Bầu Trời Sống Động & Kho Game Gọn Trên Điện Thoại
 
 ### Thêm mới

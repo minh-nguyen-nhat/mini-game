@@ -349,12 +349,6 @@ html, body {
   color: #ffffff;
 }
 
-.touch-toggle-btn.is-active {
-  border-color: #4ade80;
-  background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
-  color: #166534;
-}
-
 /* Split-Screen Arena */
 .arena-wrapper {
   flex: 1;
@@ -648,188 +642,95 @@ html, body {
   height: 100%;
   display: block;
   touch-action: none;
+  cursor: pointer;
 }
 
-/* Virtual Touch Controls Overlay (Phone & Tablet Arcade Pad) */
-.touch-controls {
+/* Direct Screen Gesture Visual Feedback (Tap Ripple & Swipe-Down Chevron) */
+.gesture-fx-layer {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 6;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  padding: 6px 12px 10px;
   pointer-events: none;
-  touch-action: none;
-  background: linear-gradient(180deg, rgba(16, 32, 66, 0) 0%, rgba(16, 32, 66, 0.2) 100%);
+  overflow: hidden;
 }
 
-.touch-cluster {
+.gesture-fx-tap {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle, rgba(255, 230, 102, 0.38) 0%, rgba(255, 255, 255, 0) 70%);
+  box-shadow: 0 0 12px rgba(255, 214, 51, 0.45);
+  animation: gestureTapRipple 0.32s ease-out forwards;
+}
+
+.p2-pane .gesture-fx-tap {
+  border-color: rgba(186, 230, 253, 0.95);
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.38) 0%, rgba(255, 255, 255, 0) 70%);
+  box-shadow: 0 0 12px rgba(14, 165, 233, 0.45);
+}
+
+.gesture-fx-slide {
+  position: absolute;
+  margin-left: -14px;
+  margin-top: -14px;
+  width: 28px;
+  height: 28px;
   display: flex;
-  align-items: center;
-  gap: 10px;
-  pointer-events: auto;
-  touch-action: none;
-}
-
-.touch-btn {
-  display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
-  min-width: 60px;
-  height: 58px;
-  padding: 4px 10px;
-  border-radius: 18px;
-  border: 2.5px solid rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  color: #162544;
-  font-family: inherit;
-  box-shadow: 0 4px 0 rgba(22, 42, 82, 0.28), 0 8px 18px rgba(14, 30, 64, 0.22);
-  cursor: pointer;
-  touch-action: none;
-  pointer-events: auto;
-  transition: transform 0.06s ease, box-shadow 0.06s ease, background 0.08s ease;
-}
-
-.touch-icon {
   font-size: 20px;
-  line-height: 1;
   font-weight: 800;
-}
-
-.touch-sub {
-  font-size: 10px;
-  line-height: 1.05;
-  font-weight: 800;
-  letter-spacing: 0.2px;
-  opacity: 0.88;
-}
-
-.touch-jump-btn {
-  min-width: 70px;
-  height: 64px;
-  border-radius: 22px;
-  background: linear-gradient(180deg, rgba(255, 214, 51, 0.94) 0%, rgba(251, 133, 0, 0.94) 100%);
-  border-color: rgba(255, 248, 214, 0.96);
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(120, 42, 0, 0.45);
-  box-shadow: 0 4px 0 rgba(176, 65, 0, 0.6), 0 8px 20px rgba(251, 113, 25, 0.34);
+  text-shadow: 0 2px 8px rgba(14, 116, 224, 0.75);
+  animation: gestureSwipeDown 0.34s ease-out forwards;
 }
 
-.touch-slide-btn {
-  min-width: 60px;
-  height: 56px;
-  background: linear-gradient(180deg, rgba(224, 242, 254, 0.92) 0%, rgba(186, 230, 253, 0.9) 100%);
-  border-color: rgba(255, 255, 255, 0.94);
-  color: #0c4a6e;
+@keyframes gestureTapRipple {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
 }
 
-.p1-touch .touch-move-btn {
-  border-color: rgba(255, 196, 208, 0.95);
-  background: rgba(255, 245, 247, 0.86);
-  color: #9f1239;
+@keyframes gestureSwipeDown {
+  0% {
+    opacity: 0.95;
+    transform: translateY(-6px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(24px) scale(1.15);
+  }
 }
 
-.p2-touch .touch-move-btn {
-  border-color: rgba(186, 230, 253, 0.95);
-  background: rgba(240, 249, 255, 0.86);
-  color: #075985;
-}
-
-.p2-touch .touch-jump-btn {
-  background: linear-gradient(180deg, rgba(56, 189, 248, 0.94) 0%, rgba(2, 132, 199, 0.94) 100%);
-  border-color: rgba(224, 242, 254, 0.96);
-  box-shadow: 0 4px 0 rgba(3, 84, 138, 0.6), 0 8px 20px rgba(14, 165, 233, 0.34);
-}
-
-.touch-btn.is-pressed {
-  transform: translateY(3px) scale(0.94);
-  box-shadow: 0 1px 0 rgba(22, 42, 82, 0.3), 0 2px 6px rgba(14, 30, 64, 0.25);
-  filter: brightness(1.06);
-}
-
-.p1-touch .touch-move-btn.is-pressed {
-  background: #ff4d6d;
-  border-color: #ffffff;
+/* Auto-fading One-Line Gesture Hint on Touch Devices */
+.gesture-hint-pill {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.35);
   color: #ffffff;
-}
-
-.p2-touch .touch-move-btn.is-pressed {
-  background: #0ea5e9;
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-.touch-slide-btn.is-pressed {
-  background: #0284c7;
-  border-color: #ffffff;
-  color: #ffffff;
-}
-
-/* Compact Virtual Controls in 2P Split Layouts */
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-controls {
-  padding: 4px 10px 6px;
-}
-
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-cluster {
-  gap: 8px;
-}
-
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-btn {
-  min-width: 52px;
-  height: 46px;
-  border-radius: 14px;
-  padding: 2px 8px;
-}
-
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-jump-btn {
-  min-width: 60px;
-  height: 50px;
-  border-radius: 16px;
-}
-
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-icon {
-  font-size: 16px;
-}
-
-.arena-wrapper.horizontal-split:not(.solo-mode) .touch-sub {
-  font-size: 9px;
-}
-
-/* Vertical Split (Left/Right): ensure 4 buttons fit cleanly inside each half */
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-controls {
-  padding: 4px 6px 8px;
-  gap: 4px;
-}
-
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-cluster {
-  gap: 5px;
-}
-
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-btn {
-  min-width: 44px;
-  height: 48px;
-  padding: 2px 5px;
-  border-radius: 13px;
-}
-
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-jump-btn {
-  min-width: 48px;
-  height: 50px;
-}
-
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-icon {
-  font-size: 16px;
-}
-
-.arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-sub {
-  font-size: 8.5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
 }
 
 body.touch-mode .kb-hint {
@@ -1798,61 +1699,6 @@ kbd {
     font-size: 8px;
   }
 
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-controls {
-    padding: 4px 4px 6px;
-    justify-content: space-between;
-  }
-
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-cluster {
-    gap: 3px;
-  }
-
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-btn {
-    min-width: 38px;
-    height: 42px;
-    padding: 2px 3px;
-    border-radius: 11px;
-    border-width: 2px;
-  }
-
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-jump-btn {
-    min-width: 41px;
-    height: 44px;
-  }
-
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-icon {
-    font-size: 14px;
-  }
-
-  .arena-wrapper:not(.horizontal-split):not(.solo-mode) .touch-sub {
-    display: none;
-  }
-
-  /* Solo & 2P Horizontal Touch Buttons on Portrait Phone */
-  .arena-wrapper.solo-mode .touch-controls {
-    padding: 8px 12px 14px;
-  }
-
-  .arena-wrapper.solo-mode .touch-btn {
-    min-width: 64px;
-    height: 62px;
-  }
-
-  .arena-wrapper.solo-mode .touch-jump-btn {
-    min-width: 74px;
-    height: 68px;
-  }
-
-  .arena-wrapper.horizontal-split:not(.solo-mode) .touch-btn {
-    min-width: 50px;
-    height: 44px;
-  }
-
-  .arena-wrapper.horizontal-split:not(.solo-mode) .touch-jump-btn {
-    min-width: 58px;
-    height: 48px;
-  }
-
   /* Modals on Portrait Phone */
   .overlay-backdrop {
     padding: 8px;
@@ -2002,57 +1848,65 @@ kbd {
   }
 }
 
-/* Mobile Landscape (short viewport height <= 520px) */
-@media (max-height: 520px) and (orientation: landscape) {
+/* Mobile Landscape (short viewport height <= 560px) — Ultra-Minimal Top Bar & Clear Playfield */
+@media (max-height: 560px) and (orientation: landscape) {
   .top-bar {
-    height: 40px;
-    min-height: 40px;
-    padding: 0 8px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0 6px;
     flex-wrap: nowrap;
-    gap: 6px;
+    gap: 5px;
+    border-bottom-width: 1px;
   }
 
-  .brand-text h1 {
+  .brand {
     display: none;
-  }
-
-  .brand-logo-svg {
-    width: 26px;
-    height: 26px;
   }
 
   .center-status {
     width: auto;
-    order: 2;
-    gap: 5px;
+    order: 1;
+    gap: 4px;
   }
 
   .top-actions {
-    order: 3;
-    gap: 4px;
+    order: 2;
+    gap: 3px;
+    margin-left: auto;
   }
 
   .status-pill {
     flex: 0 0 auto;
     min-width: 0;
     flex-direction: row;
-    gap: 4px;
-    padding: 2px 7px;
-    border-radius: 8px;
+    gap: 3px;
+    padding: 1px 6px;
+    border-radius: 7px;
+    border-width: 1px;
+    box-shadow: none;
   }
 
   .pill-label {
-    font-size: 7.5px;
+    display: none;
   }
 
   .pill-value {
-    font-size: 13px;
+    font-size: 12px;
+    line-height: 1.1;
+  }
+
+  .stage-pill .pill-value,
+  .record-pill .pill-value {
+    font-size: 11.5px;
   }
 
   .icon-btn {
-    height: 28px;
-    padding: 0 7px;
-    font-size: 11.5px;
+    min-width: 24px;
+    height: 23px;
+    padding: 0 6px;
+    font-size: 11px;
+    border-radius: 7px;
+    border-width: 1.5px;
   }
 
   .icon-btn .btn-label {
@@ -2060,43 +1914,139 @@ kbd {
   }
 
   .split-layout-btn {
-    padding: 0 7px 0 6px;
+    padding: 0 6px 0 5px;
     gap: 4px;
-    font-size: 10.5px;
+    font-size: 10px;
   }
 
   .split-layout-btn .split-svg {
-    width: 14px;
-    height: 14px;
+    width: 13px;
+    height: 13px;
+  }
+
+  .split-layout-btn .split-swap-badge {
+    padding: 1px 3px;
+    font-size: 9px;
   }
 
   .race-bar {
-    height: 24px;
-    padding: 0 10px;
+    height: 18px;
+    padding: 0 8px;
+    gap: 6px;
+    border-bottom-width: 1px;
   }
 
-  .player-hud,
-  .arena-wrapper.horizontal-split:not(.solo-mode) .player-hud {
+  .race-end-label {
+    font-size: 9px;
+  }
+
+  .race-track {
+    height: 7px;
+  }
+
+  .race-fill {
+    height: 3.5px;
+  }
+
+  .race-marker {
+    height: 13px;
+    line-height: 11px;
+    font-size: 8.5px;
+    padding: 0 4px;
+  }
+
+  /* Minimal Floating Corner HUD so the center sky stays 100% unobstructed in landscape */
+  .player-hud {
     flex-wrap: nowrap;
     top: 3px;
     left: 6px;
     right: 6px;
-    padding: 2px 8px;
+    padding: 2px 7px;
     gap: 6px;
     border-radius: 8px;
   }
 
+  .arena-wrapper.horizontal-split {
+    grid-template-rows: 1fr 3px 1fr;
+  }
+
+  .arena-wrapper.horizontal-split .vs-emblem {
+    display: none;
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .player-hud {
+    top: 2px;
+    left: 5px;
+    right: 5px;
+    padding: 0;
+    gap: 5px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    justify-content: flex-start;
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .hud-identity {
+    order: 1;
+    gap: 3px;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    padding: 1px 4px 1px 2px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .char-name {
+    display: none;
+  }
+
   .arena-wrapper.horizontal-split:not(.solo-mode) .power-bar-wrap {
     order: 2;
-    flex: 1;
-    width: auto;
-    min-width: 100px;
-    max-width: 240px;
-    height: 14px;
+    flex: 0 0 46px;
+    width: 46px;
+    min-width: 46px;
+    max-width: 46px;
+    height: 8px;
+    margin-right: auto;
+    border-width: 1px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18);
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .power-bar-label {
+    display: none;
   }
 
   .arena-wrapper.horizontal-split:not(.solo-mode) .hud-stats {
     order: 3;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.78);
+    border-radius: 999px;
+    padding: 1px 6px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.14);
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .stat-chip {
+    background: transparent;
+    border: none;
+    padding: 0 2px;
+    font-size: 9.5px;
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .heart-svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .hearts-row {
+    gap: 1.5px;
+    font-size: 11px;
+  }
+
+  .arena-wrapper.horizontal-split:not(.solo-mode) .player-badge {
+    font-size: 9px;
+    padding: 0 5px;
+    line-height: 15px;
   }
 
   .player-badge {
@@ -2105,7 +2055,7 @@ kbd {
   }
 
   .char-name {
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   .heart-svg {
@@ -2122,36 +2072,11 @@ kbd {
     font-size: 8.5px;
   }
 
-  .touch-controls {
-    padding: 3px 10px 5px;
-  }
-
-  .touch-btn {
-    min-width: 48px;
-    height: 44px;
-    border-radius: 13px;
-  }
-
-  .touch-jump-btn {
-    min-width: 56px;
-    height: 48px;
-    border-radius: 15px;
-  }
-
-  .arena-wrapper.horizontal-split:not(.solo-mode) .touch-btn {
-    min-width: 42px;
-    height: 36px;
-    border-radius: 11px;
-    opacity: 0.86;
-  }
-
-  .arena-wrapper.horizontal-split:not(.solo-mode) .touch-jump-btn {
-    min-width: 48px;
-    height: 38px;
-  }
-
-  .arena-wrapper.horizontal-split:not(.solo-mode) .touch-sub {
-    display: none;
+  .gesture-hint-pill {
+    bottom: 5px;
+    padding: 2px 9px;
+    font-size: 9.5px;
+    gap: 7px;
   }
 
   .select-modal {
