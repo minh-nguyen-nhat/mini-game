@@ -101,6 +101,7 @@ class RunnerInstance {
     this.weather = this._initWeather();
 
     this.nextSpawnDist = 340; // Calm, spacious start so players settle in
+    this.nextSkyDist = 620; // Distance until the next high sky food row (double-jump reward)
     this.patternCount = 0;
     this.shakeTime = 0;
     this.damageFlash = 0;
@@ -395,7 +396,9 @@ class RunnerInstance {
     }
 
     // Variable jump height on release
-    if (!input.up && p.wasJumpHeld && p.vy < -220) {
+    // Only the 1st jump is cuttable by early release; the double jump always reaches full height
+    // (taps on touch screens release instantly and would otherwise make piranha pipes unclearable)
+    if (!input.up && p.wasJumpHeld && p.vy < -220 && p.jumpsLeft >= WORLD.MAX_JUMPS - 1) {
       p.vy *= WORLD.JUMP_CUT_MULTIPLIER;
     }
     p.wasJumpHeld = !!input.up;
@@ -558,6 +561,11 @@ class RunnerInstance {
     if (this.mode === 'race500' && this.distance >= this.raceGoalM - 24) {
       return;
     }
+    this.nextSkyDist -= dx;
+    if (this.nextSkyDist <= 0) {
+      this._spawnSkyRow();
+    }
+
     this.nextSpawnDist -= dx;
     if (this.nextSpawnDist > 0) return;
 
@@ -696,7 +704,7 @@ class RunnerInstance {
           y: WORLD.GROUND_Y - pipeH,
           w: 54,
           h: pipeH,
-          topDangerExtra: 48,
+          topDangerExtra: 36,
           damageHalf: 1,
         });
         extraPatternWidth = 54;
@@ -875,6 +883,15 @@ class RunnerInstance {
     const baseGap = (255 + this.speedMult * 72) * stageTighten;
     const variance = (55 + this.rand() * 100) * stageTighten;
     this.nextSpawnDist = extraPatternWidth + baseGap + variance;
+  }
+
+  // High food row floating in the sky: reward for skilled double-jumps (no hazards)
+  _spawnSkyRow() {
+    const count = 4 + Math.floor(this.rand() * 3);
+    const high = this.rand() < 0.5;
+    const peakY = WORLD.GROUND_Y - (high ? 205 : 175);
+    this._spawnCoinArc(this.worldWidth + 120 + count * 15, peakY, count, 34, high ? 26 : 18);
+    this.nextSkyDist = 760 + this.rand() * 520;
   }
 
   _spawnCoinArc(centerX, peakY, count, spacing, arcDepth) {
