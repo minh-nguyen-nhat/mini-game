@@ -2454,3 +2454,89 @@ kbd {
     flex: 1 1 auto;
   }
 }
+
+/* ===== Phone: selection screen fills the WHOLE screen (edge to edge) ===== */
+@media (max-width: 640px), (max-height: 520px) and (orientation: landscape) {
+  #selectOverlay.overlay-backdrop {
+    padding: 0;
+    align-items: stretch;
+    justify-content: stretch;
+    background: #eaf4ff;
+    backdrop-filter: none;
+  }
+
+  #selectOverlay .select-modal {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+      max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  #selectOverlay .select-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  #selectOverlay .select-grid.solo-select {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-content: center;
+  }
+
+  #selectOverlay .picker-column {
+    min-height: 0;
+  }
+
+  #selectOverlay .char-cards {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  #selectOverlay .char-card {
+    min-height: 0;
+  }
+
+  #selectOverlay .char-preview-canvas {
+    height: 0;
+    flex: 1 1 auto;
+    min-height: 56px;
+    max-height: 190px;
+  }
+
+  #selectOverlay .char-card-title {
+    font-size: 14px;
+  }
+
+  #selectOverlay .ready-btn {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+
+  #selectOverlay .modal-footer {
+    flex-wrap: nowrap;
+  }
+
+  #selectOverlay .modal-footer .start-btn {
+    flex: 1 1 auto;
+    padding: 10px 14px;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  #selectOverlay .select-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #selectOverlay .select-grid.solo-select {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+}

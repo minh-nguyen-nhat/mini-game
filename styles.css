@@ -338,3 +338,120 @@ html, body {
     padding: 18px 18px 20px;
   }
 }
+
+/* ===== Phone: compact gallery so one full game card fits on screen ===== */
+@media (max-width: 640px) {
+  .portal-shell {
+    padding: 12px 10px 14px;
+  }
+
+  .portal-hero {
+    margin-bottom: 12px;
+  }
+
+  .hero-badge {
+    display: none;
+  }
+
+  .hero-title {
+    margin-top: 0;
+    font-size: 1.55rem;
+  }
+
+  .hero-subtitle {
+    display: none;
+  }
+
+  .filter-bar {
+    margin-top: 8px;
+    gap: 2px;
+    padding: 4px;
+    max-width: 100%;
+  }
+
+  .filter-pill {
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+
+  .count-chip {
+    min-width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+  }
+
+  .games-grid {
+    gap: 12px;
+  }
+
+  .game-card {
+    border-radius: 20px;
+    border-width: 2px;
+  }
+
+  .game-card:hover {
+    transform: none;
+  }
+
+  .card-cover {
+    aspect-ratio: 16 / 6;
+  }
+
+  .card-badges {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+
+  .meta-badge {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+  }
+
+  .card-body {
+    padding: 10px 12px 12px;
+  }
+
+  .card-title {
+    font-size: 1.2rem;
+    line-height: 1.15;
+  }
+
+  .card-subtitle {
+    font-size: 0.74rem;
+  }
+
+  .card-desc {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+  }
+
+  .card-highlights {
+    margin-top: 8px;
+    gap: 5px;
+  }
+
+  .card-highlights li {
+    padding: 4px 8px;
+    border-radius: 9px;
+    font-size: 0.72rem;
+  }
+
+  .card-footer {
+    padding-top: 10px;
+  }
+
+  .play-btn {
+    padding: 10px 16px;
+    font-size: 1rem;
+    border-radius: 13px;
+  }
+
+  .portal-footer {
+    margin-top: 14px;
+    font-size: 0.74rem;
+  }
+}
