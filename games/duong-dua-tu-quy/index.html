@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 </head>
 <body>
   <div id="app">
@@ -68,7 +68,6 @@
           <span class="split-text" id="splitBtnText">Chia ngang</span>
           <span class="split-swap-badge" aria-hidden="true">⇄</span>
         </button>
-        <button id="btnTouchControls" type="button" class="icon-btn touch-toggle-btn" title="Bật/Tắt phím điều khiển ảo" aria-label="Bật hoặc tắt phím ảo" aria-pressed="false"><span class="btn-icon" aria-hidden="true">🎮</span><span class="btn-label"> Phím ảo</span></button>
         <button id="btnSound" type="button" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh"><span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span></button>
         <button id="btnMusic" type="button" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền"><span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span></button>
         <button id="btnPause" type="button" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)" aria-label="Tạm dừng"><span class="btn-icon" aria-hidden="true">⏸</span><span class="btn-label"> Tạm dừng</span></button>
@@ -111,33 +110,17 @@
 
         <canvas id="canvasP1" class="game-canvas"></canvas>
 
+        <div class="gesture-fx-layer" id="p1GestureFx" aria-hidden="true"></div>
+
         <div class="controls-strip" id="p1ControlsStrip">
           <span><kbd>A</kbd><kbd>D</kbd> Di chuyển</span>
           <span><kbd>W</kbd> Nhảy ×2</span>
           <span><kbd>S</kbd> Trượt</span>
         </div>
 
-        <div class="touch-controls p1-touch hidden" id="p1TouchControls" data-player="1" aria-label="Phím điều khiển ảo người chơi 1">
-          <div class="touch-cluster touch-dpad" data-cluster="move" data-player="1">
-            <button type="button" class="touch-btn touch-move-btn" data-player="1" data-action="left" aria-label="Di chuyển trái">
-              <span class="touch-icon" aria-hidden="true">◀</span>
-              <span class="touch-sub">Trái</span>
-            </button>
-            <button type="button" class="touch-btn touch-move-btn" data-player="1" data-action="right" aria-label="Di chuyển phải">
-              <span class="touch-icon" aria-hidden="true">▶</span>
-              <span class="touch-sub">Phải</span>
-            </button>
-          </div>
-          <div class="touch-cluster touch-actions" data-cluster="act" data-player="1">
-            <button type="button" class="touch-btn touch-slide-btn" data-player="1" data-action="down" aria-label="Trượt hoặc rơi nhanh">
-              <span class="touch-icon" aria-hidden="true">▼</span>
-              <span class="touch-sub">Trượt</span>
-            </button>
-            <button type="button" class="touch-btn touch-jump-btn" data-player="1" data-action="up" aria-label="Nhảy hoặc nhảy kép">
-              <span class="touch-icon" aria-hidden="true">▲</span>
-              <span class="touch-sub">Nhảy</span>
-            </button>
-          </div>
+        <div class="gesture-hint-pill hidden" id="p1GestureHint" aria-hidden="true">
+          <span>👆 Chạm: Nhảy ×2</span>
+          <span>👇 Kéo xuống: Trượt</span>
         </div>
 
         <div class="ko-overlay hidden" id="p1KoOverlay">
@@ -174,33 +157,17 @@
 
         <canvas id="canvasP2" class="game-canvas"></canvas>
 
+        <div class="gesture-fx-layer" id="p2GestureFx" aria-hidden="true"></div>
+
         <div class="controls-strip" id="p2ControlsStrip">
           <span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span>
           <span><kbd>↑</kbd> Nhảy ×2</span>
           <span><kbd>↓</kbd> Trượt</span>
         </div>
 
-        <div class="touch-controls p2-touch hidden" id="p2TouchControls" data-player="2" aria-label="Phím điều khiển ảo người chơi 2">
-          <div class="touch-cluster touch-dpad" data-cluster="move" data-player="2">
-            <button type="button" class="touch-btn touch-move-btn" data-player="2" data-action="left" aria-label="Di chuyển trái">
-              <span class="touch-icon" aria-hidden="true">◀</span>
-              <span class="touch-sub">Trái</span>
-            </button>
-            <button type="button" class="touch-btn touch-move-btn" data-player="2" data-action="right" aria-label="Di chuyển phải">
-              <span class="touch-icon" aria-hidden="true">▶</span>
-              <span class="touch-sub">Phải</span>
-            </button>
-          </div>
-          <div class="touch-cluster touch-actions" data-cluster="act" data-player="2">
-            <button type="button" class="touch-btn touch-slide-btn" data-player="2" data-action="down" aria-label="Trượt hoặc rơi nhanh">
-              <span class="touch-icon" aria-hidden="true">▼</span>
-              <span class="touch-sub">Trượt</span>
-            </button>
-            <button type="button" class="touch-btn touch-jump-btn" data-player="2" data-action="up" aria-label="Nhảy hoặc nhảy kép">
-              <span class="touch-icon" aria-hidden="true">▲</span>
-              <span class="touch-sub">Nhảy</span>
-            </button>
-          </div>
+        <div class="gesture-hint-pill hidden" id="p2GestureHint" aria-hidden="true">
+          <span>👆 Chạm: Nhảy ×2</span>
+          <span>👇 Kéo xuống: Trượt</span>
         </div>
 
         <div class="ko-overlay hidden" id="p2KoOverlay">
@@ -321,11 +288,11 @@
             <div class="guide-grid">
               <div class="guide-item">
                 <span class="guide-icon">🟩</span>
-                <div><strong>Ống cống &amp; Gạch treo:</strong> Bắt buộc nhảy lên ống cống (bị kẹt đẩy ra khỏi màn hình là loại ngay); giữ <kbd>S</kbd>/<kbd>↓</kbd> để trượt chui dưới gạch.</div>
+                <div><strong>Ống cống &amp; Gạch treo:</strong> Bắt buộc nhảy lên ống cống (bị kẹt đẩy ra khỏi màn hình là loại ngay); giữ <kbd>S</kbd>/<kbd>↓</kbd> hoặc <strong>kéo tay xuống</strong> để trượt chui dưới gạch.</div>
               </div>
               <div class="guide-item">
                 <span class="guide-icon">⬆️⬆️</span>
-                <div><strong>Nhảy kép &amp; Giậm đầu:</strong> Nhấn nhảy 2 lần để vượt ống Hoa Ăn Thịt cao; đạp đầu Ong &amp; Nấm để tiêu diệt.</div>
+                <div><strong>Nhảy kép &amp; Giậm đầu:</strong> Chạm màn hình (chạm 2 lần nhảy kép) hoặc nhấn <kbd>W</kbd>/<kbd>↑</kbd> để vượt ống Hoa Ăn Thịt; hỗ trợ đa điểm (1 tay trượt, 1 tay nhảy).</div>
               </div>
               <div class="guide-item">
                 <span class="guide-icon">📈</span>
@@ -415,7 +382,7 @@
   <script src="js/ai.js?v=7"></script>
   <script src="js/audio.js?v=7"></script>
   <script src="js/renderer.js?v=8"></script>
-  <script src="js/engine.js?v=8"></script>
-  <script src="js/main.js?v=9"></script>
+  <script src="js/engine.js?v=9"></script>
+  <script src="js/main.js?v=10"></script>
 </body>
 </html>

@@ -355,7 +355,7 @@ class RunnerInstance {
     p.wasCrouchHeld = wantsCrouch;
 
     // Jump + Combo Double Jump!
-    const jumpPressedNow = input.up && !p.wasJumpHeld;
+    const jumpPressedNow = (input.up && !p.wasJumpHeld) || !!input.jumpPressed;
     if (jumpPressedNow) {
       p.jumpBufferTimer = WORLD.JUMP_BUFFER_TIME;
     } else if (p.jumpBufferTimer > 0) {
@@ -396,9 +396,9 @@ class RunnerInstance {
     }
 
     // Variable jump height on release
-    // Only the 1st jump is cuttable by early release; the double jump always reaches full height
-    // (taps on touch screens release instantly and would otherwise make piranha pipes unclearable)
-    if (!input.up && p.wasJumpHeld && p.vy < -220 && p.jumpsLeft >= WORLD.MAX_JUMPS - 1) {
+    // Only the 1st jump via keyboard hold is cuttable by early release;
+    // double jumps and tap/click gesture jumps always reach full clean height.
+    if (!input.up && !input.noJumpCut && p.wasJumpHeld && p.vy < -220 && p.jumpsLeft >= WORLD.MAX_JUMPS - 1) {
       p.vy *= WORLD.JUMP_CUT_MULTIPLIER;
     }
     p.wasJumpHeld = !!input.up;
