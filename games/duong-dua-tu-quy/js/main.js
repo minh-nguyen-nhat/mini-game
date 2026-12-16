@@ -55,6 +55,8 @@ const p1PowerLabelEl = document.getElementById('p1PowerLabel');
 const p2PowerLabelEl = document.getElementById('p2PowerLabel');
 const p1ControlsStripEl = document.getElementById('p1ControlsStrip');
 const p2ControlsStripEl = document.getElementById('p2ControlsStrip');
+const p1TouchControlsEl = document.getElementById('p1TouchControls');
+const p2TouchControlsEl = document.getElementById('p2TouchControls');
 
 const p1KoOverlay = document.getElementById('p1KoOverlay');
 const p2KoOverlay = document.getElementById('p2KoOverlay');
@@ -72,6 +74,7 @@ const victoryScoreboardEl = document.getElementById('victoryScoreboard');
 const playerTypeGroupEl = document.getElementById('playerTypeGroup');
 const botLevelGroupEl = document.getElementById('botLevelGroup');
 const gameModeGroupEl = document.getElementById('gameModeGroup');
+const splitLayoutGroupEl = document.getElementById('splitLayoutGroup');
 const modeHintTextEl = document.getElementById('modeHintText');
 
 const p1PickerBadgeEl = document.getElementById('p1PickerBadge');
@@ -89,10 +92,14 @@ const btnStartGame = document.getElementById('btnStartGame');
 const btnToggleGuide = document.getElementById('btnToggleGuide');
 const guideDetailsEl = document.getElementById('guideDetails');
 const btnSplitLayout = document.getElementById('btnSplitLayout');
+const splitBtnIconEl = document.getElementById('splitBtnIcon');
+const splitBtnTextEl = document.getElementById('splitBtnText');
+const btnTouchControls = document.getElementById('btnTouchControls');
 const btnSound = document.getElementById('btnSound');
 const btnMusic = document.getElementById('btnMusic');
 const btnPause = document.getElementById('btnPause');
 const btnBackMenu = document.getElementById('btnBackMenu');
+const pauseHintTextEl = document.getElementById('pauseHintText');
 const btnResume = document.getElementById('btnResume');
 const btnRestartFromPause = document.getElementById('btnRestartFromPause');
 const btnMenuFromPause = document.getElementById('btnMenuFromPause');
@@ -127,8 +134,170 @@ const P1_WASD_HTML = '<span><kbd>A</kbd><kbd>D</kbd> Di chuyển</span><span><kb
 const P2_KEYS_HTML = '<span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span><span><kbd>↑</kbd> Nhảy ×2</span><span><kbd>↓</kbd> Trượt</span>';
 const BOT_CTRL_HTML = '<span>🤖 Bot AI tự điều khiển</span>';
 
+const SPLIT_SVG_HORIZONTAL =
+  '<svg class="split-svg" viewBox="0 0 20 20" fill="none">' +
+  '<rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />' +
+  '<rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />' +
+  '<rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />' +
+  '</svg>';
+
+const SPLIT_SVG_VERTICAL =
+  '<svg class="split-svg" viewBox="0 0 20 20" fill="none">' +
+  '<rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />' +
+  '<rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />' +
+  '<rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />' +
+  '</svg>';
+
 // Keyboard state keyed by physical e.code (works seamlessly with Vietnamese IME!)
 const keysDown = new Set();
+
+// Multi-touch virtual controls state (independent per pointerId so 2P multi-touch never conflicts!)
+let touchControlsOverride = null; // null = auto detect, true = force on, false = force off
+const activeTouchPointers = new Map(); // pointerId -> { player: 1|2, action, btnEl, clusterEl }
+const virtualInput = {
+  1: { left: false, right: false, up: false, down: false },
+  2: { left: false, right: false, up: false, down: false },
+};
+const allTouchButtons = [...document.querySelectorAll('.touch-btn')];
+
+function isTouchEnvironment() {
+  return (
+    (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+    'ontouchstart' in window ||
+    (navigator.maxTouchPoints || 0) > 0 ||
+    window.innerWidth <= 900
+  );
+}
+
+function isTouchControlsVisible() {
+  return touchControlsOverride !== null ? touchControlsOverride : isTouchEnvironment();
+}
+
+function syncVirtualControlsState() {
+  virtualInput[1].left = false;
+  virtualInput[1].right = false;
+  virtualInput[1].up = false;
+  virtualInput[1].down = false;
+  virtualInput[2].left = false;
+  virtualInput[2].right = false;
+  virtualInput[2].up = false;
+  virtualInput[2].down = false;
+
+  const pressedButtons = new Set();
+  for (const entry of activeTouchPointers.values()) {
+    if (virtualInput[entry.player] && entry.action in virtualInput[entry.player]) {
+      virtualInput[entry.player][entry.action] = true;
+    }
+    if (entry.btnEl) pressedButtons.add(entry.btnEl);
+  }
+
+  for (const btn of allTouchButtons) {
+    btn.classList.toggle('is-pressed', pressedButtons.has(btn));
+  }
+}
+
+function clearVirtualInputs() {
+  if (activeTouchPointers.size === 0) return;
+  activeTouchPointers.clear();
+  syncVirtualControlsState();
+}
+
+function refreshTouchControlsUI() {
+  const showTouch = isTouchControlsVisible();
+  document.body.classList.toggle('touch-mode', showTouch);
+
+  if (btnTouchControls) {
+    btnTouchControls.classList.toggle('is-active', showTouch);
+    btnTouchControls.classList.toggle('muted', !showTouch);
+    btnTouchControls.setAttribute('aria-pressed', String(showTouch));
+    btnTouchControls.title = showTouch
+      ? 'Đang bật phím ảo — Bấm để ẩn phím ảo'
+      : 'Đang ẩn phím ảo — Bấm để hiển thị phím ảo';
+  }
+
+  const p1Alive = !runner1 || runner1.alive;
+  const p2Alive = !runner2 || runner2.alive;
+  const showP1Pad = showTouch && p1Alive;
+  const showP2Pad = showTouch && playerType === '2p' && p2Alive;
+
+  if (p1TouchControlsEl) p1TouchControlsEl.classList.toggle('hidden', !showP1Pad);
+  if (p2TouchControlsEl) p2TouchControlsEl.classList.toggle('hidden', !showP2Pad);
+
+  if (p1ControlsStripEl) p1ControlsStripEl.classList.toggle('hidden', showTouch);
+  if (p2ControlsStripEl) {
+    p2ControlsStripEl.classList.toggle('hidden', showTouch && playerType === '2p');
+  }
+
+  if (pauseHintTextEl) {
+    pauseHintTextEl.innerHTML = showTouch
+      ? 'Chạm nút bên dưới để tiếp tục.'
+      : 'Nhấn <strong>P</strong> để tiếp tục.';
+  }
+}
+
+function bindTouchContainer(containerEl) {
+  if (!containerEl) return;
+
+  containerEl.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+  });
+
+  containerEl.addEventListener('pointerdown', (e) => {
+    const btn = e.target.closest('.touch-btn');
+    if (!btn) return;
+    e.preventDefault();
+    sound.ensureContext();
+    const player = Number(btn.dataset.player);
+    const action = btn.dataset.action;
+    const clusterEl = btn.closest('.touch-cluster');
+    activeTouchPointers.set(e.pointerId, { player, action, btnEl: btn, clusterEl });
+    syncVirtualControlsState();
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(action === 'up' ? 10 : 6);
+      } catch (_) {}
+    }
+  });
+}
+
+bindTouchContainer(p1TouchControlsEl);
+bindTouchContainer(p2TouchControlsEl);
+
+window.addEventListener('pointermove', (e) => {
+  const entry = activeTouchPointers.get(e.pointerId);
+  if (!entry) return;
+  const hitEl = document.elementFromPoint(e.clientX, e.clientY);
+  const hitBtn = hitEl ? hitEl.closest('.touch-btn') : null;
+  if (hitBtn && Number(hitBtn.dataset.player) === entry.player) {
+    if (hitBtn !== entry.btnEl) {
+      entry.action = hitBtn.dataset.action;
+      entry.btnEl = hitBtn;
+      entry.clusterEl = hitBtn.closest('.touch-cluster');
+      syncVirtualControlsState();
+    }
+    return;
+  }
+  const hitCluster = hitEl ? hitEl.closest('.touch-cluster') : null;
+  if (hitCluster !== entry.clusterEl) {
+    activeTouchPointers.delete(e.pointerId);
+    syncVirtualControlsState();
+  }
+});
+
+function handleTouchPointerEnd(e) {
+  if (!activeTouchPointers.has(e.pointerId)) return;
+  activeTouchPointers.delete(e.pointerId);
+  syncVirtualControlsState();
+}
+
+window.addEventListener('pointerup', handleTouchPointerEnd);
+window.addEventListener('pointercancel', handleTouchPointerEnd);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    keysDown.clear();
+    clearVirtualInputs();
+  }
+});
 
 function isSolo() {
   return playerType === 'solo';
@@ -143,17 +312,44 @@ function isHorizontalSplit() {
 }
 
 function activeWorldWidth() {
-  if (isSolo()) return WORLD.SOLO_WIDTH;
+  const rect = canvasP1.getBoundingClientRect();
+  const hasRect = rect.width > 40 && rect.height > 40;
+  if (isSolo()) {
+    if (hasRect) {
+      const aspect = rect.width / rect.height;
+      if (aspect > WORLD.SOLO_WIDTH / WORLD.HEIGHT) {
+        const computed = Math.round(WORLD.HEIGHT * aspect);
+        return Math.max(WORLD.SOLO_WIDTH, Math.min(1320, computed));
+      }
+    }
+    return WORLD.SOLO_WIDTH;
+  }
   if (isHorizontalSplit()) {
-    const rect = canvasP1.getBoundingClientRect();
-    if (rect.width > 40 && rect.height > 40) {
+    if (hasRect) {
       // Target ~360 world units vertically so 1:1 uniform scale gives huge forward visibility & crisp characters!
       const computed = Math.round(360 * (rect.width / rect.height));
-      return Math.max(960, Math.min(1480, computed));
+      const minW = rect.width < 680 ? 660 : 960;
+      return Math.max(minW, Math.min(1480, computed));
     }
     return WORLD.HORIZ_WIDTH || 1220;
   }
+  if (hasRect) {
+    const aspect = rect.width / rect.height;
+    if (aspect > WORLD.WIDTH / WORLD.HEIGHT) {
+      const computed = Math.round(WORLD.HEIGHT * aspect);
+      return Math.max(WORLD.WIDTH, Math.min(1220, computed));
+    }
+    if (rect.width < 260) {
+      return 660;
+    }
+  }
   return WORLD.WIDTH;
+}
+
+function getTouchPadHeight(canvas) {
+  const touchEl = canvas === canvasP1 ? p1TouchControlsEl : p2TouchControlsEl;
+  if (!touchEl || touchEl.classList.contains('hidden')) return 0;
+  return touchEl.offsetHeight || 0;
 }
 
 function setupCanvasResolution(canvas, ctx, worldWidth) {
@@ -168,28 +364,47 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
   }
   const scaleX = canvas.width / worldWidth;
   const scaleY = canvas.height / WORLD.HEIGHT;
+  const touchPadH = getTouchPadHeight(canvas);
 
   if (isHorizontalSplit()) {
-    // Wide landscape split: uniform 1:1 aspect ratio, ground cleanly near 88% height leaving rich sky for double-jumps!
-    const groundPx = Math.min(canvas.height - 28 * dpr, canvas.height * 0.885);
+    // Wide landscape split: uniform 1:1 aspect ratio, leaving space for virtual controls when tall enough
+    const isShortPane = rect.height < 220;
+    const reservePx = touchPadH > 0
+      ? (isShortPane
+          ? Math.min(canvas.height * 0.16, 26 * dpr)
+          : Math.min(canvas.height * 0.28, (touchPadH + 4) * dpr))
+      : 28 * dpr;
+    const desiredGroundPx = Math.min(canvas.height - reservePx, canvas.height * 0.885);
+    const minGroundPx = Math.min(canvas.height * (isShortPane ? 0.82 : 0.72), 56 * dpr + 175 * scaleX);
+    const groundPx = Math.max(minGroundPx, desiredGroundPx);
     const offsetY = groundPx - WORLD.GROUND_Y * scaleX;
     ctx.setTransform(scaleX, 0, 0, scaleX, 0, offsetY);
     ctx._viewTopY = -offsetY / scaleX;
     ctx._viewBottomY = (canvas.height - offsetY) / scaleX;
   } else if (scaleY >= scaleX) {
-    // Vertical split or Solo: uniform 1:1 scale with playfield raised into the center of the screen (~67% down)
-    const idealGroundPx = canvas.height * 0.67;
-    const minGroundPx = 88 * dpr + 235 * scaleX;
-    const maxGroundPx = canvas.height - Math.max(76 * dpr, 74 * scaleX);
-    const groundPx = Math.max(minGroundPx, Math.min(maxGroundPx, idealGroundPx));
+    // Vertical split or Solo: uniform 1:1 scale with playfield cleanly raised above touch buttons
+    const idealGroundPx = canvas.height * (touchPadH > 0 ? 0.65 : 0.67);
+    const minGroundPx = 76 * dpr + 225 * scaleX;
+    const bottomReservePx = touchPadH > 0
+      ? Math.max((touchPadH + 14) * dpr, 74 * scaleX)
+      : Math.max(76 * dpr, 74 * scaleX);
+    const maxGroundPx = canvas.height - bottomReservePx;
+    const groundPx = maxGroundPx < minGroundPx
+      ? Math.max(canvas.height * 0.62, maxGroundPx)
+      : Math.max(minGroundPx, Math.min(maxGroundPx, idealGroundPx));
     const offsetY = groundPx - WORLD.GROUND_Y * scaleX;
     ctx.setTransform(scaleX, 0, 0, scaleX, 0, offsetY);
     ctx._viewTopY = -offsetY / scaleX;
     ctx._viewBottomY = (canvas.height - offsetY) / scaleX;
   } else {
-    ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-    ctx._viewTopY = 0;
-    ctx._viewBottomY = WORLD.HEIGHT;
+    // Wide screen fallback: keep uniform scale (never stretch!)
+    const uScale = Math.min(scaleX, scaleY);
+    const reservePx = touchPadH > 0 ? Math.min(canvas.height * 0.24, (touchPadH + 6) * dpr) : 24 * dpr;
+    const groundPx = Math.min(canvas.height - reservePx, canvas.height * 0.86);
+    const offsetY = groundPx - WORLD.GROUND_Y * uScale;
+    ctx.setTransform(uScale, 0, 0, uScale, 0, offsetY);
+    ctx._viewTopY = -offsetY / uScale;
+    ctx._viewBottomY = (canvas.height - offsetY) / uScale;
   }
 }
 
@@ -203,7 +418,39 @@ function handleResize() {
   }
 }
 
-window.addEventListener('resize', handleResize);
+window.addEventListener('resize', () => {
+  refreshSplitButtonDisplay();
+  refreshTouchControlsUI();
+  handleResize();
+});
+
+function refreshSplitButtonDisplay() {
+  const isHoriz = splitLayout === 'horizontal';
+  const compact = window.innerWidth <= 640 || (window.innerHeight <= 520 && window.innerWidth > window.innerHeight);
+
+  if (btnSplitLayout) {
+    btnSplitLayout.classList.toggle('hidden', isSolo());
+    btnSplitLayout.dataset.split = splitLayout;
+    btnSplitLayout.title = isHoriz
+      ? 'Đang chia Ngang (Trên / Dưới) — Bấm để đổi sang chia Dọc (Trái / Phải)'
+      : 'Đang chia Dọc (Trái / Phải) — Bấm để đổi sang chia Ngang (Trên / Dưới)';
+    btnSplitLayout.setAttribute('aria-label', btnSplitLayout.title);
+  }
+  if (splitBtnIconEl) {
+    splitBtnIconEl.innerHTML = isHoriz ? SPLIT_SVG_HORIZONTAL : SPLIT_SVG_VERTICAL;
+  }
+  if (splitBtnTextEl) {
+    splitBtnTextEl.textContent = compact
+      ? (isHoriz ? 'Ngang' : 'Dọc')
+      : (isHoriz ? 'Chia ngang' : 'Chia dọc');
+  }
+  if (splitLayoutGroupEl) {
+    splitLayoutGroupEl.classList.toggle('hidden', isSolo());
+    [...splitLayoutGroupEl.querySelectorAll('.seg-btn')].forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.split === splitLayout);
+    });
+  }
+}
 
 // Mode & Player Type Selector UI
 function refreshModeUI() {
@@ -222,14 +469,9 @@ function refreshModeUI() {
   arenaWrapper.classList.toggle('horizontal-split', isHorizontalSplit());
   selectGridEl.classList.toggle('solo-select', isSolo());
   recordPillEl.classList.toggle('hidden', !isSolo());
-  if (btnSplitLayout) {
-    btnSplitLayout.classList.toggle('hidden', isSolo());
-    btnSplitLayout.textContent = splitLayout === 'horizontal' ? '⬓ Ngang' : '◫ Dọc';
-    btnSplitLayout.title = splitLayout === 'horizontal'
-      ? 'Đang chia Ngang (Trên/Dưới) — Bấm để đổi sang chia Dọc'
-      : 'Đang chia Dọc (Trái/Phải) — Bấm để đổi sang chia Ngang';
-  }
+  refreshSplitButtonDisplay();
 
+  const touchMode = isTouchControlsVisible();
   const modeDef = GAME_MODES[gameMode] || GAME_MODES.survival;
   let hint = modeDef.desc;
   if (isSolo()) {
@@ -245,7 +487,7 @@ function refreshModeUI() {
   if (isSolo()) {
     p1BadgeEl.textContent = '👤 SOLO';
     p1PickerBadgeEl.textContent = '👤 CHỌN NHÂN VẬT';
-    p1PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> chọn';
+    p1PickerHintEl.innerHTML = touchMode ? 'Chạm chọn nhân vật' : '<kbd>←</kbd><kbd>→</kbd> chọn';
     p1ReadyRowEl.classList.add('hidden');
     p1ControlsStripEl.innerHTML = P2_KEYS_HTML;
   } else if (isBotMatch()) {
@@ -253,10 +495,10 @@ function refreshModeUI() {
     p1BadgeEl.textContent = 'P1 · BẠN';
     p2BadgeEl.textContent = `🤖 ${diffLabel}`;
     p1PickerBadgeEl.textContent = 'P1 · BẠN';
-    p1PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> chọn';
+    p1PickerHintEl.innerHTML = touchMode ? 'Chạm chọn nhân vật' : '<kbd>←</kbd><kbd>→</kbd> chọn';
     p1ReadyRowEl.classList.add('hidden');
     p2PickerBadgeEl.textContent = `🤖 BOT · ${diffLabel}`;
-    p2PickerHintEl.textContent = 'Click chọn cho Bot';
+    p2PickerHintEl.textContent = touchMode ? 'Chạm chọn cho Bot' : 'Click chọn cho Bot';
     p2ReadyRowEl.classList.add('hidden');
     p1ControlsStripEl.innerHTML = P2_KEYS_HTML;
     p2ControlsStripEl.innerHTML = BOT_CTRL_HTML;
@@ -265,14 +507,16 @@ function refreshModeUI() {
     p1BadgeEl.textContent = horiz ? 'P1 · TRÊN' : 'P1 · TRÁI';
     p2BadgeEl.textContent = horiz ? 'P2 · DƯỚI' : 'P2 · PHẢI';
     p1PickerBadgeEl.textContent = horiz ? 'P1 · TRÊN' : 'P1 · TRÁI';
-    p1PickerHintEl.innerHTML = '<kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd>';
+    p1PickerHintEl.innerHTML = touchMode ? 'Chạm chọn nhân vật' : '<kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd>';
     p1ReadyRowEl.classList.remove('hidden');
     p2PickerBadgeEl.textContent = horiz ? 'P2 · DƯỚI' : 'P2 · PHẢI';
-    p2PickerHintEl.innerHTML = '<kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd>';
+    p2PickerHintEl.innerHTML = touchMode ? 'Chạm chọn nhân vật' : '<kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd>';
     p2ReadyRowEl.classList.remove('hidden');
     p1ControlsStripEl.innerHTML = P1_WASD_HTML;
     p2ControlsStripEl.innerHTML = P2_KEYS_HTML;
   }
+
+  refreshTouchControlsUI();
 
   // Toggle Time Attack score chip vs Hearts row
   const isTime = gameMode === 'time60';
@@ -333,6 +577,19 @@ gameModeGroupEl.addEventListener('click', (e) => {
   refreshModeUI();
   initIdlePreviewRunners();
 });
+
+if (splitLayoutGroupEl) {
+  splitLayoutGroupEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn || !btn.dataset.split) return;
+    if (splitLayout === btn.dataset.split) return;
+    sound.ensureContext();
+    sound.playSelect();
+    splitLayout = btn.dataset.split;
+    refreshModeUI();
+    handleResize();
+  });
+}
 
 // Build Character Selection Cards
 function buildCharacterCards() {
@@ -411,15 +668,16 @@ function refreshSelectionUI() {
     el.classList.toggle('selected-p2', i === p2SelectedIdx);
   });
 
+  const touchMode = isTouchControlsVisible();
   p1ReadyBtn.classList.toggle('is-ready', p1Ready);
   p1ReadyBtn.textContent = p1Ready
     ? `✅ Sẵn sàng · ${CHARACTERS[p1SelectedIdx].name}`
-    : 'Sẵn sàng (W)';
+    : (touchMode ? 'Sẵn sàng' : 'Sẵn sàng (W)');
 
   p2ReadyBtn.classList.toggle('is-ready', p2Ready);
   p2ReadyBtn.textContent = p2Ready
     ? `✅ Sẵn sàng · ${CHARACTERS[p2SelectedIdx].name}`
-    : 'Sẵn sàng (↑)';
+    : (touchMode ? 'Sẵn sàng' : 'Sẵn sàng (↑)');
 
   p1CharNameEl.textContent = CHARACTERS[p1SelectedIdx].name;
   p2CharNameEl.textContent = CHARACTERS[p2SelectedIdx].name;
@@ -475,18 +733,34 @@ if (btnSplitLayout) {
   });
 }
 
+if (btnTouchControls) {
+  btnTouchControls.addEventListener('click', () => {
+    sound.ensureContext();
+    sound.playSelect();
+    touchControlsOverride = !isTouchControlsVisible();
+    clearVirtualInputs();
+    refreshModeUI();
+    refreshSelectionUI();
+    handleResize();
+  });
+}
+
 btnSound.addEventListener('click', () => {
   sound.ensureContext();
   sound.sfxEnabled = !sound.sfxEnabled;
   btnSound.classList.toggle('muted', !sound.sfxEnabled);
-  btnSound.textContent = sound.sfxEnabled ? '🔊 Âm thanh' : '🔇 Tắt tiếng';
+  btnSound.innerHTML = sound.sfxEnabled
+    ? '<span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span>'
+    : '<span class="btn-icon" aria-hidden="true">🔇</span><span class="btn-label"> Tắt tiếng</span>';
 });
 
 btnMusic.addEventListener('click', () => {
   sound.ensureContext();
   sound.musicEnabled = !sound.musicEnabled;
   btnMusic.classList.toggle('muted', !sound.musicEnabled);
-  btnMusic.textContent = sound.musicEnabled ? '🎵 Nhạc' : '🎵 Tắt nhạc';
+  btnMusic.innerHTML = sound.musicEnabled
+    ? '<span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span>'
+    : '<span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Tắt nhạc</span>';
 });
 
 btnPause.addEventListener('click', () => togglePause());
@@ -529,6 +803,7 @@ function initIdlePreviewRunners() {
 function openCharacterSelect() {
   gameState = 'SELECT';
   sound.stopBgm();
+  clearVirtualInputs();
   p1Ready = false;
   p2Ready = false;
   pendingWinner = null;
@@ -561,6 +836,7 @@ function clearCountdowns() {
 
 function startCountdownAndMatch() {
   clearCountdowns();
+  clearVirtualInputs();
   sound.ensureContext();
   sound.stopBgm();
 
@@ -630,6 +906,7 @@ function togglePause(forcePause = null) {
   const shouldPause = forcePause !== null ? forcePause : gameState === 'PLAYING';
   if (shouldPause) {
     gameState = 'PAUSED';
+    clearVirtualInputs();
     pauseOverlay.classList.remove('hidden');
     sound.stopBgm();
   } else {
@@ -713,6 +990,7 @@ window.addEventListener('keyup', (e) => {
 
 window.addEventListener('blur', () => {
   keysDown.clear();
+  clearVirtualInputs();
 });
 
 function formatTime(sec) {
@@ -794,6 +1072,7 @@ function updateRaceBar() {
 
 function showVictoryScreen() {
   gameState = 'FINISHED';
+  clearVirtualInputs();
   sound.stopBgm();
   sound.playVictory();
   timerPillEl.classList.remove('timer-urgent');
@@ -1116,25 +1395,27 @@ function tick(now) {
   handleResize();
 
   if (gameState === 'PLAYING' && runner1) {
+    const v1 = virtualInput[1];
+    const v2 = virtualInput[2];
     const p1Input = isBotMatch()
       ? {
-          left: keysDown.has('ArrowLeft'),
-          right: keysDown.has('ArrowRight'),
-          up: keysDown.has('ArrowUp'),
-          down: keysDown.has('ArrowDown'),
+          left: keysDown.has('ArrowLeft') || keysDown.has('KeyA') || v1.left,
+          right: keysDown.has('ArrowRight') || keysDown.has('KeyD') || v1.right,
+          up: keysDown.has('ArrowUp') || keysDown.has('KeyW') || v1.up,
+          down: keysDown.has('ArrowDown') || keysDown.has('KeyS') || v1.down,
         }
       : isSolo()
         ? {
-            left: keysDown.has('KeyA') || keysDown.has('ArrowLeft'),
-            right: keysDown.has('KeyD') || keysDown.has('ArrowRight'),
-            up: keysDown.has('KeyW') || keysDown.has('ArrowUp'),
-            down: keysDown.has('KeyS') || keysDown.has('ArrowDown'),
+            left: keysDown.has('KeyA') || keysDown.has('ArrowLeft') || v1.left,
+            right: keysDown.has('KeyD') || keysDown.has('ArrowRight') || v1.right,
+            up: keysDown.has('KeyW') || keysDown.has('ArrowUp') || v1.up,
+            down: keysDown.has('KeyS') || keysDown.has('ArrowDown') || v1.down,
           }
         : {
-            left: keysDown.has('KeyA'),
-            right: keysDown.has('KeyD'),
-            up: keysDown.has('KeyW'),
-            down: keysDown.has('KeyS'),
+            left: keysDown.has('KeyA') || v1.left,
+            right: keysDown.has('KeyD') || v1.right,
+            up: keysDown.has('KeyW') || v1.up,
+            down: keysDown.has('KeyS') || v1.down,
           };
 
     runner1.update(dt, p1Input);
@@ -1143,10 +1424,10 @@ function tick(now) {
       const p2Input = isBotMatch()
         ? botAI.getInput(runner2, dt)
         : {
-            left: keysDown.has('ArrowLeft'),
-            right: keysDown.has('ArrowRight'),
-            up: keysDown.has('ArrowUp'),
-            down: keysDown.has('ArrowDown'),
+            left: keysDown.has('ArrowLeft') || v2.left,
+            right: keysDown.has('ArrowRight') || v2.right,
+            up: keysDown.has('ArrowUp') || v2.up,
+            down: keysDown.has('ArrowDown') || v2.down,
           };
       runner2.update(dt, p2Input);
     }
@@ -1195,10 +1476,12 @@ function tick(now) {
     if (!runner1.alive && p1KoOverlay.classList.contains('hidden')) {
       p1KoOverlay.classList.remove('hidden');
       p1KoStatsEl.textContent = `${runner1.koReason} · ${runner1.koTime.toFixed(1)}s`;
+      refreshTouchControlsUI();
     }
     if (runner2 && !runner2.alive && p2KoOverlay.classList.contains('hidden')) {
       p2KoOverlay.classList.remove('hidden');
       p2KoStatsEl.textContent = `${runner2.koReason} · ${runner2.koTime.toFixed(1)}s`;
+      refreshTouchControlsUI();
     }
 
     // Victory / End conditions

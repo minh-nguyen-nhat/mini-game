@@ -2,13 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#eef6ff" />
   <title>Đường Đua Tứ Quý — Giải Cứu Công Chúa</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CclipPath id='c'%3E%3Ccircle cx='32' cy='32' r='28'/%3E%3C/clipPath%3E%3C/defs%3E%3Cg clip-path='url(%23c)'%3E%3Crect x='0' y='0' width='32' height='32' fill='%23ff7096'/%3E%3Crect x='32' y='0' width='32' height='32' fill='%23ffd000'/%3E%3Crect x='0' y='32' width='32' height='32' fill='%23e85d04'/%3E%3Crect x='32' y='32' width='32' height='32' fill='%2338bdf8'/%3E%3C/g%3E%3Ccircle cx='32' cy='32' r='28' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Cpath d='M18 41 L21 23 L29 31 L32 20 L35 31 L43 23 L46 41 Z' fill='%23ffe066' stroke='%2392400e' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 </head>
 <body>
   <div id="app">
@@ -55,12 +56,23 @@
       </div>
 
       <div class="top-actions">
-        <a href="../../index.html" class="icon-btn" style="text-decoration:none;" title="Quay về Kho Mini Game">← Kho Game</a>
-        <button id="btnSplitLayout" class="icon-btn" title="Đổi kiểu chia màn hình Ngang / Dọc">⬓ Ngang</button>
-        <button id="btnSound" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh">🔊 Âm thanh</button>
-        <button id="btnMusic" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền">🎵 Nhạc</button>
-        <button id="btnPause" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)">⏸ Tạm dừng</button>
-        <button id="btnBackMenu" class="icon-btn hidden" title="Quay về chọn nhân vật">🏠 Chọn lại</button>
+        <a href="../../index.html" class="icon-btn" style="text-decoration:none;" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game"><span class="btn-icon" aria-hidden="true">←</span><span class="btn-label"> Kho Game</span></a>
+        <button id="btnSplitLayout" type="button" class="icon-btn split-layout-btn" title="Đang chia Ngang (Trên / Dưới) — Bấm để đổi sang chia Dọc (Trái / Phải)" aria-label="Đổi kiểu chia màn hình Ngang hoặc Dọc">
+          <span class="split-icon-wrap" id="splitBtnIcon" aria-hidden="true">
+            <svg class="split-svg" viewBox="0 0 20 20" fill="none">
+              <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+              <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
+              <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
+            </svg>
+          </span>
+          <span class="split-text" id="splitBtnText">Chia ngang</span>
+          <span class="split-swap-badge" aria-hidden="true">⇄</span>
+        </button>
+        <button id="btnTouchControls" type="button" class="icon-btn touch-toggle-btn" title="Bật/Tắt phím điều khiển ảo" aria-label="Bật hoặc tắt phím ảo" aria-pressed="false"><span class="btn-icon" aria-hidden="true">🎮</span><span class="btn-label"> Phím ảo</span></button>
+        <button id="btnSound" type="button" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh"><span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span></button>
+        <button id="btnMusic" type="button" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền"><span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span></button>
+        <button id="btnPause" type="button" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)" aria-label="Tạm dừng"><span class="btn-icon" aria-hidden="true">⏸</span><span class="btn-label"> Tạm dừng</span></button>
+        <button id="btnBackMenu" type="button" class="icon-btn hidden" title="Quay về chọn nhân vật" aria-label="Quay về chọn nhân vật"><span class="btn-icon" aria-hidden="true">🏠</span><span class="btn-label"> Chọn lại</span></button>
       </div>
     </header>
 
@@ -105,6 +117,29 @@
           <span><kbd>S</kbd> Trượt</span>
         </div>
 
+        <div class="touch-controls p1-touch hidden" id="p1TouchControls" data-player="1" aria-label="Phím điều khiển ảo người chơi 1">
+          <div class="touch-cluster touch-dpad" data-cluster="move" data-player="1">
+            <button type="button" class="touch-btn touch-move-btn" data-player="1" data-action="left" aria-label="Di chuyển trái">
+              <span class="touch-icon" aria-hidden="true">◀</span>
+              <span class="touch-sub">Trái</span>
+            </button>
+            <button type="button" class="touch-btn touch-move-btn" data-player="1" data-action="right" aria-label="Di chuyển phải">
+              <span class="touch-icon" aria-hidden="true">▶</span>
+              <span class="touch-sub">Phải</span>
+            </button>
+          </div>
+          <div class="touch-cluster touch-actions" data-cluster="act" data-player="1">
+            <button type="button" class="touch-btn touch-slide-btn" data-player="1" data-action="down" aria-label="Trượt hoặc rơi nhanh">
+              <span class="touch-icon" aria-hidden="true">▼</span>
+              <span class="touch-sub">Trượt</span>
+            </button>
+            <button type="button" class="touch-btn touch-jump-btn" data-player="1" data-action="up" aria-label="Nhảy hoặc nhảy kép">
+              <span class="touch-icon" aria-hidden="true">▲</span>
+              <span class="touch-sub">Nhảy</span>
+            </button>
+          </div>
+        </div>
+
         <div class="ko-overlay hidden" id="p1KoOverlay">
           <div class="ko-card">
             <div class="ko-title">💥 BỊ LOẠI</div>
@@ -143,6 +178,29 @@
           <span><kbd>←</kbd><kbd>→</kbd> Di chuyển</span>
           <span><kbd>↑</kbd> Nhảy ×2</span>
           <span><kbd>↓</kbd> Trượt</span>
+        </div>
+
+        <div class="touch-controls p2-touch hidden" id="p2TouchControls" data-player="2" aria-label="Phím điều khiển ảo người chơi 2">
+          <div class="touch-cluster touch-dpad" data-cluster="move" data-player="2">
+            <button type="button" class="touch-btn touch-move-btn" data-player="2" data-action="left" aria-label="Di chuyển trái">
+              <span class="touch-icon" aria-hidden="true">◀</span>
+              <span class="touch-sub">Trái</span>
+            </button>
+            <button type="button" class="touch-btn touch-move-btn" data-player="2" data-action="right" aria-label="Di chuyển phải">
+              <span class="touch-icon" aria-hidden="true">▶</span>
+              <span class="touch-sub">Phải</span>
+            </button>
+          </div>
+          <div class="touch-cluster touch-actions" data-cluster="act" data-player="2">
+            <button type="button" class="touch-btn touch-slide-btn" data-player="2" data-action="down" aria-label="Trượt hoặc rơi nhanh">
+              <span class="touch-icon" aria-hidden="true">▼</span>
+              <span class="touch-sub">Trượt</span>
+            </button>
+            <button type="button" class="touch-btn touch-jump-btn" data-player="2" data-action="up" aria-label="Nhảy hoặc nhảy kép">
+              <span class="touch-icon" aria-hidden="true">▲</span>
+              <span class="touch-sub">Nhảy</span>
+            </button>
+          </div>
         </div>
 
         <div class="ko-overlay hidden" id="p2KoOverlay">
@@ -197,6 +255,25 @@
               <button type="button" class="seg-btn active" data-mode="survival">⚔️ Sinh Tồn</button>
               <button type="button" class="seg-btn" data-mode="time60">⏱️ Đua 60s</button>
               <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
+            </div>
+
+            <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
+              <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
+                <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                  <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
+                  <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
+                </svg>
+                <span>Chia ngang</span>
+              </button>
+              <button type="button" class="seg-btn seg-split" data-split="vertical" title="Chia dọc: Trái / Phải">
+                <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                  <rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />
+                  <rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />
+                </svg>
+                <span>Chia dọc</span>
+              </button>
             </div>
           </div>
 
@@ -278,7 +355,7 @@
     <div class="overlay-backdrop hidden" id="pauseOverlay">
       <div class="compact-modal">
         <h2>⏸ TẠM DỪNG</h2>
-        <p>Nhấn <strong>P</strong> để tiếp tục.</p>
+        <p id="pauseHintText">Nhấn <strong>P</strong> để tiếp tục.</p>
         <div class="compact-actions">
           <button id="btnResume" class="start-btn">▶ Tiếp tục</button>
           <button id="btnRestartFromPause" class="secondary-btn">🔄 Chơi lại ngay</button>
@@ -325,7 +402,7 @@
         <div class="victory-meta" id="victoryMeta">Tốc độ cực đại đạt được: 1.0x</div>
 
         <div class="compact-actions">
-          <button id="btnRematch" class="start-btn">🔥 Đấu Lại Ngay (Enter / Space)</button>
+          <button id="btnRematch" class="start-btn">🔥 Đấu Lại Ngay <span class="kb-hint">(Enter / Space)</span></button>
           <button id="btnChangeChars" class="secondary-btn">🦊 Chọn Nhân Vật Khác</button>
           <a href="../../index.html" class="secondary-btn" style="text-decoration:none;">← Kho Mini Game</a>
         </div>
@@ -333,12 +410,12 @@
     </div>
   </div>
 
-  <script src="js/constants.js?v=6"></script>
-  <script src="js/storage.js?v=6"></script>
-  <script src="js/ai.js?v=6"></script>
-  <script src="js/audio.js?v=6"></script>
-  <script src="js/renderer.js?v=6"></script>
-  <script src="js/engine.js?v=6"></script>
-  <script src="js/main.js?v=6"></script>
+  <script src="js/constants.js?v=7"></script>
+  <script src="js/storage.js?v=7"></script>
+  <script src="js/ai.js?v=7"></script>
+  <script src="js/audio.js?v=7"></script>
+  <script src="js/renderer.js?v=7"></script>
+  <script src="js/engine.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>
