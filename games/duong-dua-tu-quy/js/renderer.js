@@ -33,6 +33,9 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
   // 2. Parallax Clouds
   drawClouds(ctx, runner.scrollOffset * 0.14, W, runner.nightFactor, topY);
 
+  // 2b. Sky life: seasonal flyers, balloons, rainbow / fireworks / shooting stars
+  drawSkyDecor(ctx, runner, charDef, timeSec, W, topY);
+
   // 3. Distant Princess Castle (bigger & prouder on horizon!)
   const finishX = runner.getFinishLineX ? runner.getFinishLineX() : null;
   if (runner.mode !== 'race500' || (finishX !== null && finishX > W + 160)) {
@@ -198,6 +201,187 @@ function drawClouds(ctx, offset, W, nightFactor = 0, topY = 0) {
     ctx.fillRect(cx + 27, cy - 6, 3, 7);
     ctx.restore();
   }
+}
+
+// ===== SKY DECOR: fills the empty upper area with life =====
+function skyRand(i, salt) {
+  const s = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+}
+
+function drawSkyDecor(ctx, runner, charDef, timeSec, W, topY) {
+  const bandTop = topY + 16;
+  const bandBottom = WORLD.GROUND_Y - 235;
+  if (bandBottom - bandTop < 24) return;
+  const bandH = bandBottom - bandTop;
+  const night = runner.nightFactor || 0;
+  const scroll = runner.scrollOffset;
+  const stage = runner.stage || 1;
+
+  ctx.save();
+
+  // Stage 2+: soft rainbow arch drifting slowly in the far sky
+  if (stage >= 2 && night < 0.6) {
+    const spacing = 1500;
+    const rx = ((-(scroll * 0.05) % spacing) + spacing) % spacing - 300;
+    const rr = Math.min(260, Math.max(120, bandH * 0.9));
+    const baseY = bandBottom + 60;
+    const cols = ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#9775fa'];
+    ctx.globalAlpha = 0.3 * (1 - night);
+    ctx.lineWidth = 7;
+    for (let k = 0; k < cols.length; k++) {
+      ctx.strokeStyle = cols[k];
+      ctx.beginPath();
+      ctx.arc(rx + 380, baseY, rr - k * 7, Math.PI, 0);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Seasonal flyers (parallax)
+  const count = Math.max(4, Math.min(9, Math.round(W / 170)));
+  for (let i = 0; i < count; i++) {
+    const speed = 0.12 + skyRand(i, 1) * 0.12;
+    const span = W + 240;
+    const x = ((i * span / count - scroll * speed - timeSec * (8 + (i % 3) * 4)) % span + span) % span - 120;
+    const y = bandTop + skyRand(i, 2) * bandH * 0.85 + Math.sin(timeSec * 1.6 + i) * 7;
+    const s = 0.8 + skyRand(i, 3) * 0.5;
+    drawSkyFlyer(ctx, charDef.id, x, y, s, timeSec + i, night);
+  }
+
+  // Hot-air balloon drifting slowly
+  {
+    const spacing = 1800;
+    const bx = ((spacing * 0.6 - scroll * 0.09) % spacing + spacing) % spacing - 100;
+    const by = bandTop + bandH * 0.38 + Math.sin(timeSec * 0.9) * 8;
+    drawHotAirBalloon(ctx, bx, by, 0.9, charDef.accent, night);
+  }
+
+  // Stage 3+: fireworks
+  if (stage >= 3) {
+    for (let i = 0; i < 2; i++) {
+      const cycle = 2.6;
+      const t = ((timeSec + i * 1.3) % cycle) / cycle;
+      const idx = Math.floor((timeSec + i * 1.3) / cycle);
+      const fx = W * (0.25 + 0.5 * skyRand(idx + i * 7, 4));
+      const fy = bandTop + bandH * (0.2 + 0.4 * skyRand(idx + i * 7, 5));
+      if (t < 0.7) {
+        const u = t / 0.7;
+        const hue = Math.floor(skyRand(idx + i * 7, 6) * 360);
+        ctx.fillStyle = `hsla(${hue}, 100%, 68%, ${1 - u})`;
+        for (let k = 0; k < 12; k++) {
+          const a = (k / 12) * Math.PI * 2;
+          const d = u * 34;
+          ctx.beginPath();
+          ctx.arc(fx + Math.cos(a) * d, fy + Math.sin(a) * d + u * u * 10, 2.6 * (1 - u * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+  }
+
+  // Stage 4+: shooting stars
+  if (stage >= 4) {
+    for (let i = 0; i < 2; i++) {
+      const cycle = 4.2;
+      const tt = ((timeSec + i * 2.1) % cycle) / cycle;
+      const idx = Math.floor((timeSec + i * 2.1) / cycle);
+      if (tt < 0.22) {
+        const u = tt / 0.22;
+        const sx = W * (0.35 + 0.6 * skyRand(idx + i * 3, 7)) - u * 160;
+        const sy = bandTop + bandH * 0.45 * skyRand(idx + i * 3, 8) + u * 70;
+        const grad = ctx.createLinearGradient(sx, sy, sx + 70, sy - 30);
+        grad.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - u)})`);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + 70, sy - 30);
+        ctx.stroke();
+      }
+    }
+  }
+
+  ctx.restore();
+}
+
+function drawSkyFlyer(ctx, charId, x, y, s, t, night) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.globalAlpha = 0.92 - night * 0.35;
+  const flap = Math.sin(t * 9);
+  if (charId === 'xuan') {
+    ctx.fillStyle = '#ff9ebb';
+    ctx.beginPath();
+    ctx.ellipse(-5, -2, 6, 9 * Math.abs(flap) + 2, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(5, -2, 6, 9 * Math.abs(flap) + 2, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#7b2d5a';
+    ctx.fillRect(-1, -6, 2, 12);
+  } else if (charId === 'ha') {
+    ctx.fillStyle = '#ff4d6d';
+    ctx.beginPath();
+    ctx.moveTo(0, -12);
+    ctx.lineTo(9, 0);
+    ctx.lineTo(0, 14);
+    ctx.lineTo(-9, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#fff3b0';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, 14);
+    for (let k = 1; k <= 4; k++) ctx.lineTo(Math.sin(t * 5 + k) * 5, 14 + k * 6);
+    ctx.stroke();
+  } else if (charId === 'thu') {
+    ctx.strokeStyle = '#5b2a0a';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-10, -flap * 5);
+    ctx.quadraticCurveTo(-4, 2, 0, 0);
+    ctx.quadraticCurveTo(4, 2, 10, -flap * 5);
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#7dd3fc';
+    ctx.beginPath();
+    ctx.ellipse(0, -4, 7, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e0f2fe';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, 5);
+    ctx.quadraticCurveTo(3, 12, 0, 18);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawHotAirBalloon(ctx, x, y, s, accent, night) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(s, s);
+  ctx.globalAlpha = 0.95 - night * 0.3;
+  const stripes = ['#ff4d6d', '#ffe066', accent || '#4dabf7'];
+  for (let k = 0; k < 3; k++) {
+    ctx.fillStyle = stripes[k];
+    ctx.beginPath();
+    ctx.ellipse((k - 1) * 8, 0, 8.5 - Math.abs(k - 1) * 1.5, 22, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = '#6b4a2b';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-9, 18);
+  ctx.lineTo(-5, 32);
+  ctx.moveTo(9, 18);
+  ctx.lineTo(5, 32);
+  ctx.stroke();
+  ctx.fillStyle = '#a0662f';
+  ctx.fillRect(-6, 32, 12, 8);
+  ctx.restore();
 }
 
 function drawPrincessCastle(ctx, x, y, timeSec, alive) {
