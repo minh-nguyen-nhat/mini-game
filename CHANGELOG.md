@@ -6,6 +6,38 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.8.0] - 2026-12-16 — Đường Đua Tứ Quý v3: Giao Diện Mobile Toàn Diện, Phím Ảo Đa Chạm, Bầu Trời Sống Động & Kho Game Gọn Trên Điện Thoại
+
+### Thêm mới
+- **Hệ thống phím điều khiển ảo đa chạm (`#p1TouchControls`, `#p2TouchControls`):**
+  - Bố trí cụm trái **`◀ Trái` / `▶ Phải`** (hỗ trợ vuốt ngón tay qua lại mượt mà giữa Trái ↔ Phải không cần nhấc tay) và cụm phải **`▼ Trượt` / `▲ Nhảy`** ngay trên màn chơi.
+  - Theo dõi chạm độc lập theo từng `pointerId` để **1 Người**, **Đấu Bot** (P1) và **2 Người** thao tác đồng thời không bị kẹt phím; tự động nhả phím khi tạm dừng, bị loại, ẩn tab hoặc mất tiêu điểm; hỗ trợ rung nhẹ (`navigator.vibrate`) và chặn menu ngữ cảnh khi giữ lâu.
+  - Tự động bật trên thiết bị cảm ứng / màn hình nhỏ (đồng thời ẩn dải chú thích phím cứng), đi kèm nút **`🎮 Phím ảo`** trên thanh công cụ để chủ động bật/tắt trên mọi thiết bị.
+- **Nâng cấp hiển thị nút đổi chia màn hình Ngang ↔ Dọc (`#btnSplitLayout` & `#splitLayoutGroup`):**
+  - Thay ký tự Unicode `⬓`/`◫` bằng **biểu tượng SVG 2 màu đồng bộ** (P1 hồng đỏ & P2 xanh dương xếp Trên/Dưới cho chia ngang, Trái/Phải cho chia dọc), đi kèm nhãn **`Chia ngang` / `Chia dọc`** (`Ngang`/`Dọc` trên điện thoại) và huy hiệu đổi chiều **`⇄`**.
+  - Bổ sung bộ chọn **`Chia ngang | Chia dọc`** đồng bộ ngay trong màn hình chọn chế độ chơi (tự ẩn khi chọn chế độ *1 Người*).
+- **Trang trí bầu trời theo mùa & cấp độ + hàng đồ ăn trên cao (`renderer.js`, `engine.js`):**
+  - Thêm sinh vật/vật thể bay parallax theo mùa (Thỏ: bướm, Vịt: diều, Sóc: chim di cư, Cánh cụt: bóng bay) cùng khinh khí cầu trôi chậm ở vùng trời phía trên.
+  - Thêm hiệu ứng bầu trời theo cấp độ: **Cấp 2** (cầu vồng mờ), **Cấp 3** (pháo hoa), **Cấp 4** (sao băng).
+  - Thêm **hàng 4–6 món ăn trên cao** xuất hiện định kỳ ở tầm nhảy kép để thưởng cho người chơi nhảy chuẩn (không có chướng ngại vật đi kèm).
+
+### Thay đổi & Cải tiến
+- **Tối ưu toàn diện giao diện Đường Đua Tứ Quý trên điện thoại (`index.html`, `styles.css`, `js/main.js`):**
+  - Khóa zoom khi chạm nhanh, dùng `100dvh`, `overscroll-behavior: none` và hỗ trợ vùng an toàn tai thỏ (`env(safe-area-inset-*)`).
+  - Màn hình chọn chế độ chơi hiển thị **toàn màn hình sát mép (edge-to-edge) không cần cuộn** trên điện thoại: lưới thẻ nhân vật **2×2 cỡ lớn** lấp đầy không gian cho *1 Người* & *Đấu Bot* trên màn hình dọc, và **4 cột gọn** cho *2 Người* (xếp cạnh nhau khi xoay ngang).
+  - Thanh **Top Bar** & **HUD** thu gọn linh hoạt cho cả màn hình dọc (`<= 640px`) lẫn xoay ngang (`max-height: 520px`, top bar 1 hàng `40px`), chống tràn ngang khi chia đôi màn hình.
+  - **Chế độ Đấu Bot chọn nhân vật ngẫu nhiên:** Ẩn khung chọn nhân vật của Bot; mỗi ván mới hoặc đấu lại Bot tự chọn ngẫu nhiên 1 trong 4 linh thú.
+  - **Khung hình canvas cân tỷ lệ 1:1:** Tự tính `worldWidth` theo tỷ lệ màn hình để không bị kéo giãn ngang trên điện thoại xoay ngang và nâng mặt đất lên trên khu vực phím ảo.
+- **Tối ưu Dashboard Kho Mini Game trên điện thoại (`index.html`, `styles.css`):**
+  - Thu gọn phần đầu trang (ẩn badge và mô tả dài trên mobile), tối ưu tỷ lệ ảnh bìa (`16:6`), cỡ chữ, thẻ highlight và nút **Chơi Ngay** để người chơi đọc trọn toàn bộ thông tin 1 game trong đúng 1 khung màn hình mà không cần cuộn.
+- Nâng cache-buster tài nguyên tĩnh (`duong-dua-tu-quy`: CSS `?v=11`, `main.js?v=9`, `engine.js?v=8`, `renderer.js?v=8`; Dashboard `styles.css?v=2`).
+
+### Sửa lỗi
+- **Sửa lỗi nhảy kép không vượt qua được Hoa Ăn Thịt Người (`engine.js`):** Chỉ áp dụng cắt độ cao khi nhả phím sớm (`JUMP_CUT_MULTIPLIER`) cho cú nhảy đầu tiên, giúp cú nhảy kép luôn đạt đủ độ cao tối đa khi chạm nhanh trên màn hình cảm ứng; đồng thời tinh chỉnh vùng va chạm đỉnh hoa từ `48` xuống `36`.
+- **Sửa lỗi nhân vật bị bóp dẹp trong thẻ chọn nhân vật (`main.js`):** Đồng bộ tỷ lệ kích thước canvas xem trước theo kích thước hiển thị thực tế của từng thẻ để 4 linh thú luôn giữ đúng tỷ lệ trên mọi kích cỡ màn hình.
+
+---
+
 ## [1.7.0] - 2026-12-15 — Đập Chuột Chũi v5: Tối Ưu Giao Diện Điện Thoại & Dashboard Liếc Mắt 1 Màn Hình
 
 ### Thêm mới
