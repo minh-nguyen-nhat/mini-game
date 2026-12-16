@@ -467,7 +467,7 @@ function refreshModeUI() {
   botLevelGroupEl.classList.toggle('hidden', !isBotMatch());
   arenaWrapper.classList.toggle('solo-mode', isSolo());
   arenaWrapper.classList.toggle('horizontal-split', isHorizontalSplit());
-  selectGridEl.classList.toggle('solo-select', isSolo());
+  selectGridEl.classList.toggle('solo-select', isSolo() || isBotMatch());
   recordPillEl.classList.toggle('hidden', !isSolo());
   refreshSplitButtonDisplay();
 
@@ -837,6 +837,10 @@ function clearCountdowns() {
 function startCountdownAndMatch() {
   clearCountdowns();
   clearVirtualInputs();
+  if (isBotMatch()) {
+    // Bot plays a random character (no picker needed)
+    p2SelectedIdx = Math.floor(Math.random() * CHARACTERS.length);
+  }
   sound.ensureContext();
   sound.stopBgm();
 
@@ -1323,11 +1327,19 @@ function drawMiniSeasonBackdrop(ctx, ch, W, H, groundY, timeSec, isSel) {
 
 function renderCharacterSelectPreviews(timeSec) {
   if (gameState !== 'SELECT') return;
-  const W = 300;
   const H = 136;
   const groundY = 114;
 
   for (const item of previewCanvases) {
+    const cw = item.canvas.clientWidth;
+    const chh = item.canvas.clientHeight;
+    if (cw < 2 || chh < 2) continue; // hidden picker
+    // Match backing store aspect to displayed box so animals are never stretched
+    const W = Math.max(110, Math.round(H * cw / chh));
+    if (item.canvas.width !== W || item.canvas.height !== H) {
+      item.canvas.width = W;
+      item.canvas.height = H;
+    }
     const ctx = item.canvas.getContext('2d');
     ctx.clearRect(0, 0, W, H);
     const isSel =

@@ -2198,3 +2198,259 @@ kbd {
     font-size: 72px;
   }
 }
+
+/* ===== Compact selection screen: fit everything in one screen, no scrolling ===== */
+@media (max-width: 960px), (max-height: 640px) {
+  .overlay-backdrop {
+    padding: 6px;
+  }
+
+  .select-modal {
+    max-height: 98vh;
+    max-height: 98dvh;
+    padding: 10px 10px 10px;
+    gap: 6px;
+    border-radius: 18px;
+  }
+
+  .princess-story h2 {
+    font-size: 20px;
+    gap: 6px;
+  }
+
+  .princess-story .title-logo-svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mode-controls {
+    margin-top: 2px;
+    gap: 5px;
+  }
+
+  .seg-group {
+    padding: 2px;
+    border-radius: 10px;
+  }
+
+  .seg-btn {
+    font-size: 11px;
+    padding: 5px 8px;
+    border-radius: 8px;
+  }
+
+  .seg-split {
+    padding: 4px 8px;
+  }
+
+  .mode-hint {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  .picker-column {
+    padding: 6px 8px 7px;
+    gap: 5px;
+    border-radius: 14px;
+  }
+
+  .picker-header {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .picker-hint {
+    font-size: 10.5px;
+  }
+
+  .char-cards,
+  .select-grid.solo-select .char-cards {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+
+  .char-card {
+    border-radius: 11px;
+    border-width: 2px;
+  }
+
+  .char-card:hover {
+    transform: none;
+  }
+
+  .char-preview-canvas {
+    height: 56px;
+  }
+
+  .char-card-body {
+    padding: 3px 2px 4px;
+    gap: 0;
+  }
+
+  .char-card-title {
+    font-size: 13px;
+  }
+
+  .char-card-meta {
+    display: none;
+  }
+
+  .ready-btn {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .tip-pill {
+    display: none;
+  }
+
+  .quick-tips-wrap {
+    gap: 4px;
+  }
+
+  .modal-footer {
+    gap: 8px;
+  }
+
+  .start-btn {
+    font-size: 16px;
+    padding: 7px 20px;
+    border-radius: 13px;
+    border-width: 2px;
+  }
+
+  .secondary-btn {
+    font-size: 13px;
+    padding: 7px 12px;
+    border-radius: 11px;
+  }
+}
+
+@media (max-width: 960px) {
+  .select-grid {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .select-grid.solo-select {
+    grid-template-columns: minmax(0, 560px);
+    justify-content: center;
+  }
+
+  /* Result / pause modals: keep readable and short on phones */
+  .victory-scoreboard {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .victory-scoreboard.solo-board {
+    grid-template-columns: 1fr;
+  }
+
+  .score-card {
+    padding: 8px 9px;
+  }
+
+  .score-metrics {
+    gap: 3px;
+  }
+
+  .score-metrics > div {
+    font-size: 11.5px;
+  }
+
+  .score-metrics strong {
+    font-size: 12.5px;
+  }
+
+  .score-char {
+    font-size: 14px;
+  }
+
+  .victory-modal .compact-actions,
+  .compact-modal .compact-actions {
+    gap: 8px;
+  }
+
+  .victory-modal .start-btn,
+  .victory-modal .secondary-btn,
+  .compact-modal .start-btn,
+  .compact-modal .secondary-btn {
+    flex: 1 1 100%;
+    text-align: center;
+  }
+}
+
+/* Landscape phones: two pickers side by side, very compact */
+@media (max-height: 520px) and (orientation: landscape) {
+  .select-modal {
+    padding: 6px 10px 8px;
+    gap: 4px;
+  }
+
+  .princess-story h2 {
+    font-size: 16px;
+  }
+
+  .princess-story .title-logo-svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .select-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .select-grid.solo-select {
+    grid-template-columns: minmax(0, 520px);
+  }
+
+  .char-preview-canvas {
+    height: 40px;
+  }
+
+  .char-card-title {
+    font-size: 11.5px;
+  }
+
+  .ready-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .quick-tips-wrap {
+    display: none;
+  }
+
+  .seg-btn {
+    padding: 4px 7px;
+  }
+
+  .start-btn {
+    font-size: 14px;
+    padding: 5px 16px;
+  }
+
+  .secondary-btn {
+    font-size: 12px;
+    padding: 5px 10px;
+  }
+
+  .victory-modal,
+  .compact-modal {
+    padding: 10px 14px;
+  }
+
+  .victory-crown {
+    display: none;
+  }
+
+  .victory-modal .start-btn,
+  .victory-modal .secondary-btn,
+  .compact-modal .start-btn,
+  .compact-modal .secondary-btn {
+    flex: 1 1 auto;
+  }
+}
