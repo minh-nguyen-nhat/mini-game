@@ -437,6 +437,12 @@ function activeWorldWidth() {
   return WORLD.WIDTH;
 }
 
+function getTouchPadHeight(canvas) {
+  const touchEl = canvas === canvasP1 ? p1TouchControlsEl : p2TouchControlsEl;
+  if (!touchEl || touchEl.classList.contains('hidden')) return 0;
+  return touchEl.offsetHeight || 0;
+}
+
 function setupCanvasResolution(canvas, ctx, worldWidth) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return;
@@ -449,6 +455,7 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
   }
   const scaleX = canvas.width / worldWidth;
   const scaleY = canvas.height / WORLD.HEIGHT;
+  const touchPadH = getTouchPadHeight(canvas);
 
   if (isHorizontalSplit()) {
     // Wide landscape split: uniform 1:1 aspect ratio, clean ground strip near bottom for maximal sky headroom
@@ -583,6 +590,7 @@ function refreshModeUI() {
   recordPillEl.classList.toggle('hidden', !isSolo());
   refreshSplitButtonDisplay();
 
+  const touchMode = isTouchControlsVisible();
   const modeDef = GAME_MODES[gameMode] || GAME_MODES.survival;
   let hint = modeDef.desc;
   if (isSolo()) {
@@ -595,6 +603,8 @@ function refreshModeUI() {
   modeHintTextEl.textContent = hint;
 
   refreshModeBadges();
+  refreshTouchControlsUI();
+
   refreshTouchControlsUI();
 
   // Toggle Time Attack score chip vs Hearts row
@@ -808,6 +818,18 @@ if (btnSplitLayout) {
     sound.playSelect();
     splitLayout = splitLayout === 'horizontal' ? 'vertical' : 'horizontal';
     refreshModeUI();
+    handleResize();
+  });
+}
+
+if (btnTouchControls) {
+  btnTouchControls.addEventListener('click', () => {
+    sound.ensureContext();
+    sound.playSelect();
+    touchControlsOverride = !isTouchControlsVisible();
+    clearVirtualInputs();
+    refreshModeUI();
+    refreshSelectionUI();
     handleResize();
   });
 }
