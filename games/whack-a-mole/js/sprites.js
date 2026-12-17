@@ -7,10 +7,22 @@ window.GameSprites = (function () {
     return `${prefix}_${uidCounter++}`;
   }
 
-  function getCritterSVG(type, whacked = false) {
+  function getCritterSVG(type, whacked = false, extra = null) {
+    // Native Map Critter Packs (Winter, Sahara, Ocean, Moon) for all 6 regular critters
+    const pack = extra && extra.themePack;
+    if (
+      pack &&
+      type !== 'king_mole' &&
+      !(extra.mathLabel !== undefined && extra.mathLabel !== null) &&
+      !extra.hatColor
+    ) {
+      const themed = themedCritterSVG(pack, type, whacked, extra);
+      if (themed) return themed;
+    }
+
     switch (type) {
       case 'mole':
-        return moleSVG(whacked);
+        return moleSVG(whacked, extra);
       case 'special_mole':
         return specialMoleSVG(whacked);
       case 'bear':
@@ -24,8 +36,1151 @@ window.GameSprites = (function () {
       case 'king_mole':
         return kingMoleSVG(whacked);
       default:
-        return moleSVG(whacked);
+        return moleSVG(whacked, extra);
     }
+  }
+
+  function iceArmorOverlay(id, frozenArmor) {
+    if (!frozenArmor || frozenArmor <= 0) return '';
+    return `
+      <g>
+        <polygon points="18,112 14,50 32,18 60,10 88,18 106,50 102,112" fill="rgba(56,189,248,0.42)" stroke="#bae6fd" stroke-width="2.8" stroke-linejoin="round"/>
+        <polyline points="26,44 46,24 64,34 86,24" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.8"/>
+        <line x1="30" y1="62" x2="48" y2="48" stroke="#ffffff" stroke-width="2.4" opacity="0.72" stroke-linecap="round"/>
+        <text x="60" y="28" text-anchor="middle" font-size="16">❄️</text>
+      </g>
+    `;
+  }
+
+  function themedCritterSVG(pack, type, whacked, extra = null) {
+    const id = nextId(`th_${pack}_${type}`);
+    const frozenArmor = extra && extra.frozenArmor ? extra.frozenArmor : 0;
+    const iceCls = frozenArmor > 0 ? ' ice-encased-svg' : '';
+    const dizzy = whacked ? `<g class="dizzy-stars"><text x="24" y="18" font-size="15">⭐</text><text x="82" y="16" font-size="13">💫</text></g>` : '';
+    const goldCrown = `
+      <g transform="translate(0, -3)">
+        <path d="M40 30 L44 12 L53 21 L60 8 L67 21 L76 12 L80 30 Z" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="60" cy="21" r="3" fill="#ec4899"/><circle cx="48" cy="23" r="2.2" fill="#38bdf8"/><circle cx="72" cy="23" r="2.2" fill="#38bdf8"/>
+      </g>
+    `;
+
+    // ==================== 1. OCEAN PACK (Authentic Rich Reef Creatures) ====================
+    if (pack === 'ocean') {
+      if (type === 'mole') {
+        // Cua Biển (Detailed Coral-Red Crab with big articulated claws, 6 side legs, glossy scalloped shell & bubbles)
+        return `<svg viewBox="-12 -14 144 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_b" cx="42%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fda4af"/>
+              <stop offset="48%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#991b1b"/>
+            </radialGradient>
+            <linearGradient id="${id}_cl" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fb7185"/>
+              <stop offset="60%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </linearGradient>
+          </defs>
+          ${dizzy}
+          <!-- Tiny underwater bubbles -->
+          <circle cx="106" cy="14" r="3.5" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+          <circle cx="113" cy="24" r="2.2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1" opacity="0.8"/>
+          <!-- 3 pairs of jointed crab walking legs -->
+          <g fill="none" stroke="#991b1b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 82 L6 80 L2 92"/>
+            <path d="M26 94 L8 96 L4 108"/>
+            <path d="M32 104 L16 108 L14 116"/>
+            <path d="M96 82 L114 80 L118 92"/>
+            <path d="M94 94 L112 96 L116 108"/>
+            <path d="M88 104 L104 108 L106 116"/>
+          </g>
+          <g fill="none" stroke="#ef4444" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M24 82 L6 80 L2 92"/>
+            <path d="M26 94 L8 96 L4 108"/>
+            <path d="M96 82 L114 80 L118 92"/>
+            <path d="M94 94 L112 96 L116 108"/>
+          </g>
+          <!-- Articulated arms & big chunky crab pincers -->
+          <path d="M26 70 L12 58 L12 42" fill="none" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 48 C-6 42, -6 18, 12 12 C18 10, 22 18, 14 24 C10 28, 12 34, 19 35 C23 30, 22 23, 28 21 C35 26, 32 44, 18 48 Z" fill="url(#${id}_cl)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M94 70 L108 58 L108 42" fill="none" stroke="#b91c1c" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M108 48 C126 42, 126 18, 108 12 C102 10, 98 18, 106 24 C110 28, 108 34, 101 35 C97 30, 98 23, 92 21 C85 26, 88 44, 102 48 Z" fill="url(#${id}_cl)" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Tall expressive stalk eyes -->
+          <line x1="44" y1="48" x2="40" y2="28" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+          <line x1="76" y1="48" x2="80" y2="28" stroke="#dc2626" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="40" cy="24" r="9" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+          <circle cx="80" cy="24" r="9" fill="#ffffff" stroke="#991b1b" stroke-width="2"/>
+          ${whacked
+            ? `<path d="M36 20 L44 28 M44 20 L36 28 M76 20 L84 28 M84 20 L76 28" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<circle cx="41" cy="24" r="4.5" fill="#0f172a"/><circle cx="39.5" cy="22.5" r="1.6" fill="#ffffff"/><circle cx="79" cy="24" r="4.5" fill="#0f172a"/><circle cx="77.5" cy="22.5" r="1.6" fill="#ffffff"/>`
+          }
+          <!-- Plump scalloped crab carapace with shine & speckles -->
+          <path d="M20 78 C18 52, 36 40, 60 40 C84 40, 102 52, 100 78 C98 102, 82 114, 60 114 C38 114, 22 102, 20 78 Z" fill="url(#${id}_b)" stroke="#991b1b" stroke-width="2.2"/>
+          <!-- Scalloped shell crown ridge & gloss -->
+          <path d="M38 45 L44 39 L52 43 L60 37 L68 43 L76 39 L82 45" fill="none" stroke="#991b1b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M34 56 C40 48, 52 46, 62 47" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.5"/>
+          <circle cx="78" cy="54" r="2.6" fill="#fecdd3" opacity="0.65"/>
+          <circle cx="84" cy="60" r="2" fill="#fecdd3" opacity="0.55"/>
+          <ellipse cx="60" cy="94" rx="28" ry="17" fill="#fecdd3" opacity="0.88"/>
+          <ellipse cx="34" cy="74" rx="7" ry="4" fill="#fda4af" opacity="0.85"/>
+          <ellipse cx="86" cy="74" rx="7" ry="4" fill="#fda4af" opacity="0.85"/>
+          ${whacked ? `<circle cx="60" cy="76" r="4.5" fill="#7f1d1d"/>` : `<path d="M48 73 Q60 84 72 73" fill="none" stroke="#7f1d1d" stroke-width="2.8" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Cá Hề Hoàng Gia (Royal Clownfish with vibrant orange-gold body, crisp black-bordered white tropical bands, veined dorsal/pectoral/tail fins & royal crown!)
+        return `<svg viewBox="-12 -10 144 134" class="critter-svg special-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_g" cx="42%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fde047"/>
+              <stop offset="48%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#c2410c"/>
+            </radialGradient>
+            <linearGradient id="${id}_fn" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fdba74"/>
+              <stop offset="70%" stop-color="#f97316"/>
+              <stop offset="100%" stop-color="#7c2d12"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="64" r="56" fill="#fef08a" opacity="0.34"/>
+          <!-- Rising water bubbles -->
+          <circle cx="14" cy="30" r="4" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+          <circle cx="106" cy="26" r="3" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2" opacity="0.85"/>
+          <!-- Fluttering veined dorsal fin behind crown -->
+          <path d="M36 34 C42 16, 78 16, 84 34 Z" fill="url(#${id}_fn)" stroke="#431407" stroke-width="2"/>
+          ${goldCrown}
+          <!-- Swaying fan tail peeking behind right -->
+          <path d="M88 94 C104 82, 118 82, 116 98 C114 110, 102 114, 88 108 Z" fill="url(#${id}_fn)" stroke="#431407" stroke-width="2"/>
+          <path d="M94 98 L111 94 M94 103 L110 104" stroke="#431407" stroke-width="1.4" opacity="0.65"/>
+          <!-- Veined pectoral side fins with classic dark clownfish rim -->
+          <path d="M26 70 C6 60, -2 72, 6 86 C12 94, 24 90, 28 82 Z" fill="url(#${id}_fn)" stroke="#431407" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M94 70 C114 60, 122 72, 114 86 C108 94, 96 90, 92 82 Z" fill="url(#${id}_fn)" stroke="#431407" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M22 76 L8 74 M22 80 L10 83" stroke="#7c2d12" stroke-width="1.3" opacity="0.65"/>
+          <path d="M98 76 L112 74 M98 80 L110 83" stroke="#7c2d12" stroke-width="1.3" opacity="0.65"/>
+          <!-- Plump tropical clownfish body -->
+          <path d="M24 114 C20 56, 34 28, 60 28 C86 28, 100 56, 96 114 Z" fill="url(#${id}_g)" stroke="#431407" stroke-width="2.2"/>
+          <!-- Iconic black-bordered white clownfish bands -->
+          <path d="M26 76 Q60 62 94 76 L96 90 Q60 76 24 90 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2.2"/>
+          <path d="M26 102 Q60 94 94 102 L95 112 Q60 105 25 112 Z" fill="#ffffff" stroke="#1e293b" stroke-width="2"/>
+          <!-- Subtle shimmering golden scale arcs -->
+          <path d="M46 40 Q52 44 58 40 M62 40 Q68 44 74 40" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+          ${eyesBlock(whacked, 52, 16, '#1e293b')}
+          <!-- Cute puckered fish lips & rosy cheeks -->
+          <ellipse cx="60" cy="64" rx="7.5" ry="4.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.4"/>
+          <ellipse cx="60" cy="64" rx="3.2" ry="1.8" fill="#881337"/>
+          <ellipse cx="35" cy="61" rx="6" ry="3.5" fill="#fda4af" opacity="0.78"/>
+          <ellipse cx="85" cy="61" rx="6" ry="3.5" fill="#fda4af" opacity="0.78"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Cá Mập Xanh (Authentic Steel-Blue Great White Shark with notched dorsal fin, gill slits, pectoral fins, pure white belly & double row of sharp teeth!)
+        return `<svg viewBox="-10 -6 140 126" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_s" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#93c5fd"/>
+              <stop offset="45%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </linearGradient>
+          </defs>
+          ${whacked ? `<text x="88" y="22" font-size="18">💢</text>` : ''}
+          <!-- Iconic curved tall dorsal fin with battle notch -->
+          <path d="M48 28 C52 6, 68 2, 76 16 L71 20 L76 28 Z" fill="#2563eb" stroke="#172554" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Swept hydro-dynamic pectoral fins -->
+          <path d="M24 78 C6 82, -4 96, 4 104 C12 106, 22 100, 26 94 Z" fill="#2563eb" stroke="#172554" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M96 78 C114 82, 124 96, 116 104 C108 106, 98 100, 94 94 Z" fill="#2563eb" stroke="#172554" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Sleek ocean-blue shark body -->
+          <path d="M20 116 C18 52, 34 22, 60 22 C86 22, 102 52, 100 116 Z" fill="url(#${id}_s)" stroke="#172554" stroke-width="2.2"/>
+          <!-- Subtle underwater light highlight on forehead -->
+          <path d="M42 32 Q60 26 78 32" fill="none" stroke="#dbeafe" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+          <!-- Crisp white shark underbelly -->
+          <path d="M30 116 C30 78, 42 64, 60 64 C78 64, 90 78, 90 116 Z" fill="#f8fafc" stroke="#93c5fd" stroke-width="1.5"/>
+          <!-- 3 iconic shark gill slits on both cheeks -->
+          <g stroke="#172554" stroke-width="2" stroke-linecap="round" opacity="0.72">
+            <path d="M24 64 Q27 68 24 72"/><path d="M29 66 Q32 70 29 74"/><path d="M34 68 Q36 71 34 74"/>
+            <path d="M96 64 Q93 68 96 72"/><path d="M91 66 Q88 70 91 74"/><path d="M86 68 Q84 71 86 74"/>
+          </g>
+          <!-- Nostrils & fierce angled shark eyes -->
+          <circle cx="53" cy="56" r="1.8" fill="#172554"/>
+          <circle cx="67" cy="56" r="1.8" fill="#172554"/>
+          ${eyesBlock(whacked, 48, 18, '#0f172a')}
+          <path d="M33 38 L51 44 M87 38 L69 44" stroke="#0f172a" stroke-width="3.4" stroke-linecap="round"/>
+          <!-- Wide toothy shark grin with pink inner mouth & sharp jagged teeth -->
+          <path d="M36 72 Q60 94 84 72 Q60 66 36 72 Z" fill="#7f1d1d" stroke="#172554" stroke-width="2" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="83" rx="12" ry="4.5" fill="#fb7185"/>
+          <!-- Upper sharp white teeth -->
+          <path d="M40 72 L44 80 L48 71 L52 80 L56 70 L60 80 L64 70 L68 80 L72 71 L76 80 L80 72 Z" fill="#ffffff"/>
+          <!-- Lower mini teeth -->
+          <path d="M47 84 L50 79 L53 85 M67 85 L70 79 L73 84" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Mực Ống Hồng (Authentic Coral-Pink/Rose Reef Squid with arrow mantle fins, speckled chromatophores, curling sucker tentacles & ink puff!)
+        return `<svg viewBox="-10 -6 140 128" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_q" cx="42%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#fbcfe8"/>
+              <stop offset="50%" stop-color="#ec4899"/>
+              <stop offset="100%" stop-color="#9d174d"/>
+            </radialGradient>
+          </defs>
+          <!-- Arrowhead torpedo squid mantle fins on top -->
+          <path d="M38 36 L14 22 C14 14, 34 12, 54 18 Z" fill="#db2777" stroke="#831843" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M82 36 L106 22 C106 14, 86 12, 66 18 Z" fill="#db2777" stroke="#831843" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Curling squid tentacles with cute pale suction cups -->
+          <path d="M34 88 C20 96, 10 92, 8 104 C8 112, 22 114, 32 104" fill="none" stroke="#be185d" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M34 88 C20 96, 10 92, 8 104 C8 112, 22 114, 32 104" fill="none" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M86 88 C100 96, 110 92, 112 104 C112 112, 98 114, 88 104" fill="none" stroke="#be185d" stroke-width="8.5" stroke-linecap="round"/>
+          <path d="M86 88 C100 96, 110 92, 112 104 C112 112, 98 114, 88 104" fill="none" stroke="#f472b6" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M46 92 Q42 108 36 116 M60 94 L60 116 M74 92 Q78 108 84 116" fill="none" stroke="#be185d" stroke-width="7.5" stroke-linecap="round"/>
+          <path d="M46 92 Q42 108 36 116 M60 94 L60 116 M74 92 Q78 108 84 116" fill="none" stroke="#f472b6" stroke-width="4" stroke-linecap="round"/>
+          <!-- Suction cup dots -->
+          <circle cx="16" cy="106" r="2.2" fill="#fce7f3"/><circle cx="24" cy="107" r="2.2" fill="#fce7f3"/>
+          <circle cx="104" cy="106" r="2.2" fill="#fce7f3"/><circle cx="96" cy="107" r="2.2" fill="#fce7f3"/>
+          <!-- Sleek bullet-shaped squid mantle & head -->
+          <path d="M28 84 C24 44, 38 12, 60 12 C82 12, 96 44, 92 84 C90 96, 78 100, 60 100 C42 100, 30 96, 28 84 Z" fill="url(#${id}_q)" stroke="#831843" stroke-width="2.2"/>
+          <!-- Speckled reef chromatophore spots & gloss -->
+          <path d="M40 34 C44 22, 52 18, 60 18" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+          <circle cx="75" cy="30" r="4.5" fill="#fbcfe8" opacity="0.65"/>
+          <circle cx="82" cy="40" r="3" fill="#fbcfe8" opacity="0.55"/>
+          <circle cx="42" cy="44" r="3" fill="#be185d" opacity="0.4"/>
+          <!-- Big glossy squid eyes & cheeky ink-puffing O-mouth -->
+          <circle cx="44" cy="62" r="10" fill="#ffffff" stroke="#831843" stroke-width="1.8"/>
+          <circle cx="76" cy="62" r="10" fill="#ffffff" stroke="#831843" stroke-width="1.8"/>
+          ${whacked
+            ? `<path d="M40 58 L48 66 M48 58 L40 66 M72 58 L80 66 M80 58 L72 66" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<circle cx="45" cy="62" r="5" fill="#0f172a"/><circle cx="43.2" cy="60" r="1.8" fill="#ffffff"/><circle cx="75" cy="62" r="5" fill="#0f172a"/><circle cx="73.2" cy="60" r="1.8" fill="#ffffff"/>`}
+          <ellipse cx="32" cy="74" rx="5.5" ry="3.2" fill="#f9a8d4" opacity="0.8"/>
+          <ellipse cx="88" cy="74" rx="5.5" ry="3.2" fill="#f9a8d4" opacity="0.8"/>
+          <!-- Siphon mouth + mini ink puff droplet -->
+          <ellipse cx="60" cy="79" rx="7.5" ry="6" fill="#500724" stroke="#f9a8d4" stroke-width="1.4"/>
+          <circle cx="60" cy="79" r="3.2" fill="#0f172a"/>
+          <path d="M98 76 C104 70, 114 74, 110 82 C106 86, 98 83, 98 76 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
+          <circle cx="115" cy="70" r="2.6" fill="#1e293b"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Cá Nóc Gai (Authentic Sandy-Ochre / Olive-Gold Spotted Pufferfish with cream belly, sharp ivory spines, fluttering mini fins & bubble!)
+        return `<svg viewBox="-12 -8 144 130" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_p" cx="42%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fde68a"/>
+              <stop offset="52%" stop-color="#d97706"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </radialGradient>
+          </defs>
+          <!-- Sharp ivory radial pufferfish spines all around -->
+          <g fill="#fef9c3" stroke="#78350f" stroke-width="2" stroke-linejoin="round">
+            <polygon points="54,28 60,6 66,28"/>
+            <polygon points="34,36 22,14 44,28"/>
+            <polygon points="86,36 98,14 76,28"/>
+            <polygon points="22,52 4,38 28,42"/>
+            <polygon points="98,52 116,38 92,42"/>
+            <polygon points="20,72 0,68 22,62"/>
+            <polygon points="100,72 120,68 98,62"/>
+            <polygon points="24,90 8,98 30,82"/>
+            <polygon points="96,90 112,98 90,82"/>
+            <polygon points="40,104 30,118 50,102"/>
+            <polygon points="80,104 90,118 70,102"/>
+          </g>
+          <!-- Translucent fluttering side puffer fins -->
+          <ellipse cx="14" cy="68" rx="11" ry="7" transform="rotate(-18 14 68)" fill="#fef08a" stroke="#92400e" stroke-width="1.8" opacity="0.9"/>
+          <ellipse cx="106" cy="68" rx="11" ry="7" transform="rotate(18 106 68)" fill="#fef08a" stroke="#92400e" stroke-width="1.8" opacity="0.9"/>
+          <!-- Puffed-up round sandy-ochre pufferfish body -->
+          <circle cx="60" cy="66" r="40" fill="url(#${id}_p)" stroke="#78350f" stroke-width="2.2"/>
+          <!-- Cream-white lower puffer belly -->
+          <path d="M23 76 C28 96, 42 106, 60 106 C78 106, 92 96, 97 76 Q60 66 23 76 Z" fill="#fef3c7" opacity="0.95"/>
+          <!-- Natural leopard/polka pufferfish reef spots on upper back -->
+          <g fill="#78350f" opacity="0.55">
+            <circle cx="46" cy="36" r="4"/><circle cx="60" cy="33" r="3.5"/><circle cx="74" cy="37" r="4.2"/>
+            <circle cx="34" cy="48" r="3.2"/><circle cx="86" cy="48" r="3.2"/>
+          </g>
+          <!-- Mini white spine studs on body surface -->
+          <circle cx="38" cy="86" r="2.2" fill="#d97706" opacity="0.5"/>
+          <circle cx="60" cy="96" r="2.2" fill="#d97706" opacity="0.5"/>
+          <circle cx="82" cy="86" r="2.2" fill="#d97706" opacity="0.5"/>
+          <!-- Wide startled puffer eyes -->
+          <circle cx="43" cy="56" r="9.5" fill="#ffffff" stroke="#78350f" stroke-width="1.8"/>
+          <circle cx="77" cy="56" r="9.5" fill="#ffffff" stroke="#78350f" stroke-width="1.8"/>
+          ${whacked
+            ? `<path d="M39 52 L47 60 M47 52 L39 60 M73 52 L81 60 M81 52 L73 60" stroke="#451a03" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<circle cx="44" cy="56" r="4.5" fill="#1c1917"/><circle cx="42.5" cy="54.2" r="1.6" fill="#ffffff"/><circle cx="76" cy="56" r="4.5" fill="#1c1917"/><circle cx="74.5" cy="54.2" r="1.6" fill="#ffffff"/>`}
+          <ellipse cx="34" cy="69" rx="6" ry="3.5" fill="#fb923c" opacity="0.6"/>
+          <ellipse cx="86" cy="69" rx="6" ry="3.5" fill="#fb923c" opacity="0.6"/>
+          <!-- Cute puckered pouty O-lips + little bubble -->
+          <ellipse cx="60" cy="72" rx="7.5" ry="5.5" fill="#fb7185" stroke="#9f1239" stroke-width="1.8"/>
+          <circle cx="60" cy="72" r="2.5" fill="#881337"/>
+          <circle cx="74" cy="76" r="3.2" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Sứa Phát Quang (Authentic Translucent Aqua-Violet Bioluminescent Electric Jellyfish with lacy oral arms & electric sparks!)
+        return `<svg viewBox="-10 -8 140 130" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_j" cx="42%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#f0f9ff"/>
+              <stop offset="42%" stop-color="#38bdf8" stop-opacity="0.92"/>
+              <stop offset="82%" stop-color="#8b5cf6" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </radialGradient>
+          </defs>
+          <!-- Flowing translucent lacy oral arms + curling electric tentacles -->
+          <path d="M44 74 C38 88, 48 96, 42 114" fill="none" stroke="#c4b5fd" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+          <path d="M60 76 C66 90, 54 100, 60 116" fill="none" stroke="#a5f3fc" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+          <path d="M76 74 C82 88, 72 96, 78 114" fill="none" stroke="#c4b5fd" stroke-width="7" stroke-linecap="round" opacity="0.8"/>
+          <g stroke="#0284c7" stroke-width="2.8" fill="none" stroke-linecap="round">
+            <path d="M28 74 L20 88 L28 100 L22 114"/>
+            <path d="M92 74 L100 88 L92 100 L98 114"/>
+            <path d="M48 76 L42 92 L50 104 L45 116"/>
+            <path d="M72 76 L78 92 L70 104 L75 116"/>
+          </g>
+          <!-- Mini yellow electric zaps crackling around tentacles -->
+          <polygon points="10,74 4,84 10,84 8,92 16,81 10,81" fill="#fef08a" stroke="#ca8a04" stroke-width="0.9"/>
+          <polygon points="110,74 104,84 110,84 108,92 116,81 110,81" fill="#fef08a" stroke="#ca8a04" stroke-width="0.9"/>
+          <!-- Translucent scalloped crystal jellyfish bell -->
+          <path d="M14 72 C12 28, 32 12, 60 12 C88 12, 108 28, 106 72 Q94 84 82 74 Q71 84 60 74 Q49 84 38 74 Q26 84 14 72 Z" fill="url(#${id}_j)" stroke="#4c1d95" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Glowing internal bioluminescent radial lobes & neon spots -->
+          <ellipse cx="60" cy="36" rx="22" ry="12" fill="#e0f2fe" opacity="0.32"/>
+          <path d="M30 42 C34 26, 46 20, 58 20" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+          <circle cx="78" cy="28" r="4.5" fill="#a5f3fc" opacity="0.8"/>
+          <circle cx="88" cy="38" r="3" fill="#e9d5ff" opacity="0.8"/>
+          <circle cx="32" cy="36" r="3.2" fill="#a5f3fc" opacity="0.75"/>
+          <!-- Cute sparkling jellyfish eyes & tiny smile -->
+          ${eyesBlock(whacked, 52, 15, '#1e1b4b')}
+          <ellipse cx="36" cy="61" rx="5.5" ry="3.2" fill="#f0abfc" opacity="0.75"/>
+          <ellipse cx="84" cy="61" rx="5.5" ry="3.2" fill="#f0abfc" opacity="0.75"/>
+          <path d="M54 63 Q60 68 66 63" fill="none" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 2. SAHARA PACK ====================
+    if (pack === 'sahara') {
+      if (type === 'mole') {
+        // Sand-Ochre Desert Horned Lizard (shares warm sand-ochre family with Lion & Scorpion)
+        return `<svg viewBox="-6 -14 132 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_l" cx="44%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fcd34d"/>
+              <stop offset="56%" stop-color="#d97706"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </radialGradient>
+          </defs>
+          ${dizzy}
+          <!-- Curled spotted lizard tail peeking up on right -->
+          <path d="M84 108 C108 104, 118 82, 112 64 C108 54, 96 52, 94 61 C92 68, 100 71, 103 66" fill="none" stroke="#b45309" stroke-width="11" stroke-linecap="round"/>
+          <path d="M84 108 C108 104, 118 82, 112 64 C108 54, 96 52, 94 61 C92 68, 100 71, 103 66" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+          <!-- Narrower lizard torso/neck -->
+          <path d="M34 114 C32 88, 38 72, 46 66 L74 66 C82 72, 88 88, 86 114 Z" fill="url(#${id}_l)" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="19" ry="18" fill="#fef3c7" opacity="0.92"/>
+          <!-- Dorsal crest spines on crown -->
+          <path d="M44 26 L49 13 L55 22 L60 9 L65 22 L71 13 L76 26 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Cheek frill horns -->
+          <path d="M24 52 L12 48 L22 60 L14 66 L28 66 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M96 52 L108 48 L98 60 L106 66 L92 66 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.6" stroke-linejoin="round"/>
+          <!-- Broad diamond-shaped gecko/agama head -->
+          <path d="M60 22 C80 22, 98 36, 98 54 C98 68, 80 76, 60 76 C40 76, 22 68, 22 54 C22 36, 40 22, 60 22 Z" fill="url(#${id}_l)" stroke="#78350f" stroke-width="2.2"/>
+          <!-- Desert speckles on forehead -->
+          <circle cx="60" cy="34" r="3" fill="#92400e" opacity="0.55"/>
+          <circle cx="51" cy="38" r="2.2" fill="#92400e" opacity="0.5"/>
+          <circle cx="69" cy="38" r="2.2" fill="#92400e" opacity="0.5"/>
+          <!-- Raised reptilian eye ridges -->
+          <circle cx="40" cy="44" r="11" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+          <circle cx="80" cy="44" r="11" fill="#fbbf24" stroke="#78350f" stroke-width="2"/>
+          ${eyesBlock(whacked, 44, 20, '#451a03')}
+          <!-- Little lizard nostrils -->
+          <circle cx="55" cy="56" r="1.8" fill="#451a03"/>
+          <circle cx="65" cy="56" r="1.8" fill="#451a03"/>
+          <!-- Wide cheeky grin + tiny pink tongue -->
+          ${whacked ? `<circle cx="60" cy="66" r="4.5" fill="#7f1d1d"/>` : `<path d="M38 62 Q60 73 82 62" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/><path d="M68 66 Q74 75 70 79 Q66 76 65 68 Z" fill="#fb7185" stroke="#9f1239" stroke-width="1.2"/>`}
+          <!-- Two tiny 3-toed lizard hands gripping front -->
+          <path d="M30 88 L22 84 M30 88 L21 90 M30 88 L24 95" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          <path d="M90 88 L98 84 M90 88 L99 90 M90 88 L96 95" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Golden Egyptian Scarab Beetle (horned beetle head, 6 jointed legs, spread golden wings, split elytra carapace!)
+        return `<svg viewBox="-12 -10 144 134" class="critter-svg special-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_sc" cx="44%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="48%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+            <linearGradient id="${id}_sw" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+          <circle cx="60" cy="64" r="56" fill="#fef08a" opacity="0.34"/>
+          <!-- Spread gleaming scarab wings -->
+          <path d="M40 56 C14 40, -6 48, 2 72 C8 88, 28 84, 42 74 Z" fill="url(#${id}_sw)" stroke="#92400e" stroke-width="2"/>
+          <path d="M80 56 C106 40, 126 48, 118 72 C112 88, 92 84, 78 74 Z" fill="url(#${id}_sw)" stroke="#92400e" stroke-width="2"/>
+          <path d="M36 62 Q16 58 8 68 M38 68 Q22 72 14 78" fill="none" stroke="#92400e" stroke-width="1.4" opacity="0.55"/>
+          <path d="M84 62 Q104 58 112 68 M82 68 Q98 72 106 78" fill="none" stroke="#92400e" stroke-width="1.4" opacity="0.55"/>
+          <!-- 6 jointed golden-bronze beetle legs -->
+          <g fill="none" stroke="#78350f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M36 48 L18 36 L10 24"/>
+            <path d="M84 48 L102 36 L110 24"/>
+            <path d="M30 74 L12 76 L6 88"/>
+            <path d="M90 74 L108 76 L114 88"/>
+            <path d="M34 94 L18 100 L14 112"/>
+            <path d="M86 94 L102 100 L106 112"/>
+          </g>
+          <g fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M36 48 L18 36 L10 24"/>
+            <path d="M84 48 L102 36 L110 24"/>
+            <path d="M30 74 L12 76 L6 88"/>
+            <path d="M90 74 L108 76 L114 88"/>
+            <path d="M34 94 L18 100 L14 112"/>
+            <path d="M86 94 L102 100 L106 112"/>
+          </g>
+          <!-- Glowing solar orb / pharaoh disc held between beetle mandibles -->
+          <circle cx="60" cy="10" r="10" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+          <circle cx="57" cy="7" r="3.2" fill="#ffffff" opacity="0.8"/>
+          <!-- Curved scarab mandibles/horns framing the sun disc -->
+          <path d="M44 30 C32 20, 34 8, 48 12 C42 16, 44 22, 50 26 Z" fill="#d97706" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M76 30 C88 20, 86 8, 72 12 C78 16, 76 22, 70 26 Z" fill="#d97706" stroke="#78350f" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Ovoid split beetle carapace (elytra) -->
+          <path d="M26 74 C24 52, 38 42, 60 42 C82 42, 96 52, 94 74 C93 98, 80 114, 60 114 C40 114, 27 98, 26 74 Z" fill="url(#${id}_sc)" stroke="#78350f" stroke-width="2.2"/>
+          <!-- Center split seam of beetle wing-cases + glossy ribbed grooves -->
+          <line x1="60" y1="62" x2="60" y2="113" stroke="#78350f" stroke-width="2.6"/>
+          <path d="M44 68 Q40 88 46 106 M76 68 Q80 88 74 106" fill="none" stroke="#92400e" stroke-width="1.6" opacity="0.45"/>
+          <ellipse cx="45" cy="80" rx="6" ry="14" transform="rotate(-8 45 80)" fill="#ffffff" opacity="0.28"/>
+          <!-- Curved thoracic shield (pronotum) + turquoise Egyptian collar gem -->
+          <path d="M30 58 C34 40, 44 34, 60 34 C76 34, 86 40, 90 58 Q60 68 30 58 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <path d="M38 56 Q60 65 82 56" fill="none" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/>
+          <polygon points="60,54 66,61 60,68 54,61" fill="#38bdf8" stroke="#ffffff" stroke-width="1.3"/>
+          <!-- Armored beetle head plate -->
+          <ellipse cx="60" cy="36" rx="20" ry="13" fill="#eab308" stroke="#78350f" stroke-width="2"/>
+          ${eyesBlock(whacked, 37, 11, '#451a03')}
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Desert Lion (polished layered mane, ears, muzzle & whiskers)
+        return `<svg viewBox="-4 -4 128 124" class="critter-svg friendly-animal" aria-hidden="true">
+          ${whacked ? `<text x="88" y="22" font-size="18">💢</text>` : ''}
+          <!-- Fluffy multi-tuft spiky lion mane -->
+          <path d="M16 104 L8 80 L16 64 L10 44 L24 34 L26 16 L44 20 L60 6 L76 20 L94 16 L96 34 L110 44 L104 64 L112 80 L104 104 Z" fill="#9a3412" stroke="#431407" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M22 96 L18 74 L24 58 L22 42 L36 34 L42 22 L60 16 L78 22 L84 34 L98 42 L96 58 L102 74 L98 96 Z" fill="#b45309" opacity="0.65"/>
+          <!-- Rounded lion ears peeking out -->
+          <circle cx="32" cy="32" r="10.5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <circle cx="32" cy="32" r="5" fill="#fde68a"/>
+          <circle cx="88" cy="32" r="10.5" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <circle cx="88" cy="32" r="5" fill="#fde68a"/>
+          <!-- Lion head & chest -->
+          <path d="M28 114 C28 60, 34 30, 60 30 C86 30, 92 60, 92 114 Z" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="60" cy="100" rx="22" ry="16" fill="#fef3c7" opacity="0.88"/>
+          <!-- Pronounced lion snout/muzzle -->
+          <ellipse cx="51" cy="72" rx="11" ry="9" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+          <ellipse cx="69" cy="72" rx="11" ry="9" fill="#fef3c7" stroke="#b45309" stroke-width="1.3"/>
+          <polygon points="51,60 69,60 60,69" fill="#451a03"/>
+          <!-- Whiskers -->
+          <path d="M36 69 L24 66 M36 74 L24 75 M84 69 L96 66 M84 74 L96 75" stroke="#451a03" stroke-width="1.8" stroke-linecap="round"/>
+          ${eyesBlock(whacked, 49, 14, '#1c1917')}
+          <path d="M37 40 L51 45 M83 40 L69 45" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M51 77 Q60 73 69 77" fill="none" stroke="#451a03" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M53 76 L55 82 L57 76 M63 76 L65 82 L67 76" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Desert Vulture (bald head + hooked raptor beak + fluffy jagged neck ruff + broad hunched dark-gold feathered wings!)
+        return `<svg viewBox="-8 -6 136 126" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Broad hunched layered vulture wings curving high behind shoulders -->
+          <path d="M36 58 C12 46, -2 62, 4 94 C10 110, 26 114, 38 110 Z" fill="#92400e" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M84 58 C108 46, 122 62, 116 94 C110 110, 94 114, 82 110 Z" fill="#92400e" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Scalloped wing feather layers -->
+          <path d="M12 72 Q22 76 30 70 M10 86 Q20 90 29 84 M14 100 Q24 102 32 97" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <path d="M108 72 Q98 76 90 70 M110 86 Q100 90 91 84 M106 100 Q96 102 88 97" fill="none" stroke="#facc15" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+          <!-- Vulture golden-bronze body -->
+          <path d="M28 114 C28 74, 36 56, 60 56 C84 56, 92 74, 92 114 Z" fill="#eab308" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="22" ry="18" fill="#fef08a" opacity="0.72"/>
+          <!-- Iconic fluffy jagged cream neck ruff/collar -->
+          <path d="M26 62 L34 52 L42 60 L50 50 L60 58 L70 50 L78 60 L86 52 L94 62 L88 74 L76 68 L68 78 L60 70 L52 78 L44 68 L32 74 Z" fill="#fef9c3" stroke="#a16207" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Hunched bald neck -->
+          <path d="M46 56 C46 42, 48 36, 60 36 C72 36, 74 42, 74 56 Z" fill="#fed7aa" stroke="#9a3412" stroke-width="1.8"/>
+          <!-- Bald peach-tan vulture head + tiny wispy top feathers -->
+          <path d="M56 16 Q52 8 47 11 M60 15 Q62 6 67 10 M64 17 Q70 11 73 15" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round"/>
+          <ellipse cx="58" cy="32" rx="20" ry="16" fill="#fed7aa" stroke="#9a3412" stroke-width="2"/>
+          <!-- Head wrinkle line -->
+          <path d="M48 22 Q58 19 67 22" fill="none" stroke="#c2410c" stroke-width="1.4" opacity="0.5"/>
+          <!-- Sly half-lidded vulture eyes -->
+          ${whacked
+            ? eyesBlock(true, 31, 10, '#451a03')
+            : `<circle cx="48" cy="31" r="5.2" fill="#ffffff" stroke="#451a03" stroke-width="1.4"/><circle cx="49" cy="32" r="2.6" fill="#1c1917"/><circle cx="67" cy="31" r="5.2" fill="#ffffff" stroke="#451a03" stroke-width="1.4"/><circle cx="68" cy="32" r="2.6" fill="#1c1917"/><path d="M41 26 L54 30 M74 26 L61 30" stroke="#7c2d12" stroke-width="3" stroke-linecap="round"/>`}
+          <!-- Big prominent curved hooked raptor beak -->
+          <path d="M51 37 C58 35, 75 36, 82 46 C85 52, 82 61, 74 63 C75 56, 70 50, 56 49 Z" fill="#facc15" stroke="#78350f" stroke-width="2.1" stroke-linejoin="round"/>
+          <path d="M55 44 Q70 45 77 54" fill="none" stroke="#92400e" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="63" cy="40" r="1.6" fill="#78350f"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Desert Scorpion (HUGE raised lobster-like pincers + arched beaded tail with glowing stinger + plated carapace!)
+        return `<svg viewBox="-12 -8 144 128" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Arched segmented scorpion tail curving high over head with sharp stinger -->
+          <circle cx="60" cy="44" r="9" fill="#92400e" stroke="#451a03" stroke-width="2"/>
+          <circle cx="65" cy="31" r="8.2" fill="#b45309" stroke="#451a03" stroke-width="2"/>
+          <circle cx="75" cy="20" r="7.6" fill="#d97706" stroke="#451a03" stroke-width="2"/>
+          <circle cx="88" cy="14" r="7" fill="#f59e0b" stroke="#451a03" stroke-width="2"/>
+          <!-- Venom bulb (telson) + curved sharp stinger + glowing venom drop -->
+          <ellipse cx="99" cy="20" rx="8.5" ry="6.5" transform="rotate(28 99 20)" fill="#facc15" stroke="#78350f" stroke-width="2"/>
+          <path d="M105 24 C112 31, 108 42, 95 41 C100 36, 100 31, 96 27 Z" fill="#451a03"/>
+          <circle cx="93" cy="44" r="2.8" fill="#fde047" stroke="#92400e" stroke-width="1"/>
+          <!-- 3 pairs of curved jointed scorpion legs along lower sides -->
+          <g fill="none" stroke="#78350f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M34 80 L16 84 L10 96"/>
+            <path d="M36 94 L18 100 L14 112"/>
+            <path d="M86 80 L104 84 L110 96"/>
+            <path d="M84 94 L102 100 L106 112"/>
+          </g>
+          <!-- HUGE raised LEFT scorpion pincer (arm + wide C-shaped claw) -->
+          <path d="M36 74 L16 66 L14 48" fill="none" stroke="#92400e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M14 52 C-4 46, -6 22, 12 14 C16 12, 20 18, 13 24 C8 29, 10 36, 17 37 C22 33, 21 26, 26 22 C34 26, 32 46, 18 52 Z" fill="#d97706" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- HUGE raised RIGHT scorpion pincer (arm + wide C-shaped claw) -->
+          <path d="M84 74 L104 66 L106 48" fill="none" stroke="#92400e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M106 52 C124 46, 126 22, 108 14 C104 12, 100 18, 107 24 C112 29, 110 36, 103 37 C98 33, 99 26, 94 22 C86 26, 88 46, 102 52 Z" fill="#d97706" stroke="#451a03" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Segmented armored scorpion torso -->
+          <path d="M34 114 C32 70, 40 48, 60 48 C80 48, 88 70, 86 114 Z" fill="#d97706" stroke="#451a03" stroke-width="2.2"/>
+          <!-- Overlapping chitin armor plates -->
+          <path d="M36 74 Q60 82 84 74" fill="none" stroke="#78350f" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M34 89 Q60 97 86 89" fill="none" stroke="#78350f" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M34 103 Q60 110 86 103" fill="none" stroke="#78350f" stroke-width="2.5" stroke-linecap="round"/>
+          <ellipse cx="60" cy="62" rx="22" ry="12" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/>
+          <!-- Fierce scorpion eyes & tiny mouth pinchers -->
+          ${eyesBlock(whacked, 60, 11, '#1c1917')}
+          <path d="M43 52 L55 56 M77 52 L65 56" stroke="#451a03" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M53 69 L56 75 L59 69 M61 69 L64 75 L67 69" fill="#451a03"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Golden Desert Rattlesnake (coiled diamondback body + slender S-neck + triangular viper head + fangs/forked tongue + shaking rattle tail!)
+        return `<svg viewBox="-10 -6 140 126" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Raised tail stalk on the right ending in stacked rattle beads -->
+          <path d="M84 96 C100 94, 108 78, 104 54" fill="none" stroke="#ca8a04" stroke-width="11" stroke-linecap="round"/>
+          <path d="M84 96 C100 94, 108 78, 104 54" fill="none" stroke="#facc15" stroke-width="7" stroke-linecap="round"/>
+          <!-- Stacked interlocking rattle segments -->
+          <g fill="#fef08a" stroke="#854d0e" stroke-width="1.8">
+            <ellipse cx="104" cy="52" rx="7.5" ry="5.5"/>
+            <ellipse cx="105" cy="43" rx="6.8" ry="5"/>
+            <ellipse cx="104" cy="34" rx="6" ry="4.5"/>
+            <ellipse cx="102" cy="26" rx="5" ry="4"/>
+            <ellipse cx="99" cy="19" rx="3.8" ry="3.2"/>
+          </g>
+          <!-- Rattle shake motion arcs -->
+          <path d="M115 24 Q122 34 116 45 M121 28 Q126 35 122 42" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M90 22 Q85 31 89 40" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round"/>
+          <!-- Thick coiled diamondback snake base -->
+          <ellipse cx="54" cy="104" rx="40" ry="13" fill="#eab308" stroke="#854d0e" stroke-width="2.2"/>
+          <ellipse cx="54" cy="89" rx="33" ry="12" fill="#facc15" stroke="#854d0e" stroke-width="2.2"/>
+          <!-- Diamondback scale markings on coils -->
+          <g fill="#a16207" opacity="0.82">
+            <polygon points="30,89 36,84 42,89 36,94"/>
+            <polygon points="50,89 56,84 62,89 56,94"/>
+            <polygon points="70,89 76,84 82,89 76,94"/>
+            <polygon points="24,104 30,99 36,104 30,109"/>
+            <polygon points="46,104 52,99 58,104 52,109"/>
+            <polygon points="68,104 74,99 80,104 74,109"/>
+          </g>
+          <!-- Slender S-curved snake neck rising to the viper head -->
+          <path d="M40 86 C30 74, 34 56, 48 48 L60 48 C52 60, 56 72, 66 86 Z" fill="#facc15" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Pale ribbed belly lines on neck -->
+          <path d="M42 74 Q49 76 55 73 M40 64 Q47 66 53 63" fill="none" stroke="#fef9c3" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Distinct angular triangular/diamond viper head -->
+          <path d="M52 14 C68 14, 82 26, 80 38 C78 49, 64 56, 52 56 C40 56, 26 49, 24 38 C22 26, 36 14, 52 14 Z" fill="#fde047" stroke="#854d0e" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Forehead diamond scale -->
+          <polygon points="52,19 58,25 52,31 46,25" fill="#b45309" opacity="0.8"/>
+          <!-- Fierce slit reptile eyes + angry brow -->
+          ${whacked
+            ? eyesBlock(true, 34, 12, '#7c2d12')
+            : `<ellipse cx="39" cy="34" rx="5.5" ry="5.5" fill="#fef9c3" stroke="#78350f" stroke-width="1.6"/><ellipse cx="39" cy="34" rx="1.8" ry="4.5" fill="#1c1917"/><ellipse cx="65" cy="34" rx="5.5" ry="5.5" fill="#fef9c3" stroke="#78350f" stroke-width="1.6"/><ellipse cx="65" cy="34" rx="1.8" ry="4.5" fill="#1c1917"/><path d="M31 27 L46 31 M73 27 L58 31" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>`}
+          <!-- Nostrils, mouth, two sharp white fangs & flickering forked red tongue -->
+          <circle cx="47" cy="43" r="1.5" fill="#78350f"/>
+          <circle cx="57" cy="43" r="1.5" fill="#78350f"/>
+          <path d="M36 48 Q52 53 68 48" fill="none" stroke="#78350f" stroke-width="2.2" stroke-linecap="round"/>
+          <polygon points="41,49 44,57 47,50" fill="#ffffff" stroke="#78350f" stroke-width="1"/>
+          <polygon points="57,50 60,57 63,49" fill="#ffffff" stroke="#78350f" stroke-width="1"/>
+          <path d="M52 51 L52 66 L46 73 M52 66 L58 73" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 3. MOON PACK (Premium Sci-Fi Cosmic Collection) ====================
+    if (pack === 'moon') {
+      if (type === 'mole') {
+        // Astro-Alien (Pear-shaped emerald Martian inside translucent crystal space helmet + glowing dual antennae + astro-suit!)
+        return `<svg viewBox="-10 -14 140 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_a" cx="42%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#d9f99d"/>
+              <stop offset="52%" stop-color="#4ade80"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </radialGradient>
+            <radialGradient id="${id}_gl" cx="32%" cy="22%" r="72%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.58"/>
+              <stop offset="45%" stop-color="#bae6fd" stop-opacity="0.16"/>
+              <stop offset="85%" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.45"/>
+            </radialGradient>
+            <linearGradient id="${id}_su" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f8fafc"/>
+              <stop offset="100%" stop-color="#cbd5e1"/>
+            </linearGradient>
+          </defs>
+          ${dizzy}
+          <!-- Twin glowing antennae poking out of helmet micro-ports -->
+          <path d="M40 24 Q30 12 24 6" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="23" cy="5" r="6.5" fill="#bef264" stroke="#15803d" stroke-width="1.8"/>
+          <circle cx="21" cy="3" r="2.2" fill="#ffffff"/>
+          <path d="M80 24 Q90 12 96 6" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="97" cy="5" r="6.5" fill="#bef264" stroke="#15803d" stroke-width="1.8"/>
+          <circle cx="95" cy="3" r="2.2" fill="#ffffff"/>
+          <!-- Back half of crystal space helmet -->
+          <circle cx="60" cy="50" r="39" fill="#0f172a" opacity="0.18"/>
+          <!-- Sleek white-and-emerald astronaut suit torso -->
+          <path d="M22 114 C22 90, 32 80, 60 80 C88 80, 98 90, 98 114 Z" fill="url(#${id}_su)" stroke="#334155" stroke-width="2"/>
+          <!-- Emerald shoulder pads & glowing cyan chest reactor -->
+          <ellipse cx="28" cy="96" rx="10" ry="7" transform="rotate(-18 28 96)" fill="#10b981" stroke="#065f46" stroke-width="1.8"/>
+          <ellipse cx="92" cy="96" rx="10" ry="7" transform="rotate(18 92 96)" fill="#10b981" stroke="#065f46" stroke-width="1.8"/>
+          <rect x="44" y="92" width="32" height="16" rx="5" fill="#0f172a" stroke="#475569" stroke-width="1.6"/>
+          <circle cx="53" cy="100" r="4" fill="#38bdf8"/>
+          <rect x="61" y="97" width="11" height="2.6" rx="1.2" fill="#4ade80"/>
+          <rect x="61" y="102" width="8" height="2.4" rx="1.2" fill="#facc15"/>
+          <!-- Classic pear/teardrop Martian alien head -->
+          <path d="M60 18 C82 18, 92 34, 88 52 C84 68, 73 78, 60 78 C47 78, 36 68, 32 52 C28 34, 38 18, 60 18 Z" fill="url(#${id}_a)" stroke="#14532d" stroke-width="2"/>
+          <!-- Cute glowing 3rd forehead eye -->
+          <ellipse cx="60" cy="32" rx="6.5" ry="4.8" fill="#0f172a" stroke="#bbf7d0" stroke-width="1.3"/>
+          <circle cx="58.8" cy="31" r="1.9" fill="#38bdf8"/>
+          <!-- Big expressive slanted cosmic alien eyes -->
+          ${whacked
+            ? eyesBlock(true, 49, 15, '#0f172a')
+            : `<ellipse cx="45" cy="50" rx="8.5" ry="10.5" transform="rotate(-14 45 50)" fill="#0f172a"/><ellipse cx="43" cy="46.5" rx="3" ry="3.8" transform="rotate(-14 43 46.5)" fill="#ffffff"/><circle cx="48" cy="54" r="1.6" fill="#67e8f9"/>
+               <ellipse cx="75" cy="50" rx="8.5" ry="10.5" transform="rotate(14 75 50)" fill="#0f172a"/><ellipse cx="73" cy="46.5" rx="3" ry="3.8" transform="rotate(14 73 46.5)" fill="#ffffff"/><circle cx="78" cy="54" r="1.6" fill="#67e8f9"/>`}
+          <!-- Cheeky alien smile & rosy emerald blush -->
+          <ellipse cx="36" cy="60" rx="4.5" ry="2.6" fill="#34d399" opacity="0.65"/>
+          <ellipse cx="84" cy="60" rx="4.5" ry="2.6" fill="#34d399" opacity="0.65"/>
+          ${whacked ? `<circle cx="60" cy="66" r="4.2" fill="#14532d"/>` : `<path d="M51 64 Q60 71 69 64" fill="none" stroke="#14532d" stroke-width="2.4" stroke-linecap="round"/>`}
+          <!-- Translucent glass astronaut helmet dome + specular reflection -->
+          <circle cx="60" cy="50" r="39" fill="url(#${id}_gl)" stroke="#7dd3fc" stroke-width="2.4"/>
+          <path d="M32 34 C38 22, 52 17, 64 18" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.72"/>
+          <circle cx="29" cy="43" r="2.6" fill="#ffffff" opacity="0.65"/>
+          <!-- Titanium helmet collar ring -->
+          <path d="M27 79 Q60 91 93 79" fill="none" stroke="#475569" stroke-width="7.5" stroke-linecap="round"/>
+          <path d="M28 79 Q60 90 92 79" fill="none" stroke="#38bdf8" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Cute 3-finger alien hand waving on left -->
+          <circle cx="16" cy="86" r="7.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          <line x1="11" y1="80" x2="8" y2="74" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="16" y1="79" x2="15" y2="72" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="21" y1="80" x2="23" y2="74" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Golden Cosmic Emperor Alien riding a sleek UFO Saucer + floating Saturn Halo + Crown!
+        return `<svg viewBox="-14 -12 148 136" class="critter-svg special-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_ga" cx="42%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="50%" stop-color="#facc15"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+            <linearGradient id="${id}_ufo" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#78350f"/>
+            </linearGradient>
+            <linearGradient id="${id}_beam" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.65"/>
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+            </linearGradient>
+          </defs>
+          <!-- Soft golden nebula aura + sparkle stars -->
+          <circle cx="60" cy="62" r="56" fill="#fef08a" opacity="0.32"/>
+          <polygon points="10,24 12,18 14,24 20,26 14,28 12,34 10,28 4,26" fill="#fef08a"/>
+          <polygon points="108,20 110,15 112,20 117,22 112,24 110,29 108,24 103,22" fill="#38bdf8"/>
+          <!-- Back half of tilted golden orbital ring -->
+          <ellipse cx="60" cy="46" rx="54" ry="13" transform="rotate(-14 60 46)" fill="none" stroke="#fde047" stroke-width="3" opacity="0.65"/>
+          <!-- Glowing cyan tractor beam underneath UFO -->
+          <polygon points="34,94 86,94 100,118 20,118" fill="url(#${id}_beam)"/>
+          <!-- Glass UFO cockpit dome (back) -->
+          <path d="M24 76 C24 30, 96 30, 96 76 Z" fill="#0284c7" opacity="0.22"/>
+          <!-- Floating Royal Star Crown -->
+          <polygon points="44,18 49,4 56,13 60,1 64,13 71,4 76,18" fill="#fef08a" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="60" cy="11" r="2.6" fill="#38bdf8"/>
+          <!-- Sculpted Golden Emperor Alien inside cockpit -->
+          <path d="M60 20 C79 20, 88 34, 84 52 C80 65, 71 74, 60 74 C49 74, 40 65, 36 52 C32 34, 41 20, 60 20 Z" fill="url(#${id}_ga)" stroke="#92400e" stroke-width="2"/>
+          <!-- Forehead star gem -->
+          <polygon points="60,26 64,32 60,38 56,32" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          <!-- Gleaming cosmic eyes -->
+          ${whacked
+            ? eyesBlock(true, 49, 13, '#451a03')
+            : `<ellipse cx="47" cy="49" rx="7.5" ry="9" transform="rotate(-12 47 49)" fill="#451a03"/><circle cx="45" cy="46" r="2.8" fill="#ffffff"/><circle cx="49" cy="52" r="1.4" fill="#fde047"/>
+               <ellipse cx="73" cy="49" rx="7.5" ry="9" transform="rotate(12 73 49)" fill="#451a03"/><circle cx="71" cy="46" r="2.8" fill="#ffffff"/><circle cx="75" cy="52" r="1.4" fill="#fde047"/>`}
+          <path d="M52 62 Q60 68 68 62" fill="none" stroke="#92400e" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Crystal glass UFO dome specular highlight -->
+          <path d="M24 76 C24 28, 96 28, 96 76 Z" fill="#bae6fd" opacity="0.22" stroke="#e0f2fe" stroke-width="2"/>
+          <path d="M35 44 C41 34, 52 30, 62 30" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity="0.72"/>
+          <!-- Sleek metallic Golden UFO Saucer body -->
+          <ellipse cx="60" cy="86" rx="54" ry="16" fill="url(#${id}_ufo)" stroke="#78350f" stroke-width="2.2"/>
+          <ellipse cx="60" cy="82" rx="46" ry="11" fill="#fef08a" opacity="0.45"/>
+          <ellipse cx="60" cy="96" rx="26" ry="7" fill="#0ea5e9" stroke="#0369a1" stroke-width="1.8"/>
+          <!-- Glowing multicolored saucer perimeter beacons -->
+          <circle cx="22" cy="85" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="40" cy="91" r="4.4" fill="#f472b6" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="60" cy="93" r="4.6" fill="#4ade80" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="80" cy="91" r="4.4" fill="#f472b6" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="98" cy="85" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          <!-- Tiny orbiting satellite moon on halo -->
+          <circle cx="111" cy="34" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Armored Emerald-Titanium Mecha Guardian Robot (sculpted helmet, crimson visor, shoulder pauldrons, hydraulic fists & chest reactor!)
+        return `<svg viewBox="-12 -8 144 128" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_rb" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#34d399"/>
+              <stop offset="55%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </linearGradient>
+            <linearGradient id="${id}_ch" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0"/>
+              <stop offset="100%" stop-color="#64748b"/>
+            </linearGradient>
+          </defs>
+          ${whacked ? `<text x="90" y="20" font-size="18">💥</text>` : ''}
+          <!-- Top warning radar fin & glowing crimson beacon -->
+          <polygon points="56,22 60,4 64,22" fill="#047857" stroke="#022c22" stroke-width="1.8"/>
+          <circle cx="60" cy="5" r="5.2" fill="#ef4444" stroke="#fecaca" stroke-width="1.6"/>
+          <!-- Side mecha comms ear-pods / winged fins -->
+          <polygon points="22,42 8,30 12,56 22,58" fill="#10b981" stroke="#022c22" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="98,42 112,30 108,56 98,58" fill="#10b981" stroke="#022c22" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Armored broad shoulder pauldrons -->
+          <path d="M12 108 L12 80 C12 72, 22 68, 34 70 L34 112 Z" fill="#059669" stroke="#022c22" stroke-width="2.2"/>
+          <path d="M108 108 L108 80 C108 72, 98 68, 86 70 L86 112 Z" fill="#059669" stroke="#022c22" stroke-width="2.2"/>
+          <line x1="16" y1="80" x2="30" y2="80" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
+          <line x1="90" y1="80" x2="104" y2="80" stroke="#6ee7b7" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Armored chest chassis + glowing crimson arc reactor -->
+          <path d="M30 70 L90 70 L94 114 L26 114 Z" fill="url(#${id}_ch)" stroke="#1e293b" stroke-width="2.2"/>
+          <polygon points="44,76 76,76 80,104 40,104" fill="#064e3b" stroke="#10b981" stroke-width="1.8"/>
+          <circle cx="60" cy="90" r="10" fill="#0f172a" stroke="#34d399" stroke-width="2"/>
+          <circle cx="60" cy="90" r="5.5" fill="#ef4444"/>
+          <circle cx="58.5" cy="88.5" r="2" fill="#fecaca"/>
+          <!-- Sculpted angled Mecha Sentinel Helmet -->
+          <path d="M24 36 C24 22, 36 16, 60 16 C84 16, 96 22, 96 36 L92 64 C90 71, 80 74, 60 74 C40 74, 30 71, 28 64 Z" fill="url(#${id}_rb)" stroke="#022c22" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Forehead metallic crest V-plate -->
+          <polygon points="46,18 60,29 74,18 68,16 60,22 52,16" fill="#a7f3d0" stroke="#065f46" stroke-width="1.3"/>
+          <!-- Recessed dark cyber-visor with scanning crimson laser eyes -->
+          <path d="M30 40 L90 40 L86 58 L34 58 Z" fill="#020617" stroke="#6ee7b7" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M36 45 L55 48 L52 54 L38 52 Z" fill="#ef4444"/>
+          <path d="M84 45 L65 48 L68 54 L82 52 Z" fill="#ef4444"/>
+          <line x1="38" y1="44" x2="82" y2="44" stroke="#ffffff" stroke-width="1.2" opacity="0.35"/>
+          <!-- Steel jaw vent grill -->
+          <rect x="44" y="62" width="32" height="8" rx="3" fill="#022c22"/>
+          <line x1="52" y1="62" x2="52" y2="70" stroke="#34d399" stroke-width="2"/>
+          <line x1="60" y1="62" x2="60" y2="70" stroke="#34d399" stroke-width="2"/>
+          <line x1="68" y1="62" x2="68" y2="70" stroke="#34d399" stroke-width="2"/>
+          <!-- Raised hydraulic clamp fists on both sides -->
+          <rect x="-4" y="64" width="18" height="22" rx="6" fill="#10b981" stroke="#022c22" stroke-width="2"/>
+          <line x1="2" y1="64" x2="2" y2="74" stroke="#022c22" stroke-width="2"/>
+          <line x1="8" y1="64" x2="8" y2="74" stroke="#022c22" stroke-width="2"/>
+          <rect x="106" y="64" width="18" height="22" rx="6" fill="#10b981" stroke="#022c22" stroke-width="2"/>
+          <line x1="112" y1="64" x2="112" y2="74" stroke="#022c22" stroke-width="2"/>
+          <line x1="118" y1="64" x2="118" y2="74" stroke="#022c22" stroke-width="2"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Golden Star Nebula Slime (translucent wavy crystal jelly, zero-G floating droplets, suspended mini stars & orbiting star swirl!)
+        return `<svg viewBox="-12 -10 144 130" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_sl" cx="38%" cy="26%" r="72%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="48%" stop-color="#facc15" stop-opacity="0.95"/>
+              <stop offset="85%" stop-color="#eab308" stop-opacity="0.92"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </radialGradient>
+          </defs>
+          <!-- Zero-gravity floating slime droplets & sparkle stars around body -->
+          <circle cx="14" cy="42" r="7.5" fill="#fde047" stroke="#a16207" stroke-width="1.8"/>
+          <circle cx="12" cy="40" r="2.4" fill="#ffffff" opacity="0.8"/>
+          <circle cx="108" cy="34" r="6" fill="#fde047" stroke="#a16207" stroke-width="1.8"/>
+          <circle cx="106" cy="32" r="2" fill="#ffffff" opacity="0.8"/>
+          <circle cx="104" cy="64" r="4.5" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+          <circle cx="18" cy="70" r="4" fill="#fef08a" stroke="#a16207" stroke-width="1.5"/>
+          <!-- Orbiting stardust crown swirl -->
+          <ellipse cx="60" cy="20" rx="34" ry="8" transform="rotate(-8 60 20)" fill="none" stroke="#fef08a" stroke-width="2.4" stroke-dasharray="6 4"/>
+          <polygon points="88,12 91,5 94,12 101,15 94,18 91,25 88,18 81,15" fill="#fef08a" stroke="#b45309" stroke-width="1.2"/>
+          <!-- Wavy, gooey, multi-lobed cosmic jelly body -->
+          <path d="M16 112 C6 106, 8 88, 18 78 C16 54, 30 22, 60 20 C90 22, 104 54, 102 78 C112 88, 114 106, 104 112 C94 117, 84 108, 74 113 C64 117, 56 117, 46 113 C36 108, 26 117, 16 112 Z" fill="url(#${id}_sl)" stroke="#a16207" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Inner glowing golden-nebula jelly core & suspended mini stars -->
+          <ellipse cx="60" cy="78" rx="30" ry="22" fill="#fef08a" opacity="0.45"/>
+          <polygon points="36,86 38,81 40,86 45,88 40,90 38,95 36,90 31,88" fill="#ffffff" opacity="0.85"/>
+          <polygon points="82,82 83.5,78 85,82 89,83.5 85,85 83.5,89 82,85 78,83.5" fill="#ffffff" opacity="0.85"/>
+          <circle cx="46" cy="96" r="3.5" fill="#ffffff" opacity="0.5"/>
+          <circle cx="74" cy="94" r="2.8" fill="#ffffff" opacity="0.5"/>
+          <!-- Glossy curved jelly specular highlights -->
+          <path d="M32 46 C36 33, 46 28, 56 28" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.72"/>
+          <circle cx="28" cy="56" r="3.2" fill="#ffffff" opacity="0.65"/>
+          <!-- Squishy expressive cosmic eyes & bubbly goo mouth -->
+          ${eyesBlock(whacked, 56, 16, '#451a03')}
+          <ellipse cx="36" cy="67" rx="6" ry="3.4" fill="#fb923c" opacity="0.6"/>
+          <ellipse cx="84" cy="67" rx="6" ry="3.4" fill="#fb923c" opacity="0.6"/>
+          <path d="M48 73 Q60 85 72 73 Q60 70 48 73 Z" fill="#78350f"/>
+          <ellipse cx="60" cy="77" rx="5.5" ry="3" fill="#fb7185"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // High-Tech Emerald Plasma Orbital Mine (riveted sphere, 8 glowing plasma-capacitor prongs, orbiting containment ring & live SVG lightning core!)
+        return `<svg viewBox="-12 -8 144 132" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_pm" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="50%" stop-color="#059669"/>
+              <stop offset="100%" stop-color="#022c22"/>
+            </radialGradient>
+            <radialGradient id="${id}_pc" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="38%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </radialGradient>
+          </defs>
+          <!-- Tilted glowing energy containment ring (back) -->
+          <ellipse cx="60" cy="62" rx="58" ry="18" transform="rotate(-22 60 62)" fill="none" stroke="#34d399" stroke-width="2.5" stroke-dasharray="8 5" opacity="0.7"/>
+          <!-- 8 sculpted conical plasma emitter prongs tipped with glowing cyan orbs -->
+          <g stroke="#022c22" stroke-width="2" stroke-linejoin="round">
+            <polygon points="54,28 60,6 66,28" fill="#10b981"/>
+            <polygon points="54,96 60,118 66,96" fill="#10b981"/>
+            <polygon points="26,56 4,62 26,68" fill="#10b981"/>
+            <polygon points="94,56 116,62 94,68" fill="#10b981"/>
+            <polygon points="34,38 18,18 42,32" fill="#34d399"/>
+            <polygon points="86,38 102,18 78,32" fill="#34d399"/>
+            <polygon points="34,86 18,106 42,92" fill="#34d399"/>
+            <polygon points="86,86 102,106 78,92" fill="#34d399"/>
+          </g>
+          <!-- Glowing plasma capacitor bulbs at prong tips -->
+          <g fill="#67e8f9" stroke="#065f46" stroke-width="1.5">
+            <circle cx="60" cy="7" r="5"/>
+            <circle cx="60" cy="117" r="4.5"/>
+            <circle cx="5" cy="62" r="5"/>
+            <circle cx="115" cy="62" r="5"/>
+            <circle cx="19" cy="19" r="4.8"/>
+            <circle cx="101" cy="19" r="4.8"/>
+            <circle cx="19" cy="105" r="4.5"/>
+            <circle cx="101" cy="105" r="4.5"/>
+          </g>
+          <!-- Heavy riveted armored emerald-metallic mine hull -->
+          <circle cx="60" cy="62" r="36" fill="url(#${id}_pm)" stroke="#022c22" stroke-width="2.6"/>
+          <!-- Outer armor seam & steel rivets -->
+          <circle cx="60" cy="62" r="29" fill="none" stroke="#a7f3d0" stroke-width="1.6" stroke-dasharray="10 4" opacity="0.7"/>
+          <circle cx="60" cy="33" r="2.2" fill="#d1fae5"/><circle cx="60" cy="91" r="2.2" fill="#d1fae5"/>
+          <circle cx="31" cy="62" r="2.2" fill="#d1fae5"/><circle cx="89" cy="62" r="2.2" fill="#d1fae5"/>
+          <!-- Recessed hexagonal plasma glass core window -->
+          <polygon points="60,40 79,51 79,73 60,84 41,73 41,51" fill="#020617" stroke="#6ee7b7" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="62" r="15" fill="url(#${id}_pc)"/>
+          <!-- Crisp crackling SVG plasma bolt inside core -->
+          <polygon points="63,46 51,63 59,63 56,78 70,59 61,59" fill="#fef08a" stroke="#0284c7" stroke-width="1.2" stroke-linejoin="round"/>
+          <!-- Specular glass arc -->
+          <path d="M47 52 Q53 45 62 45" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.75"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Sleek Gold-Plated Orbital Laser Recon Drone (angled solar wings, twin ion thrusters, mechanical aperture ruby laser eye & targeting beam!)
+        return `<svg viewBox="-14 -8 148 128" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_dr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="50%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+            <radialGradient id="${id}_eye" cx="38%" cy="34%" r="65%">
+              <stop offset="0%" stop-color="#fecaca"/>
+              <stop offset="38%" stop-color="#ef4444"/>
+              <stop offset="100%" stop-color="#7f1d1d"/>
+            </radialGradient>
+          </defs>
+          <!-- Twin hovering blue ion-thruster jets underneath -->
+          <polygon points="36,92 48,92 42,114" fill="#38bdf8" opacity="0.8"/>
+          <polygon points="72,92 84,92 78,114" fill="#38bdf8" opacity="0.8"/>
+          <rect x="34" y="84" width="16" height="10" rx="3" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+          <rect x="70" y="84" width="16" height="10" rx="3" fill="#475569" stroke="#0f172a" stroke-width="1.8"/>
+          <!-- Dual angled sci-fi solar panel wings with grid lines -->
+          <polygon points="28,46 -8,32 -10,66 26,72" fill="#eab308" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+          <polygon points="92,46 128,32 130,66 94,72" fill="#eab308" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M-4 49 L24 56 M8 38 L6 67 M18 42 L16 69" stroke="#fef08a" stroke-width="1.5" opacity="0.78"/>
+          <path d="M124 49 L96 56 M112 38 L114 67 M102 42 L104 69" stroke="#fef08a" stroke-width="1.5" opacity="0.78"/>
+          <!-- Wingtip cyan plasma emitters -->
+          <circle cx="-9" cy="49" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>
+          <circle cx="129" cy="49" r="4" fill="#38bdf8" stroke="#0f172a" stroke-width="1.4"/>
+          <!-- Twin top telemetry antennae -->
+          <line x1="46" y1="26" x2="36" y2="8" stroke="#ca8a04" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="35" cy="7" r="3.8" fill="#ef4444" stroke="#78350f" stroke-width="1.4"/>
+          <line x1="74" y1="26" x2="84" y2="8" stroke="#ca8a04" stroke-width="3.2" stroke-linecap="round"/>
+          <circle cx="85" cy="7" r="3.8" fill="#38bdf8" stroke="#78350f" stroke-width="1.4"/>
+          <!-- Sculpted golden metallic central orb chassis -->
+          <circle cx="60" cy="58" r="34" fill="url(#${id}_dr)" stroke="#78350f" stroke-width="2.5"/>
+          <!-- Upper & lower armored metallic cowling plates -->
+          <path d="M31 44 Q60 28 89 44" fill="none" stroke="#78350f" stroke-width="2.6"/>
+          <path d="M31 72 Q60 88 89 72" fill="none" stroke="#78350f" stroke-width="2.6"/>
+          <path d="M40 33 Q60 25 80 33" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+          <!-- Mechanical camera aperture & glowing crimson laser eye -->
+          <circle cx="60" cy="58" r="20" fill="#0f172a" stroke="#fef08a" stroke-width="2.6"/>
+          <circle cx="60" cy="58" r="15" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5 3"/>
+          <circle cx="60" cy="58" r="11" fill="url(#${id}_eye)"/>
+          <!-- Targeting reticle ticks & glossy lens glint -->
+          <path d="M60 40 L60 45 M60 71 L60 76 M42 58 L47 58 M73 58 L78 58" stroke="#ef4444" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="56" cy="54" r="3.4" fill="#ffffff" opacity="0.88"/>
+          <circle cx="64" cy="62" r="1.5" fill="#fef08a"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 4. WINTER PACK (6 Authentic Polar Animals!) ====================
+    if (pack === 'winter') {
+      if (type === 'mole') {
+        // Hải Cẩu Băng (Cute White/Frost-Blue Baby Harp Seal — Target +1!)
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_sl" cx="44%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#7dd3fc"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Cute stubby seal flippers -->
+          <ellipse cx="18" cy="92" rx="13" ry="8" transform="rotate(-24 18 92)" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <ellipse cx="102" cy="92" rx="13" ry="8" transform="rotate(24 102 92)" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <!-- Smooth round harp seal body (no ears!) -->
+          <path d="M22 114 C20 50, 32 24, 60 24 C88 24, 100 50, 98 114 Z" fill="url(#${id}_sl)" stroke="#0284c7" stroke-width="2"/>
+          <!-- Cute puffy seal muzzle & whiskers -->
+          <ellipse cx="52" cy="69" rx="10" ry="7.5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.4"/>
+          <ellipse cx="68" cy="69" rx="10" ry="7.5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.4"/>
+          <ellipse cx="60" cy="63" rx="6.5" ry="4.5" fill="#0f172a"/>
+          <ellipse cx="58.5" cy="61.8" rx="2" ry="1.1" fill="#ffffff" opacity="0.65"/>
+          <g stroke="#0369a1" stroke-width="1.8" stroke-linecap="round" opacity="0.72">
+            <line x1="28" y1="66" x2="43" y2="68"/><line x1="27" y1="73" x2="43" y2="72"/>
+            <line x1="92" y1="66" x2="77" y2="68"/><line x1="93" y1="73" x2="77" y2="72"/>
+          </g>
+          <ellipse cx="34" cy="64" rx="6.5" ry="4" fill="#fda4af" opacity="0.78"/>
+          <ellipse cx="86" cy="64" rx="6.5" ry="4" fill="#fda4af" opacity="0.78"/>
+          ${eyesBlock(whacked, 51, 16, '#0f172a')}
+          ${whacked ? `<circle cx="60" cy="77" r="4.5" fill="#7f1d1d"/>` : `<path d="M53 74 Q60 80 67 74" fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Cánh Cụt Hoàng Đế (Majestic Emperor Penguin with golden collar & royal crown — Rare +3!)
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.38"/>
+          ${goldCrown}
+          <!-- Tuxedo navy-gold Emperor Penguin body -->
+          <path d="M22 116 C20 52, 34 28, 60 28 C86 28, 100 52, 98 116 Z" fill="#0f172a" stroke="#fde047" stroke-width="2.4"/>
+          <ellipse cx="18" cy="84" rx="10" ry="20" transform="rotate(18 18 84)" fill="#1e293b" stroke="#facc15" stroke-width="1.5"/>
+          <ellipse cx="102" cy="84" rx="10" ry="20" transform="rotate(-18 102 84)" fill="#1e293b" stroke="#facc15" stroke-width="1.5"/>
+          <!-- Iconic natural golden-orange Emperor Penguin neck/ear patches + white belly -->
+          <path d="M32 116 C30 78, 36 52, 60 52 C84 52, 90 78, 88 116 Z" fill="#ffffff"/>
+          <path d="M32 62 C34 46, 46 42, 60 46 C74 42, 86 46, 88 62 C78 72, 42 72, 32 62 Z" fill="#facc15"/>
+          <ellipse cx="42" cy="54" rx="8" ry="6" fill="#fde047"/>
+          <ellipse cx="78" cy="54" rx="8" ry="6" fill="#fde047"/>
+          ${eyesBlock(whacked, 48, 14, '#fef08a')}
+          <!-- Sleek orange-gold Emperor Penguin beak -->
+          <path d="M52 58 L68 58 L60 72 Z" fill="#f97316" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Gấu Tuyết (Polar Bear — natural icy white/frost-blue!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <circle cx="26" cy="36" r="14" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="26" cy="36" r="7" fill="#f0f9ff"/>
+          <circle cx="94" cy="36" r="14" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="94" cy="36" r="7" fill="#f0f9ff"/>
+          <path d="M16 116 C16 48, 28 22, 60 22 C92 22, 104 48, 104 116 Z" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+          <ellipse cx="60" cy="72" rx="21" ry="15" fill="#e0f2fe"/>
+          <ellipse cx="60" cy="64" rx="9.5" ry="6.2" fill="#0f172a"/>
+          ${eyesBlock(whacked, 52, 16, '#0f172a')}
+          <path d="M35 44 L50 47 M85 44 L70 47" stroke="#0c4a6e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M51 76 Q60 72 69 76" fill="none" stroke="#0c4a6e" stroke-width="2.5"/>
+          <path d="M54 75 L56 79 L58 75 M62 75 L64 79 L66 75" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Cú Tuyết (Authentic Snow-White & Silvery-Grey Speckled Snowy Owl!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <ellipse cx="20" cy="82" rx="13" ry="20" transform="rotate(20 20 82)" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <ellipse cx="100" cy="82" rx="13" ry="20" transform="rotate(-20 100 82)" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path d="M24 114 C22 50, 34 24, 60 24 C86 24, 98 50, 96 114 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <polygon points="30,36 24,18 44,28" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+          <polygon points="90,36 96,18 76,28" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+          <!-- Iconic golden-amber Snowy Owl eyes -->
+          <circle cx="44" cy="54" r="12" fill="#fde047" stroke="#475569" stroke-width="2"/>
+          <circle cx="76" cy="54" r="12" fill="#fde047" stroke="#475569" stroke-width="2"/>
+          ${eyesBlock(whacked, 54, 16, '#0f172a')}
+          <polygon points="54,62 66,62 60,72" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- Natural snowy owl dark plumage speckles -->
+          <path d="M36 86 Q42 91 48 86 M54 94 Q60 99 66 94 M72 86 Q78 91 84 86 M42 102 Q48 106 54 102 M66 102 Q72 106 78 102" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Hải Mã Ngà Băng (Arctic Walrus with two sharp ivory tusks — stuns hammer for 1.5s!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_wr" cx="45%" cy="32%" r="68%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></radialGradient></defs>
+          <path d="M18 116 C16 50, 30 24, 60 24 C90 24, 104 50, 102 116 Z" fill="url(#${id}_wr)" stroke="#1e293b" stroke-width="2"/>
+          <!-- Two iconic long sharp ivory tusks! -->
+          <path d="M42 74 L38 106 L50 76 Z" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M78 74 L82 106 L70 76 Z" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Big bristly walrus mustache pads -->
+          <ellipse cx="48" cy="69" rx="15" ry="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+          <ellipse cx="72" cy="69" rx="15" ry="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+          <g fill="#475569"><circle cx="42" cy="67" r="1.4"/><circle cx="48" cy="71" r="1.4"/><circle cx="53" cy="67" r="1.4"/><circle cx="67" cy="67" r="1.4"/><circle cx="72" cy="71" r="1.4"/><circle cx="78" cy="67" r="1.4"/></g>
+          <ellipse cx="60" cy="61" rx="7" ry="4.5" fill="#1e293b"/>
+          ${eyesBlock(whacked, 48, 16, '#0f172a')}
+          <path d="M36 39 L51 43 M84 39 L69 43" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Cáo Tuyết (Sleek Snow-White Arctic Fox with tall pointy ears & fluffy frost tail!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Fluffy curling arctic fox tail peeking right -->
+          <path d="M84 108 Q114 96 112 64 Q102 58 92 78 Q88 94 84 108 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <!-- Tall pointy Arctic Fox ears -->
+          <polygon points="24,48 20,12 48,30" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="28,42 26,22 42,32" fill="#bae6fd"/>
+          <polygon points="96,48 100,12 72,30" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="92,42 94,22 78,32" fill="#bae6fd"/>
+          <!-- Sleek snow-white fox body & cheeky triangular snout -->
+          <path d="M24 114 C24 54, 34 28, 60 28 C86 28, 96 54, 96 114 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M28 62 Q60 88 92 62 Q84 96 60 100 Q36 96 28 62 Z" fill="#e0f2fe" opacity="0.65"/>
+          <polygon points="53,64 67,64 60,72" fill="#0f172a"/>
+          ${eyesBlock(whacked, 52, 16, '#0f172a')}
+          <path d="M52 76 Q60 81 68 76" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="36" cy="64" rx="6" ry="3.5" fill="#93c5fd" opacity="0.65"/>
+          <ellipse cx="84" cy="64" rx="6" ry="3.5" fill="#93c5fd" opacity="0.65"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 5. MÙ CANG CHẢI PACK (6 Authentic Rice-Terrace Species!) ====================
+    if (pack === 'mucangchai') {
+      if (type === 'mole') {
+        // Ếch Đồng Xanh (Cute Rice-Field Green Frog — shares lush rice-green family with Turtle & Mantis!)
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_fr" cx="44%" cy="34%" r="66%"><stop offset="0%" stop-color="#86efac"/><stop offset="60%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Iconic raised frog eye domes -->
+          <circle cx="36" cy="34" r="15" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <circle cx="84" cy="34" r="15" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <circle cx="36" cy="34" r="9.5" fill="#ffffff"/>
+          <circle cx="84" cy="34" r="9.5" fill="#ffffff"/>
+          ${whacked
+            ? `<path d="M31 29 L41 39 M41 29 L31 39 M79 29 L89 39 M89 29 L79 39" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>`
+            : `<circle cx="37" cy="34" r="5" fill="#0f172a"/><circle cx="35" cy="32" r="1.8" fill="#fff"/>
+               <circle cx="83" cy="34" r="5" fill="#0f172a"/><circle cx="81" cy="32" r="1.8" fill="#fff"/>`
+          }
+          <!-- Plump frog body & cream belly -->
+          <path d="M18 114 C16 54, 30 34, 60 34 C90 34, 104 54, 102 114 Z" fill="url(#${id}_fr)" stroke="#14532d" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="28" ry="20" fill="#fef9c3" opacity="0.92"/>
+          <!-- Rosy cheeks & wide happy frog grin -->
+          <ellipse cx="32" cy="64" rx="7.5" ry="4.5" fill="#fda4af" opacity="0.82"/>
+          <ellipse cx="88" cy="64" rx="7.5" ry="4.5" fill="#fda4af" opacity="0.82"/>
+          <circle cx="53" cy="54" r="2" fill="#14532d"/><circle cx="67" cy="54" r="2" fill="#14532d"/>
+          ${whacked ? `<circle cx="60" cy="69" r="5" fill="#7f1d1d"/>` : `<path d="M40 64 Q60 77 80 64" fill="none" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>`}
+          <!-- Cute webbed hands -->
+          <ellipse cx="28" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          <ellipse cx="92" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Cá Chép Ruộng Vàng (Golden Terraced-Rice Carp — Mù Cang Chải specialty with royal crown & whiskers!)
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <defs><radialGradient id="${id}_cp" cx="44%" cy="32%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs>
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.4"/>
+          ${goldCrown}
+          <!-- Flowing koi/carp pectoral fins -->
+          <path d="M22 76 Q4 66 8 86 Q14 96 26 90 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+          <path d="M98 76 Q116 66 112 86 Q106 96 94 90 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+          <path d="M22 116 C20 54, 34 30, 60 30 C86 30, 100 54, 98 116 Z" fill="url(#${id}_cp)" stroke="#fef08a" stroke-width="2.2"/>
+          <!-- Golden carp scales pattern -->
+          <path d="M38 90 Q46 98 54 90 Q62 98 70 90 Q78 98 86 90" fill="none" stroke="#fffbeb" stroke-width="2" opacity="0.72"/>
+          <path d="M44 102 Q52 110 60 102 Q68 110 76 102" fill="none" stroke="#fffbeb" stroke-width="2" opacity="0.65"/>
+          <!-- Iconic carp whiskers (râu cá chép) -->
+          <path d="M44 74 Q32 78 26 70 M76 74 Q88 78 94 70" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>
+          ${eyesBlock(whacked, 54, 17, '#451a03')}
+          <ellipse cx="60" cy="72" rx="7.5" ry="5" fill="#fb7185" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Rùa Rêu Ruộng (Grumpy Mossy Rice-Field Turtle — shares lush green family with Frog & Mantis!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_tt" cx="44%" cy="34%" r="68%"><stop offset="0%" stop-color="#4ade80"/><stop offset="60%" stop-color="#15803d"/><stop offset="100%" stop-color="#14532d"/></radialGradient></defs>
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <!-- Hexagonal mossy turtle shell peeking behind shoulders -->
+          <path d="M12 116 C10 64, 24 44, 60 44 C96 44, 110 64, 108 116 Z" fill="#166534" stroke="#052e16" stroke-width="2.4"/>
+          <path d="M22 86 L40 72 L60 80 L80 72 L98 86 M40 72 L40 114 M80 72 L80 114" fill="none" stroke="#86efac" stroke-width="2" opacity="0.45"/>
+          <!-- Sturdy turtle head -->
+          <ellipse cx="60" cy="54" rx="28" ry="26" fill="url(#${id}_tt)" stroke="#14532d" stroke-width="2"/>
+          <ellipse cx="60" cy="64" rx="20" ry="11" fill="#bbf7d0" opacity="0.72"/>
+          ${eyesBlock(whacked, 48, 13, '#052e16')}
+          <!-- Grumpy eyebrows & snapping beak mouth -->
+          <path d="M38 38 L52 43 M82 38 L68 43" stroke="#052e16" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M46 66 Q60 60 74 66" fill="none" stroke="#052e16" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M51 64 L54 70 L57 64 M63 64 L66 70 L69 64" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Vịt Đồng Vàng (Plump Golden Duckling — real rice-paddy duckling sharing bright yellow with Golden Carp!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_dk" cx="44%" cy="32%" r="66%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="56%" stop-color="#facc15"/><stop offset="100%" stop-color="#eab308"/></radialGradient></defs>
+          <!-- Fluffy duckling head tuft -->
+          <path d="M56 26 Q52 12 60 18 Q65 10 66 26" fill="#facc15" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Flapping yellow wings -->
+          <ellipse cx="20" cy="84" rx="12" ry="18" transform="rotate(24 20 84)" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+          <ellipse cx="100" cy="84" rx="12" ry="18" transform="rotate(-24 100 84)" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+          <path d="M24 114 C24 52, 34 26, 60 26 C86 26, 96 52, 96 114 Z" fill="url(#${id}_dk)" stroke="#ca8a04" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="24" ry="18" fill="#fffbeb" opacity="0.9"/>
+          ${eyesBlock(whacked, 52, 15, '#1c1917')}
+          <!-- Wide rounded flat duck bill -->
+          <ellipse cx="60" cy="68" rx="15" ry="7.5" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+          <path d="M47 68 Q60 73 73 68" fill="none" stroke="#9a3412" stroke-width="1.6"/>
+          <ellipse cx="36" cy="64" rx="6" ry="3.6" fill="#fb7185" opacity="0.65"/>
+          <ellipse cx="84" cy="64" rx="6" ry="3.6" fill="#fb7185" opacity="0.65"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Bọ Ngựa Gai (Spiky Green Praying Mantis — shares bright green family with Frog & Turtle!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Long mantis feelers -->
+          <path d="M46 28 Q30 6 14 14 M74 28 Q90 6 106 14" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+          <!-- Spiky serrated raptorial mantis forelegs! -->
+          <path d="M28 96 L8 62 L24 44 L36 66 Z" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 58 L20 58 M16 50 L24 50 M18 66 L26 64" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M92 96 L112 62 L96 44 L84 66 Z" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M108 58 L100 58 M104 50 L96 50 M102 66 L94 64" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Slender torso & triangular mantis head -->
+          <path d="M36 116 C36 74, 44 60, 60 60 C76 60, 84 74, 84 116 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+          <path d="M28 40 C28 24, 44 20, 60 22 C76 20, 92 24, 92 40 L60 70 Z" fill="#4ade80" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Big side compound eyes -->
+          <circle cx="34" cy="38" r="10.5" fill="#84cc16" stroke="#14532d" stroke-width="2"/>
+          <circle cx="86" cy="38" r="10.5" fill="#84cc16" stroke="#14532d" stroke-width="2"/>
+          <circle cx="35" cy="37" r="4" fill="#0f172a"/><circle cx="85" cy="37" r="4" fill="#0f172a"/>
+          <path d="M53 56 Q60 61 67 56" fill="none" stroke="#14532d" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Châu Chấu Vàng (Golden Harvest Grasshopper — shares golden-yellow with Carp & Duckling!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Bent grasshopper jumping legs peeking up -->
+          <path d="M24 94 L8 46 L26 62 M96 94 L112 46 L94 62" fill="none" stroke="#a16207" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 94 L8 46 L26 62 M96 94 L112 46 L94 62" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Antennas -->
+          <path d="M48 30 Q36 10 24 12 M72 30 Q84 10 96 12" fill="none" stroke="#854d0e" stroke-width="3" stroke-linecap="round"/>
+          <!-- Segmented golden body & wings -->
+          <path d="M28 114 C26 56, 36 28, 60 28 C84 28, 94 56, 92 114 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <path d="M32 76 Q60 84 88 76 M32 94 Q60 102 88 94" fill="none" stroke="#ca8a04" stroke-width="2.2"/>
+          <ellipse cx="60" cy="48" rx="22" ry="18" fill="#fde047" stroke="#a16207" stroke-width="1.8"/>
+          ${eyesBlock(whacked, 48, 13, '#451a03')}
+          <path d="M52 60 Q60 65 68 60" fill="none" stroke="#78350f" stroke-width="2.2"/>
+        </svg>`;
+      }
+    }
+
+    return null;
   }
 
   function eyesBlock(whacked, y = 58, spread = 17, color = '#2b1810') {
@@ -47,25 +1202,51 @@ window.GameSprites = (function () {
     `;
   }
 
-  function moleSVG(whacked) {
+  function moleSVG(whacked, extra = null) {
     const furId = nextId('moleFur');
+    const iceId = nextId('moleIce');
+    const hatColors = {
+      red: { main: '#ef4444', dark: '#991b1b', brim: '#fca5a5', icon: '★' },
+      blue: { main: '#2563eb', dark: '#1e3a8a', brim: '#93c5fd', icon: '⚡' },
+      yellow: { main: '#eab308', dark: '#854d0e', brim: '#fef08a', icon: '👑' },
+      green: { main: '#16a34a', dark: '#14532d', brim: '#86efac', icon: '🍀' },
+    };
+    const hatCfg = extra && extra.hatColor ? hatColors[extra.hatColor] : null;
+    const hasMath = extra && extra.mathLabel !== undefined && extra.mathLabel !== null;
+    const frozenArmor = extra && extra.frozenArmor ? extra.frozenArmor : 0;
+
     return `
-      <svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+      <svg viewBox="0 -14 120 134" class="critter-svg${frozenArmor > 0 ? ' ice-encased-svg' : ''}${hasMath || hatCfg ? ' puzzle-mole-svg' : ''}" aria-hidden="true">
         <defs>
           <radialGradient id="${furId}" cx="45%" cy="35%" r="65%">
             <stop offset="0%" stop-color="#c08a5b"/>
             <stop offset="70%" stop-color="#8d5b34"/>
             <stop offset="100%" stop-color="#6b4022"/>
           </radialGradient>
+          ${frozenArmor > 0 ? `
+          <linearGradient id="${iceId}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.62"/>
+          </linearGradient>` : ''}
         </defs>
-        ${whacked ? `<g class="dizzy-stars"><text x="26" y="24" font-size="16">⭐</text><text x="80" y="20" font-size="14">💫</text></g>` : ''}
+        ${whacked ? `<g class="dizzy-stars"><text x="26" y="18" font-size="16">⭐</text><text x="80" y="14" font-size="14">💫</text></g>` : ''}
         <circle cx="28" cy="40" r="11" fill="#8d5b34"/>
         <circle cx="28" cy="40" r="6" fill="#f7b7c1"/>
         <circle cx="92" cy="40" r="11" fill="#8d5b34"/>
         <circle cx="92" cy="40" r="6" fill="#f7b7c1"/>
         <path d="M22 114 C22 50, 32 24, 60 24 C88 24, 98 50, 98 114 Z" fill="url(#${furId})"/>
         <ellipse cx="60" cy="96" rx="24" ry="20" fill="#f5deb3" opacity="0.88"/>
-        <path d="M56 26 Q60 12 65 25 Q69 17 70 27" fill="none" stroke="#6b4022" stroke-width="3.5" stroke-linecap="round"/>
+        ${hatCfg ? `
+          <!-- High-visibility colored focus hat above ears/foreground -->
+          <g>
+            <path d="M24 34 C28 2, 92 2, 96 34 Z" fill="${hatCfg.main}" stroke="${hatCfg.dark}" stroke-width="2.6"/>
+            <ellipse cx="60" cy="34" rx="40" ry="7.5" fill="${hatCfg.dark}"/>
+            <ellipse cx="60" cy="32.5" rx="37" ry="5.5" fill="${hatCfg.brim}"/>
+            <circle cx="60" cy="17" r="9.5" fill="#ffffff" stroke="${hatCfg.dark}" stroke-width="1.8"/>
+            <text x="60" y="21.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="${hatCfg.dark}">${hatCfg.icon}</text>
+          </g>
+        ` : `<path d="M56 26 Q60 12 65 25 Q69 17 70 27" fill="none" stroke="#6b4022" stroke-width="3.5" stroke-linecap="round"/>`}
         <ellipse cx="60" cy="70" rx="18" ry="13" fill="#fde8cd"/>
         <ellipse cx="60" cy="64" rx="7.5" ry="5.5" fill="#fb7185"/>
         <ellipse cx="58" cy="62.5" rx="2.5" ry="1.4" fill="#ffffff" opacity="0.7"/>
@@ -78,6 +1259,14 @@ window.GameSprites = (function () {
         <ellipse cx="35" cy="69" rx="7" ry="4.5" fill="#fda4af" opacity="0.75"/>
         <ellipse cx="85" cy="69" rx="7" ry="4.5" fill="#fda4af" opacity="0.75"/>
         ${eyesBlock(whacked, 54, 16, '#2b1810')}
+        ${hasMath ? `
+          <!-- Tiny scholar glasses -->
+          <g fill="none" stroke="#1e293b" stroke-width="2.2">
+            <circle cx="44" cy="54" r="9.5" fill="rgba(255,255,255,0.22)"/>
+            <circle cx="76" cy="54" r="9.5" fill="rgba(255,255,255,0.22)"/>
+            <line x1="53.5" y1="54" x2="66.5" y2="54"/>
+          </g>
+        ` : ''}
         ${whacked
           ? `<circle cx="60" cy="76" r="4.5" fill="#7f1d1d"/>`
           : `<path d="M53 74 Q60 80 67 74" fill="none" stroke="#5c361c" stroke-width="2.4" stroke-linecap="round"/>
@@ -85,6 +1274,23 @@ window.GameSprites = (function () {
         }
         <ellipse cx="33" cy="96" rx="10" ry="7" fill="#f7b7c1" stroke="#8d5b34" stroke-width="2"/>
         <ellipse cx="87" cy="96" rx="10" ry="7" fill="#f7b7c1" stroke="#8d5b34" stroke-width="2"/>
+        ${hasMath ? `
+          <!-- High-contrast Number Sign held ABOVE head so foreground bushes never hide it! -->
+          <g transform="translate(60, 12)">
+            <rect x="-32" y="-22" width="64" height="34" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="3.4"/>
+            <rect x="-28" y="-18" width="56" height="26" rx="8" fill="#fef3c7"/>
+            <text x="0" y="3" text-anchor="middle" font-family="'Baloo 2', 'Nunito', sans-serif" font-size="24" font-weight="800" fill="#0f172a">${extra.mathLabel}</text>
+          </g>
+        ` : ''}
+        ${frozenArmor > 0 ? `
+          <!-- Translucent Winter Frost Armor Shell (needs 2 rapid whacks!) -->
+          <g>
+            <polygon points="18,112 14,50 32,18 60,10 88,18 106,50 102,112" fill="url(#${iceId})" stroke="#bae6fd" stroke-width="2.8" stroke-linejoin="round"/>
+            <polyline points="26,44 46,24 64,34 86,24" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.78"/>
+            <line x1="30" y1="62" x2="48" y2="48" stroke="#ffffff" stroke-width="2.4" opacity="0.7" stroke-linecap="round"/>
+            <text x="60" y="28" text-anchor="middle" font-size="16">❄️</text>
+          </g>
+        ` : ''}
       </svg>
     `;
   }

@@ -222,6 +222,37 @@ window.SoundFX = (function () {
     playTone(190, 82, 0.32, 'triangle', 0.12, 0.08);
   }
 
+  function playEventWarn() {
+    playTone(620, 780, 0.11, 'triangle', 0.11, 0);
+    playTone(620, 920, 0.14, 'triangle', 0.12, 0.14);
+  }
+
+  function playPuzzleSuccess() {
+    [587.3, 784, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, f * 1.02, 0.18, 'triangle', 0.14, i * 0.055);
+    });
+  }
+
+  function playPuzzleFail() {
+    playTone(260, 140, 0.22, 'sawtooth', 0.12, 0);
+    playTone(180, 95, 0.28, 'square', 0.09, 0.1);
+  }
+
+  function playIceCrack() {
+    playTone(1600, 920, 0.09, 'sine', 0.11, 0);
+    playTone(2150, 1280, 0.11, 'triangle', 0.09, 0.04);
+  }
+
+  function playEscapeWarn() {
+    playTone(420, 220, 0.13, 'sine', 0.08, 0);
+  }
+
+  function playHealHeart() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      playTone(f, f * 1.03, 0.2, 'sine', 0.13, i * 0.06);
+    });
+  }
+
   return {
     isMuted,
     toggleMute,
@@ -241,5 +272,11 @@ window.SoundFX = (function () {
     playShuffle,
     playFeverStart,
     playHeartLost,
+    playEventWarn,
+    playPuzzleSuccess,
+    playPuzzleFail,
+    playIceCrack,
+    playEscapeWarn,
+    playHealHeart,
   };
 })();

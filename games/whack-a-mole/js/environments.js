@@ -2068,34 +2068,81 @@ window.GameEnvironments = (function () {
     }
 
     if (seasonId === 'sahara') {
-      // Desert Burrow / Sandstone Cave Crevice — Back rock mound arch & deep shadowed cave interior
+      // Organic Desert Hideout (Ocean-style, NO fake dome!) — 4 varied silhouettes: saguaro, sandstone boulders, dry shrubs, desert palms
+      const v = variant % 4;
+      let backProps = '';
+      if (v === 0) {
+        // Tall Saguaro Cactus left + golden dry grass sprays behind
+        backProps = `
+          <g fill="#15803d">
+            <rect x="26" y="16" width="16" height="62" rx="8"/>
+            <path d="M26 42 Q12 42 12 30 L12 24 Q12 20 16 20 Q20 20 20 24 L20 30 Q20 34 26 34 Z"/>
+            <path d="M42 48 Q56 48 56 36 L56 31 Q56 27 52 27 Q48 27 48 31 L48 36 Q48 40 42 40 Z"/>
+          </g>
+          <path d="M32 22 L32 68 M36 22 L36 68" stroke="#4ade80" stroke-width="1.3" opacity="0.45"/>
+          <g fill="#ca8a04" opacity="0.88">
+            <path d="M144 74 Q146 44 156 22 Q158 46 154 74 Z"/>
+            <path d="M156 75 Q168 48 180 30 Q172 54 164 76 Z"/>
+            <path d="M134 74 Q128 48 134 30 Q140 50 142 74 Z"/>
+          </g>
+        `;
+      } else if (v === 1) {
+        // Layered Terracotta Sandstone Boulder Stack right + dry desert shrub left
+        backProps = `
+          <g>
+            <path d="M132 78 L142 32 L166 26 L186 42 L188 78 Z" fill="#c2410c"/>
+            <path d="M142 32 L166 26 L172 44 L144 46 Z" fill="#fb923c" opacity="0.65"/>
+            <path d="M140 56 Q162 50 184 56" fill="none" stroke="#7c2d12" stroke-width="2" opacity="0.45"/>
+            <path d="M118 78 L124 48 L142 44 L148 78 Z" fill="#ea580c"/>
+          </g>
+          <g fill="#a16207" opacity="0.86">
+            <path d="M36 74 Q18 52 22 30 Q34 46 44 72 Z"/>
+            <path d="M46 72 Q42 44 52 22 Q56 46 54 72 Z"/>
+            <path d="M56 74 Q64 50 74 34 Q68 56 64 74 Z"/>
+          </g>
+        `;
+      } else if (v === 2) {
+        // Twin Desert Yucca / Agave Palms flanking + low warm mesa boulder behind
+        backProps = `
+          <g fill="#4d7c0f" opacity="0.9">
+            <path d="M38 76 Q22 50 18 26 Q32 42 46 74 Z"/>
+            <path d="M42 74 Q38 42 44 16 Q50 42 50 74 Z"/>
+            <path d="M46 76 Q56 48 66 28 Q58 52 54 76 Z"/>
+            <path d="M162 76 Q178 50 182 26 Q168 42 154 74 Z"/>
+            <path d="M158 74 Q162 42 156 16 Q150 42 150 74 Z"/>
+            <path d="M154 76 Q144 48 134 28 Q142 52 146 76 Z"/>
+          </g>
+          <path d="M72 74 L84 44 L116 40 L128 74 Z" fill="#d97706" opacity="0.72"/>
+        `;
+      } else {
+        // Sculpted Red-Ochre Desert Spire left + Saguaro Arm right + Scrub
+        backProps = `
+          <g>
+            <path d="M16 78 L24 34 L46 24 L62 44 L66 78 Z" fill="#b45309"/>
+            <path d="M24 34 L46 24 L50 42 L26 46 Z" fill="#f59e0b" opacity="0.62"/>
+          </g>
+          <g fill="#16a34a">
+            <rect x="156" y="20" width="15" height="58" rx="7.5"/>
+            <path d="M171 44 Q184 44 184 32 L184 27 Q184 23 180 23 Q176 23 176 27 L176 32 Q176 36 171 36 Z"/>
+            <circle cx="163.5" cy="19" r="3.6" fill="#fb7185"/>
+          </g>
+          <g stroke="#b45309" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.75">
+            <path d="M100 72 L100 38 M100 54 L86 40 M100 50 L114 38"/>
+          </g>
+        `;
+      }
       return `
         <svg viewBox="0 0 200 100" class="bush-back-svg" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="${id}_rock" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fde68a"/>
-              <stop offset="35%" stop-color="#f59e0b"/>
-              <stop offset="78%" stop-color="#b45309"/>
-              <stop offset="100%" stop-color="#78350f"/>
-            </linearGradient>
-            <radialGradient id="${id}_hole" cx="50%" cy="62%" r="55%">
-              <stop offset="0%" stop-color="#1c0a00"/>
-              <stop offset="68%" stop-color="#431407"/>
-              <stop offset="100%" stop-color="#7c2d12"/>
+            <radialGradient id="${id}_cav" cx="50%" cy="60%" r="55%">
+              <stop offset="0%" stop-color="#451a03"/>
+              <stop offset="68%" stop-color="#78350f"/>
+              <stop offset="100%" stop-color="#92400e" stop-opacity="0.78"/>
             </radialGradient>
           </defs>
-          <!-- Ground drop shadow -->
-          <ellipse cx="100" cy="82" rx="88" ry="18" fill="#7c2d12" opacity="0.42"/>
-          <!-- Sculpted sandstone / sand mound behind burrow mouth -->
-          <path d="M12 78 C16 48, 38 30, 68 26 C88 22, 114 23, 136 28 C166 34, 184 52, 188 78 Z" fill="url(#${id}_rock)"/>
-          <!-- Sunlit ridge highlight on upper rock mound -->
-          <path d="M28 52 C44 36, 72 28, 102 28 C132 28, 158 36, 172 50 C152 40, 128 35, 100 35 C72 35, 48 40, 28 52 Z" fill="#fef3c7" opacity="0.65"/>
-          <!-- Eroded desert strata lines -->
-          <path d="M26 60 Q64 46 100 48 T174 58" fill="none" stroke="#92400e" stroke-width="2" opacity="0.45"/>
-          <!-- Deep Dark Desert Burrow Opening -->
-          <ellipse cx="100" cy="68" rx="66" ry="25" fill="url(#${id}_hole)"/>
-          <!-- Subtle shadowed inner rock overhang -->
-          <path d="M36 66 C44 48, 72 42, 100 42 C128 42, 156 48, 164 66 C150 54, 126 49, 100 49 C74 49, 50 54, 36 66 Z" fill="#290d02" opacity="0.8"/>
+          ${backProps}
+          <!-- Grounded flat desert burrow shadow hollow (Ocean-style, NO fake arch!) -->
+          <ellipse cx="100" cy="79" rx="72" ry="16" fill="url(#${id}_cav)"/>
         </svg>
       `;
     }
@@ -2136,98 +2183,85 @@ window.GameEnvironments = (function () {
     }
 
     if (seasonId === 'moon') {
-      // REALISTIC 1500g MINERAL LUNAR METEOR IMPACT CRATER (Back Layer)
-      // Inspired by Andrew McCarthy Mineral Moon + ESA Lunar Surface chiaroscuro lighting (sun from upper-right):
-      // - Outer right slope catches stark sunlight; outer left slope drops into deep shadow + long left cast shadow.
-      // - Inner LEFT concave wall catches direct sunlight; inner RIGHT wall plunges into pitch-black abyss shadow!
-      const mineralTints = [
-        { rimLit: '#f3f4f6', rimMid: '#9ca3af', rimDark: '#272c36', mineral: '#60768f', warm: '#6e5c50', innerLit: '#94a3b8' },
-        { rimLit: '#ede9e3', rimMid: '#968d85', rimDark: '#262321', mineral: '#7c695a', warm: '#57687a', innerLit: '#a19890' },
-        { rimLit: '#edf2f7', rimMid: '#8a99ad', rimDark: '#1f2633', mineral: '#526b87', warm: '#63564c', innerLit: '#8ea1b8' },
-      ][variant % 3];
-      const rockySeed = variant % 3;
-      const backCragPath =
-        rockySeed === 0
-          ? 'M8 74 C9 58, 19 46, 33 40 L47 34 L63 31 C78 27, 94 26, 110 28 L128 26 L146 32 C161 36, 174 44, 184 54 C191 61, 194 68, 192 76 C186 88, 150 96, 100 96 C50 96, 14 88, 8 74 Z'
-          : rockySeed === 1
-          ? 'M7 75 C10 57, 22 44, 38 38 L55 31 L74 30 C89 27, 105 26, 121 29 L140 28 L158 36 C172 42, 183 50, 190 61 C194 68, 193 74, 190 79 C182 90, 148 96, 100 96 C52 96, 14 88, 7 75 Z'
-          : 'M9 74 C11 56, 20 45, 34 39 L50 32 L68 29 C84 26, 100 28, 118 26 L136 30 L154 35 C168 40, 180 49, 188 59 C193 66, 194 72, 191 78 C184 89, 150 96, 100 96 C50 96, 14 88, 9 74 Z';
-
+      // Organic Lunar Surface Hideout (Ocean-style, NO fake circular crater dome!) — 4 varied sci-fi/geology silhouettes
+      const v = variant % 4;
+      let backProps = '';
+      if (v === 0) {
+        // Tall Moon Basalt Monoliths + Glowing Cyan Crystal Spires behind
+        backProps = `
+          <g>
+            <polygon points="18,78 28,28 50,22 64,46 66,78" fill="#475569"/>
+            <polygon points="28,28 50,22 48,46 28,48" fill="#cbd5e1" opacity="0.72"/>
+            <polygon points="18,78 28,28 34,54 24,78" fill="#1e293b" opacity="0.7"/>
+          </g>
+          <g opacity="0.9">
+            <polygon points="140,76 149,22 162,32 156,76" fill="#0284c7"/>
+            <polygon points="149,22 162,32 153,76 148,76" fill="#7dd3fc" opacity="0.72"/>
+            <polygon points="158,76 170,36 180,44 172,76" fill="#38bdf8" opacity="0.85"/>
+          </g>
+        `;
+      } else if (v === 1) {
+        // Cute Lunar Science Outpost: Mini Dish Antenna left + Solar Panel right behind rocks
+        backProps = `
+          <g>
+            <!-- Mini Lunar Relay Antenna -->
+            <line x1="36" y1="74" x2="36" y2="28" stroke="#cbd5e1" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M22 28 Q36 40 50 28" fill="#94a3b8" stroke="#f8fafc" stroke-width="1.8"/>
+            <line x1="36" y1="28" x2="40" y2="18" stroke="#e2e8f0" stroke-width="2"/>
+            <circle cx="40" cy="17" r="3.2" fill="#38bdf8"/>
+            <!-- Mini Angled Solar Panel -->
+            <line x1="162" y1="74" x2="162" y2="42" stroke="#94a3b8" stroke-width="3"/>
+            <g transform="translate(162, 34) rotate(-14)">
+              <rect x="-22" y="-12" width="44" height="22" rx="3" fill="#1d4ed8" stroke="#e2e8f0" stroke-width="2"/>
+              <line x1="-22" y1="-1" x2="22" y2="-1" stroke="#93c5fd" stroke-width="1.1"/>
+              <line x1="-7" y1="-12" x2="-7" y2="10" stroke="#93c5fd" stroke-width="1.1"/>
+              <line x1="7" y1="-12" x2="7" y2="10" stroke="#93c5fd" stroke-width="1.1"/>
+            </g>
+          </g>
+        `;
+      } else if (v === 2) {
+        // Twin Amethyst Space Crystal Cluster + Faceted Lunar Rock right
+        backProps = `
+          <g opacity="0.92">
+            <polygon points="28,76 38,20 50,30 46,76" fill="#7c3aed"/>
+            <polygon points="38,20 50,30 43,76 38,76" fill="#ddd6fe" opacity="0.65"/>
+            <polygon points="16,76 22,38 33,44 30,76" fill="#a855f7"/>
+          </g>
+          <g>
+            <polygon points="134,78 144,30 170,24 186,48 184,78" fill="#334155"/>
+            <polygon points="144,30 170,24 172,48 146,48" fill="#e2e8f0" opacity="0.68"/>
+            <polygon points="104,74 114,42 128,48 124,74" fill="#c084fc" opacity="0.72"/>
+          </g>
+        `;
+      } else {
+        // Charred Meteorite Chunk + Tiny Lunar Flag / Beacon Post
+        backProps = `
+          <g>
+            <polygon points="20,78 28,36 48,26 68,40 70,78" fill="#1e293b"/>
+            <polygon points="28,36 48,26 54,44 32,48" fill="#64748b" opacity="0.7"/>
+            <path d="M36 46 L46 56 L42 68" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+          </g>
+          <g>
+            <!-- Cute Space Flagpole -->
+            <line x1="158" y1="76" x2="158" y2="20" stroke="#e2e8f0" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M159 22 L185 26 L182 40 L159 38 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="1.2"/>
+            <circle cx="171" cy="31" r="3" fill="#ffffff"/>
+            <polygon points="128,76 138,44 154,50 150,76" fill="#475569"/>
+          </g>
+        `;
+      }
       return `
         <svg viewBox="0 0 200 100" class="bush-back-svg" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <!-- Feathered Tycho-style Radial Ejecta Dust Halo -->
-            <radialGradient id="${id}_ejecta" cx="50%" cy="68%" r="52%">
-              <stop offset="32%" stop-color="#e5e7eb" stop-opacity="0.32"/>
-              <stop offset="66%" stop-color="${mineralTints.mineral}" stop-opacity="0.16"/>
-              <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
-            </radialGradient>
-            <!-- Chiaroscuro Directional Lighting across Outer Crater Mound (Sun from Upper-Right) -->
-            <linearGradient id="${id}_mound" x1="0.08" y1="0.85" x2="0.88" y2="0.1">
-              <stop offset="0%" stop-color="#11161f"/>
-              <stop offset="28%" stop-color="${mineralTints.rimDark}"/>
-              <stop offset="56%" stop-color="${mineralTints.rimMid}"/>
-              <stop offset="84%" stop-color="#d8dee8"/>
-              <stop offset="100%" stop-color="${mineralTints.rimLit}"/>
-            </linearGradient>
-            <!-- Opposite Inner Crater Concave Lighting (Inner Left Lit, Inner Right Pitch-Black!) -->
-            <linearGradient id="${id}_bowlGrad" x1="0.06" y1="0.4" x2="0.82" y2="0.58">
-              <stop offset="0%" stop-color="${mineralTints.innerLit}"/>
-              <stop offset="24%" stop-color="#475569"/>
-              <stop offset="52%" stop-color="#111827"/>
-              <stop offset="78%" stop-color="#04070d"/>
-              <stop offset="100%" stop-color="#02040a"/>
-            </linearGradient>
-            <radialGradient id="${id}_pitDepth" cx="58%" cy="62%" r="54%">
-              <stop offset="0%" stop-color="#010307" stop-opacity="0.96"/>
-              <stop offset="62%" stop-color="#090e1a" stop-opacity="0.72"/>
-              <stop offset="100%" stop-color="#334155" stop-opacity="0"/>
+            <radialGradient id="${id}_cav" cx="50%" cy="60%" r="55%">
+              <stop offset="0%" stop-color="#020617"/>
+              <stop offset="68%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#334155" stop-opacity="0.75"/>
             </radialGradient>
           </defs>
-
-          <!-- Feathered Radial Ejecta Blanket & Organic Impact Dust Streaks -->
-          <ellipse cx="100" cy="70" rx="99" ry="30" fill="url(#${id}_ejecta)"/>
-          <g stroke="#e2e8f0" stroke-linecap="round" opacity="0.22" fill="none">
-            <path d="M30 56 Q16 50 4 46" stroke-width="4.5"/>
-            <path d="M168 52 Q182 44 196 38" stroke-width="4"/>
-            <path d="M174 68 Q186 67 198 66" stroke-width="5"/>
-            <path d="M44 40 Q32 32 20 26" stroke-width="3"/>
-          </g>
-
-          <!-- Harsh Long Lunar Cast Shadow Stretching to Left (Zero-Atmosphere Space Sunlight!) -->
-          <ellipse cx="90" cy="77" rx="90" ry="22" fill="#030712" opacity="0.56"/>
-
-          <!-- Sculpted Craggy Raised Meteor Impact Crater Wall -->
-          <path d="${backCragPath}" fill="url(#${id}_mound)"/>
-
-          <!-- Subtle Mineral Basalt & Iron-Oxide Regolith Patches (Andrew McCarthy Mineral Moon look) -->
-          <path d="M36 42 C58 34, 86 32, 114 35 C92 40, 62 43, 36 42 Z" fill="${mineralTints.warm}" opacity="0.34"/>
-          <path d="M118 33 C142 35, 166 43, 180 56 C160 48, 138 42, 118 33 Z" fill="${mineralTints.mineral}" opacity="0.28"/>
-
-          <!-- Razor-Sharp Sunlit Right-Back Crater Crest Highlight -->
-          <path d="M56 33 C76 28, 102 27, 128 29 C152 32, 174 42, 187 59 C172 47, 150 38, 124 35 C98 33, 74 34, 56 33 Z" fill="#ffffff" opacity="0.84"/>
-
-          <!-- Sculpted Jagged Crater Rim Ridges Behind the Pit -->
-          <polygon points="142,36 160,26 176,42 156,46" fill="#e5e7eb"/>
-          <polygon points="142,36 160,26 152,44 140,44" fill="#374151" opacity="0.72"/>
-          <polygon points="24,48 40,34 54,44 38,52" fill="#6b7280"/>
-          <polygon points="24,48 40,34 34,50 22,52" fill="#111827" opacity="0.78"/>
-
-          <!-- DEEP TERRACED CONCAVE IMPACT BASIN (Sunlit Inner-Left Wall vs Pitch-Black Inner-Right Abyss!) -->
-          <ellipse cx="100" cy="67" rx="73" ry="24.5" fill="url(#${id}_bowlGrad)"/>
-          <!-- Stepped Inner Terraced Rock Ledges (classic complex crater morphology) -->
-          <path d="M31 66 C39 51, 66 45, 100 45 C134 45, 161 51, 169 66 C154 55, 128 50, 100 50 C72 50, 46 55, 31 66 Z" fill="#0f172a" opacity="0.52"/>
-          <!-- Sunlit Inner-Left Crater Terrace Ledge -->
-          <path d="M32 67 C36 56, 52 49, 76 47 C60 53, 47 60, 42 70 Z" fill="#e2e8f0" opacity="0.54"/>
-          <path d="M40 70 C45 61, 60 55, 80 53 C66 59, 54 65, 50 74 Z" fill="#94a3b8" opacity="0.38"/>
-          <!-- Pitch-Black Deep Shadow Abyss under Right Overhang -->
-          <ellipse cx="104" cy="69" rx="64" ry="19.5" fill="url(#${id}_pitDepth)"/>
-          <!-- Crisp Rim Grit & Regolith Speckling on Back Wall -->
-          <g opacity="0.55">
-            <circle cx="88" cy="34" r="1.4" fill="#ffffff"/><circle cx="118" cy="33" r="1.6" fill="#ffffff"/>
-            <circle cx="148" cy="39" r="1.3" fill="#e2e8f0"/><circle cx="62" cy="38" r="1.3" fill="#1f2937"/>
-            <circle cx="164" cy="46" r="1.4" fill="#334155"/><circle cx="44" cy="44" r="1.5" fill="#111827"/>
-          </g>
+          ${backProps}
+          <!-- Grounded flat lunar surface shadow hollow (Ocean-style, NO fake bowl rim!) -->
+          <ellipse cx="100" cy="79" rx="72" ry="16" fill="url(#${id}_cav)"/>
         </svg>
       `;
     }
@@ -2384,56 +2418,122 @@ window.GameEnvironments = (function () {
     // SPECIAL 2: SA MẠC SAHARA — HANG HÓC CÁT & ĐÁ SA THẠCH
     // ========================================================================
     if (seasonId === 'sahara') {
-      const hasMiniCactus = variant % 2 === 0;
+      // Organic Desert Foreground (Ocean-style, NO fake circular lip!) — 4 varied mixes of rocks, cacti, agave & desert bushes
+      const v = variant % 4;
+      const flower = ['#fb7185', '#fde047', '#f97316', '#f472b6'][v];
+      let frontCluster = '';
+
+      if (v === 0) {
+        // Prickly-pear cactus left + spiky agave center + warm sandstone boulders right
+        frontCluster = `
+          <!-- Left Prickly-Pear Cactus Cluster -->
+          <g transform="translate(38, 66)">
+            <ellipse cx="0" cy="4" rx="14" ry="20" transform="rotate(-10)" fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1.2"/>
+            <ellipse cx="-16" cy="10" rx="9.5" ry="13.5" transform="rotate(-26 -16 10)" fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1"/>
+            <ellipse cx="14" cy="12" rx="9" ry="13" transform="rotate(20 14 12)" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+            <circle cx="-2" cy="-16" r="5" fill="${flower}" stroke="#9f1239" stroke-width="0.8"/><circle cx="-2" cy="-16" r="2" fill="#fef08a"/>
+            <g fill="#fef9c3" opacity="0.8"><circle cx="-4" cy="0" r="1.1"/><circle cx="4" cy="6" r="1.1"/><circle cx="-15" cy="8" r="1"/></g>
+          </g>
+          <!-- Center Desert Agave Rosette -->
+          <g fill="url(#${id}_agave)" stroke="#365314" stroke-width="1" stroke-linejoin="round">
+            <path d="M98 90 C84 74, 72 62, 62 58 C76 62, 86 74, 92 90 Z"/>
+            <path d="M100 90 C92 68, 86 52, 84 42 C94 52, 100 68, 103 90 Z"/>
+            <path d="M102 90 C104 66, 110 50, 118 40 C116 56, 111 72, 107 90 Z"/>
+            <path d="M105 90 C116 74, 128 64, 140 60 C128 68, 118 78, 110 90 Z"/>
+          </g>
+          <!-- Right Sculpted Terracotta Sandstone Boulders -->
+          <g>
+            <path d="M132 90 L142 60 L166 52 L184 68 L186 90 Z" fill="url(#${id}_rock)"/>
+            <path d="M142 60 L166 52 L170 66 L144 68 Z" fill="#fde68a" opacity="0.55"/>
+            <ellipse cx="132" cy="86" rx="14" ry="8" fill="#b45309"/>
+            <ellipse cx="131" cy="84" rx="10" ry="5" fill="#f59e0b"/>
+          </g>
+        `;
+      } else if (v === 1) {
+        // Chunky sandstone rocks flanking + lush desert scrub bush & flowering barrel cactus center
+        frontCluster = `
+          <!-- Left Sandstone Boulder -->
+          <path d="M14 90 L22 56 L46 48 L66 64 L68 90 Z" fill="url(#${id}_rock)"/>
+          <path d="M22 56 L46 48 L50 64 L24 66 Z" fill="#fef3c7" opacity="0.52"/>
+          <!-- Center-Left Round Desert Scrub Bush -->
+          <path d="M56 90 C54 70, 66 56, 80 62 C88 46, 108 46, 114 64 C126 58, 138 72, 134 90 Z" fill="#ca8a04" stroke="#854d0e" stroke-width="1"/>
+          <path d="M68 88 C68 74, 78 64, 88 68 C94 56, 108 58, 112 72 C120 70, 126 78, 124 88 Z" fill="#eab308" opacity="0.72"/>
+          <!-- Center-Right Ribbed Barrel Cactus with Crown Bloom -->
+          <g transform="translate(132, 74)">
+            <ellipse cx="0" cy="4" rx="17" ry="18" fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1.2"/>
+            <path d="M-7 -12 Q-10 4 -6 20 M0 -14 L0 21 M7 -12 Q10 4 6 20" fill="none" stroke="#14532d" stroke-width="1.3" opacity="0.65"/>
+            <circle cx="-5" cy="-13" r="4" fill="#fb7185"/><circle cx="0" cy="-15" r="4.5" fill="#fde047"/><circle cx="5" cy="-13" r="4" fill="#fb7185"/>
+          </g>
+          <!-- Right Warm Rock & Scrub Grass -->
+          <path d="M150 90 L160 66 L178 62 L188 88 Z" fill="url(#${id}_rock)"/>
+          <path d="M168 66 Q176 50 186 44 M164 66 Q166 48 170 40" stroke="#a16207" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        `;
+      } else if (v === 2) {
+        // Lush Desert Cactus Garden + Dry Golden Grass + Desert Pebbles
+        frontCluster = `
+          <!-- Left Dry Grass & Golden Scrub -->
+          <g fill="#d97706" stroke="#92400e" stroke-width="0.8">
+            <path d="M24 90 C18 70, 18 54, 24 44 C28 58, 32 72, 34 90 Z"/>
+            <path d="M36 90 C36 66, 44 48, 54 40 C50 58, 48 74, 46 90 Z"/>
+            <path d="M46 90 C54 72, 62 58, 72 52 C66 66, 60 78, 56 90 Z"/>
+          </g>
+          <!-- Center Barrel Cactus + Rock -->
+          <path d="M62 90 L70 68 L94 64 L106 90 Z" fill="url(#${id}_rock)"/>
+          <g transform="translate(106, 74)">
+            <ellipse cx="0" cy="4" rx="16" ry="17" fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1.2"/>
+            <path d="M-6 -11 Q-9 4 -5 19 M0 -13 L0 20 M6 -11 Q9 4 5 19" fill="none" stroke="#14532d" stroke-width="1.2" opacity="0.65"/>
+            <circle cx="0" cy="-14" r="4.5" fill="${flower}"/><circle cx="0" cy="-14" r="1.8" fill="#fef08a"/>
+          </g>
+          <!-- Right Tall Flowering Prickly-Pear -->
+          <g transform="translate(158, 66)">
+            <ellipse cx="0" cy="4" rx="13" ry="19" transform="rotate(12)" fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1.2"/>
+            <ellipse cx="-14" cy="11" rx="9" ry="12.5" transform="rotate(-20 -14 11)" fill="#22c55e" stroke="#14532d" stroke-width="1"/>
+            <circle cx="3" cy="-15" r="4.8" fill="#fde047" stroke="#ca8a04" stroke-width="0.8"/>
+            <circle cx="3" cy="-15" r="1.8" fill="#ea580c"/>
+          </g>
+        `;
+      } else {
+        // Desert Oasis Boulders + Leafy Green Bush + Mini Saguaro + Wildflowers
+        frontCluster = `
+          <!-- Left Layered Desert Boulders -->
+          <path d="M16 90 L24 62 L44 54 L60 72 L62 90 Z" fill="url(#${id}_rock)"/>
+          <path d="M24 62 L44 54 L46 68 L24 70 Z" fill="#fde68a" opacity="0.55"/>
+          <!-- Center-Left Green Oasis Shrub -->
+          <path d="M54 90 C50 70, 62 52, 78 56 C86 44, 106 46, 112 62 C122 58, 132 72, 128 90 Z" fill="url(#${id}_agave)" stroke="#365314" stroke-width="1"/>
+          <circle cx="72" cy="70" r="3.6" fill="#fef08a"/><circle cx="102" cy="64" r="3.8" fill="#fb7185"/><circle cx="116" cy="76" r="3.2" fill="#ffffff"/>
+          <!-- Right Mini Saguaro & Sandstone Chunk -->
+          <g fill="url(#${id}_cactus)" stroke="#14532d" stroke-width="1">
+            <rect x="132" y="48" width="14" height="42" rx="7"/>
+            <path d="M146 68 Q158 68 158 58 L158 54 Q158 50 154 50 Q150 50 150 54 L150 58 Q150 61 146 61 Z"/>
+          </g>
+          <path d="M154 90 L162 68 L182 64 L188 90 Z" fill="url(#${id}_rock)"/>
+        `;
+      }
+
       return `
         <svg viewBox="0 0 200 100" class="bush-front-svg" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <linearGradient id="${id}_sandLip" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fde68a"/>
-              <stop offset="38%" stop-color="#f59e0b"/>
-              <stop offset="82%" stop-color="#b45309"/>
-              <stop offset="100%" stop-color="#78350f"/>
-            </linearGradient>
-            <linearGradient id="${id}_stone" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id="${id}_rock" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stop-color="#fbbf24"/>
-              <stop offset="55%" stop-color="#b45309"/>
-              <stop offset="100%" stop-color="#7c2d12"/>
+              <stop offset="48%" stop-color="#d97706"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </linearGradient>
+            <linearGradient id="${id}_cactus" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22c55e"/>
+              <stop offset="100%" stop-color="#15803d"/>
+            </linearGradient>
+            <linearGradient id="${id}_agave" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#84cc16"/>
+              <stop offset="100%" stop-color="#4d7c0f"/>
             </linearGradient>
           </defs>
-          <!-- Seamless foreground curving sandstone & sand burrow lip (leaves mouth open at cy=68) -->
-          <path d="M12 72 C24 85, 58 92, 100 92 C142 92, 176 85, 188 72 C192 84, 184 96, 152 98 C126 100, 74 100, 48 98 C16 96, 8 84, 12 72 Z" fill="url(#${id}_sandLip)"/>
-          <!-- Sunlit top sand rim hugging the lower mouth of the desert burrow -->
-          <path d="M22 75 C42 86, 70 90, 100 90 C130 90, 158 86, 178 75 C164 81, 136 85, 100 85 C64 85, 36 81, 22 75 Z" fill="#fef3c7" opacity="0.72"/>
-          <!-- Sculpted eroded sandstone rock chunks flanking left & right burrow rim -->
-          <path d="M10 78 L18 62 L36 60 L46 76 L34 88 L14 86 Z" fill="url(#${id}_stone)"/>
-          <path d="M18 62 L36 60 L34 70 L16 70 Z" fill="#fde68a" opacity="0.58"/>
-          <path d="M190 78 L182 61 L162 59 L152 75 L164 88 L186 86 Z" fill="url(#${id}_stone)"/>
-          <path d="M182 61 L162 59 L165 69 L184 69 Z" fill="#fde68a" opacity="0.58"/>
-          <!-- Small weathered pebbles along front sand slope -->
-          <ellipse cx="64" cy="91" rx="8" ry="4.5" fill="#92400e"/>
-          <ellipse cx="63" cy="89.5" rx="5.5" ry="2.5" fill="#d97706"/>
-          <ellipse cx="132" cy="92" rx="9" ry="4.8" fill="#7c2d12"/>
-          <ellipse cx="131" cy="90.5" rx="6" ry="2.6" fill="#d97706"/>
-          <ellipse cx="98" cy="94" rx="5.5" ry="3" fill="#92400e"/>
-          <!-- Wind-rippled sand line -->
-          <path d="M44 95 Q100 99 156 95" fill="none" stroke="#fef3c7" stroke-width="1.5" opacity="0.45"/>
-          ${
-            hasMiniCactus
-              ? `
-            <!-- Mini baby prickly-pear cactus on right rock rim -->
-            <g transform="translate(174, 58)">
-              <ellipse cx="0" cy="0" rx="7" ry="10" transform="rotate(14)" fill="#16a34a" stroke="#14532d" stroke-width="0.9"/>
-              <ellipse cx="-8" cy="3" rx="5" ry="7.5" transform="rotate(-24 -8 3)" fill="#22c55e" stroke="#14532d" stroke-width="0.8"/>
-              <circle cx="2" cy="-10" r="3" fill="#fb7185"/><circle cx="2" cy="-10" r="1.2" fill="#fef08a"/>
-            </g>`
-              : `
-            <!-- Dry desert grass scrub tuft on left rock rim -->
-            <g stroke="#ca8a04" stroke-width="2" stroke-linecap="round" fill="none">
-              <path d="M26 64 Q18 52 12 48"/>
-              <path d="M28 63 Q26 50 24 44"/>
-              <path d="M30 64 Q36 52 40 48"/>
-            </g>`
-          }
+          <!-- Subtle grounded sand base hugging the bottom (NO circular dome lip!) -->
+          <path d="M14 89 C32 82, 66 80, 100 80 C134 80, 168 82, 186 89 Q100 98 14 89 Z" fill="#b45309" opacity="0.58"/>
+          ${frontCluster}
+          <!-- Small grounded desert pebbles -->
+          <ellipse cx="66" cy="91" rx="7" ry="3.4" fill="#92400e"/>
+          <ellipse cx="136" cy="91" rx="8" ry="3.6" fill="#78350f"/>
+          <ellipse cx="98" cy="93" rx="5.5" ry="2.6" fill="#b45309"/>
         </svg>
       `;
     }
@@ -2510,103 +2610,109 @@ window.GameEnvironments = (function () {
     // SPECIAL 4: BỀ MẶT MẶT TRĂNG — HỐ THIÊN THẠCH KHOÁNG SẢN 3D CHÂN THỰC (1500g PRESTIGE)
     // ========================================================================
     if (seasonId === 'moon') {
-      const m = [
-        { hi: '#f8fafc', mid: '#9ca3af', dark: '#1e2430', tint: '#5a718c', warm: '#6e5c4f' },
-        { hi: '#f5f0e8', mid: '#9a9087', dark: '#211e1d', tint: '#756153', warm: '#536578' },
-        { hi: '#eef4fa', mid: '#8e9db0', dark: '#1a202c', tint: '#4b6582', warm: '#64584e' },
-      ][variant % 3];
-      const hasRightRock = variant % 2 === 0;
+      // Organic Lunar Surface Foreground (Ocean-style, NO fake circular crater rim!) — 4 varied rock/crystal/sci-fi clusters
+      const v = variant % 4;
+      const cryPals = [
+        { hi: '#e0f2fe', mid: '#38bdf8', dark: '#0369a1' },
+        { hi: '#cffafe', mid: '#2dd4bf', dark: '#0f766e' },
+        { hi: '#f3e8ff', mid: '#c084fc', dark: '#7e22ce' },
+        { hi: '#fef3c7', mid: '#fbbf24', dark: '#b45309' },
+      ];
+      const cp = cryPals[v];
+      let frontCluster = '';
+
+      if (v === 0) {
+        // Faceted Lunar Boulders flanking + Glowing Cyan Crystal Cluster center
+        frontCluster = `
+          <!-- Left Angular Moon Boulder -->
+          <polygon points="14,90 22,56 44,48 64,66 66,90" fill="url(#${id}_boulder)"/>
+          <polygon points="22,56 44,48 48,66 26,68" fill="#f1f5f9" opacity="0.78"/>
+          <polygon points="14,90 22,56 30,74 22,90" fill="#0f172a" opacity="0.7"/>
+          <!-- Center Glowing Lunar Crystal Cluster -->
+          <g>
+            <polygon points="72,90 79,52 90,58 88,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.9"/>
+            <polygon points="90,90 100,40 112,48 108,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="1"/>
+            <polygon points="100,40 112,48 104,90 99,90" fill="#ffffff" opacity="0.35"/>
+            <polygon points="110,90 120,56 130,63 124,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.8"/>
+          </g>
+          <!-- Right Moon Rock Pair -->
+          <polygon points="132,90 144,58 168,50 186,68 184,90" fill="url(#${id}_boulder)"/>
+          <polygon points="144,58 168,50 172,66 148,68" fill="#f8fafc" opacity="0.76"/>
+        `;
+      } else if (v === 1) {
+        // Mini Lunar Science Outpost: Moon Rocks + Glowing Beacon + Supply Crate + Crystal
+        frontCluster = `
+          <!-- Left Moon Rock + Glowing Beacon Pod -->
+          <polygon points="18,90 28,60 52,54 66,74 64,90" fill="url(#${id}_boulder)"/>
+          <polygon points="28,60 52,54 52,70 30,72" fill="#e2e8f0" opacity="0.72"/>
+          <!-- Center Sci-Fi Lunar Supply Crate / Sensor Box -->
+          <g transform="translate(68, 56)">
+            <rect x="0" y="6" width="44" height="28" rx="6" fill="#cbd5e1" stroke="#334155" stroke-width="1.8"/>
+            <rect x="4" y="10" width="36" height="9" rx="3" fill="#f8fafc"/>
+            <rect x="10" y="23" width="12" height="5" rx="2" fill="#0ea5e9"/>
+            <circle cx="32" cy="25.5" r="3" fill="#22c55e"/>
+            <line x1="22" y1="6" x2="22" y2="-8" stroke="#e2e8f0" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="22" cy="-10" r="4.2" fill="#38bdf8" stroke="#ffffff" stroke-width="1"/>
+          </g>
+          <!-- Right Glowing Teal Crystals & Pebble Rock -->
+          <polygon points="120,90 128,50 140,56 136,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.9"/>
+          <polygon points="136,90 144,62 154,67 148,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.8"/>
+          <polygon points="148,90 160,64 180,60 186,90" fill="url(#${id}_boulder)"/>
+        `;
+      } else if (v === 2) {
+        // Amethyst Crystal Geode Rocks & Glowing Space Shards
+        frontCluster = `
+          <!-- Left Amethyst Crystal Spires -->
+          <polygon points="24,90 32,46 44,54 42,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.95"/>
+          <polygon points="32,46 44,54 38,90 33,90" fill="#ffffff" opacity="0.34"/>
+          <polygon points="44,90 54,58 64,66 60,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.8"/>
+          <!-- Center Sculpted Basalt Geode Boulder -->
+          <polygon points="62,90 74,58 102,52 126,64 130,90" fill="url(#${id}_boulder)"/>
+          <polygon points="74,58 102,52 104,68 78,70" fill="#f1f5f9" opacity="0.72"/>
+          <circle cx="88" cy="76" r="4.5" fill="#c084fc"/><circle cx="106" cy="72" r="3.5" fill="#e9d5ff"/>
+          <!-- Right Tall Amethyst Crystal & Rock -->
+          <polygon points="130,90 142,42 156,50 150,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="1"/>
+          <polygon points="142,42 156,50 148,90 143,90" fill="#ffffff" opacity="0.38"/>
+          <polygon points="154,90 164,66 184,64 186,90" fill="url(#${id}_boulder)"/>
+        `;
+      } else {
+        // Meteorite Chunks with Glowing Gold Veins + Moon Boulders
+        frontCluster = `
+          <!-- Left Glowing Meteorite Chunk -->
+          <polygon points="16,90 26,52 52,46 70,66 68,90" fill="#1e293b" stroke="#475569" stroke-width="1"/>
+          <polygon points="26,52 52,46 54,62 30,66" fill="#64748b" opacity="0.78"/>
+          <path d="M32 62 L44 72 L40 84 M48 56 L58 68" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Center Amber Space Crystals -->
+          <polygon points="76,90 86,48 98,55 94,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.9"/>
+          <polygon points="96,90 108,56 118,62 114,90" fill="url(#${id}_cry)" stroke="${cp.hi}" stroke-width="0.85"/>
+          <!-- Right Sleek Silver Moon Boulders -->
+          <polygon points="122,90 134,54 162,48 184,66 184,90" fill="url(#${id}_boulder)"/>
+          <polygon points="134,54 162,48 166,66 138,68" fill="#ffffff" opacity="0.8"/>
+          <ellipse cx="148" cy="78" rx="6" ry="3.2" fill="#0f172a" opacity="0.55"/>
+        `;
+      }
+
       return `
         <svg viewBox="0 0 200 100" class="bush-front-svg" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <!-- High-Contrast Chiaroscuro Front Crater Lip (Lit Top-Right -> Deep Charcoal Shadow Left/Bottom) -->
-            <linearGradient id="${id}_lip" x1="0.1" y1="0.92" x2="0.88" y2="0.08">
-              <stop offset="0%" stop-color="#0f141e"/>
-              <stop offset="28%" stop-color="${m.dark}"/>
-              <stop offset="56%" stop-color="${m.mid}"/>
-              <stop offset="84%" stop-color="#dbe2eb"/>
-              <stop offset="100%" stop-color="${m.hi}"/>
+            <linearGradient id="${id}_boulder" x1="0.1" y1="0.85" x2="0.88" y2="0.12">
+              <stop offset="0%" stop-color="#1e293b"/>
+              <stop offset="52%" stop-color="#64748b"/>
+              <stop offset="100%" stop-color="#e2e8f0"/>
             </linearGradient>
-            <!-- Chiseled Lunar Boulder Shading -->
-            <linearGradient id="${id}_boulder" x1="0.1" y1="0.8" x2="0.9" y2="0.15">
-              <stop offset="0%" stop-color="#111827"/>
-              <stop offset="48%" stop-color="#64748b"/>
-              <stop offset="100%" stop-color="#f1f5f9"/>
+            <linearGradient id="${id}_cry" x1="0.2" y1="0" x2="0.8" y2="1">
+              <stop offset="0%" stop-color="${cp.hi}"/>
+              <stop offset="45%" stop-color="${cp.mid}"/>
+              <stop offset="100%" stop-color="${cp.dark}"/>
             </linearGradient>
           </defs>
-
-          <!-- Rugged Sculpted Foreground Impact Crater Lip & Outer Ejecta Slope -->
-          <path d="M7 70 C18 82, 54 88, 100 88 C146 88, 182 82, 193 70 C194 79, 184 90, 160 95 L134 98 C112 100, 88 100, 66 98 L38 94 C16 90, 6 80, 7 70 Z" fill="url(#${id}_lip)"/>
-
-          <!-- Subtle Mineral Regolith Patches on Outer Front Rim -->
-          <path d="M52 89 C76 92, 108 93, 134 90 C122 96, 86 98, 56 95 Z" fill="${m.warm}" opacity="0.32"/>
-          <path d="M126 88 C152 86, 174 81, 186 73 C178 86, 158 93, 130 95 Z" fill="${m.tint}" opacity="0.28"/>
-
-          <!-- Razor-Sharp Sunlit Upper Rim Bevel (brightest on sun-facing right arc) -->
-          <path d="M22 75 C42 84, 70 88, 102 88 C134 88, 162 83, 184 71 C170 79, 138 85, 100 85 C66 85, 38 81, 22 75 Z" fill="#ffffff" opacity="0.82"/>
-          <!-- Deep Underside Rim Shadow Grounding Lip to Terrain -->
-          <path d="M26 92 Q100 100 174 92" fill="none" stroke="#030712" stroke-width="2.6" opacity="0.58"/>
-
-          <!-- Fractured Rocky Impact Crevices / Basalt Cracks -->
-          <g stroke="#0f172a" stroke-width="1.2" opacity="0.55" fill="none" stroke-linecap="round">
-            <path d="M58 87 L52 95 M64 90 L61 95"/>
-            <path d="M114 89 L118 97"/>
-            <path d="M148 85 L154 93"/>
-          </g>
-
-          <!-- Realistic Pitted Secondary Micro-Craters (each with true opposite inner lighting!) -->
-          <g>
-            <!-- Left Micro-Crater -->
-            <ellipse cx="68" cy="91.5" rx="9.5" ry="3.8" fill="#0b101b"/>
-            <path d="M60 91 C63 88.6, 70 88.2, 75 89.2" fill="none" stroke="#e2e8f0" stroke-width="1.3" opacity="0.82"/>
-            <path d="M61 93.2 C66 95, 74 94.6, 77 92.2" fill="none" stroke="#cbd5e1" stroke-width="0.9" opacity="0.55"/>
-            <!-- Right Micro-Crater -->
-            <ellipse cx="132" cy="91.5" rx="10.5" ry="4" fill="#0b101b"/>
-            <path d="M123 91 C126 88.4, 134 88, 140 89.2" fill="none" stroke="#f8fafc" stroke-width="1.4" opacity="0.86"/>
-            <!-- Tiny Center Pockmark -->
-            <ellipse cx="101" cy="93.5" rx="5.5" ry="2.3" fill="#0f172a"/>
-            <path d="M96.5 93 C98.5 91.4, 103 91.4, 105.5 92.5" fill="none" stroke="#e2e8f0" stroke-width="1" opacity="0.72"/>
-          </g>
-
-          <!-- Chiseled Angular Lunar Boulders & Ejecta Rocks with Crisp Directional Shadows -->
-          <!-- Left Crater Rim Boulder Cluster -->
-          <g>
-            <polygon points="4,81 18,86 12,89 -2,84" fill="#020617" opacity="0.55"/>
-            <polygon points="11,79 19,61 35,58 46,72 38,85 15,86" fill="url(#${id}_boulder)"/>
-            <polygon points="19,61 35,58 32,70 18,70" fill="#f1f5f9" opacity="0.78"/>
-            <polygon points="11,79 19,61 24,74 15,86" fill="#0f172a" opacity="0.76"/>
-            <polygon points="39,80 46,71 54,77 50,86 41,86" fill="url(#${id}_boulder)"/>
-            <polygon points="46,71 54,77 48,79 42,76" fill="#f8fafc" opacity="0.75"/>
-          </g>
-
-          <!-- Right Crater Rim Boulder Cluster -->
-          <g>
-            <polygon points="150,84 166,87 158,91 142,88" fill="#020617" opacity="0.52"/>
-            <polygon points="191,78 183,59 166,56 154,72 162,86 185,86" fill="url(#${id}_boulder)"/>
-            <polygon points="183,59 166,56 172,69 187,71" fill="#ffffff" opacity="0.86"/>
-            <polygon points="166,56 154,72 162,86 170,71" fill="#1e293b" opacity="0.72"/>
-            ${
-              hasRightRock
-                ? `<polygon points="145,79 152,69 162,74 158,85 147,85" fill="url(#${id}_boulder)"/>
-                   <polygon points="152,69 162,74 156,77 149,74" fill="#f8fafc" opacity="0.78"/>`
-                : `<polygon points="28,84 36,76 44,82 40,89 29,88" fill="url(#${id}_boulder)"/>
-                   <polygon points="36,76 44,82 38,83 32,80" fill="#e2e8f0" opacity="0.72"/>`
-            }
-          </g>
-
-          <!-- Fine Lunar Regolith Grit, Gravel Pebbles & Specular Mineral Flecks -->
-          <g>
-            <circle cx="84" cy="89" r="1.4" fill="#f8fafc" opacity="0.82"/>
-            <circle cx="92" cy="94" r="1.1" fill="#cbd5e1" opacity="0.7"/>
-            <circle cx="116" cy="88" r="1.5" fill="#ffffff" opacity="0.85"/>
-            <circle cx="144" cy="88" r="1.3" fill="#e2e8f0" opacity="0.75"/>
-            <circle cx="48" cy="91" r="1.4" fill="#0f172a" opacity="0.7"/>
-            <circle cx="78" cy="95" r="1.2" fill="#1e293b" opacity="0.65"/>
-            <circle cx="156" cy="92" r="1.3" fill="#0f172a" opacity="0.68"/>
-            <ellipse cx="89" cy="91" rx="3.4" ry="1.6" fill="#64748b"/>
-            <ellipse cx="112" cy="92" rx="3.8" ry="1.8" fill="#475569"/>
-            <ellipse cx="164" cy="89" rx="3.2" ry="1.5" fill="#e2e8f0" opacity="0.7"/>
-          </g>
+          <!-- Subtle grounded lunar dust shadow base (NO fake circular crater rim!) -->
+          <path d="M14 89 C34 82, 66 80, 100 80 C134 80, 166 82, 186 89 Q100 98 14 89 Z" fill="#0f172a" opacity="0.56"/>
+          ${frontCluster}
+          <!-- Small scattered lunar pebbles & subtle specular dust -->
+          <ellipse cx="64" cy="91" rx="7" ry="3.2" fill="#475569"/>
+          <ellipse cx="134" cy="91" rx="8" ry="3.4" fill="#334155"/>
+          <circle cx="96" cy="92" r="2.2" fill="#cbd5e1" opacity="0.8"/>
         </svg>
       `;
     }
@@ -2855,11 +2961,172 @@ window.GameEnvironments = (function () {
     return getBushFrontSVG(variant, 'summer');
   }
 
+  function getNightBoardOverlaySVG(seasonId) {
+    const id = nid('night');
+    if (seasonId === 'winter') {
+      // Đêm Cực Quang (Aurora Borealis Night)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#020617" stop-opacity="0.88"/>
+              <stop offset="32%" stop-color="#0f172a" stop-opacity="0.62"/>
+              <stop offset="56%" stop-color="#134e4a" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#0f172a" stop-opacity="0.24"/>
+            </linearGradient>
+            <linearGradient id="${id}_aur1" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0"/>
+              <stop offset="28%" stop-color="#34d399" stop-opacity="0.62"/>
+              <stop offset="58%" stop-color="#22d3ee" stop-opacity="0.54"/>
+              <stop offset="82%" stop-color="#a855f7" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_sky)"/>
+          <!-- Shimmering Aurora Borealis Ribbon Curtains -->
+          <path d="M-40 160 Q220 40 480 120 T1020 80 T1260 150 L1260 250 Q1000 175 740 225 T240 190 T-40 240 Z" fill="url(#${id}_aur1)"/>
+          <path d="M60 110 Q340 15 640 90 T1180 55 L1180 140 Q860 115 580 150 T60 170 Z" fill="url(#${id}_aur1)" opacity="0.65"/>
+          <!-- Twinkling Arctic Stars -->
+          <g fill="#f8fafc">
+            <circle cx="120" cy="48" r="2.2"/><circle cx="240" cy="82" r="1.6"/><circle cx="410" cy="36" r="2.5"/>
+            <circle cx="620" cy="54" r="1.8"/><circle cx="790" cy="32" r="2.4"/><circle cx="960" cy="68" r="2"/>
+            <circle cx="1090" cy="44" r="2.6"/><circle cx="315" cy="28" r="1.5"/><circle cx="880" cy="96" r="1.6"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (seasonId === 'mucangchai') {
+      // Đêm Đom Đóm Ruộng Bậc Thang (Harvest Full Moon & Glowing Fireflies over Terraces)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a" stop-opacity="0.88"/>
+              <stop offset="34%" stop-color="#1e1b4b" stop-opacity="0.64"/>
+              <stop offset="60%" stop-color="#3f3f16" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#1a2e05" stop-opacity="0.36"/>
+            </linearGradient>
+            <radialGradient id="${id}_ff" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+              <stop offset="50%" stop-color="#facc15" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#facc15" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_sky)"/>
+          <!-- Glowing Golden Harvest Full Moon -->
+          <g transform="translate(960, 96)">
+            <circle cx="0" cy="0" r="68" fill="#fde047" opacity="0.2"/>
+            <circle cx="0" cy="0" r="42" fill="#fef08a" opacity="0.95"/>
+            <circle cx="-12" cy="-8" r="7" fill="#facc15" opacity="0.45"/>
+            <circle cx="14" cy="10" r="5" fill="#facc15" opacity="0.38"/>
+          </g>
+          <!-- Highland Stars -->
+          <g fill="#fef9c3" opacity="0.85">
+            <circle cx="130" cy="52" r="2.2"/><circle cx="290" cy="76" r="1.8"/><circle cx="460" cy="40" r="2.4"/>
+            <circle cx="640" cy="64" r="1.9"/><circle cx="780" cy="36" r="2.3"/><circle cx="1100" cy="58" r="2"/>
+          </g>
+          <!-- Magical Glowing Fireflies (Đom Đóm) drifting over the Rice Terraces -->
+          <g>
+            <circle cx="180" cy="310" r="18" fill="url(#${id}_ff)"/><circle cx="180" cy="310" r="3.5" fill="#fef9c3"/>
+            <circle cx="340" cy="440" r="22" fill="url(#${id}_ff)"/><circle cx="340" cy="440" r="4" fill="#fef9c3"/>
+            <circle cx="520" cy="270" r="16" fill="url(#${id}_ff)"/><circle cx="520" cy="270" r="3" fill="#fef9c3"/>
+            <circle cx="690" cy="480" r="20" fill="url(#${id}_ff)"/><circle cx="690" cy="480" r="3.8" fill="#fef9c3"/>
+            <circle cx="840" cy="340" r="18" fill="url(#${id}_ff)"/><circle cx="840" cy="340" r="3.4" fill="#fef9c3"/>
+            <circle cx="1020" cy="450" r="22" fill="url(#${id}_ff)"/><circle cx="1020" cy="450" r="4" fill="#fef9c3"/>
+            <circle cx="260" cy="590" r="16" fill="url(#${id}_ff)"/><circle cx="260" cy="590" r="3" fill="#fef9c3"/>
+            <circle cx="910" cy="580" r="19" fill="url(#${id}_ff)"/><circle cx="910" cy="580" r="3.6" fill="#fef9c3"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (seasonId === 'sahara') {
+      // Sa Mạc Đêm Đầy Sao (Starry Desert Night)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a" stop-opacity="0.9"/>
+              <stop offset="30%" stop-color="#312e81" stop-opacity="0.72"/>
+              <stop offset="52%" stop-color="#581c87" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#1e1b4b" stop-opacity="0.34"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_sky)"/>
+          <!-- Glowing Golden Crescent Moon -->
+          <g transform="translate(980, 92)">
+            <circle cx="0" cy="0" r="46" fill="#fde047" opacity="0.18"/>
+            <path d="M12 -32 A34 34 0 1 0 12 32 A26 26 0 1 1 12 -32 Z" fill="#fef08a"/>
+          </g>
+          <!-- Desert Starfield -->
+          <g fill="#fef9c3">
+            <circle cx="96" cy="46" r="2.2"/><circle cx="210" cy="86" r="1.7"/><circle cx="340" cy="40" r="2.4"/>
+            <circle cx="490" cy="66" r="1.8"/><circle cx="640" cy="32" r="2.5"/><circle cx="770" cy="78" r="1.6"/>
+            <circle cx="860" cy="42" r="2.2"/><circle cx="1110" cy="64" r="2"/><circle cx="160" cy="118" r="1.5"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (seasonId === 'ocean') {
+      // Biển Đêm Phát Quang (Bioluminescent Deep Night Reef)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_water" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#020617" stop-opacity="0.72"/>
+              <stop offset="45%" stop-color="#0c4a6e" stop-opacity="0.48"/>
+              <stop offset="100%" stop-color="#042f2e" stop-opacity="0.44"/>
+            </linearGradient>
+            <radialGradient id="${id}_glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_water)"/>
+          <!-- Bioluminescent floating plankton orbs -->
+          <circle cx="160" cy="180" r="26" fill="url(#${id}_glow)"/>
+          <circle cx="440" cy="120" r="20" fill="url(#${id}_glow)"/>
+          <circle cx="820" cy="160" r="28" fill="url(#${id}_glow)"/>
+          <circle cx="1050" cy="240" r="22" fill="url(#${id}_glow)"/>
+          <circle cx="320" cy="480" r="24" fill="url(#${id}_glow)" opacity="0.65"/>
+          <circle cx="900" cy="520" r="26" fill="url(#${id}_glow)" opacity="0.65"/>
+          <g fill="#a5f3fc" opacity="0.85">
+            <circle cx="160" cy="180" r="3.5"/><circle cx="440" cy="120" r="3"/><circle cx="820" cy="160" r="4"/>
+            <circle cx="1050" cy="240" r="3.2"/><circle cx="620" cy="260" r="2.6"/><circle cx="260" cy="340" r="2.8"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (seasonId === 'moon') {
+      // Trăng Máu Vũ Trụ (Blood Moon Crimson Eclipse)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_red" cx="76%" cy="22%" r="56%">
+              <stop offset="0%" stop-color="#ef4444" stop-opacity="0.58"/>
+              <stop offset="38%" stop-color="#991b1b" stop-opacity="0.38"/>
+              <stop offset="76%" stop-color="#450a0a" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#1c0409" stop-opacity="0.22"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_red)"/>
+          <!-- Crimson Nebula Streaks -->
+          <path d="M0 95 Q380 25 760 110 T1200 70 L1200 180 Q760 220 380 140 T0 190 Z" fill="#dc2626" opacity="0.16"/>
+          <g fill="#fecaca">
+            <circle cx="140" cy="52" r="2"/><circle cx="320" cy="78" r="2.2"/><circle cx="540" cy="40" r="2.5"/>
+            <circle cx="710" cy="64" r="1.8"/><circle cx="1090" cy="56" r="2.4"/>
+          </g>
+        </svg>
+      `;
+    }
+    return '';
+  }
+
   return {
     getSkyBackdropSVG,
     getBoardBackgroundSVG,
     getShopBannerSVG,
     getBushBackSVG,
     getBushFrontSVG,
+    getNightBoardOverlaySVG,
   };
 })();

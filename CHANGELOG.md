@@ -6,6 +6,51 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.9.0] - 2026-12-17 — Đập Chuột Chũi v6: Sự Kiện Bản Đồ, Đố Nhanh Phản Xạ, Đảo Luật Sinh Tồn, 5 Bộ Thú Bản Địa & Khung Cảnh Đêm
+
+### Thêm mới
+- **Sự kiện môi trường định kỳ cho cả 8 bản đồ (`config.js`, `game.js`, `style.css`):**
+  - Mỗi bản đồ nay có 1 sự kiện đặc trưng kích hoạt định kỳ (kèm cảnh báo âm thanh + banner trước `1.8s`, tối ưu không dùng blur nặng cho mobile):
+    - **🏜️ Sa Mạc Sahara — Bão Cát:** Luồng cát cuốn ngang làm mờ tầm nhìn cục bộ.
+    - **🌙 Mặt Trăng — Nhật Thực:** Bàn chơi tối sầm, chỉ sáng theo vùng đèn pin quanh con trỏ/vị trí chạm.
+    - **❄️ Mùa Đông — Bão Tuyết Đóng Băng:** Sinh **Chuột Băng** bọc tinh thể cần đập 2 nhát nhanh (`❄️ Vỡ băng!` → đập nhát 2 thưởng thêm `+1 🪙`).
+    - **🌊 Đại Dương — Sóng Ngầm:** Sóng dâng kèm xáo trộn vị trí các rạn san hô.
+    - **🌾 Mù Cang Chải — Đợt Săn Vàng:** Bùng nổ Chuột Hoàng Kim xen dày thú bạn vàng cực hại mắt.
+    - **🍁 Mùa Thu — Lốc Lá Đỏ**, **🌸 Mùa Xuân — Bão Hoa Anh Đào**, **☀️ Mùa Hạ — Sóng Nắng Tăng Tốc**.
+- **Thử thách phản xạ nhận thức ngay trên hố (`game.js`, `sprites.js`, `audio.js`):**
+  - Không làm gián đoạn nhịp game (không bật popup dừng màn), luân phiên 2 dạng thử thách siêu tốc trong 4–5 giây:
+    - **🧠 Toán Siêu Tốc:** Banner hiện phép tính (`+`, `−`, `×`), 3 chuột đeo kính giơ bảng số trồi lên cùng lúc.
+    - **🎯 Chọn Đúng Mũ Màu:** Banner chỉ định màu mũ kèm ký hiệu nhận diện (`🔴 ★`, `🔵 ⚡`, `🟡 👑`, `🟢 🍀`), 3–4 chuột đội mũ màu khác nhau trồi lên.
+  - Đập đúng thưởng lớn `+10 🪙` (nhân hệ số bản đồ), `+2 Combo` và **hồi +1 ❤️** ở chế độ Sinh Tồn; đập sai bị phạt như đập nhầm.
+- **Chế độ Sinh Tồn — Đợt Đảo Luật 15s (Kiểu A) & Chuột Vua Wave mỗi 60s (`game.js`, `style.css`):**
+  - Chu kỳ 60 giây liền mạch: `10s` Sự kiện bản đồ → `24s` Đố nhanh → **`34s` Đảo Luật 15s** → `60s` **Chuột Vua Wave** (hạ để hồi `+1 ❤️`).
+  - Trong đợt **Đảo Luật 15s**, hệ thống cảnh báo an toàn `2.4s`, quét sạch thú cũ rồi xoay vòng đổi mục tiêu sang đập **Gấu → Chim Sẻ → Nhím → Ong** (`+3 🪙`, không bị phạt, đồng thời biến con mục tiêu thường thành bẫy cần né) kèm banner ghim đầu sân với badge xanh (`ĐẬP`) / đỏ (`NÉ`); kỹ năng búa đánh lan tự động tôn trọng luật đảo.
+- **5 Bộ Sinh Vật Bản Địa (30 con vật SVG mới) & 5 Khung Cảnh Đêm mở rộng cho 5 bản đồ cao cấp (`config.js`, `storage.js`, `sprites.js`, `environments.js`):**
+  - Mở bán trong Cửa Hàng Bản Đồ, bật/tắt nhanh ở Sảnh (`🐾 Thú: Bật/Tắt` & `☀️ Ngày / 🌌 Đêm`) và tự động đồng bộ bảng **🐾 Con Vật** (hình SVG, tên, nhãn hiệu ứng & mô tả chi tiết):
+    - **❄️ Mùa Đông (`1.100 🪙` / `1.200 🪙`):** *Hải Cẩu Băng, Cánh Cụt Hoàng Đế, Gấu Tuyết, Cú Tuyết, Hải Mã Ngà Băng, Cáo Tuyết* + khung cảnh **`🌌 Đêm Cực Quang`**.
+    - **🌾 Mù Cang Chải (`1.500 🪙` / `1.500 🪙`):** *Ếch Đồng Xanh, Cá Chép Ruộng Vàng, Rùa Rêu, Vịt Đồng Vàng, Bọ Ngựa Gai, Châu Chấu Vàng* + khung cảnh **`🌕 Đêm Đom Đóm`**.
+    - **🏜️ Sa Mạc Sahara (`2.000 🪙` / `1.800 🪙`):** *Thằn Lằn Cát, Bọ Hung Hoàng Kim, Sư Tử Cát, Kền Kền Vàng, Bọ Cạp Cát, Rắn Chuông Vàng* (tạo hình đặc trưng từng loài: càng/đuôi đốt bọ cạp, rắn cuộn đuôi chuông, bọ hung 6 chân tách cánh, kền kền cổ xù mỏ khoằm) + khung cảnh **`🌠 Đêm Đầy Sao`**.
+    - **🌊 Đại Dương (`2.400 🪙` / `2.200 🪙`):** *Cua Biển, Cá Hề Hoàng Gia, Cá Mập Xanh, Mực Ống Hồng, Cá Nóc Gai, Sứa Phát Quang* (màu sắc tự nhiên giàu chi tiết: khe mang, vây sọc, xúc tu giác hút, gai ngà & tia điện phát quang) + khung cảnh **`✨ Biển Phát Quang`**.
+    - **🌙 Mặt Trăng (`3.000 🪙` / `2.800 🪙`):** *Alien Xanh (mũ kính phi hành gia), Alien Hoàng Kim (lái UFO & vành đai sao Thổ), Robot Bảo Vệ (giáp Mecha kính ngắm laser), Slime Sao Vàng (giọt thạch không trọng lực), Mìn Plasma (8 ngòi tụ điện & lõi sét SVG), Drone Laser Vàng (cánh pin mặt trời & động cơ ion)* + khung cảnh **`🩸 Trăng Máu`**.
+  - Thiết kế đồng bộ hình dáng đặc trưng và màu sắc hài hòa theo từng hệ sinh thái, vừa đẹp mắt vừa giữ thử thách tập trung & phản xạ.
+- **Khung Xem Trước Bản Đồ trực tiếp trong Cửa Hàng (`Thử ✨`):**
+  - Bấm `Thử ✨` mở ngay sân chơi thu nhỏ trực tiếp của bản đồ kèm 3 cụm ẩn nấp thật, 3 sinh vật nhấp nhô và các nút bật/tắt thử **Ngày / Đêm**, **Thú Bản Địa** và **Sự Kiện Bản Đồ**.
+
+### Thay đổi & Cải tiến
+- **Tinh gọn 6 chế độ chơi → 3 chế độ chủ lực (`config.js`, `game.js`, `games-catalog.js`):**
+  - Giữ lại 3 chế độ được yêu thích nhất và hấp thụ toàn bộ cao trào vào bên trong: **👑 Đấu Trùm (60s)**, **❤️ Sinh Tồn (Vô tận 3 ❤️)** và **⚡ Siêu Tốc (30s)**; cập nhật 2 huy hiệu tương ứng (`🧠 Thần đồng phản xạ`, `🏅 Chinh phục 3 chế độ`) giữ đủ 22 huy hiệu mở khóa được.
+- **Thiết kế lại cụm ẩn nấp tự nhiên không vòm tròn cho Sa Mạc & Mặt Trăng (`environments.js`):**
+  - Loại bỏ hoàn toàn viền vòm tròn cứng nhắc ở 2 bản đồ **Sa Mạc Sahara** và **Bề Mặt Mặt Trăng**, thay bằng **4 biến thể địa hình tự nhiên** giống phong cách rạn san hô Đại Dương (Sa Mạc: đá sa thạch xếp tầng, xương rồng trụ, xương rồng tai thỏ nở hoa, cây thùa, bụi cây khô; Mặt Trăng: đá bazan đa giác, tinh thể khoáng sản phát sáng, ăng-ten parabol, tấm pin mặt trời, hộp cảm biến, cờ không gian & thiên thạch nứt sáng) vừa đẹp mắt vừa che phần thân dưới con vật hợp lý.
+- **Cân bằng kinh tế cửa hàng lũy tiến ~3x–4x (`config.js`):**
+  - Giữ nguyên lượng chuột & nhịp đập đã tay, điều chỉnh giá **10 Búa** (`0 → 200 → 500 → 1.100 → 1.800 → 2.600 → 3.600 → 4.800 → 6.400 → 8.800 🪙`), **8 Bản Đồ** (`0 → 600 → 1.300 → 2.100 → 3.000 → 4.000 → 4.800 → 6.000 🪙`) cùng kỹ năng/skin mở thêm để tăng độ sâu cày cuốc (vẫn giữ nguyên đồ đã sở hữu của hồ sơ cũ).
+- **Tối ưu giao diện Cửa Hàng & Mobile (`game.js`, `style.css`, `index.html`):**
+  - Đưa nút chọn Khung Cảnh Ngày/Đêm của Bản Đồ lên góc phải ngang hàng tiêu đề (đồng bộ với Búa, mở popup `#shop-skin-sheet`).
+  - Đẩy thanh nút hành động (`Thử ✨` + `✅ Đang dùng` / `Mua`) xuống đáy bảng chi tiết với kích thước thanh mảnh; đặt mô tả hiệu ứng & dải 6 thú bản địa ngay dưới tiêu đề để hiển thị gọn trên cả desktop lẫn mobile (`390×844`) hầu như không cần cuộn.
+  - Gỡ toàn bộ thông báo toast ở đáy màn hình trong Cửa Hàng để tránh che nút thao tác, đồng thời vô hiệu hóa (`disabled`) đồng nhất các thẻ Khung Cảnh Đêm chưa đủ vàng.
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=54`).
+
+---
+
 ## [1.8.2] - 2026-12-17 — Đường Đua Tứ Quý v3.2: Cử Chỉ Trái/Phải Đa Điểm, Khung Bot PiP Góc Trái, Gạch Tĩnh & Đại Tu Vật Cản
 
 ### Thêm mới
