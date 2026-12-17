@@ -2502,3 +2502,326 @@ kbd {
     gap: 3px;
   }
 }
+
+/* ===== v3.2: Horizontal Move Gesture FX, Bot PiP Mini-Map & 50/50 Side Swap ===== */
+.gesture-fx-move {
+  position: absolute;
+  margin-left: -15px;
+  margin-top: -15px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 8px rgba(22, 52, 118, 0.72);
+}
+
+.gesture-fx-left {
+  animation: gestureSwipeLeft 0.34s ease-out forwards;
+}
+
+.gesture-fx-right {
+  animation: gestureSwipeRight 0.34s ease-out forwards;
+}
+
+@keyframes gestureSwipeLeft {
+  0% {
+    opacity: 0.95;
+    transform: translateX(6px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-26px) scale(1.15);
+  }
+}
+
+@keyframes gestureSwipeRight {
+  0% {
+    opacity: 0.95;
+    transform: translateX(-6px) scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(26px) scale(1.15);
+  }
+}
+
+/* Bot View & Swap Controls */
+.bot-view-btn {
+  gap: 5px;
+  border-color: #93c5fd;
+  background: linear-gradient(180deg, #ffffff 0%, #eff6ff 100%);
+  color: #1d4ed8;
+}
+
+.swap-side-btn {
+  border-color: #fcd34d;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+  color: #92400e;
+}
+
+.bot-view-group .seg-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb);
+  color: #ffffff;
+  box-shadow: 0 3px 10px rgba(2, 132, 199, 0.32);
+}
+
+.swap-side-modal-btn {
+  border: 1.5px solid #fcd34d;
+  background: #fffbeb;
+  color: #92400e;
+  border-radius: 11px;
+  padding: 6px 11px;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.swap-side-modal-btn:hover {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+/* 50/50 Bot Mode Side Swap (Default: Bạn Dưới in Horizontal, Bạn Phải in Vertical) */
+.arena-wrapper.horizontal-split.bot-swap-order .p2-pane {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.arena-wrapper.horizontal-split.bot-swap-order .split-divider {
+  grid-row: 2;
+  grid-column: 1;
+}
+
+.arena-wrapper.horizontal-split.bot-swap-order .p1-pane {
+  grid-row: 3;
+  grid-column: 1;
+}
+
+.arena-wrapper:not(.horizontal-split):not(.solo-mode):not(.bot-pip-mode).bot-swap-order .p2-pane {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.arena-wrapper:not(.horizontal-split):not(.solo-mode):not(.bot-pip-mode).bot-swap-order .split-divider {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.arena-wrapper:not(.horizontal-split):not(.solo-mode):not(.bot-pip-mode).bot-swap-order .p1-pane {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* Bot Picture-in-Picture (PiP) Live Mini-Map Mode */
+.arena-wrapper.bot-pip-mode {
+  grid-template-columns: 1fr;
+  grid-template-rows: 1fr;
+}
+
+.arena-wrapper.bot-pip-mode .split-divider {
+  display: none;
+}
+
+.arena-wrapper.bot-pip-mode .p1-pane {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane {
+  position: absolute;
+  top: 66px;
+  left: 12px;
+  width: 244px;
+  height: 124px;
+  z-index: 8;
+  border-radius: 15px;
+  border: 2.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.34), 0 0 0 2px rgba(14, 165, 233, 0.55);
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane:hover {
+  transform: scale(1.02);
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.42), 0 0 0 2.5px rgba(14, 165, 233, 0.85);
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .player-hud {
+  top: 4px;
+  left: 5px;
+  right: 5px;
+  padding: 2px 5px;
+  gap: 3px 4px;
+  border-radius: 8px;
+  flex-wrap: wrap;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .hud-identity {
+  order: 1;
+  gap: 3px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .char-name {
+  display: none;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .player-badge {
+  font-size: 9px;
+  padding: 0 5px;
+  line-height: 15px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .hud-stats {
+  order: 2;
+  gap: 3px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .heart-svg {
+  width: 11px;
+  height: 11px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .hearts-row {
+  gap: 1px;
+  font-size: 10px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .stat-chip {
+  padding: 0 4px;
+  font-size: 9px;
+  border-width: 1px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .power-bar-wrap {
+  order: 3;
+  flex: 1 0 100%;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  height: 5px;
+  border-width: 0;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .power-bar-label {
+  display: none;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .ko-card {
+  padding: 6px 10px;
+  border-width: 2px;
+  border-radius: 10px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .ko-title {
+  font-size: 13px;
+}
+
+.arena-wrapper.bot-pip-mode .p2-pane .ko-sub {
+  font-size: 9.5px;
+  margin-top: 2px;
+}
+
+.bot-pip-expand-chip {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  z-index: 9;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: rgba(15, 23, 42, 0.68);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+@media (max-width: 960px) {
+  .arena-wrapper.bot-pip-mode .p2-pane {
+    top: 62px;
+    left: 8px;
+    width: 204px;
+    height: 104px;
+    border-radius: 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  .arena-wrapper.bot-pip-mode .p2-pane {
+    top: 56px;
+    left: 6px;
+    width: 168px;
+    height: 90px;
+    border-radius: 12px;
+    border-width: 2px;
+  }
+
+  .gesture-hint-pill {
+    max-width: 94%;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 9px;
+    padding: 4px 10px;
+    font-size: 10px;
+  }
+
+  .swap-side-modal-btn {
+    padding: 4px 8px;
+    font-size: 10.5px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .arena-wrapper.bot-pip-mode .p2-pane {
+    top: 30px;
+    left: 6px;
+    width: 158px;
+    height: 82px;
+    border-radius: 11px;
+    border-width: 2px;
+  }
+
+  .arena-wrapper.bot-pip-mode .p2-pane .player-hud {
+    top: 3px;
+    left: 4px;
+    right: 4px;
+    padding: 1px 4px;
+  }
+
+  .bot-pip-expand-chip {
+    font-size: 8.5px;
+    padding: 1px 5px;
+  }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .arena-wrapper.solo-mode .player-hud .power-bar-wrap,
+  .arena-wrapper.bot-pip-mode .p1-pane .player-hud .power-bar-wrap {
+    order: 2;
+    flex: 1;
+    width: auto;
+    min-width: 90px;
+    max-width: 240px;
+    height: 14px;
+  }
+
+  .arena-wrapper.solo-mode .player-hud .hud-stats,
+  .arena-wrapper.bot-pip-mode .p1-pane .player-hud .hud-stats {
+    order: 3;
+    flex-shrink: 0;
+  }
+
+  .arena-wrapper.solo-mode .player-hud .hud-identity,
+  .arena-wrapper.bot-pip-mode .p1-pane .player-hud .hud-identity {
+    flex-shrink: 0;
+  }
+}

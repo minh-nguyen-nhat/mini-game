@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 </head>
 <body>
   <div id="app">
@@ -57,6 +57,10 @@
 
       <div class="top-actions">
         <a href="../../index.html" class="icon-btn" style="text-decoration:none;" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game"><span class="btn-icon" aria-hidden="true">←</span><span class="btn-label"> Kho Game</span></a>
+        <button id="btnBotView" type="button" class="icon-btn bot-view-btn hidden" title="Thu nhỏ màn hình Bot lên góc trái hoặc phóng to 50/50" aria-label="Chuyển kiểu hiển thị Bot PiP hoặc 50/50">
+          <span class="btn-icon" id="botViewIcon" aria-hidden="true">⤢</span>
+          <span class="bot-view-text" id="botViewText">50/50</span>
+        </button>
         <button id="btnSplitLayout" type="button" class="icon-btn split-layout-btn" title="Đang chia Ngang (Trên / Dưới) — Bấm để đổi sang chia Dọc (Trái / Phải)" aria-label="Đổi kiểu chia màn hình Ngang hoặc Dọc">
           <span class="split-icon-wrap" id="splitBtnIcon" aria-hidden="true">
             <svg class="split-svg" viewBox="0 0 20 20" fill="none">
@@ -67,6 +71,10 @@
           </span>
           <span class="split-text" id="splitBtnText">Chia ngang</span>
           <span class="split-swap-badge" aria-hidden="true">⇄</span>
+        </button>
+        <button id="btnSwapSide" type="button" class="icon-btn swap-side-btn hidden" title="Đổi vị trí Bạn ↔ Bot" aria-label="Đổi vị trí Bạn và Bot">
+          <span class="btn-icon" id="swapSideIcon" aria-hidden="true">⇅</span>
+          <span class="btn-label" id="swapSideText"> Đổi bên</span>
         </button>
         <button id="btnSound" type="button" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh"><span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span></button>
         <button id="btnMusic" type="button" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền"><span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span></button>
@@ -120,6 +128,7 @@
 
         <div class="gesture-hint-pill hidden" id="p1GestureHint" aria-hidden="true">
           <span>👆 Chạm: Nhảy ×2</span>
+          <span>◀▶ Kéo ngang: Di chuyển</span>
           <span>👇 Kéo xuống: Trượt</span>
         </div>
 
@@ -167,8 +176,11 @@
 
         <div class="gesture-hint-pill hidden" id="p2GestureHint" aria-hidden="true">
           <span>👆 Chạm: Nhảy ×2</span>
+          <span>◀▶ Kéo ngang: Di chuyển</span>
           <span>👇 Kéo xuống: Trượt</span>
         </div>
+
+        <button type="button" class="bot-pip-expand-chip hidden" id="botPipExpandChip" title="Phóng to màn hình Bot thành chia đôi 50/50" aria-label="Phóng to màn hình Bot thành 50/50">⤢ 50/50</button>
 
         <div class="ko-overlay hidden" id="p2KoOverlay">
           <div class="ko-card">
@@ -224,6 +236,11 @@
               <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
             </div>
 
+            <div class="seg-group bot-view-group hidden" id="botViewGroup" role="group" aria-label="Kiểu hiển thị Bot">
+              <button type="button" class="seg-btn seg-sm active" data-botview="pip" title="Thu nhỏ màn hình Bot lên góc trên trái">▣ Bot góc trái</button>
+              <button type="button" class="seg-btn seg-sm" data-botview="split" title="Chia đôi màn hình 50/50 với Bot">⬓ Chia 50/50</button>
+            </div>
+
             <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
               <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
                 <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
@@ -242,6 +259,8 @@
                 <span>Chia dọc</span>
               </button>
             </div>
+
+            <button type="button" class="seg-btn swap-side-modal-btn hidden" id="btnSwapSideModal" title="Đổi vị trí Bạn ↔ Bot">⇅ Bạn: Dưới</button>
           </div>
 
           <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
@@ -292,7 +311,7 @@
               </div>
               <div class="guide-item">
                 <span class="guide-icon">⬆️⬆️</span>
-                <div><strong>Nhảy kép &amp; Giậm đầu:</strong> Chạm màn hình (chạm 2 lần nhảy kép) hoặc nhấn <kbd>W</kbd>/<kbd>↑</kbd> để vượt ống Hoa Ăn Thịt; hỗ trợ đa điểm (1 tay trượt, 1 tay nhảy).</div>
+                <div><strong>Cử chỉ cảm ứng &amp; Đa điểm:</strong> Chạm để nhảy (chạm 2 lần nhảy kép), <strong>kéo ngang ◀▶</strong> để tiến/lùi, <strong>kéo xuống</strong> để trượt; hỗ trợ đa điểm 2 tay tự do!</div>
               </div>
               <div class="guide-item">
                 <span class="guide-icon">📈</span>
@@ -383,6 +402,6 @@
   <script src="js/audio.js?v=7"></script>
   <script src="js/renderer.js?v=8"></script>
   <script src="js/engine.js?v=9"></script>
-  <script src="js/main.js?v=11"></script>
+  <script src="js/main.js?v=12"></script>
 </body>
 </html>
