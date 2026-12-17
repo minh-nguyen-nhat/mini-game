@@ -79,7 +79,7 @@ function renderRunnerCanvas(ctx, runner, timeSec) {
 
   // 9. Obstacles & Warnings
   for (const obs of runner.obstacles) {
-    drawObstacle(ctx, obs, timeSec, W);
+    drawObstacle(ctx, obs, timeSec, W, topY);
   }
 
   // 10. Double-Jump Air Rings & Player Character
@@ -993,7 +993,7 @@ function drawStar(ctx, item, timeSec) {
   ctx.restore();
 }
 
-function drawObstacle(ctx, obs, timeSec, W = WORLD.WIDTH) {
+function drawObstacle(ctx, obs, timeSec, W = WORLD.WIDTH, topY = 0) {
   if (obs.defeated) return;
 
   if (obs.type === 'pipe' || obs.type === 'piranha') {
@@ -1201,12 +1201,22 @@ function drawObstacle(ctx, obs, timeSec, W = WORLD.WIDTH) {
     ctx.fill();
     ctx.restore();
   } else if (obs.type === 'bomb') {
-    // Stage 3 iconic Mario Bob-omb (-1 full heart!)
+    // Iconic Mario Bob-omb (-1 full heart! Walking or Bouncy!)
     const { x, y, w, h } = obs;
     const step = Math.sin(timeSec * 16) * 3;
     const cx = x + w / 2;
     const cy = y + h * 0.56;
     ctx.save();
+
+    // Dynamic ground shadow for Bouncy Bomb so jump/slide arc is super clear
+    if (obs.bouncy) {
+      const lift = Math.max(0, (obs.baseY || (WORLD.GROUND_Y - h)) - y);
+      const shScale = Math.max(0.45, 1 - lift / 110);
+      ctx.fillStyle = 'rgba(20, 24, 42, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(cx, WORLD.GROUND_Y - 2, 16 * shScale, 4.5 * shScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     // Golden wind-up key on back
     ctx.strokeStyle = '#ffb703';
@@ -1441,18 +1451,65 @@ function drawObstacle(ctx, obs, timeSec, W = WORLD.WIDTH) {
     ctx.restore();
   } else if (obs.type === 'fireball') {
     const { x, y, w, h } = obs;
+    const cx = x + w / 2;
     ctx.save();
-    // Ground target shadow/reticle before impact!
+
+    // Pre-drop warning beam & ⚠️ badge so player can dodge Left / Right cleanly!
+    if (obs.warnTimer && obs.warnTimer > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(timeSec * 26);
+      const badgeY = Math.max(topY + 62, 46);
+
+      // Vertical danger lane column
+      const colGrad = ctx.createLinearGradient(0, badgeY, 0, WORLD.GROUND_Y);
+      colGrad.addColorStop(0, `rgba(255, 69, 0, ${0.26 + pulse * 0.22})`);
+      colGrad.addColorStop(1, `rgba(255, 69, 0, ${0.08 + pulse * 0.12})`);
+      ctx.fillStyle = colGrad;
+      ctx.fillRect(cx - 16, badgeY, 32, WORLD.GROUND_Y - badgeY);
+
+      // Dashed vertical center trajectory line
+      ctx.strokeStyle = `rgba(255, 224, 102, ${0.55 + pulse * 0.35})`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(cx, badgeY + 14);
+      ctx.lineTo(cx, WORLD.GROUND_Y - 6);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Ground target reticle
+      ctx.fillStyle = `rgba(255, 59, 48, ${0.32 + pulse * 0.38})`;
+      ctx.beginPath();
+      ctx.ellipse(cx, WORLD.GROUND_Y - 2, 20 + pulse * 4, 5.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Top warning pill badge
+      ctx.fillStyle = '#e11d48';
+      ctx.strokeStyle = '#fff3b0';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - 24, badgeY - 13, 48, 24, 12);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 12px "Be Vietnam Pro", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚠️🔥', cx, badgeY - 1);
+      ctx.restore();
+      return;
+    }
+
+    // Ground target shadow/reticle while falling
     if (y < WORLD.GROUND_Y - 26) {
       const progress = Math.max(0, Math.min(1, (y + 60) / WORLD.GROUND_Y));
-      ctx.fillStyle = `rgba(255, 60, 20, ${0.22 + progress * 0.45})`;
+      ctx.fillStyle = `rgba(255, 60, 20, ${0.24 + progress * 0.48})`;
       ctx.beginPath();
-      ctx.ellipse(x + w / 2, WORLD.GROUND_Y - 2, 18 * (0.5 + progress * 0.6), 5, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, WORLD.GROUND_Y - 2, 18 * (0.5 + progress * 0.6), 5, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
     // Blazing Bowser Fireball
-    const cx = x + w / 2;
     const cy = y + h / 2;
     const grad = ctx.createRadialGradient(cx, cy, 3, cx, cy, w * 0.7);
     grad.addColorStop(0, '#fff9c4');
