@@ -6,6 +6,35 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.8.2] - 2026-12-17 — Đường Đua Tứ Quý v3.2: Cử Chỉ Trái/Phải Đa Điểm, Khung Bot PiP Góc Trái, Gạch Tĩnh & Đại Tu Vật Cản
+
+### Thêm mới
+- **Cử chỉ di chuyển Trái / Phải mượt mà trên mobile (`js/main.js`, `styles.css`):**
+  - **Kéo giữ ngang (`≥ 18px`, ưu tiên góc ngang):** tiến/lùi liên tục theo ngón tay, dừng ngay khi nhấc tay sau khi giữ (`≥ 180ms`) và **đảo chiều trực tiếp không cần nhấc tay** khi kéo ngược lại.
+  - **Vuốt nhanh (Flick) Trái / Phải:** lướt gọn 1 nhịp (`0.26s`) đủ né cầu lửa hoặc ăn vật phẩm, kèm hiệu ứng mũi tên `◀` / `▶`.
+  - **Hỗ trợ đa điểm 2 tay:** giữ kéo ngang Trái/Phải bằng 1 tay đồng thời chạm Nhảy / Nhảy kép bằng tay kia mà không ngắt di chuyển ngang.
+- **Bố cục mới cho chế độ Đấu Bot — Khung Bot PiP góc trên trái & Đổi bên 50/50 (`index.html`, `styles.css`, `js/main.js`):**
+  - **Mặc định dùng PiP (Picture-in-Picture):** màn hình của **Bạn chiếm 100%** diện tích chơi, còn màn hình **Bot hiển thị live thu nhỏ ở góc trên trái** (ngay dưới HUD, vẫn hiện Bot chạy, tim, món ăn & thanh tích Tên Lửa).
+  - Chạm trực tiếp vào khung Bot (hoặc bấm nút `⤢ 50/50` / `▣ Bot góc trái` trên thanh công cụ & màn hình chọn chế độ) để chuyển qua lại giữa **PiP ↔ Chia đôi 50/50** ngay cả trong trận.
+  - Khi ở chế độ **50/50 Đấu Bot**: mặc định đặt **Bạn ở Dưới** (chia ngang) và **Bạn ở Phải** (chia dọc), kèm nút **`⇅ Đổi bên` / `⇄ Đổi bên`** (`#btnSwapSide`, `#btnSwapSideModal`) cho phép hoán đổi Bạn ↔ Bot 1 chạm.
+- **Nâng cấp 4 mẫu chướng ngại vật mới & cảnh báo rơi (`js/engine.js`, `js/renderer.js`, `js/ai.js`):**
+  - **🔥 Cầu lửa rơi (`fireball_drop`, xuất hiện từ Cấp 3):** thêm cảnh báo sớm `0.65s` với luồng tia đỏ dọc, vạch nét đứt, hồng tâm mặt đất và huy hiệu **`⚠️🔥`** trên đỉnh giúp chủ động né bằng cử chỉ Trái / Phải.
+  - **🧱 Gạch treo 2 tầng Risk–Reward (`beam_duck`):** dưới gầm có 3 món ăn cách đều; trên nóc gạch có thêm **Ô `?` thưởng** (từ Cấp 2) hoặc món ăn cao thưởng cho người chơi nhảy lên chạy trên đỉnh gạch.
+  - **🟩 Ống cống bậc thang 2 cấp (`pipe_stairs`, Cấp 2–3)** & **🐝 Đàn Ong đôi lệch tầng (`bee_pair`, Cấp 3)** cho phép đạp liên hoàn 2 con trên không (+6 món).
+  - **💣 Bom bật nảy (`bomb_bounce`, Cấp 4)** kèm bóng đổ co giãn theo độ cao để phân biệt rõ với Bom đi bộ.
+
+### Thay đổi & Cải tiến
+- **Tinh gọn danh sách vật cản từ `11 → 9` loại rõ vai trò (`js/engine.js`, `js/ai.js`, `index.html`):** bỏ 2 vật cản trùng lặp là **⚙️ Cầu gai (`spiked_ball`)** (thay bằng Bom đi bộ từ Cấp 3 & Bom bật nảy Cấp 4) và **🐢 Rùa bay (`paratroopa`)** (thay bằng Đàn Ong đôi lệch tầng).
+- **Sắp xếp lại toàn bộ vật phẩm ăn được, chống chồng chéo tuyệt đối (`js/engine.js`):**
+  - Thêm bộ lọc khoảng cách `_pushItemSafe(item, minDist)` chặn mọi món ăn / trái tim / ngôi sao sinh chồng lên nhau (`< 38px`), chồng lên Ô `?` hoặc lọt vào trong block rắn.
+  - Giãn khoảng cách món ăn lên `42–46px`, giảm spam món thừa trên Ong đơn & Nấm đơn và giới hạn hàng đồ ăn trên trời gọn còn `3–4` món cách đều (`46px`).
+- Nâng cache-buster tài nguyên tĩnh (`styles.css?v=13`, `main.js?v=12`, `engine.js?v=11`, `renderer.js?v=9`, `ai.js?v=9`).
+
+### Sửa lỗi
+- **Sửa lỗi Gạch treo (`beam`) bị xuyên qua (`js/engine.js`, `js/ai.js`):** chuyển gạch treo thành block tĩnh rắn hoàn chỉnh — cho phép **nhảy lên & chạy trên đỉnh gạch**, **trượt chui gầm** (tự giữ tư thế cúi nếu đầu còn nằm dưới gầm gạch cho tới khi thoát ra), **chặn & đẩy lùi** khi đụng mặt trước và **dội đầu** nếu nhảy đụng trần dưới gạch.
+
+---
+
 ## [1.8.1] - 2026-12-16 — Đường Đua Tứ Quý v3.1: Điều Khiển Cử Chỉ Đa Điểm & Tối Giản HUD Màn Hình Ngang
 
 ### Thay đổi & Cải tiến

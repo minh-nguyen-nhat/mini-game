@@ -14,6 +14,7 @@ const {
 
 // DOM Elements
 const arenaWrapper = document.getElementById('arenaWrapper');
+const p2PaneEl = document.getElementById('p2Pane');
 const canvasP1 = document.getElementById('canvasP1');
 const canvasP2 = document.getElementById('canvasP2');
 const ctxP1 = canvasP1.getContext('2d');
@@ -59,6 +60,7 @@ const p1GestureFxEl = document.getElementById('p1GestureFx');
 const p2GestureFxEl = document.getElementById('p2GestureFx');
 const p1GestureHintEl = document.getElementById('p1GestureHint');
 const p2GestureHintEl = document.getElementById('p2GestureHint');
+const botPipExpandChipEl = document.getElementById('botPipExpandChip');
 
 const p1KoOverlay = document.getElementById('p1KoOverlay');
 const p2KoOverlay = document.getElementById('p2KoOverlay');
@@ -75,8 +77,10 @@ const victoryScoreboardEl = document.getElementById('victoryScoreboard');
 
 const playerTypeGroupEl = document.getElementById('playerTypeGroup');
 const botLevelGroupEl = document.getElementById('botLevelGroup');
+const botViewGroupEl = document.getElementById('botViewGroup');
 const gameModeGroupEl = document.getElementById('gameModeGroup');
 const splitLayoutGroupEl = document.getElementById('splitLayoutGroup');
+const btnSwapSideModal = document.getElementById('btnSwapSideModal');
 const modeHintTextEl = document.getElementById('modeHintText');
 
 const p1PickerBadgeEl = document.getElementById('p1PickerBadge');
@@ -93,9 +97,15 @@ const p2ReadyBtn = document.getElementById('p2ReadyBtn');
 const btnStartGame = document.getElementById('btnStartGame');
 const btnToggleGuide = document.getElementById('btnToggleGuide');
 const guideDetailsEl = document.getElementById('guideDetails');
+const btnBotView = document.getElementById('btnBotView');
+const botViewIconEl = document.getElementById('botViewIcon');
+const botViewTextEl = document.getElementById('botViewText');
 const btnSplitLayout = document.getElementById('btnSplitLayout');
 const splitBtnIconEl = document.getElementById('splitBtnIcon');
 const splitBtnTextEl = document.getElementById('splitBtnText');
+const btnSwapSide = document.getElementById('btnSwapSide');
+const swapSideIconEl = document.getElementById('swapSideIcon');
+const swapSideTextEl = document.getElementById('swapSideText');
 const btnSound = document.getElementById('btnSound');
 const btnMusic = document.getElementById('btnMusic');
 const btnPause = document.getElementById('btnPause');
@@ -111,6 +121,8 @@ const btnChangeChars = document.getElementById('btnChangeChars');
 let gameState = 'SELECT'; // SELECT | COUNTDOWN | PLAYING | PAUSED | FINISHED
 let playerType = '2p';    // '2p' | 'bot' | 'solo'
 let botLevel = 'medium';  // 'easy' | 'medium' | 'hard'
+let botViewMode = 'pip';  // 'pip' (mini-map top-left default) | 'split' (50/50 split)
+let botPlayerSide = 'second'; // 'second' (Bạn Dưới/Phải default in 50/50) | 'first' (Bạn Trên/Trái)
 let gameMode = 'survival'; // 'survival' | 'time60' | 'race500'
 let splitLayout = 'horizontal'; // 'horizontal' (Top/Bottom default) | 'vertical' (Left/Right)
 
@@ -152,14 +164,19 @@ const SPLIT_SVG_VERTICAL =
 // Keyboard state keyed by physical e.code (works seamlessly with Vietnamese IME!)
 const keysDown = new Set();
 
-// Direct Multi-Touch & Mouse Gesture Controls (Tap/Click = Jump, Double-Tap = Double Jump, Drag Down = Slide)
+// Direct Multi-Touch & Mouse Gesture Controls:
+// Tap/Click = Jump, Double-Tap = Double Jump, Drag Left/Right = Move (Hold or Flick), Drag Down = Slide / Fast-Fall
 const SWIPE_DOWN_PX = 16;
-const TAP_CONFIRM_MS = 50;
+const SWIPE_HORIZ_PX = 18;
+const TAP_CONFIRM_MS = 55;
 const MIN_SLIDE_SEC = 0.45;
-const activeGesturePointers = new Map(); // pointerId -> { player, startX, startY, anchorY, lastY, mode, superseded, tapTimerId, fxEl }
+const MIN_MOVE_FLICK_SEC = 0.26;
+const HOLD_MOVE_THRESHOLD_MS = 180;
+let gestureSeqCounter = 0;
+const activeGesturePointers = new Map(); // pointerId -> gesture entry
 const gestureState = {
-  1: { jumpQueue: 0, slideGraceTimer: 0, hintTimer: 0 },
-  2: { jumpQueue: 0, slideGraceTimer: 0, hintTimer: 0 },
+  1: { jumpQueue: 0, slideGraceTimer: 0, moveDirGrace: 0, moveGraceTimer: 0, hintTimer: 0 },
+  2: { jumpQueue: 0, slideGraceTimer: 0, moveDirGrace: 0, moveGraceTimer: 0, hintTimer: 0 },
 };
 
 function isTouchEnvironment() {
@@ -184,10 +201,12 @@ function clearVirtualInputs() {
     if (entry.tapTimerId) clearTimeout(entry.tapTimerId);
   }
   activeGesturePointers.clear();
-  gestureState[1].jumpQueue = 0;
-  gestureState[1].slideGraceTimer = 0;
-  gestureState[2].jumpQueue = 0;
-  gestureState[2].slideGraceTimer = 0;
+  for (const pIdx of [1, 2]) {
+    gestureState[pIdx].jumpQueue = 0;
+    gestureState[pIdx].slideGraceTimer = 0;
+    gestureState[pIdx].moveDirGrace = 0;
+    gestureState[pIdx].moveGraceTimer = 0;
+  }
 }
 
 function hideGestureHint(player) {
@@ -203,10 +222,10 @@ function showGestureHintsForMatch() {
     hideGestureHint(2);
     return;
   }
-  gestureState[1].hintTimer = 4.2;
+  gestureState[1].hintTimer = 4.5;
   if (p1GestureHintEl) p1GestureHintEl.classList.remove('hidden');
   if (playerType === '2p') {
-    gestureState[2].hintTimer = 4.2;
+    gestureState[2].hintTimer = 4.5;
     if (p2GestureHintEl) p2GestureHintEl.classList.remove('hidden');
   } else {
     hideGestureHint(2);
@@ -220,12 +239,20 @@ function spawnGestureFx(fxLayerEl, clientX, clientY, type) {
   const x = clientX - rect.left;
   const y = clientY - rect.top;
   const el = document.createElement('div');
-  el.className = type === 'slide' ? 'gesture-fx-slide' : 'gesture-fx-tap';
+  if (type === 'slide') {
+    el.className = 'gesture-fx-slide';
+    el.textContent = '▼';
+  } else if (type === 'move-left') {
+    el.className = 'gesture-fx-move gesture-fx-left';
+    el.textContent = '◀';
+  } else if (type === 'move-right') {
+    el.className = 'gesture-fx-move gesture-fx-right';
+    el.textContent = '▶';
+  } else {
+    el.className = 'gesture-fx-tap';
+  }
   el.style.left = `${x}px`;
   el.style.top = `${y}px`;
-  if (type === 'slide') {
-    el.textContent = '▼';
-  }
   fxLayerEl.appendChild(el);
   setTimeout(() => el.remove(), 340);
 }
@@ -236,10 +263,11 @@ function triggerGestureJump(entry, clientX, clientY) {
   gs.jumpQueue = Math.min(2, gs.jumpQueue + 1);
   gs.slideGraceTimer = 0;
 
-  // Multi-touch priority: a new Jump supersedes any older held slide pointer for the same player
+  // Multi-touch priority: Jump supersedes older held slide pointers, while preserving horizontal Left/Right hold!
   for (const other of activeGesturePointers.values()) {
     if (other !== entry && other.player === player && other.mode === 'slide') {
       other.superseded = true;
+      other.anchorX = other.lastX;
       other.anchorY = other.lastY;
     }
   }
@@ -256,7 +284,9 @@ function triggerGestureJump(entry, clientX, clientY) {
 function activateGestureSlide(entry, clientX, clientY) {
   entry.mode = 'slide';
   entry.superseded = false;
+  entry.anchorX = entry.lastX;
   entry.anchorY = entry.lastY;
+  entry.seq = ++gestureSeqCounter;
   gestureState[entry.player].slideGraceTimer = MIN_SLIDE_SEC;
   hideGestureHint(entry.player);
   spawnGestureFx(entry.fxEl, clientX, clientY, 'slide');
@@ -267,13 +297,34 @@ function activateGestureSlide(entry, clientX, clientY) {
   }
 }
 
+function activateGestureMove(entry, dir, clientX, clientY) {
+  const nextMode = dir > 0 ? 'move-right' : 'move-left';
+  entry.mode = nextMode;
+  entry.superseded = false;
+  entry.anchorX = clientX;
+  entry.anchorY = clientY;
+  entry.peakX = clientX;
+  entry.activatedAt = performance.now();
+  entry.seq = ++gestureSeqCounter;
+  const gs = gestureState[entry.player];
+  gs.moveDirGrace = dir;
+  gs.moveGraceTimer = MIN_MOVE_FLICK_SEC;
+  hideGestureHint(entry.player);
+  spawnGestureFx(entry.fxEl, clientX, clientY, nextMode);
+  if (navigator.vibrate) {
+    try {
+      navigator.vibrate(5);
+    } catch (_) {}
+  }
+}
+
 function refreshTouchControlsUI() {
   const showTouch = isTouchEnvironment();
   document.body.classList.toggle('touch-mode', showTouch);
 
   if (p1ControlsStripEl) p1ControlsStripEl.classList.toggle('hidden', showTouch);
   if (p2ControlsStripEl) {
-    p2ControlsStripEl.classList.toggle('hidden', showTouch && playerType === '2p');
+    p2ControlsStripEl.classList.toggle('hidden', isBotPipMode() || (showTouch && playerType === '2p'));
   }
 
   if (!showTouch) {
@@ -298,13 +349,26 @@ function bindGestureCanvas(canvasEl, fxEl, player) {
     e.preventDefault();
   });
 
-  // Prevent iOS Safari / Android pull-to-refresh when swiping down during gameplay
+  // Prevent iOS Safari / Android pull-to-refresh when swiping during gameplay
   canvasEl.addEventListener('touchmove', (e) => {
     if (gameState === 'PLAYING') e.preventDefault();
   }, { passive: false });
 
   canvasEl.addEventListener('pointerdown', (e) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    // Clicking/tapping Bot PiP mini-map expands it to 50/50 split cleanly!
+    if (player === 2 && isBotPipMode()) {
+      e.preventDefault();
+      e.stopPropagation();
+      sound.ensureContext();
+      sound.playSelect();
+      botViewMode = 'split';
+      refreshModeUI();
+      handleResize();
+      return;
+    }
+
     if (gameState !== 'PLAYING') return;
     if (player === 2 && playerType !== '2p') return;
     const runner = player === 1 ? runner1 : runner2;
@@ -317,10 +381,15 @@ function bindGestureCanvas(canvasEl, fxEl, player) {
       player,
       startX: e.clientX,
       startY: e.clientY,
+      anchorX: e.clientX,
       anchorY: e.clientY,
+      peakX: e.clientX,
+      lastX: e.clientX,
       lastY: e.clientY,
       mode: 'pending',
       superseded: false,
+      activatedAt: performance.now(),
+      seq: ++gestureSeqCounter,
       tapTimerId: null,
       fxEl,
     };
@@ -330,6 +399,7 @@ function bindGestureCanvas(canvasEl, fxEl, player) {
       if (!activeGesturePointers.has(e.pointerId) || entry.mode !== 'pending') return;
       if (gameState !== 'PLAYING') return;
       entry.mode = 'jumped';
+      entry.anchorX = entry.lastX;
       entry.anchorY = entry.lastY;
       triggerGestureJump(entry, entry.startX, entry.lastY);
     }, TAP_CONFIRM_MS);
@@ -344,24 +414,56 @@ bindGestureCanvas(canvasP2, p2GestureFxEl, 2);
 window.addEventListener('pointermove', (e) => {
   const entry = activeGesturePointers.get(e.pointerId);
   if (!entry) return;
+  entry.lastX = e.clientX;
   entry.lastY = e.clientY;
 
   if (entry.mode === 'pending') {
+    const dx = e.clientX - entry.startX;
     const dy = e.clientY - entry.startY;
-    const dx = Math.abs(e.clientX - entry.startX);
-    if (dy >= SWIPE_DOWN_PX && dy >= dx * 0.65) {
+    const adx = Math.abs(dx);
+    const ady = Math.abs(dy);
+
+    if (adx >= SWIPE_HORIZ_PX && adx > ady * 1.15) {
+      if (entry.tapTimerId) {
+        clearTimeout(entry.tapTimerId);
+        entry.tapTimerId = null;
+      }
+      activateGestureMove(entry, dx > 0 ? 1 : -1, e.clientX, e.clientY);
+    } else if (dy >= SWIPE_DOWN_PX && dy >= adx * 0.85) {
       if (entry.tapTimerId) {
         clearTimeout(entry.tapTimerId);
         entry.tapTimerId = null;
       }
       activateGestureSlide(entry, e.clientX, e.clientY);
     }
+  } else if (entry.mode === 'move-right') {
+    entry.peakX = Math.max(entry.peakX, e.clientX);
+    if (e.clientX <= entry.peakX - SWIPE_HORIZ_PX) {
+      activateGestureMove(entry, -1, e.clientX, e.clientY);
+    } else if (e.clientY - entry.anchorY >= SWIPE_DOWN_PX + 10 && (e.clientY - entry.anchorY) > Math.abs(e.clientX - entry.anchorX) * 1.1) {
+      activateGestureSlide(entry, e.clientX, e.clientY);
+    }
+  } else if (entry.mode === 'move-left') {
+    entry.peakX = Math.min(entry.peakX, e.clientX);
+    if (e.clientX >= entry.peakX + SWIPE_HORIZ_PX) {
+      activateGestureMove(entry, 1, e.clientX, e.clientY);
+    } else if (e.clientY - entry.anchorY >= SWIPE_DOWN_PX + 10 && (e.clientY - entry.anchorY) > Math.abs(e.clientX - entry.anchorX) * 1.1) {
+      activateGestureSlide(entry, e.clientX, e.clientY);
+    }
   } else if (entry.mode === 'jumped') {
-    if (e.clientY - entry.anchorY >= SWIPE_DOWN_PX) {
+    const dx = e.clientX - entry.anchorX;
+    const dy = e.clientY - entry.anchorY;
+    if (Math.abs(dx) >= SWIPE_HORIZ_PX && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      activateGestureMove(entry, dx > 0 ? 1 : -1, e.clientX, e.clientY);
+    } else if (dy >= SWIPE_DOWN_PX) {
       activateGestureSlide(entry, e.clientX, e.clientY);
     }
   } else if (entry.mode === 'slide' && entry.superseded) {
-    if (e.clientY - entry.anchorY >= SWIPE_DOWN_PX) {
+    const dx = e.clientX - entry.anchorX;
+    const dy = e.clientY - entry.anchorY;
+    if (Math.abs(dx) >= SWIPE_HORIZ_PX && Math.abs(dx) > Math.abs(dy) * 1.15) {
+      activateGestureMove(entry, dx > 0 ? 1 : -1, e.clientX, e.clientY);
+    } else if (dy >= SWIPE_DOWN_PX) {
       activateGestureSlide(entry, e.clientX, e.clientY);
     }
   }
@@ -378,6 +480,13 @@ function handleGesturePointerEnd(e) {
 
   if (entry.mode === 'pending' && gameState === 'PLAYING') {
     triggerGestureJump(entry, e.clientX, e.clientY);
+  } else if (entry.mode === 'move-left' || entry.mode === 'move-right') {
+    // Hold-drag stops immediately on release; quick flick keeps brief dash momentum!
+    const heldMs = performance.now() - (entry.activatedAt || 0);
+    if (heldMs >= HOLD_MOVE_THRESHOLD_MS) {
+      gestureState[entry.player].moveGraceTimer = 0;
+      gestureState[entry.player].moveDirGrace = 0;
+    }
   }
 }
 
@@ -398,14 +507,35 @@ function isBotMatch() {
   return playerType === 'bot';
 }
 
-function isHorizontalSplit() {
-  return !isSolo() && splitLayout === 'horizontal';
+function isBotPipMode() {
+  return isBotMatch() && botViewMode === 'pip';
 }
 
-function activeWorldWidth() {
+function isBotSplitMode() {
+  return isBotMatch() && botViewMode === 'split';
+}
+
+function isBotSwapped() {
+  return isBotSplitMode() && botPlayerSide === 'second';
+}
+
+function isHorizontalSplit() {
+  return !isSolo() && !isBotPipMode() && splitLayout === 'horizontal';
+}
+
+function activeWorldWidthFor(playerIdx = 1) {
+  if (isBotPipMode() && playerIdx === 2) {
+    const r2 = canvasP2.getBoundingClientRect();
+    if (r2.width > 40 && r2.height > 30) {
+      const computed = Math.round(360 * (r2.width / r2.height));
+      return Math.max(620, Math.min(840, computed));
+    }
+    return 700;
+  }
+
   const rect = canvasP1.getBoundingClientRect();
   const hasRect = rect.width > 40 && rect.height > 40;
-  if (isSolo()) {
+  if (isSolo() || isBotPipMode()) {
     if (hasRect) {
       const aspect = rect.width / rect.height;
       if (aspect > WORLD.SOLO_WIDTH / WORLD.HEIGHT) {
@@ -437,6 +567,10 @@ function activeWorldWidth() {
   return WORLD.WIDTH;
 }
 
+function activeWorldWidth() {
+  return activeWorldWidthFor(1);
+}
+
 function setupCanvasResolution(canvas, ctx, worldWidth) {
   const rect = canvas.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return;
@@ -449,8 +583,16 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
   }
   const scaleX = canvas.width / worldWidth;
   const scaleY = canvas.height / WORLD.HEIGHT;
+  const isPipCanvas = isBotPipMode() && canvas === canvasP2;
 
-  if (isHorizontalSplit()) {
+  if (isPipCanvas) {
+    // Crisp uniform 1:1 mini-map rendering inside Bot PiP window
+    const groundPx = canvas.height * 0.87;
+    const offsetY = groundPx - WORLD.GROUND_Y * scaleX;
+    ctx.setTransform(scaleX, 0, 0, scaleX, 0, offsetY);
+    ctx._viewTopY = -offsetY / scaleX;
+    ctx._viewBottomY = (canvas.height - offsetY) / scaleX;
+  } else if (isHorizontalSplit()) {
     // Wide landscape split: uniform 1:1 aspect ratio, clean ground strip near bottom for maximal sky headroom
     const isShortPane = rect.height < 220;
     const reservePx = (isShortPane ? 16 : 26) * dpr;
@@ -460,7 +602,7 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
     ctx._viewTopY = -offsetY / scaleX;
     ctx._viewBottomY = (canvas.height - offsetY) / scaleX;
   } else if (scaleY >= scaleX) {
-    // Vertical split or Solo: uniform 1:1 scale with playfield comfortably framed
+    // Vertical split, Solo, or Fullscreen Bot-PiP P1: uniform 1:1 scale comfortably framed
     const idealGroundPx = canvas.height * 0.68;
     const minGroundPx = 76 * dpr + 225 * scaleX;
     const maxGroundPx = canvas.height - Math.max(52 * dpr, 68 * scaleX);
@@ -483,12 +625,13 @@ function setupCanvasResolution(canvas, ctx, worldWidth) {
 }
 
 function handleResize() {
-  const targetW = activeWorldWidth();
-  if (runner1 && runner1.setWorldWidth) runner1.setWorldWidth(targetW);
-  if (!isSolo() && runner2 && runner2.setWorldWidth) runner2.setWorldWidth(targetW);
-  setupCanvasResolution(canvasP1, ctxP1, runner1 ? runner1.worldWidth : targetW);
+  const targetW1 = activeWorldWidthFor(1);
+  const targetW2 = isSolo() ? targetW1 : activeWorldWidthFor(2);
+  if (runner1 && runner1.setWorldWidth) runner1.setWorldWidth(targetW1);
+  if (!isSolo() && runner2 && runner2.setWorldWidth) runner2.setWorldWidth(targetW2);
+  setupCanvasResolution(canvasP1, ctxP1, runner1 ? runner1.worldWidth : targetW1);
   if (!isSolo()) {
-    setupCanvasResolution(canvasP2, ctxP2, runner2 ? runner2.worldWidth : targetW);
+    setupCanvasResolution(canvasP2, ctxP2, runner2 ? runner2.worldWidth : targetW2);
   }
 }
 
@@ -502,9 +645,26 @@ window.addEventListener('resize', () => {
 function refreshSplitButtonDisplay() {
   const isHoriz = splitLayout === 'horizontal';
   const compact = window.innerWidth <= 640 || (window.innerHeight <= 560 && window.innerWidth > window.innerHeight);
+  const showSplitControls = !isSolo() && !isBotPipMode();
+  const showSwapSide = isBotSplitMode();
+
+  if (btnBotView) {
+    btnBotView.classList.toggle('hidden', !isBotMatch());
+    const inPip = isBotPipMode();
+    if (botViewIconEl) botViewIconEl.textContent = inPip ? '⤢' : '▣';
+    if (botViewTextEl) botViewTextEl.textContent = compact ? (inPip ? '50/50' : 'PiP') : (inPip ? 'Chia 50/50' : 'Bot góc trái');
+    btnBotView.title = inPip
+      ? 'Đang thu nhỏ Bot ở góc trên trái — Bấm để chia đôi 50/50'
+      : 'Đang chia đôi 50/50 — Bấm để thu nhỏ Bot lên góc trên trái';
+    btnBotView.setAttribute('aria-label', btnBotView.title);
+  }
+
+  if (botPipExpandChipEl) {
+    botPipExpandChipEl.classList.toggle('hidden', !isBotPipMode());
+  }
 
   if (btnSplitLayout) {
-    btnSplitLayout.classList.toggle('hidden', isSolo());
+    btnSplitLayout.classList.toggle('hidden', !showSplitControls);
     btnSplitLayout.dataset.split = splitLayout;
     btnSplitLayout.title = isHoriz
       ? 'Đang chia Ngang (Trên / Dưới) — Bấm để đổi sang chia Dọc (Trái / Phải)'
@@ -519,11 +679,40 @@ function refreshSplitButtonDisplay() {
       ? (isHoriz ? 'Ngang' : 'Dọc')
       : (isHoriz ? 'Chia ngang' : 'Chia dọc');
   }
+
+  if (btnSwapSide) {
+    btnSwapSide.classList.toggle('hidden', !showSwapSide);
+    const arrow = isHoriz ? '⇅' : '⇄';
+    if (swapSideIconEl) swapSideIconEl.textContent = arrow;
+    const youPos = isHoriz
+      ? (isBotSwapped() ? 'Dưới' : 'Trên')
+      : (isBotSwapped() ? 'Phải' : 'Trái');
+    if (swapSideTextEl) swapSideTextEl.textContent = ` Bạn: ${youPos}`;
+    btnSwapSide.title = `Đang đặt Bạn ở ${youPos} — Bấm để đổi vị trí Bạn ↔ Bot`;
+    btnSwapSide.setAttribute('aria-label', btnSwapSide.title);
+  }
+
+  if (botViewGroupEl) {
+    botViewGroupEl.classList.toggle('hidden', !isBotMatch());
+    [...botViewGroupEl.querySelectorAll('.seg-btn')].forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.botview === botViewMode);
+    });
+  }
+
   if (splitLayoutGroupEl) {
-    splitLayoutGroupEl.classList.toggle('hidden', isSolo());
+    splitLayoutGroupEl.classList.toggle('hidden', !showSplitControls);
     [...splitLayoutGroupEl.querySelectorAll('.seg-btn')].forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.split === splitLayout);
     });
+  }
+
+  if (btnSwapSideModal) {
+    btnSwapSideModal.classList.toggle('hidden', !showSwapSide);
+    const arrow = isHoriz ? '⇅' : '⇄';
+    const youPos = isHoriz
+      ? (isBotSwapped() ? 'Dưới' : 'Trên')
+      : (isBotSwapped() ? 'Phải' : 'Trái');
+    btnSwapSideModal.textContent = `${arrow} Bạn: ${youPos}`;
   }
 }
 
@@ -539,8 +728,17 @@ function refreshModeBadges() {
     p1ControlsStripEl.innerHTML = P2_KEYS_HTML;
   } else if (isBotMatch()) {
     const diffLabel = BOT_LEVELS[botLevel].label.toUpperCase();
-    p1BadgeEl.textContent = minimalSplit ? 'P1' : 'P1 · BẠN';
-    p2BadgeEl.textContent = minimalSplit ? '🤖' : `🤖 ${diffLabel}`;
+    if (isBotPipMode()) {
+      p1BadgeEl.textContent = 'P1 · BẠN';
+      p2BadgeEl.textContent = '🤖';
+    } else {
+      const horiz = splitLayout === 'horizontal';
+      const swapped = isBotSwapped();
+      const youSide = horiz ? (swapped ? 'DƯỚI' : 'TRÊN') : (swapped ? 'PHẢI' : 'TRÁI');
+      const botSide = horiz ? (swapped ? 'TRÊN' : 'DƯỚI') : (swapped ? 'TRÁI' : 'PHẢI');
+      p1BadgeEl.textContent = minimalSplit ? 'BẠN' : `BẠN · ${youSide}`;
+      p2BadgeEl.textContent = minimalSplit ? '🤖' : `🤖 ${botSide}`;
+    }
     p1PickerBadgeEl.textContent = 'P1 · BẠN';
     p1PickerHintEl.innerHTML = touchMode ? 'Chạm chọn nhân vật' : 'Click hoặc <kbd>←</kbd><kbd>→</kbd>';
     p1ReadyRowEl.classList.add('hidden');
@@ -578,6 +776,8 @@ function refreshModeUI() {
 
   botLevelGroupEl.classList.toggle('hidden', !isBotMatch());
   arenaWrapper.classList.toggle('solo-mode', isSolo());
+  arenaWrapper.classList.toggle('bot-pip-mode', isBotPipMode());
+  arenaWrapper.classList.toggle('bot-swap-order', isBotSwapped());
   arenaWrapper.classList.toggle('horizontal-split', isHorizontalSplit());
   selectGridEl.classList.toggle('solo-select', isSolo() || isBotMatch());
   recordPillEl.classList.toggle('hidden', !isSolo());
@@ -668,6 +868,53 @@ if (splitLayoutGroupEl) {
     refreshModeUI();
     handleResize();
   });
+}
+
+if (botViewGroupEl) {
+  botViewGroupEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn || !btn.dataset.botview) return;
+    if (botViewMode === btn.dataset.botview) return;
+    sound.ensureContext();
+    sound.playSelect();
+    botViewMode = btn.dataset.botview;
+    refreshModeUI();
+    handleResize();
+  });
+}
+
+function toggleBotViewMode() {
+  if (!isBotMatch()) return;
+  sound.ensureContext();
+  sound.playSelect();
+  botViewMode = botViewMode === 'pip' ? 'split' : 'pip';
+  refreshModeUI();
+  handleResize();
+}
+
+function toggleBotPlayerSide() {
+  if (!isBotSplitMode()) return;
+  sound.ensureContext();
+  sound.playSelect();
+  botPlayerSide = botPlayerSide === 'second' ? 'first' : 'second';
+  refreshModeUI();
+  handleResize();
+}
+
+if (btnBotView) {
+  btnBotView.addEventListener('click', toggleBotViewMode);
+}
+if (botPipExpandChipEl) {
+  botPipExpandChipEl.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleBotViewMode();
+  });
+}
+if (btnSwapSide) {
+  btnSwapSide.addEventListener('click', toggleBotPlayerSide);
+}
+if (btnSwapSideModal) {
+  btnSwapSideModal.addEventListener('click', toggleBotPlayerSide);
 }
 
 // Build Character Selection Cards
@@ -847,19 +1094,18 @@ function handlePvpAttack(senderPlayerIdx) {
   }
 }
 
-function buildRunnerOptions() {
+function buildRunnerOptions(playerIdx = 1) {
   return {
     mode: gameMode,
     solo: isSolo(),
-    worldWidth: activeWorldWidth(),
+    worldWidth: activeWorldWidthFor(playerIdx),
   };
 }
 
 function initIdlePreviewRunners() {
   const seed = 202612;
-  const opts = buildRunnerOptions();
-  runner1 = new RunnerInstance(1, CHARACTERS[p1SelectedIdx], seed, isSolo() ? null : handlePvpAttack, opts);
-  runner2 = isSolo() ? null : new RunnerInstance(2, CHARACTERS[p2SelectedIdx], seed, handlePvpAttack, opts);
+  runner1 = new RunnerInstance(1, CHARACTERS[p1SelectedIdx], seed, isSolo() ? null : handlePvpAttack, buildRunnerOptions(1));
+  runner2 = isSolo() ? null : new RunnerInstance(2, CHARACTERS[p2SelectedIdx], seed, handlePvpAttack, buildRunnerOptions(2));
   updatePlayerHUD(runner1, p1HeartsEl, p1CoinsEl, p1DistEl, p1PowerFillEl, p1PowerLabelEl, p1ScoreEl);
   if (runner2) {
     updatePlayerHUD(runner2, p2HeartsEl, p2CoinsEl, p2DistEl, p2PowerFillEl, p2PowerLabelEl, p2ScoreEl);
@@ -914,9 +1160,8 @@ function startCountdownAndMatch() {
   sound.stopBgm();
 
   const matchSeed = Math.floor(Math.random() * 1000000000);
-  const opts = buildRunnerOptions();
-  runner1 = new RunnerInstance(1, CHARACTERS[p1SelectedIdx], matchSeed, isSolo() ? null : handlePvpAttack, opts);
-  runner2 = isSolo() ? null : new RunnerInstance(2, CHARACTERS[p2SelectedIdx], matchSeed, handlePvpAttack, opts);
+  runner1 = new RunnerInstance(1, CHARACTERS[p1SelectedIdx], matchSeed, isSolo() ? null : handlePvpAttack, buildRunnerOptions(1));
+  runner2 = isSolo() ? null : new RunnerInstance(2, CHARACTERS[p2SelectedIdx], matchSeed, handlePvpAttack, buildRunnerOptions(2));
   botAI.setLevel(botLevel);
   botAI.reset();
 
@@ -1479,7 +1724,7 @@ function tick(now) {
   handleResize();
 
   if (gameState === 'PLAYING' && runner1) {
-    // Update gesture hint auto-fade & slide grace timers
+    // Update gesture hint auto-fade, slide grace & horizontal flick grace timers
     for (const pIdx of [1, 2]) {
       const gs = gestureState[pIdx];
       const runner = pIdx === 1 ? runner1 : runner2;
@@ -1487,6 +1732,10 @@ function tick(now) {
         // Decay slower while airborne so a mid-air flick-down still slides cleanly on landing
         const decayRate = runner && !runner.player.onGround ? 0.35 : 1.0;
         gs.slideGraceTimer = Math.max(0, gs.slideGraceTimer - dt * decayRate);
+      }
+      if (gs.moveGraceTimer > 0) {
+        gs.moveGraceTimer = Math.max(0, gs.moveGraceTimer - dt);
+        if (gs.moveGraceTimer <= 0) gs.moveDirGrace = 0;
       }
       if (gs.hintTimer > 0) {
         gs.hintTimer = Math.max(0, gs.hintTimer - dt);
@@ -1496,10 +1745,24 @@ function tick(now) {
 
     let p1SlideGesture = gestureState[1].slideGraceTimer > 0;
     let p2SlideGesture = gestureState[2].slideGraceTimer > 0;
+    let p1MoveDir = gestureState[1].moveGraceTimer > 0 ? gestureState[1].moveDirGrace : 0;
+    let p2MoveDir = gestureState[2].moveGraceTimer > 0 ? gestureState[2].moveDirGrace : 0;
+    let p1BestMoveSeq = -1;
+    let p2BestMoveSeq = -1;
+
     for (const entry of activeGesturePointers.values()) {
       if (entry.mode === 'slide' && !entry.superseded) {
         if (entry.player === 1) p1SlideGesture = true;
         else if (entry.player === 2) p2SlideGesture = true;
+      } else if (entry.mode === 'move-left' || entry.mode === 'move-right') {
+        const dir = entry.mode === 'move-right' ? 1 : -1;
+        if (entry.player === 1 && entry.seq > p1BestMoveSeq) {
+          p1BestMoveSeq = entry.seq;
+          p1MoveDir = dir;
+        } else if (entry.player === 2 && entry.seq > p2BestMoveSeq) {
+          p2BestMoveSeq = entry.seq;
+          p2MoveDir = dir;
+        }
       }
     }
 
@@ -1510,8 +1773,8 @@ function tick(now) {
 
     const p1Input = isBotMatch()
       ? {
-          left: keysDown.has('ArrowLeft') || keysDown.has('KeyA'),
-          right: keysDown.has('ArrowRight') || keysDown.has('KeyD'),
+          left: keysDown.has('ArrowLeft') || keysDown.has('KeyA') || p1MoveDir < 0,
+          right: keysDown.has('ArrowRight') || keysDown.has('KeyD') || p1MoveDir > 0,
           up: keysDown.has('ArrowUp') || keysDown.has('KeyW'),
           down: keysDown.has('ArrowDown') || keysDown.has('KeyS') || p1SlideGesture,
           jumpPressed: p1GestureJump,
@@ -1519,16 +1782,16 @@ function tick(now) {
         }
       : isSolo()
         ? {
-            left: keysDown.has('KeyA') || keysDown.has('ArrowLeft'),
-            right: keysDown.has('KeyD') || keysDown.has('ArrowRight'),
+            left: keysDown.has('KeyA') || keysDown.has('ArrowLeft') || p1MoveDir < 0,
+            right: keysDown.has('KeyD') || keysDown.has('ArrowRight') || p1MoveDir > 0,
             up: keysDown.has('KeyW') || keysDown.has('ArrowUp'),
             down: keysDown.has('KeyS') || keysDown.has('ArrowDown') || p1SlideGesture,
             jumpPressed: p1GestureJump,
             noJumpCut: p1GestureJump,
           }
         : {
-            left: keysDown.has('KeyA'),
-            right: keysDown.has('KeyD'),
+            left: keysDown.has('KeyA') || p1MoveDir < 0,
+            right: keysDown.has('KeyD') || p1MoveDir > 0,
             up: keysDown.has('KeyW'),
             down: keysDown.has('KeyS') || p1SlideGesture,
             jumpPressed: p1GestureJump,
@@ -1541,8 +1804,8 @@ function tick(now) {
       const p2Input = isBotMatch()
         ? botAI.getInput(runner2, dt)
         : {
-            left: keysDown.has('ArrowLeft'),
-            right: keysDown.has('ArrowRight'),
+            left: keysDown.has('ArrowLeft') || p2MoveDir < 0,
+            right: keysDown.has('ArrowRight') || p2MoveDir > 0,
             up: keysDown.has('ArrowUp'),
             down: keysDown.has('ArrowDown') || p2SlideGesture,
             jumpPressed: p2GestureJump,
