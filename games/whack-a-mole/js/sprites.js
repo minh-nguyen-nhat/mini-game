@@ -7,10 +7,10 @@ window.GameSprites = (function () {
     return `${prefix}_${uidCounter++}`;
   }
 
-  function getCritterSVG(type, whacked = false) {
+  function getCritterSVG(type, whacked = false, extra = null) {
     switch (type) {
       case 'mole':
-        return moleSVG(whacked);
+        return moleSVG(whacked, extra);
       case 'special_mole':
         return specialMoleSVG(whacked);
       case 'bear':
@@ -24,7 +24,7 @@ window.GameSprites = (function () {
       case 'king_mole':
         return kingMoleSVG(whacked);
       default:
-        return moleSVG(whacked);
+        return moleSVG(whacked, extra);
     }
   }
 
@@ -47,25 +47,51 @@ window.GameSprites = (function () {
     `;
   }
 
-  function moleSVG(whacked) {
+  function moleSVG(whacked, extra = null) {
     const furId = nextId('moleFur');
+    const iceId = nextId('moleIce');
+    const hatColors = {
+      red: { main: '#ef4444', dark: '#991b1b', brim: '#fca5a5', icon: '★' },
+      blue: { main: '#2563eb', dark: '#1e3a8a', brim: '#93c5fd', icon: '⚡' },
+      yellow: { main: '#eab308', dark: '#854d0e', brim: '#fef08a', icon: '👑' },
+      green: { main: '#16a34a', dark: '#14532d', brim: '#86efac', icon: '🍀' },
+    };
+    const hatCfg = extra && extra.hatColor ? hatColors[extra.hatColor] : null;
+    const hasMath = extra && extra.mathLabel !== undefined && extra.mathLabel !== null;
+    const frozenArmor = extra && extra.frozenArmor ? extra.frozenArmor : 0;
+
     return `
-      <svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+      <svg viewBox="0 -14 120 134" class="critter-svg${frozenArmor > 0 ? ' ice-encased-svg' : ''}${hasMath || hatCfg ? ' puzzle-mole-svg' : ''}" aria-hidden="true">
         <defs>
           <radialGradient id="${furId}" cx="45%" cy="35%" r="65%">
             <stop offset="0%" stop-color="#c08a5b"/>
             <stop offset="70%" stop-color="#8d5b34"/>
             <stop offset="100%" stop-color="#6b4022"/>
           </radialGradient>
+          ${frozenArmor > 0 ? `
+          <linearGradient id="${iceId}" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.62"/>
+          </linearGradient>` : ''}
         </defs>
-        ${whacked ? `<g class="dizzy-stars"><text x="26" y="24" font-size="16">⭐</text><text x="80" y="20" font-size="14">💫</text></g>` : ''}
+        ${whacked ? `<g class="dizzy-stars"><text x="26" y="18" font-size="16">⭐</text><text x="80" y="14" font-size="14">💫</text></g>` : ''}
         <circle cx="28" cy="40" r="11" fill="#8d5b34"/>
         <circle cx="28" cy="40" r="6" fill="#f7b7c1"/>
         <circle cx="92" cy="40" r="11" fill="#8d5b34"/>
         <circle cx="92" cy="40" r="6" fill="#f7b7c1"/>
         <path d="M22 114 C22 50, 32 24, 60 24 C88 24, 98 50, 98 114 Z" fill="url(#${furId})"/>
         <ellipse cx="60" cy="96" rx="24" ry="20" fill="#f5deb3" opacity="0.88"/>
-        <path d="M56 26 Q60 12 65 25 Q69 17 70 27" fill="none" stroke="#6b4022" stroke-width="3.5" stroke-linecap="round"/>
+        ${hatCfg ? `
+          <!-- High-visibility colored focus hat above ears/foreground -->
+          <g>
+            <path d="M24 34 C28 2, 92 2, 96 34 Z" fill="${hatCfg.main}" stroke="${hatCfg.dark}" stroke-width="2.6"/>
+            <ellipse cx="60" cy="34" rx="40" ry="7.5" fill="${hatCfg.dark}"/>
+            <ellipse cx="60" cy="32.5" rx="37" ry="5.5" fill="${hatCfg.brim}"/>
+            <circle cx="60" cy="17" r="9.5" fill="#ffffff" stroke="${hatCfg.dark}" stroke-width="1.8"/>
+            <text x="60" y="21.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="${hatCfg.dark}">${hatCfg.icon}</text>
+          </g>
+        ` : `<path d="M56 26 Q60 12 65 25 Q69 17 70 27" fill="none" stroke="#6b4022" stroke-width="3.5" stroke-linecap="round"/>`}
         <ellipse cx="60" cy="70" rx="18" ry="13" fill="#fde8cd"/>
         <ellipse cx="60" cy="64" rx="7.5" ry="5.5" fill="#fb7185"/>
         <ellipse cx="58" cy="62.5" rx="2.5" ry="1.4" fill="#ffffff" opacity="0.7"/>
@@ -78,6 +104,14 @@ window.GameSprites = (function () {
         <ellipse cx="35" cy="69" rx="7" ry="4.5" fill="#fda4af" opacity="0.75"/>
         <ellipse cx="85" cy="69" rx="7" ry="4.5" fill="#fda4af" opacity="0.75"/>
         ${eyesBlock(whacked, 54, 16, '#2b1810')}
+        ${hasMath ? `
+          <!-- Tiny scholar glasses -->
+          <g fill="none" stroke="#1e293b" stroke-width="2.2">
+            <circle cx="44" cy="54" r="9.5" fill="rgba(255,255,255,0.22)"/>
+            <circle cx="76" cy="54" r="9.5" fill="rgba(255,255,255,0.22)"/>
+            <line x1="53.5" y1="54" x2="66.5" y2="54"/>
+          </g>
+        ` : ''}
         ${whacked
           ? `<circle cx="60" cy="76" r="4.5" fill="#7f1d1d"/>`
           : `<path d="M53 74 Q60 80 67 74" fill="none" stroke="#5c361c" stroke-width="2.4" stroke-linecap="round"/>
@@ -85,6 +119,23 @@ window.GameSprites = (function () {
         }
         <ellipse cx="33" cy="96" rx="10" ry="7" fill="#f7b7c1" stroke="#8d5b34" stroke-width="2"/>
         <ellipse cx="87" cy="96" rx="10" ry="7" fill="#f7b7c1" stroke="#8d5b34" stroke-width="2"/>
+        ${hasMath ? `
+          <!-- High-contrast Number Sign held ABOVE head so foreground bushes never hide it! -->
+          <g transform="translate(60, 12)">
+            <rect x="-32" y="-22" width="64" height="34" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="3.4"/>
+            <rect x="-28" y="-18" width="56" height="26" rx="8" fill="#fef3c7"/>
+            <text x="0" y="3" text-anchor="middle" font-family="'Baloo 2', 'Nunito', sans-serif" font-size="24" font-weight="800" fill="#0f172a">${extra.mathLabel}</text>
+          </g>
+        ` : ''}
+        ${frozenArmor > 0 ? `
+          <!-- Translucent Winter Frost Armor Shell (needs 2 rapid whacks!) -->
+          <g>
+            <polygon points="18,112 14,50 32,18 60,10 88,18 106,50 102,112" fill="url(#${iceId})" stroke="#bae6fd" stroke-width="2.8" stroke-linejoin="round"/>
+            <polyline points="26,44 46,24 64,34 86,24" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.78"/>
+            <line x1="30" y1="62" x2="48" y2="48" stroke="#ffffff" stroke-width="2.4" opacity="0.7" stroke-linecap="round"/>
+            <text x="60" y="28" text-anchor="middle" font-size="16">❄️</text>
+          </g>
+        ` : ''}
       </svg>
     `;
   }

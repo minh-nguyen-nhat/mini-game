@@ -1689,6 +1689,42 @@ body.season-moon .game-subtitle {
   background: #fecdd3;
 }
 
+.escape-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f8fafc;
+  border: 2px solid #cbd5e1;
+  color: #334155;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.escape-pill.escape-warn {
+  background: #fffbeb;
+  border-color: #f59e0b;
+  color: #b45309;
+}
+
+.escape-pill.escape-danger {
+  background: #fef2f2;
+  border-color: #ef4444;
+  color: #b91c1c;
+  animation: urgentPulse 0.8s ease-in-out infinite;
+}
+
+.escape-pill.escape-bump {
+  animation: pillBump 0.3s ease;
+}
+
 .timer-pill {
   display: inline-flex;
   align-items: center;
@@ -2128,6 +2164,251 @@ body.season-moon .game-subtitle {
 .mode-event-badge.event-fever {
   background: linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #ec4899 100%);
   box-shadow: 0 8px 26px rgba(236, 72, 153, 0.55);
+}
+
+.mode-event-badge.event-warn {
+  background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+  box-shadow: 0 8px 24px rgba(217, 119, 6, 0.45);
+}
+
+.mode-event-badge.event-map {
+  background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
+}
+
+.mode-event-badge.event-puzzle {
+  background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+  box-shadow: 0 8px 26px rgba(124, 58, 237, 0.52);
+}
+
+/* ==================== PERIODIC MAP EVENT OVERLAYS ==================== */
+.env-event-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 98;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.env-event-layer.active {
+  opacity: 1;
+}
+
+/* Sahara Sandstorm */
+.env-event-layer.event-sandstorm .storm-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 28% 42%, rgba(217, 119, 6, 0.46) 0%, rgba(180, 83, 9, 0.62) 55%, rgba(146, 64, 14, 0.72) 100%);
+  animation: sandPulse 1.6s ease-in-out infinite alternate;
+}
+.env-event-layer.event-sandstorm .storm-streak {
+  position: absolute;
+  left: -45%;
+  width: 190%;
+  height: 36%;
+  background: linear-gradient(90deg, transparent 0%, rgba(254, 243, 199, 0.5) 28%, rgba(245, 158, 11, 0.58) 54%, rgba(254, 243, 199, 0.4) 76%, transparent 100%);
+  transform: skewY(-5deg);
+  animation: sandSweep 1.35s linear infinite;
+}
+.env-event-layer.event-sandstorm .storm-streak.s1 { top: 4%; animation-duration: 1.25s; }
+.env-event-layer.event-sandstorm .storm-streak.s2 { top: 36%; animation-duration: 1.55s; animation-delay: -0.45s; }
+.env-event-layer.event-sandstorm .storm-streak.s3 { top: 66%; animation-duration: 1.15s; animation-delay: -0.8s; }
+
+@keyframes sandSweep {
+  from { transform: translateX(-28%) skewY(-5deg); }
+  to { transform: translateX(28%) skewY(-5deg); }
+}
+@keyframes sandPulse {
+  from { opacity: 0.78; }
+  to { opacity: 0.96; }
+}
+
+/* Moon Lunar Eclipse Spotlight */
+.env-event-layer.event-lunar_eclipse .eclipse-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 155px at var(--spot-x, 50%) var(--spot-y, 52%),
+    rgba(15, 23, 42, 0.04) 0%,
+    rgba(15, 23, 42, 0.42) 52%,
+    rgba(2, 6, 23, 0.86) 86%,
+    rgba(2, 6, 23, 0.93) 100%
+  );
+}
+.meadow-board[data-map-event="lunar_eclipse"] .bush-slot.active .critter-wrap {
+  filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.65));
+}
+
+/* Winter Frost-Snap Blizzard */
+.env-event-layer.event-frost_snap .frost-veil {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(224, 242, 254, 0.14) 25%, rgba(56, 189, 248, 0.34) 78%, rgba(2, 132, 199, 0.45) 100%);
+  box-shadow: inset 0 0 42px rgba(186, 230, 253, 0.85);
+}
+.env-event-layer.event-frost_snap .frost-flurry {
+  position: absolute;
+  inset: -20%;
+  background-image:
+    radial-gradient(3px 3px at 14% 22%, rgba(255, 255, 255, 0.9), transparent),
+    radial-gradient(4px 4px at 38% 64%, rgba(255, 255, 255, 0.85), transparent),
+    radial-gradient(3px 3px at 66% 32%, rgba(224, 242, 254, 0.9), transparent),
+    radial-gradient(5px 5px at 84% 72%, rgba(255, 255, 255, 0.8), transparent),
+    radial-gradient(3px 3px at 52% 16%, rgba(255, 255, 255, 0.9), transparent);
+  background-size: 180px 180px;
+  animation: frostDrift 1.4s linear infinite;
+}
+@keyframes frostDrift {
+  from { transform: translate(-24px, -28px); }
+  to { transform: translate(36px, 44px); }
+}
+
+/* Autumn Leaf Vortex & Spring Petal Gust */
+.env-event-layer.event-leaf_vortex .leaf-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(234, 88, 12, 0.2), rgba(245, 158, 11, 0.28), rgba(180, 83, 9, 0.22));
+}
+.env-event-layer.event-petal_gust .petal-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, rgba(244, 114, 182, 0.16), rgba(251, 207, 232, 0.26), rgba(244, 114, 182, 0.18));
+}
+.leaf-gust,
+.petal-gust {
+  position: absolute;
+  left: -12%;
+  font-size: 2.35rem;
+  opacity: 0.88;
+  animation: gustAcross 1.65s linear infinite;
+}
+.leaf-gust.g1, .petal-gust.p1 { top: 14%; animation-duration: 1.4s; }
+.leaf-gust.g2, .petal-gust.p2 { top: 38%; animation-duration: 1.75s; animation-delay: -0.45s; font-size: 2.75rem; }
+.leaf-gust.g3, .petal-gust.p3 { top: 62%; animation-duration: 1.5s; animation-delay: -0.9s; }
+.leaf-gust.g4, .petal-gust.p4 { top: 80%; animation-duration: 1.85s; animation-delay: -1.2s; font-size: 2.1rem; }
+
+@keyframes gustAcross {
+  0% { transform: translateX(0) translateY(0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.92; }
+  88% { opacity: 0.92; }
+  100% { transform: translateX(125vw) translateY(-28px) rotate(320deg); opacity: 0; }
+}
+
+/* Ocean Tidal Surge */
+.env-event-layer.event-tidal_surge .tidal-veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(56, 189, 248, 0.12) 0%, rgba(14, 165, 233, 0.34) 65%, rgba(2, 132, 199, 0.44) 100%);
+  animation: tidalWash 1.8s ease-in-out infinite alternate;
+}
+@keyframes tidalWash {
+  from { transform: translateY(10px); opacity: 0.65; }
+  to { transform: translateY(-6px); opacity: 0.95; }
+}
+
+/* Mù Cang Chải Golden Swarm & Summer Heat Rush */
+.env-event-layer.event-golden_swarm .golden-veil {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 44px rgba(250, 204, 21, 0.72);
+  background: radial-gradient(circle at 50% 45%, rgba(254, 249, 195, 0.08), rgba(234, 179, 8, 0.24));
+}
+.env-event-layer.event-heat_rush .heat-veil {
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 36px rgba(251, 146, 60, 0.56);
+  background: radial-gradient(circle at 50% 45%, rgba(254, 240, 138, 0.05), rgba(249, 115, 22, 0.18));
+}
+
+/* ==================== IN-BOARD REFLEX PUZZLE BANNER & SLOTS ==================== */
+.challenge-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 126;
+  min-width: 240px;
+  max-width: calc(100% - 20px);
+  padding: 7px 18px 9px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #312e81 55%, #4338ca 100%);
+  color: #ffffff;
+  border: 2.5px solid #fde047;
+  box-shadow: 0 10px 28px rgba(30, 27, 75, 0.52), 0 0 0 3px rgba(250, 204, 21, 0.24);
+  pointer-events: none;
+  text-align: center;
+  animation: popIn 0.2s ease;
+}
+
+.challenge-banner-text {
+  font-family: var(--font-display);
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.challenge-math-eq {
+  display: inline-block;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: #fef08a;
+  color: #0f172a;
+  font-size: 1.18rem;
+  letter-spacing: 0.5px;
+}
+
+.challenge-hat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 900;
+  color: #ffffff;
+}
+.challenge-hat-pill.hat-red { background: #dc2626; }
+.challenge-hat-pill.hat-blue { background: #2563eb; }
+.challenge-hat-pill.hat-yellow { background: #ca8a04; color: #fefce8; }
+.challenge-hat-pill.hat-green { background: #16a34a; }
+
+.challenge-timer-track {
+  margin-top: 5px;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.challenge-timer-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #fde047, #f97316);
+  transform-origin: left center;
+}
+
+.bush-slot.bush-puzzle {
+  z-index: 99 !important;
+}
+.bush-slot.bush-puzzle .critter-stage {
+  height: 138px;
+}
+.bush-slot.active.bush-puzzle:not(.whacked) .critter-wrap {
+  transform: translateY(2%);
+}
+.bush-slot.bush-ice-armor .critter-svg {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.92));
 }
 
 .meadow-board.chaos-fever {
@@ -4139,6 +4420,28 @@ body.season-sahara .bush-slot.rustle .bush-front {
     min-width: 50px;
     border-width: 2px;
     box-shadow: 0 2px 6px rgba(225, 29, 72, 0.16);
+  }
+  .escape-pill {
+    padding: 3px 7px;
+    font-size: 0.78rem;
+    border-width: 2px;
+  }
+  .challenge-banner {
+    top: 8px;
+    min-width: 196px;
+    padding: 5px 12px 7px;
+    border-radius: 14px;
+  }
+  .challenge-banner-text {
+    font-size: 0.88rem;
+  }
+  .challenge-math-eq {
+    font-size: 0.96rem;
+    padding: 1px 8px;
+  }
+  .challenge-hat-pill {
+    font-size: 0.84rem;
+    padding: 1px 8px;
   }
   .lives-hearts {
     display: none;

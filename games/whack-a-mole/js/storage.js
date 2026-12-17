@@ -132,6 +132,7 @@ window.ProfileStorage = (function () {
         bestSurvivalSec: Number(p.stats?.bestSurvivalSec) || 0,
         bestGoldenHuntGold: Number(p.stats?.bestGoldenHuntGold) || 0,
         bossesDefeated: Number(p.stats?.bossesDefeated) || 0,
+        puzzlesSolved: Number(p.stats?.puzzlesSolved) || 0,
         stormSurvivorRounds: Number(p.stats?.stormSurvivorRounds) || 0,
         modesPlayed: Array.isArray(p.stats?.modesPlayed)
           ? Array.from(new Set(p.stats.modesPlayed))

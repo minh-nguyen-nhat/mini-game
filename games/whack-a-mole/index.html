@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=41" />
+  <link rel="stylesheet" href="style.css?v=42" />
 </head>
 <body>
   <!-- Global Ambient Scenic Backdrop -->
@@ -105,13 +105,13 @@
           <div class="hub-hero-left">
             <div class="hub-headline-row">
               <h1 class="hub-title">Đập Chuột Chũi</h1>
-              <span id="hub-mode-pill" class="pill-badge pill-green">🎮 6 chế độ</span>
+              <span id="hub-mode-pill" class="pill-badge pill-green">🎮 3 chế độ</span>
             </div>
 
-            <!-- 4. Compact 3x2 Mode Picker + 1-line Glance Description -->
+            <!-- 4. Compact 3-Mode Picker + 1-line Glance Description -->
             <div class="mode-picker-wrap">
               <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
-              <p id="mode-desc-text" class="mode-desc-text">60s chuẩn • Độ khó tăng dần 3 giai đoạn</p>
+              <p id="mode-desc-text" class="mode-desc-text">60s cao trào • Sự kiện bản đồ, đố nhanh & Chuột Vua 8s cuối</p>
             </div>
 
             <!-- 2 & 3. Compact Side-by-Side Loadout Cards: Hammer & Environment -->
@@ -164,7 +164,7 @@
 
             <div class="hub-cta-row">
               <button id="btn-start-game" class="btn btn-play btn-lg">
-                <span>🌿</span> Chơi Cổ Điển (01:00)
+                <span>👑</span> Chơi Đấu Trùm (01:00)
               </button>
               <button id="btn-open-shop" class="btn btn-gold">
                 <span>🛍️</span> Cửa Hàng
@@ -247,13 +247,14 @@
         </div>
 
         <div class="hud-center-group">
-          <div class="mode-hud-chip" id="game-mode-chip">🌿 Cổ Điển</div>
+          <div class="mode-hud-chip" id="game-mode-chip">👑 Đấu Trùm</div>
           <div class="env-hud-chip" id="game-env-chip" title="Hiệu ứng bản đồ">Chuẩn</div>
           <div class="timer-pill" id="game-timer-pill">
             <span class="timer-icon">⏱️</span>
             <span id="game-timer">01:00</span>
           </div>
           <div class="lives-pill hidden" id="game-lives-pill" aria-label="Số mạng còn lại"><span class="lives-hearts">❤️❤️❤️</span><span class="lives-compact">❤️ 3</span></div>
+          <div class="escape-pill hidden" id="game-escape-pill" title="Chuột thường sổng hố">💨 0/4</div>
         </div>
 
         <div class="hud-group">
@@ -270,6 +271,15 @@
       <div id="meadow-board" class="meadow-board">
         <!-- Integrated Illustrated Environment Playfield Background -->
         <div id="board-scene-layer" class="board-scene-layer" aria-hidden="true"></div>
+
+        <!-- Periodic Map Event Atmospheric Overlay (Sandstorm, Eclipse, Blizzard, etc.) -->
+        <div id="env-event-layer" class="env-event-layer" aria-hidden="true"></div>
+
+        <!-- In-Board Reflex Challenge Banner (Quick Math / Color Hat Focus) -->
+        <div id="challenge-banner" class="challenge-banner hidden" aria-live="polite">
+          <div id="challenge-banner-text" class="challenge-banner-text"></div>
+          <div class="challenge-timer-track"><div id="challenge-timer-fill" class="challenge-timer-fill"></div></div>
+        </div>
 
         <!-- Combo Pill, Mode Event Pill & Stun Pill floating inside board -->
         <div id="combo-badge" class="combo-badge hidden">
@@ -410,12 +420,12 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js?v=41"></script>
-  <script src="js/storage.js?v=41"></script>
-  <script src="js/audio.js?v=41"></script>
-  <script src="js/environments.js?v=41"></script>
-  <script src="js/sprites.js?v=41"></script>
-  <script src="js/particles.js?v=41"></script>
-  <script src="js/game.js?v=41"></script>
+  <script src="js/config.js?v=42"></script>
+  <script src="js/storage.js?v=42"></script>
+  <script src="js/audio.js?v=42"></script>
+  <script src="js/environments.js?v=42"></script>
+  <script src="js/sprites.js?v=42"></script>
+  <script src="js/particles.js?v=42"></script>
+  <script src="js/game.js?v=42"></script>
 </body>
 </html>

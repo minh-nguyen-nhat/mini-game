@@ -9,13 +9,13 @@ window.MINI_GAMES = [
     path: 'games/whack-a-mole/index.html',
     playersMode: '1p',
     playersLabel: '👤 1 Người chơi',
-    genreLabel: '⚡ Phản xạ · 6 Chế độ',
+    genreLabel: '⚡ Phản xạ · 3 Chế độ',
     description:
-      'Đập những chú chuột chũi dễ thương và chuột hoàng kim ẩn hiện ngẫu nhiên trong các khóm cỏ xanh với 6 chế độ chơi (Cổ Điển, Siêu Tốc, Sinh Tồn, Săn Vàng, Biến Ảo, Đấu Trùm) để tích vàng mua 10 loại búa, 8 môi trường có hiệu ứng riêng và săn 22 huy hiệu!',
+      'Đập chuột chũi luyện tập trung & phản xạ qua 3 chế độ tinh gọn (Đấu Trùm 60s, Sinh Tồn vô tận, Siêu Tốc 30s) với sự kiện môi trường định kỳ (bão cát, nhật thực, chuột băng), thử thách toán & mũ màu siêu tốc, 10 loại búa, 8 bản đồ và 22 huy hiệu!',
     highlights: [
-      '🎮 6 chế độ chơi & Đấu Trùm Chuột Vua',
-      '🔨 10 loại búa & 8 môi trường có hiệu ứng riêng',
-      '🎖️ 22 huy hiệu · Lưu tối đa 5 nhân vật',
+      '🎮 3 chế độ tinh gọn: Đấu Trùm · Sinh Tồn · Siêu Tốc',
+      '🧠 Sự kiện bản đồ định kỳ & Đố nhanh luyện phản xạ',
+      '🔨 10 loại búa · 8 bản đồ · 22 huy hiệu · 5 nhân vật',
     ],
     accent: '#16a34a',
     ctaGradient: 'linear-gradient(135deg, #4ade80 0%, #16a34a 100%)',
