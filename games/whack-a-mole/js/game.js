@@ -3581,6 +3581,8 @@
     syncShopTabs();
     renderShopContent();
     if (els.shopBodyScroll) els.shopBodyScroll.scrollTop = 0;
+    clearTimeout(toastTimeoutId);
+    if (els.toast) els.toast.classList.add('hidden');
     els.modalShop.classList.remove('hidden');
   }
 
@@ -3708,10 +3710,7 @@
       buySkinBtn.addEventListener('click', (e) => {
         const targetSkin = buySkinBtn.dataset.skin;
         const res = window.ProfileStorage.buyHammerSkin(currentProfile.id, h.id, targetSkin);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         previewSkins[h.id] = targetSkin;
         applyHammerStyleFX(h.id, targetSkin);
@@ -3725,8 +3724,6 @@
           targetSkin,
           getUnlockedVisualKeys(h.id)
         );
-        const skinObj = h.variants.find((v) => v.id === targetSkin);
-        showToast(`Đã mở khóa skin ${skinObj ? skinObj.label : targetSkin} cho ${h.name}! ✨`);
         renderShopContent();
         renderHubScreen();
         openShopSkinSheet(h);
@@ -3949,17 +3946,13 @@
         const targetHammerId = btn.dataset.hammer;
         const targetSkillId = btn.dataset.skill;
         const res = window.ProfileStorage.buyHammerSkill(currentProfile.id, targetHammerId, targetSkillId);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         const boughtSkill = hammerSkills.find((s) => s.id === targetSkillId);
         window.SoundFX.playBuySuccess();
         if (boughtSkill) {
           previewHammerSkillFX(h, boughtSkill, activeVariantId);
         }
-        showToast(`Đã mở kỹ năng ${boughtSkill ? boughtSkill.name : ''} cho ${h.shortName}! ✨`);
         renderShopContent();
         renderHubScreen();
       });
@@ -4001,10 +3994,7 @@
       buySkinBtn.addEventListener('click', (e) => {
         const targetSkin = buySkinBtn.dataset.skin;
         const res = window.ProfileStorage.buyHammerSkin(currentProfile.id, h.id, targetSkin);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         previewSkins[h.id] = targetSkin;
         applyHammerStyleFX(h.id, targetSkin);
@@ -4018,8 +4008,6 @@
           targetSkin,
           getUnlockedVisualKeys(h.id)
         );
-        const skinObj = h.variants.find((v) => v.id === targetSkin);
-        showToast(`Đã mở khóa skin ${skinObj ? skinObj.label : targetSkin} cho ${h.name}! ✨`);
         renderShopContent();
         renderHubScreen();
       });
@@ -4030,10 +4018,7 @@
       buyBtn.addEventListener('click', (e) => {
         const initialSkin = h.variants ? (previewSkins[h.id] || h.variants[0].id) : null;
         const res = window.ProfileStorage.buyHammer(currentProfile.id, h.id, initialSkin);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         const activeSkin = getHammerVariant(h.id);
         if (h.variants && activeSkin) {
@@ -4049,10 +4034,6 @@
           1.35,
           activeSkin,
           getUnlockedVisualKeys(h.id)
-        );
-        const chosenLabel = h.variants && h.variants.find((v) => v.id === activeSkin)?.label;
-        showToast(
-          chosenLabel ? `Đã mua ${h.name} (${chosenLabel})! ✨` : `Đã mua & trang bị ${h.name}! ✨`
         );
         renderShopContent();
         renderHubScreen();
@@ -4171,8 +4152,9 @@
         } else {
           badgeHTML = `<span class="mini-status ${canAffordNight ? 'status-afford' : 'status-locked'}">🔒 ${goldCoinHTML()} ${nightPrice}</span>`;
         }
+        const isCardDisabled = !isOwnedSkin && (!owned || !canAffordNight);
         return `
-          <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${!isOwnedSkin ? 'locked' : ''}" data-map-sheet-skin="${sk.id}">
+          <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${!isOwnedSkin ? 'locked' : ''}" data-map-sheet-skin="${sk.id}" ${isCardDisabled ? 'disabled' : ''}>
             <div class="skin-sheet-map-art" style="background:${sk.badgeBg}">
               ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(s.id) : ''}
               ${sk.id === 'night' ? '<span class="skin-sheet-night-tag">✨ Đêm</span>' : ''}
@@ -4219,7 +4201,6 @@
         if (!owned) {
           window.SoundFX.playClick();
           applySeasonTheme(s.id, skinId);
-          showToast(`Đang xem thử khung cảnh! Mở bản đồ ${s.shortName} trước nhé.`);
           return;
         }
         if (ownedSkins.includes(skinId)) {
@@ -4237,14 +4218,11 @@
         const res = window.ProfileStorage.buyMapSkin(currentProfile.id, s.id, skinId);
         if (!res.ok) {
           applySeasonTheme(s.id, skinId);
-          showToast(res.error);
           return;
         }
         currentProfile = res.profile;
         window.SoundFX.playBuySuccess();
         applySeasonTheme(s.id, skinId);
-        const skObj = s.sceneSkins.find((sk) => sk.id === skinId);
-        showToast(`Đã mở khóa khung cảnh ${skObj ? skObj.label : skinId}! ✨`);
         renderShopContent();
         renderHubScreen();
         openShopMapSkinSheet(s);
@@ -4501,13 +4479,9 @@
     if (buyPackBtn) {
       buyPackBtn.addEventListener('click', () => {
         const res = window.ProfileStorage.buyMapCritterPack(currentProfile.id, s.id);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         window.SoundFX.playBuySuccess();
-        showToast(`Đã mở khóa ${s.critterPack.name}! 🐾`);
         renderShopContent();
         renderHubScreen();
       });
@@ -4520,7 +4494,6 @@
         if (res.ok) {
           currentProfile = res.profile;
           window.SoundFX.playClick();
-          showToast(res.enabled ? `Đã bật ${s.critterPack.name}!` : `Đã tạm tắt ${s.critterPack.name}.`);
           renderShopContent();
           renderHubScreen();
         }
@@ -4531,14 +4504,10 @@
     if (buyBtn) {
       buyBtn.addEventListener('click', () => {
         const res = window.ProfileStorage.buySeason(currentProfile.id, s.id);
-        if (!res.ok) {
-          showToast(res.error);
-          return;
-        }
+        if (!res.ok) return;
         currentProfile = res.profile;
         window.SoundFX.playBuySuccess();
         applySeasonTheme(s.id);
-        showToast(`Đã mở khóa bản đồ ${s.shortName}!`);
         renderShopContent();
         renderHubScreen();
       });

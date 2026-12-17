@@ -29,10 +29,10 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - Mở bán trong Cửa Hàng Bản Đồ, bật/tắt nhanh ở Sảnh (`🐾 Thú: Bật/Tắt` & `☀️ Ngày / 🌌 Đêm`) và tự động đồng bộ bảng **🐾 Con Vật** (hình SVG, tên, nhãn hiệu ứng & mô tả chi tiết):
     - **❄️ Mùa Đông (`1.100 🪙` / `1.200 🪙`):** *Hải Cẩu Băng, Cánh Cụt Hoàng Đế, Gấu Tuyết, Cú Tuyết, Hải Mã Ngà Băng, Cáo Tuyết* + khung cảnh **`🌌 Đêm Cực Quang`**.
     - **🌾 Mù Cang Chải (`1.500 🪙` / `1.500 🪙`):** *Ếch Đồng Xanh, Cá Chép Ruộng Vàng, Rùa Rêu, Vịt Đồng Vàng, Bọ Ngựa Gai, Châu Chấu Vàng* + khung cảnh **`🌕 Đêm Đom Đóm`**.
-    - **🏜️ Sa Mạc Sahara (`2.000 🪙` / `1.800 🪙`):** *Thằn Lằn Cát, Bọ Hung Hoàng Kim, Sư Tử Cát, Kền Kền Vàng, Bọ Cạp Cát, Rắn Chuông Vàng* + khung cảnh **`🌠 Đêm Đầy Sao`**.
-    - **🌊 Đại Dương (`2.400 🪙` / `2.200 🪙`):** *Cua Đỏ, Cá Hoàng Kim, Cá Mập San Hô, Mực Vàng Phun Mực, Cá Nóc Đỏ Gai, Sứa Vàng Điện* + khung cảnh **`✨ Biển Phát Quang`**.
-    - **🌙 Mặt Trăng (`3.000 🪙` / `2.800 🪙`):** *Alien Xanh, Alien Hoàng Kim, Robot Bảo Vệ, Slime Sao Vàng, Mìn Plasma, Drone Laser Vàng* + khung cảnh **`🩸 Trăng Máu`**.
-  - Phối màu theo nhóm tông tự nhiên dễ nhầm dáng (tăng thử thách tập trung & phản xạ thay vì chỉ nhìn màu).
+    - **🏜️ Sa Mạc Sahara (`2.000 🪙` / `1.800 🪙`):** *Thằn Lằn Cát, Bọ Hung Hoàng Kim, Sư Tử Cát, Kền Kền Vàng, Bọ Cạp Cát, Rắn Chuông Vàng* (tạo hình đặc trưng từng loài: càng/đuôi đốt bọ cạp, rắn cuộn đuôi chuông, bọ hung 6 chân tách cánh, kền kền cổ xù mỏ khoằm) + khung cảnh **`🌠 Đêm Đầy Sao`**.
+    - **🌊 Đại Dương (`2.400 🪙` / `2.200 🪙`):** *Cua Biển, Cá Hề Hoàng Gia, Cá Mập Xanh, Mực Ống Hồng, Cá Nóc Gai, Sứa Phát Quang* (màu sắc tự nhiên giàu chi tiết: khe mang, vây sọc, xúc tu giác hút, gai ngà & tia điện phát quang) + khung cảnh **`✨ Biển Phát Quang`**.
+    - **🌙 Mặt Trăng (`3.000 🪙` / `2.800 🪙`):** *Alien Xanh (mũ kính phi hành gia), Alien Hoàng Kim (lái UFO & vành đai sao Thổ), Robot Bảo Vệ (giáp Mecha kính ngắm laser), Slime Sao Vàng (giọt thạch không trọng lực), Mìn Plasma (8 ngòi tụ điện & lõi sét SVG), Drone Laser Vàng (cánh pin mặt trời & động cơ ion)* + khung cảnh **`🩸 Trăng Máu`**.
+  - Thiết kế đồng bộ hình dáng đặc trưng và màu sắc hài hòa theo từng hệ sinh thái, vừa đẹp mắt vừa giữ thử thách tập trung & phản xạ.
 - **Khung Xem Trước Bản Đồ trực tiếp trong Cửa Hàng (`Thử ✨`):**
   - Bấm `Thử ✨` mở ngay sân chơi thu nhỏ trực tiếp của bản đồ kèm 3 cụm ẩn nấp thật, 3 sinh vật nhấp nhô và các nút bật/tắt thử **Ngày / Đêm**, **Thú Bản Địa** và **Sự Kiện Bản Đồ**.
 
@@ -46,7 +46,8 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 - **Tối ưu giao diện Cửa Hàng & Mobile (`game.js`, `style.css`, `index.html`):**
   - Đưa nút chọn Khung Cảnh Ngày/Đêm của Bản Đồ lên góc phải ngang hàng tiêu đề (đồng bộ với Búa, mở popup `#shop-skin-sheet`).
   - Đẩy thanh nút hành động (`Thử ✨` + `✅ Đang dùng` / `Mua`) xuống đáy bảng chi tiết với kích thước thanh mảnh; đặt mô tả hiệu ứng & dải 6 thú bản địa ngay dưới tiêu đề để hiển thị gọn trên cả desktop lẫn mobile (`390×844`) hầu như không cần cuộn.
-- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=51`).
+  - Gỡ toàn bộ thông báo toast ở đáy màn hình trong Cửa Hàng để tránh che nút thao tác, đồng thời vô hiệu hóa (`disabled`) đồng nhất các thẻ Khung Cảnh Đêm chưa đủ vàng.
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=54`).
 
 ---
 
