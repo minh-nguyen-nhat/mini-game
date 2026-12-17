@@ -8,6 +8,18 @@ window.GameSprites = (function () {
   }
 
   function getCritterSVG(type, whacked = false, extra = null) {
+    // Native Map Critter Packs (Winter, Sahara, Ocean, Moon) for all 6 regular critters
+    const pack = extra && extra.themePack;
+    if (
+      pack &&
+      type !== 'king_mole' &&
+      !(extra.mathLabel !== undefined && extra.mathLabel !== null) &&
+      !extra.hatColor
+    ) {
+      const themed = themedCritterSVG(pack, type, whacked, extra);
+      if (themed) return themed;
+    }
+
     switch (type) {
       case 'mole':
         return moleSVG(whacked, extra);
@@ -26,6 +38,560 @@ window.GameSprites = (function () {
       default:
         return moleSVG(whacked, extra);
     }
+  }
+
+  function iceArmorOverlay(id, frozenArmor) {
+    if (!frozenArmor || frozenArmor <= 0) return '';
+    return `
+      <g>
+        <polygon points="18,112 14,50 32,18 60,10 88,18 106,50 102,112" fill="rgba(56,189,248,0.42)" stroke="#bae6fd" stroke-width="2.8" stroke-linejoin="round"/>
+        <polyline points="26,44 46,24 64,34 86,24" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.8"/>
+        <line x1="30" y1="62" x2="48" y2="48" stroke="#ffffff" stroke-width="2.4" opacity="0.72" stroke-linecap="round"/>
+        <text x="60" y="28" text-anchor="middle" font-size="16">❄️</text>
+      </g>
+    `;
+  }
+
+  function themedCritterSVG(pack, type, whacked, extra = null) {
+    const id = nextId(`th_${pack}_${type}`);
+    const frozenArmor = extra && extra.frozenArmor ? extra.frozenArmor : 0;
+    const iceCls = frozenArmor > 0 ? ' ice-encased-svg' : '';
+    const dizzy = whacked ? `<g class="dizzy-stars"><text x="24" y="18" font-size="15">⭐</text><text x="82" y="16" font-size="13">💫</text></g>` : '';
+    const goldCrown = `
+      <g transform="translate(0, -3)">
+        <path d="M40 30 L44 12 L53 21 L60 8 L67 21 L76 12 L80 30 Z" fill="#fde047" stroke="#b45309" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="60" cy="21" r="3" fill="#ec4899"/><circle cx="48" cy="23" r="2.2" fill="#38bdf8"/><circle cx="72" cy="23" r="2.2" fill="#38bdf8"/>
+      </g>
+    `;
+
+    // ==================== 1. OCEAN PACK ====================
+    if (pack === 'ocean') {
+      if (type === 'mole') {
+        // Cute Red Crab
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_b" cx="45%" cy="35%" r="65%"><stop offset="0%" stop-color="#fb7185"/><stop offset="65%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Raised cute pincers -->
+          <path d="M26 70 Q10 56 14 36 C16 26, 28 24, 30 34 L22 38 L30 42 C28 50, 22 54, 32 64 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          <path d="M94 70 Q110 56 106 36 C104 26, 92 24, 90 34 L98 38 L90 42 C92 50, 98 54, 88 64 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          <!-- Stalk eyes -->
+          <line x1="44" y1="42" x2="42" y2="28" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <line x1="76" y1="42" x2="78" y2="28" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="42" cy="25" r="8" fill="#ffffff" stroke="#991b1b" stroke-width="1.8"/>
+          <circle cx="78" cy="25" r="8" fill="#ffffff" stroke="#991b1b" stroke-width="1.8"/>
+          ${whacked
+            ? `<path d="M38 21 L46 29 M46 21 L38 29 M74 21 L82 29 M82 21 L74 29" stroke="#1e293b" stroke-width="2.5" stroke-linecap="round"/>`
+            : `<circle cx="43" cy="25" r="4" fill="#0f172a"/><circle cx="41.5" cy="23.5" r="1.4" fill="#fff"/><circle cx="77" cy="25" r="4" fill="#0f172a"/><circle cx="75.5" cy="23.5" r="1.4" fill="#fff"/>`
+          }
+          <!-- Plump crab shell -->
+          <ellipse cx="60" cy="76" rx="40" ry="34" fill="url(#${id}_b)" stroke="#991b1b" stroke-width="2"/>
+          <ellipse cx="60" cy="92" rx="26" ry="18" fill="#fecdd3" opacity="0.82"/>
+          <ellipse cx="36" cy="72" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+          <ellipse cx="84" cy="72" rx="7" ry="4" fill="#fda4af" opacity="0.8"/>
+          ${whacked ? `<circle cx="60" cy="74" r="4.5" fill="#7f1d1d"/>` : `<path d="M49 72 Q60 82 71 72" fill="none" stroke="#7f1d1d" stroke-width="2.8" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Golden Crown Clownfish
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <defs><radialGradient id="${id}_g" cx="44%" cy="34%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs>
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.34"/>
+          ${goldCrown}
+          <!-- Side fins -->
+          <ellipse cx="18" cy="76" rx="14" ry="10" transform="rotate(-22 18 76)" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+          <ellipse cx="102" cy="76" rx="14" ry="10" transform="rotate(22 102 76)" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+          <path d="M22 114 C20 54, 34 30, 60 30 C86 30, 100 54, 98 114 Z" fill="url(#${id}_g)" stroke="#fef08a" stroke-width="2.2"/>
+          <!-- Iconic white tropical stripes -->
+          <path d="M26 78 Q60 66 94 78 L96 90 Q60 78 24 90 Z" fill="#ffffff" opacity="0.92"/>
+          ${eyesBlock(whacked, 54, 16, '#451a03')}
+          <ellipse cx="60" cy="68" rx="7" ry="4.5" fill="#fb7185"/>
+          <ellipse cx="36" cy="66" rx="6" ry="3.6" fill="#fda4af" opacity="0.8"/>
+          <ellipse cx="84" cy="66" rx="6" ry="3.6" fill="#fda4af" opacity="0.8"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Coral-Red Reef Shark (matches Red Crab's coral-crimson color family — watch the shark fins & fangs!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><linearGradient id="${id}_s" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f87171"/><stop offset="58%" stop-color="#dc2626"/><stop offset="100%" stop-color="#7f1d1d"/></linearGradient></defs>
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <path d="M52 28 Q60 4 74 28 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M22 82 L6 96 L24 98 Z M98 82 L114 96 L96 98 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M20 116 C20 48, 34 24, 60 24 C86 24, 100 48, 100 116 Z" fill="url(#${id}_s)" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M32 116 C32 80, 44 68, 60 68 C76 68, 88 80, 88 116 Z" fill="#fecdd3"/>
+          ${eyesBlock(whacked, 52, 18, '#450a0a')}
+          <path d="M34 42 L50 47 M86 42 L70 47" stroke="#450a0a" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M39 74 Q60 88 81 74 Q60 70 39 74 Z" fill="#450a0a" stroke="#450a0a" stroke-width="1.8"/>
+          <path d="M44 74 L48 80 L52 74 L56 80 L60 74 L64 80 L68 74 L72 80 L76 74" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Golden-Amber Ink Squid (matches Golden Clownfish's yellow-gold family — tricky decoy!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_q" cx="45%" cy="30%" r="65%"><stop offset="0%" stop-color="#fef08a"/><stop offset="58%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient></defs>
+          <path d="M34 38 L20 22 L46 24 Z M86 38 L100 22 L74 24 Z" fill="#eab308" stroke="#854d0e" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M26 96 C22 48, 36 16, 60 16 C84 16, 98 48, 94 96 Q84 114 74 98 Q66 114 60 98 Q54 114 46 98 Q36 114 26 96 Z" fill="url(#${id}_q)" stroke="#a16207" stroke-width="2"/>
+          <circle cx="42" cy="40" r="5" fill="#fef9c3" opacity="0.6"/><circle cx="78" cy="36" r="4" fill="#fef9c3" opacity="0.6"/>
+          ${eyesBlock(whacked, 62, 16, '#451a03')}
+          <ellipse cx="60" cy="78" rx="8" ry="6" fill="#78350f"/>
+          <circle cx="60" cy="78" r="3.5" fill="#fb923c"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Coral-Red Spiky Pufferfish (matches Red Crab's coral-red color family — spot the spines!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_p" cx="44%" cy="36%" r="64%"><stop offset="0%" stop-color="#fda4af"/><stop offset="58%" stop-color="#ef4444"/><stop offset="100%" stop-color="#991b1b"/></radialGradient></defs>
+          <path d="M16 86 L4 74 L18 64 L8 46 L24 44 L22 24 L40 30 L48 12 L60 24 L72 12 L80 30 L98 24 L96 44 L112 46 L102 64 L116 74 L104 86 Z" fill="#fecaca" stroke="#991b1b" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="60" cy="68" r="38" fill="url(#${id}_p)" stroke="#7f1d1d" stroke-width="2"/>
+          <ellipse cx="60" cy="84" rx="28" ry="20" fill="#ffe4e6" opacity="0.9"/>
+          ${eyesBlock(whacked, 58, 16, '#450a0a')}
+          <circle cx="60" cy="74" r="5.5" fill="#fb923c" stroke="#7c2d12" stroke-width="1.8"/>
+          <ellipse cx="36" cy="70" rx="6" ry="4" fill="#f43f5e" opacity="0.65"/>
+          <ellipse cx="84" cy="70" rx="6" ry="4" fill="#f43f5e" opacity="0.65"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Golden Electric Jellyfish (matches Golden Clownfish's luminous yellow family!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_j" cx="45%" cy="32%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#d97706"/></radialGradient></defs>
+          <g stroke="#f59e0b" stroke-width="3.2" fill="none" stroke-linecap="round">
+            <path d="M36 74 L30 90 L38 102 L32 114"/>
+            <path d="M52 76 L58 92 L50 104 L56 116"/>
+            <path d="M68 76 L62 92 L70 104 L64 116"/>
+            <path d="M84 74 L90 90 L82 102 L88 114"/>
+          </g>
+          <path d="M18 76 C18 32, 34 18, 60 18 C86 18, 102 32, 102 76 Q88 86 74 76 Q60 86 46 76 Q32 86 18 76 Z" fill="url(#${id}_j)" stroke="#fef08a" stroke-width="2.2"/>
+          <circle cx="42" cy="36" r="5" fill="#ffffff" opacity="0.55"/><circle cx="76" cy="34" r="4" fill="#ffffff" opacity="0.55"/>
+          ${eyesBlock(whacked, 54, 15, '#451a03')}
+          <path d="M54 66 Q60 70 66 66" fill="none" stroke="#451a03" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 2. SAHARA PACK ====================
+    if (pack === 'sahara') {
+      if (type === 'mole') {
+        // Sand-Ochre Desert Lizard (shares warm ochre-brown family with Lion & Scorpion — true focus challenge!)
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_l" cx="44%" cy="32%" r="65%"><stop offset="0%" stop-color="#fbbf24"/><stop offset="58%" stop-color="#d97706"/><stop offset="100%" stop-color="#92400e"/></radialGradient></defs>
+          ${dizzy}
+          <path d="M46 28 L52 14 L58 24 L62 12 L68 24 L74 16 L76 28 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.6"/>
+          <path d="M24 114 C24 48, 34 24, 60 24 C86 24, 96 48, 96 114 Z" fill="url(#${id}_l)" stroke="#78350f" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="24" ry="20" fill="#fef3c7" opacity="0.92"/>
+          <circle cx="42" cy="48" r="10.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+          <circle cx="78" cy="48" r="10.5" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+          ${eyesBlock(whacked, 48, 18, '#451a03')}
+          <ellipse cx="36" cy="68" rx="6.5" ry="4" fill="#fb7185" opacity="0.65"/>
+          <ellipse cx="84" cy="68" rx="6.5" ry="4" fill="#fb7185" opacity="0.65"/>
+          ${whacked ? `<circle cx="60" cy="72" r="4.5" fill="#7f1d1d"/>` : `<path d="M48 68 Q60 78 72 68" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Golden Egyptian Scarab Beetle
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <defs><radialGradient id="${id}_sc" cx="45%" cy="32%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#b45309"/></radialGradient></defs>
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.38"/>
+          ${goldCrown}
+          <!-- Gleaming scarab wings -->
+          <ellipse cx="20" cy="72" rx="14" ry="22" transform="rotate(24 20 72)" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+          <ellipse cx="100" cy="72" rx="14" ry="22" transform="rotate(-24 100 72)" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+          <path d="M26 114 C24 56, 36 32, 60 32 C84 32, 96 56, 94 114 Z" fill="url(#${id}_sc)" stroke="#fef08a" stroke-width="2.2"/>
+          <!-- Turquoise Egyptian collar gem -->
+          <path d="M36 80 Q60 94 84 80" fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="88" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+          ${eyesBlock(whacked, 56, 15, '#451a03')}
+          <path d="M52 70 Q60 76 68 70" fill="none" stroke="#78350f" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Desert Lion
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <!-- Fluffy spiky lion mane -->
+          <path d="M16 96 L10 72 L18 56 L14 38 L30 32 L36 16 L52 22 L60 10 L68 22 L84 16 L90 32 L106 38 L102 56 L110 72 L104 96 Z" fill="#9a3412" stroke="#431407" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="34" cy="36" r="10" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <circle cx="86" cy="36" r="10" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <path d="M26 114 C26 56, 36 32, 60 32 C84 32, 94 56, 94 114 Z" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <ellipse cx="60" cy="72" rx="19" ry="13" fill="#fef3c7"/>
+          <polygon points="52,62 68,62 60,70" fill="#451a03"/>
+          ${eyesBlock(whacked, 52, 15, '#1c1917')}
+          <path d="M36 43 L50 47 M84 43 L70 47" stroke="#451a03" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M51 76 Q60 72 69 76" fill="none" stroke="#451a03" stroke-width="2.5"/>
+          <path d="M53 75 L55 80 L57 75 M63 75 L65 80 L67 75" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Golden-Buff Desert Vulture (matches Golden Scarab's yellow-gold family!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <ellipse cx="20" cy="80" rx="14" ry="22" transform="rotate(20 20 80)" fill="#ca8a04" stroke="#854d0e" stroke-width="2"/>
+          <ellipse cx="100" cy="80" rx="14" ry="22" transform="rotate(-20 100 80)" fill="#ca8a04" stroke="#854d0e" stroke-width="2"/>
+          <path d="M26 114 C26 54, 38 30, 60 30 C82 30, 94 54, 94 114 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <path d="M28 76 Q42 88 60 84 Q78 88 92 76 Q82 66 60 70 Q38 66 28 76 Z" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+          <ellipse cx="60" cy="48" rx="22" ry="20" fill="#fde047" stroke="#b45309" stroke-width="1.8"/>
+          ${eyesBlock(whacked, 48, 12, '#451a03')}
+          <path d="M52 56 L68 56 L60 70 Z" fill="#f97316" stroke="#9a3412" stroke-width="1.8"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Ochre-Brown Desert Scorpion (shares warm sand-brown family with Lizard & Lion!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <path d="M60 44 C60 12, 86 10, 84 26" fill="none" stroke="#92400e" stroke-width="9" stroke-linecap="round"/>
+          <polygon points="78,24 92,26 82,36" fill="#fde047" stroke="#78350f" stroke-width="1.5"/>
+          <path d="M24 72 Q10 56 16 38 C22 30, 30 34, 28 44 L22 44 L28 50 Z" fill="#b45309" stroke="#451a03" stroke-width="1.8"/>
+          <path d="M96 72 Q110 56 104 38 C98 30, 90 34, 92 44 L98 44 L92 50 Z" fill="#b45309" stroke="#451a03" stroke-width="1.8"/>
+          <path d="M26 114 C26 56, 36 36, 60 36 C84 36, 94 56, 94 114 Z" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <path d="M32 76 Q60 84 88 76 M30 92 Q60 100 90 92" fill="none" stroke="#78350f" stroke-width="2.2" opacity="0.65"/>
+          ${eyesBlock(whacked, 56, 14, '#451a03')}
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Golden-Yellow Desert Rattlesnake (matches Golden Scarab's bright yellow family!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <g fill="#fef08a" stroke="#a16207" stroke-width="1.5">
+            <ellipse cx="96" cy="48" rx="6" ry="5"/><ellipse cx="98" cy="39" rx="5" ry="4"/><ellipse cx="96" cy="31" rx="4" ry="3.5"/>
+          </g>
+          <path d="M24 114 C16 66, 28 28, 60 28 C92 28, 104 66, 96 114 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="22" ry="20" fill="#fef9c3" opacity="0.9"/>
+          <path d="M34 56 L42 62 L34 68 M86 56 L78 62 L86 68" fill="none" stroke="#a16207" stroke-width="2.5"/>
+          ${eyesBlock(whacked, 50, 14, '#7c2d12')}
+          <path d="M60 66 L60 80 L55 86 M60 80 L65 86" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 3. MOON PACK ====================
+    if (pack === 'moon') {
+      if (type === 'mole') {
+        // Friendly Green Mini-Alien
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_a" cx="44%" cy="32%" r="65%"><stop offset="0%" stop-color="#bef264"/><stop offset="60%" stop-color="#4ade80"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Twin bouncy antennas -->
+          <line x1="42" y1="30" x2="32" y2="10" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="31" cy="8" r="6" fill="#fef08a" stroke="#15803d" stroke-width="1.8"/>
+          <line x1="78" y1="30" x2="88" y2="10" stroke="#4ade80" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="89" cy="8" r="6" fill="#fef08a" stroke="#15803d" stroke-width="1.8"/>
+          <path d="M22 114 C22 48, 32 24, 60 24 C88 24, 98 48, 98 114 Z" fill="url(#${id}_a)" stroke="#14532d" stroke-width="2"/>
+          <!-- Space suit collar -->
+          <path d="M32 94 Q60 106 88 94 L92 114 L28 114 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="2"/>
+          ${eyesBlock(whacked, 54, 17, '#0f172a')}
+          <!-- Cute tiny 3rd forehead eye -->
+          <circle cx="60" cy="39" r="4.2" fill="#0f172a"/><circle cx="59" cy="38" r="1.4" fill="#ffffff"/>
+          ${whacked ? `<circle cx="60" cy="74" r="4.5" fill="#14532d"/>` : `<path d="M50 72 Q60 80 70 72" fill="none" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Golden Cosmic Alien
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <defs><radialGradient id="${id}_ga" cx="44%" cy="32%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient></defs>
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.38"/>
+          ${goldCrown}
+          <path d="M22 114 C22 52, 32 30, 60 30 C88 30, 98 52, 98 114 Z" fill="url(#${id}_ga)" stroke="#fef08a" stroke-width="2.2"/>
+          <!-- Mini UFO ring collar -->
+          <ellipse cx="60" cy="96" rx="42" ry="12" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/>
+          <circle cx="38" cy="96" r="3" fill="#fef08a"/><circle cx="60" cy="99" r="3" fill="#f472b6"/><circle cx="82" cy="96" r="3" fill="#fef08a"/>
+          ${eyesBlock(whacked, 58, 16, '#451a03')}
+          <path d="M52 74 Q60 80 68 74" fill="none" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Emerald-Teal Guard Robot (shares Alien's emerald-green color family — check blocky head & red visor!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          ${whacked ? `<text x="86" y="24" font-size="18">💥</text>` : ''}
+          <line x1="60" y1="26" x2="60" y2="12" stroke="#10b981" stroke-width="4"/>
+          <circle cx="60" cy="10" r="5" fill="#ef4444"/>
+          <rect x="22" y="26" width="76" height="88" rx="16" fill="#10b981" stroke="#065f46" stroke-width="2.4"/>
+          <rect x="30" y="34" width="60" height="36" rx="10" fill="#a7f3d0"/>
+          <rect x="34" y="44" width="52" height="16" rx="6" fill="#064e3b"/>
+          <rect x="40" y="48" width="14" height="8" rx="3" fill="#ef4444"/>
+          <rect x="66" y="48" width="14" height="8" rx="3" fill="#ef4444"/>
+          <rect x="40" y="78" width="40" height="14" rx="4" fill="#064e3b"/>
+          <line x1="50" y1="78" x2="50" y2="92" stroke="#6ee7b7" stroke-width="2"/>
+          <line x1="60" y1="78" x2="60" y2="92" stroke="#6ee7b7" stroke-width="2"/>
+          <line x1="70" y1="78" x2="70" y2="92" stroke="#6ee7b7" stroke-width="2"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Golden Star Slime (matches Golden Alien's bright gold family!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_sl" cx="42%" cy="30%" r="68%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="55%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/></radialGradient></defs>
+          <path d="M18 114 C14 66, 26 24, 60 22 C94 24, 106 66, 102 114 Z" fill="url(#${id}_sl)" stroke="#fef08a" stroke-width="2"/>
+          <circle cx="38" cy="38" r="6" fill="#ffffff" opacity="0.55"/><circle cx="80" cy="46" r="4" fill="#fef9c3" opacity="0.5"/>
+          ${eyesBlock(whacked, 58, 16, '#451a03')}
+          <ellipse cx="60" cy="78" rx="11" ry="7" fill="#78350f"/>
+          <ellipse cx="60" cy="81" rx="6" ry="3.5" fill="#fb7185"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Emerald-Green Spiky Plasma Mine (shares Alien's emerald-green family — spot the spikes!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <path d="M60 10 L66 30 L88 18 L82 38 L108 42 L92 58 L112 72 L92 78 L100 100 L80 90 L60 112 L40 90 L20 100 L28 78 L8 72 L28 58 L12 42 L38 38 L32 18 L54 30 Z" fill="#4ade80" stroke="#065f46" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="60" cy="64" r="32" fill="#059669" stroke="#a7f3d0" stroke-width="2.4"/>
+          <circle cx="60" cy="64" r="14" fill="#064e3b"/>
+          <text x="60" y="71" text-anchor="middle" font-size="19">⚡</text>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Gold-Plated Solar Laser Drone (matches Golden Alien's bright solar-gold family!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <rect x="6" y="48" width="26" height="18" rx="4" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+          <rect x="88" y="48" width="26" height="18" rx="4" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+          <circle cx="60" cy="62" r="32" fill="#facc15" stroke="#a16207" stroke-width="2.5"/>
+          <circle cx="60" cy="62" r="18" fill="#451a03" stroke="#fef08a" stroke-width="2.5"/>
+          <circle cx="60" cy="62" r="9" fill="#ef4444"/>
+          <circle cx="57" cy="59" r="3" fill="#fef08a"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 4. WINTER PACK (6 Authentic Polar Animals!) ====================
+    if (pack === 'winter') {
+      if (type === 'mole') {
+        // Hải Cẩu Băng (Cute White/Frost-Blue Baby Harp Seal — Target +1!)
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_sl" cx="44%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#7dd3fc"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Cute stubby seal flippers -->
+          <ellipse cx="18" cy="92" rx="13" ry="8" transform="rotate(-24 18 92)" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <ellipse cx="102" cy="92" rx="13" ry="8" transform="rotate(24 102 92)" fill="#bae6fd" stroke="#0284c7" stroke-width="1.8"/>
+          <!-- Smooth round harp seal body (no ears!) -->
+          <path d="M22 114 C20 50, 32 24, 60 24 C88 24, 100 50, 98 114 Z" fill="url(#${id}_sl)" stroke="#0284c7" stroke-width="2"/>
+          <!-- Cute puffy seal muzzle & whiskers -->
+          <ellipse cx="52" cy="69" rx="10" ry="7.5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.4"/>
+          <ellipse cx="68" cy="69" rx="10" ry="7.5" fill="#ffffff" stroke="#bae6fd" stroke-width="1.4"/>
+          <ellipse cx="60" cy="63" rx="6.5" ry="4.5" fill="#0f172a"/>
+          <ellipse cx="58.5" cy="61.8" rx="2" ry="1.1" fill="#ffffff" opacity="0.65"/>
+          <g stroke="#0369a1" stroke-width="1.8" stroke-linecap="round" opacity="0.72">
+            <line x1="28" y1="66" x2="43" y2="68"/><line x1="27" y1="73" x2="43" y2="72"/>
+            <line x1="92" y1="66" x2="77" y2="68"/><line x1="93" y1="73" x2="77" y2="72"/>
+          </g>
+          <ellipse cx="34" cy="64" rx="6.5" ry="4" fill="#fda4af" opacity="0.78"/>
+          <ellipse cx="86" cy="64" rx="6.5" ry="4" fill="#fda4af" opacity="0.78"/>
+          ${eyesBlock(whacked, 51, 16, '#0f172a')}
+          ${whacked ? `<circle cx="60" cy="77" r="4.5" fill="#7f1d1d"/>` : `<path d="M53 74 Q60 80 67 74" fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/>`}
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Cánh Cụt Hoàng Đế (Majestic Emperor Penguin with golden collar & royal crown — Rare +3!)
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.38"/>
+          ${goldCrown}
+          <!-- Tuxedo navy-gold Emperor Penguin body -->
+          <path d="M22 116 C20 52, 34 28, 60 28 C86 28, 100 52, 98 116 Z" fill="#0f172a" stroke="#fde047" stroke-width="2.4"/>
+          <ellipse cx="18" cy="84" rx="10" ry="20" transform="rotate(18 18 84)" fill="#1e293b" stroke="#facc15" stroke-width="1.5"/>
+          <ellipse cx="102" cy="84" rx="10" ry="20" transform="rotate(-18 102 84)" fill="#1e293b" stroke="#facc15" stroke-width="1.5"/>
+          <!-- Iconic natural golden-orange Emperor Penguin neck/ear patches + white belly -->
+          <path d="M32 116 C30 78, 36 52, 60 52 C84 52, 90 78, 88 116 Z" fill="#ffffff"/>
+          <path d="M32 62 C34 46, 46 42, 60 46 C74 42, 86 46, 88 62 C78 72, 42 72, 32 62 Z" fill="#facc15"/>
+          <ellipse cx="42" cy="54" rx="8" ry="6" fill="#fde047"/>
+          <ellipse cx="78" cy="54" rx="8" ry="6" fill="#fde047"/>
+          ${eyesBlock(whacked, 48, 14, '#fef08a')}
+          <!-- Sleek orange-gold Emperor Penguin beak -->
+          <path d="M52 58 L68 58 L60 72 Z" fill="#f97316" stroke="#fde047" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Gấu Tuyết (Polar Bear — natural icy white/frost-blue!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <circle cx="26" cy="36" r="14" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="26" cy="36" r="7" fill="#f0f9ff"/>
+          <circle cx="94" cy="36" r="14" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>
+          <circle cx="94" cy="36" r="7" fill="#f0f9ff"/>
+          <path d="M16 116 C16 48, 28 22, 60 22 C92 22, 104 48, 104 116 Z" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+          <ellipse cx="60" cy="72" rx="21" ry="15" fill="#e0f2fe"/>
+          <ellipse cx="60" cy="64" rx="9.5" ry="6.2" fill="#0f172a"/>
+          ${eyesBlock(whacked, 52, 16, '#0f172a')}
+          <path d="M35 44 L50 47 M85 44 L70 47" stroke="#0c4a6e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M51 76 Q60 72 69 76" fill="none" stroke="#0c4a6e" stroke-width="2.5"/>
+          <path d="M54 75 L56 79 L58 75 M62 75 L64 79 L66 75" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Cú Tuyết (Authentic Snow-White & Silvery-Grey Speckled Snowy Owl!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <ellipse cx="20" cy="82" rx="13" ry="20" transform="rotate(20 20 82)" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <ellipse cx="100" cy="82" rx="13" ry="20" transform="rotate(-20 100 82)" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+          <path d="M24 114 C22 50, 34 24, 60 24 C86 24, 98 50, 96 114 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <polygon points="30,36 24,18 44,28" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+          <polygon points="90,36 96,18 76,28" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6"/>
+          <!-- Iconic golden-amber Snowy Owl eyes -->
+          <circle cx="44" cy="54" r="12" fill="#fde047" stroke="#475569" stroke-width="2"/>
+          <circle cx="76" cy="54" r="12" fill="#fde047" stroke="#475569" stroke-width="2"/>
+          ${eyesBlock(whacked, 54, 16, '#0f172a')}
+          <polygon points="54,62 66,62 60,72" fill="#334155" stroke="#0f172a" stroke-width="1.6"/>
+          <!-- Natural snowy owl dark plumage speckles -->
+          <path d="M36 86 Q42 91 48 86 M54 94 Q60 99 66 94 M72 86 Q78 91 84 86 M42 102 Q48 106 54 102 M66 102 Q72 106 78 102" fill="none" stroke="#64748b" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Hải Mã Ngà Băng (Arctic Walrus with two sharp ivory tusks — stuns hammer for 1.5s!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_wr" cx="45%" cy="32%" r="68%"><stop offset="0%" stop-color="#93c5fd"/><stop offset="55%" stop-color="#64748b"/><stop offset="100%" stop-color="#334155"/></radialGradient></defs>
+          <path d="M18 116 C16 50, 30 24, 60 24 C90 24, 104 50, 102 116 Z" fill="url(#${id}_wr)" stroke="#1e293b" stroke-width="2"/>
+          <!-- Two iconic long sharp ivory tusks! -->
+          <path d="M42 74 L38 106 L50 76 Z" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M78 74 L82 106 L70 76 Z" fill="#f8fafc" stroke="#475569" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Big bristly walrus mustache pads -->
+          <ellipse cx="48" cy="69" rx="15" ry="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+          <ellipse cx="72" cy="69" rx="15" ry="11" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+          <g fill="#475569"><circle cx="42" cy="67" r="1.4"/><circle cx="48" cy="71" r="1.4"/><circle cx="53" cy="67" r="1.4"/><circle cx="67" cy="67" r="1.4"/><circle cx="72" cy="71" r="1.4"/><circle cx="78" cy="67" r="1.4"/></g>
+          <ellipse cx="60" cy="61" rx="7" ry="4.5" fill="#1e293b"/>
+          ${eyesBlock(whacked, 48, 16, '#0f172a')}
+          <path d="M36 39 L51 43 M84 39 L69 43" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Cáo Tuyết (Sleek Snow-White Arctic Fox with tall pointy ears & fluffy frost tail!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Fluffy curling arctic fox tail peeking right -->
+          <path d="M84 108 Q114 96 112 64 Q102 58 92 78 Q88 94 84 108 Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>
+          <!-- Tall pointy Arctic Fox ears -->
+          <polygon points="24,48 20,12 48,30" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="28,42 26,22 42,32" fill="#bae6fd"/>
+          <polygon points="96,48 100,12 72,30" fill="#f8fafc" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="92,42 94,22 78,32" fill="#bae6fd"/>
+          <!-- Sleek snow-white fox body & cheeky triangular snout -->
+          <path d="M24 114 C24 54, 34 28, 60 28 C86 28, 96 54, 96 114 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M28 62 Q60 88 92 62 Q84 96 60 100 Q36 96 28 62 Z" fill="#e0f2fe" opacity="0.65"/>
+          <polygon points="53,64 67,64 60,72" fill="#0f172a"/>
+          ${eyesBlock(whacked, 52, 16, '#0f172a')}
+          <path d="M52 76 Q60 81 68 76" fill="none" stroke="#0369a1" stroke-width="2.2" stroke-linecap="round"/>
+          <ellipse cx="36" cy="64" rx="6" ry="3.5" fill="#93c5fd" opacity="0.65"/>
+          <ellipse cx="84" cy="64" rx="6" ry="3.5" fill="#93c5fd" opacity="0.65"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== 5. MÙ CANG CHẢI PACK (6 Authentic Rice-Terrace Species!) ====================
+    if (pack === 'mucangchai') {
+      if (type === 'mole') {
+        // Ếch Đồng Xanh (Cute Rice-Field Green Frog — shares lush rice-green family with Turtle & Mantis!)
+        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+          <defs><radialGradient id="${id}_fr" cx="44%" cy="34%" r="66%"><stop offset="0%" stop-color="#86efac"/><stop offset="60%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
+          ${dizzy}
+          <!-- Iconic raised frog eye domes -->
+          <circle cx="36" cy="34" r="15" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <circle cx="84" cy="34" r="15" fill="#22c55e" stroke="#14532d" stroke-width="2"/>
+          <circle cx="36" cy="34" r="9.5" fill="#ffffff"/>
+          <circle cx="84" cy="34" r="9.5" fill="#ffffff"/>
+          ${whacked
+            ? `<path d="M31 29 L41 39 M41 29 L31 39 M79 29 L89 39 M89 29 L79 39" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>`
+            : `<circle cx="37" cy="34" r="5" fill="#0f172a"/><circle cx="35" cy="32" r="1.8" fill="#fff"/>
+               <circle cx="83" cy="34" r="5" fill="#0f172a"/><circle cx="81" cy="32" r="1.8" fill="#fff"/>`
+          }
+          <!-- Plump frog body & cream belly -->
+          <path d="M18 114 C16 54, 30 34, 60 34 C90 34, 104 54, 102 114 Z" fill="url(#${id}_fr)" stroke="#14532d" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="28" ry="20" fill="#fef9c3" opacity="0.92"/>
+          <!-- Rosy cheeks & wide happy frog grin -->
+          <ellipse cx="32" cy="64" rx="7.5" ry="4.5" fill="#fda4af" opacity="0.82"/>
+          <ellipse cx="88" cy="64" rx="7.5" ry="4.5" fill="#fda4af" opacity="0.82"/>
+          <circle cx="53" cy="54" r="2" fill="#14532d"/><circle cx="67" cy="54" r="2" fill="#14532d"/>
+          ${whacked ? `<circle cx="60" cy="69" r="5" fill="#7f1d1d"/>` : `<path d="M40 64 Q60 77 80 64" fill="none" stroke="#14532d" stroke-width="2.8" stroke-linecap="round"/>`}
+          <!-- Cute webbed hands -->
+          <ellipse cx="28" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          <ellipse cx="92" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          ${iceArmorOverlay(id, frozenArmor)}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Cá Chép Ruộng Vàng (Golden Terraced-Rice Carp — Mù Cang Chải specialty with royal crown & whiskers!)
+        return `<svg viewBox="-8 -6 136 132" class="critter-svg special-glow" aria-hidden="true">
+          <defs><radialGradient id="${id}_cp" cx="44%" cy="32%" r="65%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#facc15"/><stop offset="100%" stop-color="#ea580c"/></radialGradient></defs>
+          <circle cx="60" cy="66" r="54" fill="#fef08a" opacity="0.4"/>
+          ${goldCrown}
+          <!-- Flowing koi/carp pectoral fins -->
+          <path d="M22 76 Q4 66 8 86 Q14 96 26 90 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+          <path d="M98 76 Q116 66 112 86 Q106 96 94 90 Z" fill="#fbbf24" stroke="#b45309" stroke-width="2"/>
+          <path d="M22 116 C20 54, 34 30, 60 30 C86 30, 100 54, 98 116 Z" fill="url(#${id}_cp)" stroke="#fef08a" stroke-width="2.2"/>
+          <!-- Golden carp scales pattern -->
+          <path d="M38 90 Q46 98 54 90 Q62 98 70 90 Q78 98 86 90" fill="none" stroke="#fffbeb" stroke-width="2" opacity="0.72"/>
+          <path d="M44 102 Q52 110 60 102 Q68 110 76 102" fill="none" stroke="#fffbeb" stroke-width="2" opacity="0.65"/>
+          <!-- Iconic carp whiskers (râu cá chép) -->
+          <path d="M44 74 Q32 78 26 70 M76 74 Q88 78 94 70" fill="none" stroke="#b45309" stroke-width="2.4" stroke-linecap="round"/>
+          ${eyesBlock(whacked, 54, 17, '#451a03')}
+          <ellipse cx="60" cy="72" rx="7.5" ry="5" fill="#fb7185" stroke="#b45309" stroke-width="1.5"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Rùa Rêu Ruộng (Grumpy Mossy Rice-Field Turtle — shares lush green family with Frog & Mantis!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_tt" cx="44%" cy="34%" r="68%"><stop offset="0%" stop-color="#4ade80"/><stop offset="60%" stop-color="#15803d"/><stop offset="100%" stop-color="#14532d"/></radialGradient></defs>
+          ${whacked ? `<text x="86" y="24" font-size="18">💢</text>` : ''}
+          <!-- Hexagonal mossy turtle shell peeking behind shoulders -->
+          <path d="M12 116 C10 64, 24 44, 60 44 C96 44, 110 64, 108 116 Z" fill="#166534" stroke="#052e16" stroke-width="2.4"/>
+          <path d="M22 86 L40 72 L60 80 L80 72 L98 86 M40 72 L40 114 M80 72 L80 114" fill="none" stroke="#86efac" stroke-width="2" opacity="0.45"/>
+          <!-- Sturdy turtle head -->
+          <ellipse cx="60" cy="54" rx="28" ry="26" fill="url(#${id}_tt)" stroke="#14532d" stroke-width="2"/>
+          <ellipse cx="60" cy="64" rx="20" ry="11" fill="#bbf7d0" opacity="0.72"/>
+          ${eyesBlock(whacked, 48, 13, '#052e16')}
+          <!-- Grumpy eyebrows & snapping beak mouth -->
+          <path d="M38 38 L52 43 M82 38 L68 43" stroke="#052e16" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M46 66 Q60 60 74 66" fill="none" stroke="#052e16" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M51 64 L54 70 L57 64 M63 64 L66 70 L69 64" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Vịt Đồng Vàng (Plump Golden Duckling — real rice-paddy duckling sharing bright yellow with Golden Carp!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <defs><radialGradient id="${id}_dk" cx="44%" cy="32%" r="66%"><stop offset="0%" stop-color="#fef9c3"/><stop offset="56%" stop-color="#facc15"/><stop offset="100%" stop-color="#eab308"/></radialGradient></defs>
+          <!-- Fluffy duckling head tuft -->
+          <path d="M56 26 Q52 12 60 18 Q65 10 66 26" fill="#facc15" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
+          <!-- Flapping yellow wings -->
+          <ellipse cx="20" cy="84" rx="12" ry="18" transform="rotate(24 20 84)" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+          <ellipse cx="100" cy="84" rx="12" ry="18" transform="rotate(-24 100 84)" fill="#eab308" stroke="#a16207" stroke-width="2"/>
+          <path d="M24 114 C24 52, 34 26, 60 26 C86 26, 96 52, 96 114 Z" fill="url(#${id}_dk)" stroke="#ca8a04" stroke-width="2"/>
+          <ellipse cx="60" cy="96" rx="24" ry="18" fill="#fffbeb" opacity="0.9"/>
+          ${eyesBlock(whacked, 52, 15, '#1c1917')}
+          <!-- Wide rounded flat duck bill -->
+          <ellipse cx="60" cy="68" rx="15" ry="7.5" fill="#f97316" stroke="#9a3412" stroke-width="2"/>
+          <path d="M47 68 Q60 73 73 68" fill="none" stroke="#9a3412" stroke-width="1.6"/>
+          <ellipse cx="36" cy="64" rx="6" ry="3.6" fill="#fb7185" opacity="0.65"/>
+          <ellipse cx="84" cy="64" rx="6" ry="3.6" fill="#fb7185" opacity="0.65"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Bọ Ngựa Gai (Spiky Green Praying Mantis — shares bright green family with Frog & Turtle!)
+        return `<svg viewBox="0 0 120 122" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Long mantis feelers -->
+          <path d="M46 28 Q30 6 14 14 M74 28 Q90 6 106 14" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/>
+          <!-- Spiky serrated raptorial mantis forelegs! -->
+          <path d="M28 96 L8 62 L24 44 L36 66 Z" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 58 L20 58 M16 50 L24 50 M18 66 L26 64" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M92 96 L112 62 L96 44 L84 66 Z" fill="#22c55e" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M108 58 L100 58 M104 50 L96 50 M102 66 L94 64" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Slender torso & triangular mantis head -->
+          <path d="M36 116 C36 74, 44 60, 60 60 C76 60, 84 74, 84 116 Z" fill="#16a34a" stroke="#14532d" stroke-width="2"/>
+          <path d="M28 40 C28 24, 44 20, 60 22 C76 20, 92 24, 92 40 L60 70 Z" fill="#4ade80" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Big side compound eyes -->
+          <circle cx="34" cy="38" r="10.5" fill="#84cc16" stroke="#14532d" stroke-width="2"/>
+          <circle cx="86" cy="38" r="10.5" fill="#84cc16" stroke="#14532d" stroke-width="2"/>
+          <circle cx="35" cy="37" r="4" fill="#0f172a"/><circle cx="85" cy="37" r="4" fill="#0f172a"/>
+          <path d="M53 56 Q60 61 67 56" fill="none" stroke="#14532d" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Châu Chấu Vàng (Golden Harvest Grasshopper — shares golden-yellow with Carp & Duckling!)
+        return `<svg viewBox="0 0 120 120" class="critter-svg friendly-animal" aria-hidden="true">
+          <!-- Bent grasshopper jumping legs peeking up -->
+          <path d="M24 94 L8 46 L26 62 M96 94 L112 46 L94 62" fill="none" stroke="#a16207" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M24 94 L8 46 L26 62 M96 94 L112 46 L94 62" fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Antennas -->
+          <path d="M48 30 Q36 10 24 12 M72 30 Q84 10 96 12" fill="none" stroke="#854d0e" stroke-width="3" stroke-linecap="round"/>
+          <!-- Segmented golden body & wings -->
+          <path d="M28 114 C26 56, 36 28, 60 28 C84 28, 94 56, 92 114 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/>
+          <path d="M32 76 Q60 84 88 76 M32 94 Q60 102 88 94" fill="none" stroke="#ca8a04" stroke-width="2.2"/>
+          <ellipse cx="60" cy="48" rx="22" ry="18" fill="#fde047" stroke="#a16207" stroke-width="1.8"/>
+          ${eyesBlock(whacked, 48, 13, '#451a03')}
+          <path d="M52 60 Q60 65 68 60" fill="none" stroke="#78350f" stroke-width="2.2"/>
+        </svg>`;
+      }
+    }
+
+    return null;
   }
 
   function eyesBlock(whacked, y = 58, spread = 17, color = '#2b1810') {

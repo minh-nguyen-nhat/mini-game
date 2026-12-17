@@ -87,6 +87,41 @@ window.ProfileStorage = (function () {
       : ['summer'];
     const equippedSeason = ownedSeasons.includes(p.equippedSeason) ? p.equippedSeason : 'summer';
 
+    // Map Critter Packs & Scene Skins (for 5 premium maps: winter, mucangchai, sahara, ocean, moon)
+    const premiumSeasonIds = SEASONS.filter((s) => s.critterPack).map((s) => s.id);
+    const ownedMapCritterPacks = Array.from(
+      new Set(
+        (Array.isArray(p.ownedMapCritterPacks) ? p.ownedMapCritterPacks : []).filter(
+          (id) => premiumSeasonIds.includes(id) && ownedSeasons.includes(id)
+        )
+      )
+    );
+    const rawActivePacks =
+      p.activeMapCritterPacks && typeof p.activeMapCritterPacks === 'object' ? p.activeMapCritterPacks : {};
+    const activeMapCritterPacks = {};
+    ownedMapCritterPacks.forEach((sId) => {
+      activeMapCritterPacks[sId] = rawActivePacks[sId] !== false;
+    });
+
+    const rawOwnedMapSkins =
+      p.ownedMapSkins && typeof p.ownedMapSkins === 'object' ? p.ownedMapSkins : {};
+    const rawMapSkinStyles =
+      p.mapSkinStyles && typeof p.mapSkinStyles === 'object' ? p.mapSkinStyles : {};
+    const ownedMapSkins = {};
+    const mapSkinStyles = {};
+    SEASONS.forEach((s) => {
+      if (!Array.isArray(s.sceneSkins) || s.sceneSkins.length === 0) return;
+      const validIds = s.sceneSkins.map((sk) => sk.id);
+      if (ownedSeasons.includes(s.id)) {
+        const saved = Array.isArray(rawOwnedMapSkins[s.id]) ? rawOwnedMapSkins[s.id] : [];
+        ownedMapSkins[s.id] = Array.from(new Set(['day', ...saved].filter((id) => validIds.includes(id))));
+      } else {
+        ownedMapSkins[s.id] = [];
+      }
+      const pref = rawMapSkinStyles[s.id];
+      mapSkinStyles[s.id] = ownedMapSkins[s.id].includes(pref) ? pref : 'day';
+    });
+
     // Normalize owned hammer skills: every owned hammer with skills automatically unlocks its free default Skill 1
     const rawSkills = p.ownedHammerSkills && typeof p.ownedHammerSkills === 'object' ? p.ownedHammerSkills : {};
     const ownedHammerSkills = {};
@@ -117,6 +152,10 @@ window.ProfileStorage = (function () {
       cosmicStyle: cosmicNorm.activeStyle,
       ownedSeasons,
       equippedSeason,
+      ownedMapCritterPacks,
+      activeMapCritterPacks,
+      ownedMapSkins,
+      mapSkinStyles,
       createdAt: p.createdAt || Date.now(),
       lastPlayedAt: p.lastPlayedAt || Date.now(),
       stats: {
@@ -316,6 +355,73 @@ window.ProfileStorage = (function () {
     return { ok: true, profile: updateProfile(profile) };
   }
 
+  function buyMapCritterPack(profileId, seasonId) {
+    const season = SEASONS.find((s) => s.id === seasonId);
+    if (!season || !season.critterPack) return { ok: false, error: 'Bản đồ này không có gói thú bản địa.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    if (!profile.ownedSeasons.includes(seasonId)) {
+      return { ok: false, error: `Bạn cần mở khóa bản đồ ${season.shortName} trước!` };
+    }
+    const owned = Array.isArray(profile.ownedMapCritterPacks) ? profile.ownedMapCritterPacks : [];
+    if (owned.includes(seasonId)) {
+      profile.activeMapCritterPacks = { ...(profile.activeMapCritterPacks || {}), [seasonId]: true };
+      return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+    }
+    const price = Number(season.critterPack.price) || 0;
+    if (profile.gold < price) {
+      return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở ${season.critterPack.name}!` };
+    }
+    profile.gold -= price;
+    profile.ownedMapCritterPacks = [...owned, seasonId];
+    profile.activeMapCritterPacks = { ...(profile.activeMapCritterPacks || {}), [seasonId]: true };
+    return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function toggleMapCritterPack(profileId, seasonId) {
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    const owned = Array.isArray(profile.ownedMapCritterPacks) ? profile.ownedMapCritterPacks : [];
+    if (!owned.includes(seasonId)) return { ok: false };
+    const current = profile.activeMapCritterPacks?.[seasonId] !== false;
+    profile.activeMapCritterPacks = { ...(profile.activeMapCritterPacks || {}), [seasonId]: !current };
+    return { ok: true, enabled: !current, profile: updateProfile(profile) };
+  }
+
+  function buyMapSkin(profileId, seasonId, skinId) {
+    const season = SEASONS.find((s) => s.id === seasonId);
+    if (!season || !Array.isArray(season.sceneSkins)) return { ok: false, error: 'Bản đồ này không có khung cảnh mở thêm.' };
+    const skin = season.sceneSkins.find((sk) => sk.id === skinId);
+    if (!skin) return { ok: false, error: 'Không tìm thấy khung cảnh.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+    if (!profile.ownedSeasons.includes(seasonId)) {
+      return { ok: false, error: `Bạn cần mở khóa bản đồ ${season.shortName} trước!` };
+    }
+    const ownedSkins = Array.isArray(profile.ownedMapSkins?.[seasonId]) ? profile.ownedMapSkins[seasonId] : ['day'];
+    if (ownedSkins.includes(skinId)) {
+      profile.mapSkinStyles = { ...(profile.mapSkinStyles || {}), [seasonId]: skinId };
+      return { ok: true, profile: updateProfile(profile), alreadyOwned: true };
+    }
+    const price = skinId === 'day' ? 0 : Number(season.extraScenePrice) || 1500;
+    if (profile.gold < price) {
+      return { ok: false, error: `Bạn cần thêm ${price - profile.gold} vàng để mở ${skin.label}!` };
+    }
+    profile.gold -= price;
+    profile.ownedMapSkins = { ...(profile.ownedMapSkins || {}), [seasonId]: [...ownedSkins, skinId] };
+    profile.mapSkinStyles = { ...(profile.mapSkinStyles || {}), [seasonId]: skinId };
+    return { ok: true, profile: updateProfile(profile), purchased: true };
+  }
+
+  function equipMapSkin(profileId, seasonId, skinId) {
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    const ownedSkins = Array.isArray(profile.ownedMapSkins?.[seasonId]) ? profile.ownedMapSkins[seasonId] : ['day'];
+    if (!ownedSkins.includes(skinId)) return { ok: false };
+    profile.mapSkinStyles = { ...(profile.mapSkinStyles || {}), [seasonId]: skinId };
+    return { ok: true, profile: updateProfile(profile) };
+  }
+
   return {
     loadAll,
     createProfile,
@@ -331,5 +437,9 @@ window.ProfileStorage = (function () {
     equipHammer,
     buySeason,
     equipSeason,
+    buyMapCritterPack,
+    toggleMapCritterPack,
+    buyMapSkin,
+    equipMapSkin,
   };
 })();

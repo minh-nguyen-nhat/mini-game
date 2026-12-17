@@ -238,6 +238,74 @@ body.season-moon .game-subtitle {
   background: rgba(15, 23, 42, 0.55);
 }
 
+/* ==================== NIGHT / ALTERNATE MAP SCENE SKINS ==================== */
+.board-night-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.night-overlay-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+body.season-winter.map-skin-night .sky-backdrop {
+  background: linear-gradient(180deg, #020617 0%, #0f172a 36%, #134e4a 68%, #1e293b 100%);
+}
+body.season-winter.map-skin-night .sun-orb {
+  background: radial-gradient(circle, #a7f3d0 0%, #34d399 48%, rgba(52, 211, 153, 0) 76%);
+  box-shadow: 0 0 70px rgba(52, 211, 153, 0.65);
+}
+body.season-winter.map-skin-night .meadow-board {
+  border-color: rgba(110, 231, 183, 0.72);
+}
+
+body.season-mucangchai.map-skin-night .sky-backdrop {
+  background: linear-gradient(180deg, #0f172a 0%, #1e1b4b 38%, #713f12 72%, #365314 100%);
+}
+body.season-mucangchai.map-skin-night .sun-orb {
+  background: radial-gradient(circle, #fef9c3 0%, #fde047 52%, rgba(250, 204, 21, 0) 76%);
+  box-shadow: 0 0 65px rgba(254, 240, 138, 0.78);
+}
+body.season-mucangchai.map-skin-night .meadow-board {
+  border-color: rgba(253, 224, 71, 0.72);
+}
+
+body.season-sahara.map-skin-night .sky-backdrop {
+  background: linear-gradient(180deg, #090d1f 0%, #1e1b4b 38%, #581c87 68%, #451a03 100%);
+}
+body.season-sahara.map-skin-night .sun-orb {
+  width: 78px;
+  height: 78px;
+  background: radial-gradient(circle, #fef9c3 0%, #fde047 55%, rgba(253, 224, 71, 0) 78%);
+  box-shadow: 0 0 54px rgba(254, 240, 138, 0.72);
+}
+body.season-sahara.map-skin-night .meadow-board {
+  border-color: rgba(196, 181, 253, 0.68);
+}
+
+body.season-ocean.map-skin-night .sky-backdrop {
+  background: linear-gradient(180deg, #020617 0%, #0c4a6e 40%, #0f766e 78%, #042f2e 100%);
+}
+body.season-ocean.map-skin-night .meadow-board {
+  border-color: rgba(45, 212, 191, 0.78);
+  box-shadow: 0 0 28px rgba(34, 211, 238, 0.28), 0 18px 42px rgba(2, 6, 23, 0.56);
+}
+body.season-ocean.map-skin-night .bush-front-svg {
+  filter: drop-shadow(0 0 6px rgba(45, 212, 191, 0.45));
+}
+
+body.season-moon.map-skin-night .sky-backdrop {
+  background: linear-gradient(180deg, #090205 0%, #3b0712 42%, #7f1d1d 76%, #1f090e 100%);
+}
+body.season-moon.map-skin-night .meadow-board {
+  border-color: rgba(248, 113, 113, 0.74);
+  box-shadow: 0 0 32px rgba(220, 38, 38, 0.32), 0 20px 46px rgba(0, 0, 0, 0.72);
+}
+
 /* ==================== FX CANVAS & CUSTOM HAMMER CURSOR ==================== */
 .fx-canvas {
   position: fixed;
@@ -1689,42 +1757,6 @@ body.season-moon .game-subtitle {
   background: #fecdd3;
 }
 
-.escape-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #f8fafc;
-  border: 2px solid #cbd5e1;
-  color: #334155;
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  font-weight: 800;
-  white-space: nowrap;
-  flex-shrink: 0;
-  font-variant-numeric: tabular-nums;
-  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-}
-
-.escape-pill.escape-warn {
-  background: #fffbeb;
-  border-color: #f59e0b;
-  color: #b45309;
-}
-
-.escape-pill.escape-danger {
-  background: #fef2f2;
-  border-color: #ef4444;
-  color: #b91c1c;
-  animation: urgentPulse 0.8s ease-in-out infinite;
-}
-
-.escape-pill.escape-bump {
-  animation: pillBump 0.3s ease;
-}
-
 .timer-pill {
   display: inline-flex;
   align-items: center;
@@ -2411,6 +2443,266 @@ body.season-moon .game-subtitle {
   filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.92));
 }
 
+/* ==================== SURVIVAL RULE REVERSAL BANNER & HIGHLIGHT ==================== */
+.reversal-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 124;
+  min-width: 260px;
+  max-width: calc(100% - 20px);
+  padding: 6px 16px 8px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #065f46 0%, #047857 52%, #0d9488 100%);
+  color: #ffffff;
+  border: 2.5px solid #fde047;
+  box-shadow: 0 10px 26px rgba(6, 95, 70, 0.5), 0 0 0 3px rgba(74, 222, 128, 0.28);
+  pointer-events: none;
+  text-align: center;
+  animation: popIn 0.22s ease;
+}
+
+.reversal-banner-text {
+  font-family: var(--font-display);
+  font-size: 0.94rem;
+  font-weight: 800;
+  line-height: 1.25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rev-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 900;
+}
+.rev-chip.rev-hit {
+  background: #16a34a;
+  color: #fefce8;
+  border: 1.5px solid #86efac;
+}
+.rev-chip.rev-dodge {
+  background: #dc2626;
+  color: #fff1f2;
+  border: 1.5px solid #fca5a5;
+}
+
+.reversal-timer-track {
+  margin-top: 5px;
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
+  overflow: hidden;
+}
+
+.reversal-timer-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #4ade80, #fde047);
+  transform-origin: left center;
+}
+
+.bush-slot.bush-reversal-target .critter-svg {
+  filter: drop-shadow(0 0 12px rgba(74, 222, 128, 0.95));
+}
+
+.bush-slot.bush-reversal-forbidden .critter-svg {
+  filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.8));
+}
+
+/* ==================== MAP ADD-ON SHOP UI (CRITTER PACK & NIGHT SKINS) ==================== */
+.map-addon-card {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.map-addon-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.map-addon-title {
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.btn-xs {
+  padding: 4px 10px !important;
+  font-size: 0.74rem !important;
+  border-radius: 9px !important;
+  box-shadow: 0 2px 0 rgba(15, 23, 42, 0.14) !important;
+  line-height: 1.2;
+}
+
+.map-pack-preview-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px 4px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+}
+
+.map-pack-preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.map-pack-preview-svg {
+  width: 28px;
+  height: 28px;
+}
+
+.map-pack-preview-svg .critter-svg {
+  width: 100%;
+  height: 100%;
+  filter: none !important;
+}
+
+/* Map Day/Night Card inside #shop-skin-sheet */
+.skin-sheet-map-art {
+  position: relative;
+  width: 100%;
+  height: 62px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+}
+.skin-sheet-map-art .season-banner-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.skin-sheet-night-tag {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0.56) 0%, rgba(15, 23, 42, 0.22) 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 4px 7px;
+  font-size: 0.7rem;
+  font-weight: 900;
+  color: #fef08a;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+/* ==================== LIVE MAP PREVIEW STAGE IN SHOP ==================== */
+.map-preview-panel {
+  max-width: 560px;
+}
+
+.map-preview-stage {
+  position: relative;
+  width: 100%;
+  height: 248px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2.5px solid #cbd5e1;
+  box-shadow: inset 0 0 20px rgba(15, 23, 42, 0.2), 0 8px 20px rgba(15, 23, 42, 0.14);
+  background: #0f172a;
+}
+
+.map-preview-stage.is-night {
+  border-color: #6366f1;
+}
+
+.map-preview-slot {
+  position: absolute;
+  width: 122px;
+  height: 126px;
+  transform: translate(-50%, -50%) scale(0.84);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.map-preview-slot .critter-wrap {
+  transform: translateY(8%);
+}
+
+.map-preview-slot .critter-svg {
+  animation: critterBob 1.6s ease-in-out infinite;
+}
+
+.map-preview-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.preview-toggle-pill {
+  flex: 1 1 auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.8px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+}
+
+.preview-toggle-pill:hover {
+  border-color: #64748b;
+  background: #ffffff;
+}
+
+.preview-toggle-pill.active {
+  background: #1e1b4b;
+  border-color: #f59e0b;
+  color: #fef08a;
+}
+
+.map-preview-caption {
+  margin-top: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #475569;
+  text-align: center;
+  line-height: 1.3;
+}
+
+@media (max-width: 600px) {
+  .map-preview-stage {
+    height: 206px;
+  }
+  .map-preview-slot {
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  .preview-toggle-pill {
+    padding: 5px 8px;
+    font-size: 0.72rem;
+  }
+}
+
 .meadow-board.chaos-fever {
   box-shadow:
     inset 0 0 36px rgba(250, 204, 21, 0.55),
@@ -2756,15 +3048,15 @@ body.season-sahara .bush-slot.rustle .bush-front {
   flex-direction: column;
   background: #ffffff;
   border-left: 2px solid #e2e8f0;
-  padding: 16px 18px;
-  gap: 10px;
+  padding: 12px 15px;
+  gap: 8px;
   overflow: hidden;
 }
 .inspector-top {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 9px;
+  flex-wrap: nowrap;
   flex-shrink: 0;
 }
 .inspector-art-mini {
@@ -2815,19 +3107,27 @@ body.season-sahara .bush-slot.rustle .bush-front {
   margin-top: 2px;
   line-height: 1.25;
 }
-.inspector-top-actions {
+.inspector-footer-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
-  width: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
+  margin-top: auto;
+  border-top: 1.5px solid #f1f5f9;
+  flex-shrink: 0;
 }
-.inspector-top-actions .btn {
-  padding: 8px 12px;
-  font-size: 0.86rem;
-  border-radius: 12px;
+.inspector-footer-actions .btn {
+  padding: 7px 14px;
+  font-size: 0.82rem;
+  border-radius: 11px;
+  line-height: 1.2;
+  min-height: 34px;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
 }
-.inspector-top-actions .btn:not(.btn-preview-fx) {
-  flex: 1;
+.inspector-footer-actions .btn:not(.btn-preview-fx) {
+  min-width: 128px;
+  flex: 0 1 auto;
 }
 .inspector-body-scroll {
   flex: 1 1 auto;
@@ -2836,7 +3136,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   padding-right: 2px;
 }
 .inspector-variant-row {
@@ -2850,17 +3150,19 @@ body.season-sahara .bush-slot.rustle .bush-front {
   gap: 6px;
 }
 .inspector-desc-line {
-  padding: 9px 11px;
-  border-radius: 12px;
+  padding: 8px 10px;
+  border-radius: 11px;
   background: #f8fafc;
   border: 1.5px solid #e2e8f0;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: #475569;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 .inspector-env-box {
-  padding: 10px 12px;
+  padding: 8px 10px;
+  font-size: 0.78rem;
+  line-height: 1.32;
 }
 
 /* Compact Skin Icon Trigger in Shop Inspector Header (scales to many skins) */
@@ -4092,7 +4394,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
   }
   .shop-inspector {
     flex: 0 0 auto;
-    max-height: 54%;
+    max-height: 62%;
     border-left: none;
     border-top: 2px solid #bbf7d0;
   }
@@ -4421,11 +4723,6 @@ body.season-sahara .bush-slot.rustle .bush-front {
     border-width: 2px;
     box-shadow: 0 2px 6px rgba(225, 29, 72, 0.16);
   }
-  .escape-pill {
-    padding: 3px 7px;
-    font-size: 0.78rem;
-    border-width: 2px;
-  }
   .challenge-banner {
     top: 8px;
     min-width: 196px;
@@ -4442,6 +4739,16 @@ body.season-sahara .bush-slot.rustle .bush-front {
   .challenge-hat-pill {
     font-size: 0.84rem;
     padding: 1px 8px;
+  }
+  .reversal-banner {
+    top: 8px;
+    min-width: 210px;
+    padding: 4px 10px 6px;
+    border-radius: 12px;
+  }
+  .reversal-banner-text {
+    font-size: 0.78rem;
+    white-space: normal;
   }
   .lives-hearts {
     display: none;
@@ -4716,69 +5023,94 @@ body.season-sahara .bush-slot.rustle .bush-front {
   }
   .shop-inspector {
     flex: 0 0 auto;
-    max-height: 54%;
+    max-height: 60%;
     border-left: none;
     border-top: 2px solid #bbf7d0;
     box-shadow: 0 -6px 18px rgba(15, 23, 42, 0.08);
-    padding: 9px 11px 10px;
-    gap: 7px;
+    padding: 8px 10px 9px;
+    gap: 6px;
   }
   .inspector-top {
     gap: 7px;
   }
   .inspector-art-mini {
-    width: 40px;
-    height: 40px;
+    width: 38px;
+    height: 38px;
     border-radius: 10px;
   }
   .inspector-art-mini .hammer-svg {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
   }
   .inspector-env-thumb {
-    width: 52px;
-    height: 36px;
+    width: 48px;
+    height: 34px;
     border-radius: 8px;
   }
   .inspector-title {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
   }
   .inspector-sub-price {
-    font-size: 0.72rem;
+    font-size: 0.69rem;
   }
-  .inspector-top-actions {
-    gap: 5px;
+  .inspector-footer-actions {
+    gap: 6px;
+    padding-top: 6px;
+    justify-content: space-between;
   }
-  .inspector-top-actions .btn {
-    padding: 6px 10px;
-    font-size: 0.8rem;
+  .inspector-footer-actions .btn {
+    padding: 5px 12px;
+    font-size: 0.78rem;
     border-radius: 10px;
+    min-height: 31px;
+  }
+  .inspector-footer-actions .btn:not(.btn-preview-fx) {
+    min-width: 112px;
   }
   .inspector-body-scroll {
     gap: 5px;
+  }
+  .map-addon-card {
+    padding: 5px 8px;
+    gap: 4px;
+  }
+  .map-addon-title {
+    font-size: 0.78rem;
+  }
+  .map-pack-preview-svg {
+    width: 24px;
+    height: 24px;
   }
   .skill-row {
     padding: 5px 7px;
   }
   .skill-name {
-    font-size: 0.78rem;
+    font-size: 0.76rem;
   }
   .skill-desc {
-    font-size: 0.69rem;
-    line-height: 1.25;
+    font-size: 0.68rem;
+    line-height: 1.24;
   }
   .variant-pill {
     padding: 5px 6px;
     font-size: 0.72rem;
   }
   .inspector-desc-line {
-    padding: 7px 9px;
-    font-size: 0.74rem;
-    line-height: 1.3;
+    padding: 6px 8px;
+    font-size: 0.72rem;
+    line-height: 1.28;
   }
   .inspector-env-box {
-    padding: 7px 9px;
-    font-size: 0.73rem;
+    padding: 6px 8px;
+    font-size: 0.7rem;
+    line-height: 1.26;
+  }
+  .hub-cosmic-skin-row {
+    gap: 3px;
+  }
+  .skin-mini-pill {
+    font-size: 0.62rem;
+    padding: 2.5px 4px;
   }
   .btn-skin-trigger {
     padding: 4px 9px;
