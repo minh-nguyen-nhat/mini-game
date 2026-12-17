@@ -125,15 +125,18 @@ class BotController {
           if (p.onGround) wantsJump = true;
           else if (p.y + p.h > obs.y + 4 && p.vy > 0 && p.jumpsLeft > 0) wantsDoubleJump = true;
         }
-      } else if (obs.type === 'spiked_ball' || obs.type === 'bomb' || obs.type === 'goomba') {
-        if (tti < 0.38) {
-          if (p.onGround) {
+      } else if (obs.type === 'bomb' || obs.type === 'goomba') {
+        if (tti < 0.4) {
+          if (obs.bouncy && obs.y < WORLD.GROUND_Y - 82 && p.onGround) {
+            wantsCrouch = true;
+            this.holdCrouchTimer = Math.max(this.holdCrouchTimer, 0.22);
+          } else if (p.onGround) {
             wantsJump = true;
           } else if (obs.type === 'bomb' && p.y + p.h > obs.y - 6 && p.vy > 0 && p.jumpsLeft > 0) {
             wantsDoubleJump = true;
           }
         }
-      } else if (obs.type === 'bee' || obs.type === 'paratroopa') {
+      } else if (obs.type === 'bee') {
         const isMidOrHigh = obs.y < WORLD.GROUND_Y - 56;
         if (isMidOrHigh && tti < 0.38 && p.onGround) {
           // Safe to crouch or stomp; hard bot may jump to stomp, else duck under high ones

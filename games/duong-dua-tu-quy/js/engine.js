@@ -599,11 +599,11 @@ class RunnerInstance {
     const spawnX = this.worldWidth + 60;
     const st = this.stage;
 
-    // Gradual progression:
-    // Stage 1 (0-15s): Calm intro! Static Pipe (jump), Low Beam (crouch), ? Block, and ONLY Bee as moving enemy.
-    // Stage 2 (15-30s): Add Goomba (Nấm) + tall Piranha Pipe (must double-jump!).
-    // Stage 3 (30-46s): Add Spiked Ball (Cầu Gai), Paratroopa, Pipe + Bee combo.
-    // Stage 4 (46s+): Add Bullet Rocket (Tên Lửa), Walking Bomb, Fireball, Lava Pit & Bowser Night!
+    // Gradual progression (9 distinct, well-paced obstacles — zero redundant duplicates!):
+    // Stage 1 (0-15s): Solid Pipe (jump), Solid Beam (slide under or run on top), ? Block, Bee (stomp).
+    // Stage 2 (15-30s): + Goomba (ground stomp), Piranha Pipe (double-jump!), 2-Step Pipe Stairs.
+    // Stage 3 (30-46s): + Walking Bomb (-1 heart, no stomp), Bee Pair (aerial double-stomp), Warning Fireball (dodge Left/Right), Pipe + Bee.
+    // Stage 4 (46s+): + Bullet Rocket, Bouncy Bomb, Lava Pit, Bomb + Beam Combo & Night Cycle!
     let pick;
     if (this.patternCount === 1) {
       pick = 'pipe_platform';
@@ -615,25 +615,25 @@ class RunnerInstance {
       const pool = ['pipe_platform', 'beam_duck', 'qblock_clear', 'bee_stomp'];
 
       if (st >= 2) {
-        pool.push('goomba_stomp', 'piranha_pipe', 'piranha_pipe');
+        pool.push('goomba_stomp', 'piranha_pipe', 'piranha_pipe', 'pipe_stairs');
       }
       if (st >= 3) {
-        pool.push('spiked_ball', 'spiked_ball', 'paratroopa_wave', 'pipe_and_bee');
+        pool.push('bomb_walk', 'bee_pair', 'fireball_drop', 'pipe_and_bee');
       }
       if (st >= 4) {
-        pool.push('bullet_rocket', 'bullet_rocket', 'bomb_walk', 'fireball_drop', 'lava_pit', 'jump_duck_combo');
+        pool.push('bullet_rocket', 'bullet_rocket', 'bomb_bounce', 'fireball_drop', 'lava_pit', 'jump_duck_combo');
       }
       pick = pool[Math.floor(this.rand() * pool.length)];
     }
 
-    // Periodic bonus Mushroom or rare Star
+    // Periodic bonus Heart or rare Star
     const shouldDropBonus = this.patternCount % 9 === 0;
     const bonusIsStar = this.patternCount % 27 === 0;
 
     let extraPatternWidth = 0;
 
     switch (pick) {
-      // ===== STAGE 1: PIPE (JUMP), BEAM (CROUCH), ? BLOCK, BEE =====
+      // ===== STAGE 1: PIPE (JUMP), SOLID BEAM (SLIDE / RUN ON TOP), ? BLOCK, BEE =====
       case 'pipe_platform': {
         // Solid green pipe! Must jump onto/over or get pushed off screen!
         const pipeH = 56 + Math.floor(this.rand() * 22);
@@ -647,24 +647,46 @@ class RunnerInstance {
           harmlessPlatform: true,
         });
         extraPatternWidth = pipeW;
-        this._spawnCoinArc(spawnX + pipeW / 2, WORLD.GROUND_Y - pipeH - 72, 4, 30, 18);
+        this._spawnCoinArc(spawnX + pipeW / 2, WORLD.GROUND_Y - pipeH - 68, 3, 42, 16);
         break;
       }
 
       case 'beam_duck': {
-        // Solid hanging brick beam! Slide underneath for coins OR jump up and run across the top!
-        const beamW = 118 + Math.floor(this.rand() * 44);
+        // Solid hanging brick beam! Slide underneath for floor coins OR jump up to run on top for bonus rewards!
+        const beamW = 128 + Math.floor(this.rand() * 44);
+        const beamY = WORLD.GROUND_Y - 72;
         this.obstacles.push({
           type: 'beam',
           x: spawnX,
-          y: WORLD.GROUND_Y - 72,
+          y: beamY,
           w: beamW,
           h: 30,
           harmlessPlatform: true,
         });
         extraPatternWidth = beamW;
-        for (let i = 0; i < 4; i++) {
-          this.items.push({ type: 'coin', x: spawnX + 18 + i * 30, y: WORLD.GROUND_Y - 18, r: 13, phase: i * 0.5 });
+        // 3 cleanly spaced coins along the slide path underneath
+        for (let i = 0; i < 3; i++) {
+          this._pushItemSafe({
+            type: 'coin',
+            x: spawnX + 24 + i * 44,
+            y: WORLD.GROUND_Y - 18,
+            r: 13,
+            phase: i * 0.5,
+          }, 38);
+        }
+        // Risk-reward upper route on top of the brick!
+        if (st >= 2 && this.rand() < 0.5) {
+          this.qblocks.push({
+            x: spawnX + Math.round(beamW / 2) - 22,
+            y: beamY - 92,
+            size: 44,
+            used: false,
+            bumpOffset: 0,
+            bumpVel: 0,
+            reward: this.rand() < 0.55 ? 'heart' : 'coins',
+          });
+        } else {
+          this._spawnCoinArc(spawnX + beamW / 2, beamY - 56, 2, 46, 0);
         }
         break;
       }
@@ -680,14 +702,14 @@ class RunnerInstance {
           bumpVel: 0,
           reward: this.rand() < 0.48 ? 'heart' : 'coins',
         });
-        this.items.push({ type: 'coin', x: spawnX - 12, y: WORLD.GROUND_Y - 54, r: 13, phase: 0 });
-        this.items.push({ type: 'coin', x: spawnX + 128, y: WORLD.GROUND_Y - 54, r: 13, phase: 0.7 });
-        extraPatternWidth = 110;
+        this._pushItemSafe({ type: 'coin', x: spawnX - 18, y: WORLD.GROUND_Y - 56, r: 13, phase: 0 }, 40);
+        this._pushItemSafe({ type: 'coin', x: spawnX + 142, y: WORLD.GROUND_Y - 56, r: 13, phase: 0.7 }, 40);
+        extraPatternWidth = 116;
         break;
       }
 
       case 'bee_stomp': {
-        // First moving enemy: Bee hovering at jump-stomp height!
+        // Moving flying enemy: Bee hovering at jump-stomp height! (Stomping awards +3 food!)
         const beeY = WORLD.GROUND_Y - (this.rand() < 0.5 ? 66 : 94);
         this.obstacles.push({
           type: 'bee',
@@ -701,12 +723,12 @@ class RunnerInstance {
           stompable: true,
           damageHalf: 1,
         });
-        this._spawnCoinArc(spawnX + 30, beeY - 48, 3, 30, 12);
         break;
       }
 
-      // ===== STAGE 2: GOOMBA (NẤM) & TALL DOUBLE-JUMP PIRANHA PIPE =====
+      // ===== STAGE 2: GOOMBA (NẤM), PIRANHA PIPE (DOUBLE JUMP) & 2-STEP PIPE STAIRS =====
       case 'goomba_stomp': {
+        // Ground enemy: jump to stomp (+3 food) or leap over cleanly
         this.obstacles.push({
           type: 'goomba',
           x: spawnX,
@@ -717,7 +739,6 @@ class RunnerInstance {
           stompable: true,
           damageHalf: 1,
         });
-        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 110, 3, 30, 14);
         break;
       }
 
@@ -734,50 +755,88 @@ class RunnerInstance {
           damageHalf: 1,
         });
         extraPatternWidth = 54;
-        this._spawnCoinArc(spawnX + 27, WORLD.GROUND_Y - 196, 3, 32, 16);
+        this._spawnCoinArc(spawnX + 27, WORLD.GROUND_Y - 202, 3, 44, 18);
         break;
       }
 
-      // ===== STAGE 3: SPIKED BALL (CẦU GAI), PARATROOPA & COMBOS =====
-      case 'spiked_ball': {
-        const count = st >= 4 && this.rand() < 0.4 ? 2 : 1;
-        for (let i = 0; i < count; i++) {
-          this.obstacles.push({
-            type: 'spiked_ball',
-            x: spawnX + i * 62,
-            y: WORLD.GROUND_Y - 44,
-            w: 44,
-            h: 44,
-            extraSpeed: 65 + this.speedMult * 18,
-            damageHalf: 1,
-          });
-        }
-        extraPatternWidth = (count - 1) * 62;
-        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 118, 4, 28, 16);
-        break;
-      }
-
-      case 'paratroopa_wave': {
-        const roll = this.rand();
-        const alt = roll < 0.4 ? 'low' : roll < 0.78 ? 'mid' : 'high';
-        const yPos = alt === 'low'
-          ? WORLD.GROUND_Y - 48
-          : alt === 'mid'
-            ? WORLD.GROUND_Y - 76
-            : WORLD.GROUND_Y - 124;
+      case 'pipe_stairs': {
+        // 2-step ascending solid green pipes! Jump onto step 1, then leap onto step 2!
+        const p1H = 52;
+        const p1W = 62;
+        const gap = 58;
+        const p2H = 86;
+        const p2W = 64;
         this.obstacles.push({
-          type: 'paratroopa',
-          alt,
-          x: spawnX + 25,
-          y: yPos,
-          baseY: yPos,
-          w: 52,
-          h: 34,
-          extraSpeed: 80 + this.speedMult * 26,
-          phase: this.rand() * 6,
+          type: 'pipe',
+          x: spawnX,
+          y: WORLD.GROUND_Y - p1H,
+          w: p1W,
+          h: p1H,
+          harmlessPlatform: true,
+        });
+        this.obstacles.push({
+          type: 'pipe',
+          x: spawnX + p1W + gap,
+          y: WORLD.GROUND_Y - p2H,
+          w: p2W,
+          h: p2H,
+          harmlessPlatform: true,
+        });
+        extraPatternWidth = p1W + gap + p2W;
+        // Ascending guiding coins from pipe 1 -> pipe 2
+        this._pushItemSafe({ type: 'coin', x: spawnX + p1W / 2, y: WORLD.GROUND_Y - p1H - 42, r: 13, phase: 0 }, 38);
+        this._pushItemSafe({ type: 'coin', x: spawnX + p1W + gap / 2, y: WORLD.GROUND_Y - p2H - 48, r: 13, phase: 0.5 }, 38);
+        this._pushItemSafe({ type: 'coin', x: spawnX + p1W + gap + p2W / 2, y: WORLD.GROUND_Y - p2H - 46, r: 13, phase: 1.0 }, 38);
+        break;
+      }
+
+      // ===== STAGE 3: WALKING BOMB, STAGGERED BEE PAIR, WARNING FIREBALL & PIPE+BEE =====
+      case 'bomb_walk': {
+        // Walking Bob-omb: DO NOT stomp! Jump cleanly over (-1 full heart!)
+        this.obstacles.push({
+          type: 'bomb',
+          x: spawnX,
+          y: WORLD.GROUND_Y - 46,
+          baseY: WORLD.GROUND_Y - 46,
+          w: 44,
+          h: 46,
+          extraSpeed: 54 + this.speedMult * 14,
+          damageHalf: 2,
+        });
+        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 122, 2, 44, 8);
+        break;
+      }
+
+      case 'bee_pair': {
+        // Staggered rising pair of Bees: stomp Bee 1 to bounce straight onto Bee 2 (+6 food combo)!
+        const y1 = WORLD.GROUND_Y - 64;
+        const y2 = WORLD.GROUND_Y - 118;
+        this.obstacles.push({
+          type: 'bee',
+          x: spawnX + 10,
+          y: y1,
+          baseY: y1,
+          w: 46,
+          h: 36,
+          extraSpeed: 52,
+          phase: 0,
           stompable: true,
           damageHalf: 1,
         });
+        this.obstacles.push({
+          type: 'bee',
+          x: spawnX + 125,
+          y: y2,
+          baseY: y2,
+          w: 46,
+          h: 36,
+          extraSpeed: 52,
+          phase: 1.7,
+          stompable: true,
+          damageHalf: 1,
+        });
+        extraPatternWidth = 140;
+        this._spawnCoinArc(spawnX + 195, y2 - 42, 2, 44, 6);
         break;
       }
 
@@ -794,9 +853,9 @@ class RunnerInstance {
         });
         this.obstacles.push({
           type: 'bee',
-          x: spawnX + pipeW + 78,
-          y: WORLD.GROUND_Y - 96,
-          baseY: WORLD.GROUND_Y - 96,
+          x: spawnX + pipeW + 84,
+          y: WORLD.GROUND_Y - 98,
+          baseY: WORLD.GROUND_Y - 98,
           w: 46,
           h: 36,
           extraSpeed: 35,
@@ -804,12 +863,36 @@ class RunnerInstance {
           stompable: true,
           damageHalf: 1,
         });
-        extraPatternWidth = pipeW + 105;
-        this._spawnCoinArc(spawnX + pipeW + 34, WORLD.GROUND_Y - 164, 3, 30, 12);
+        extraPatternWidth = pipeW + 110;
+        this._spawnCoinArc(spawnX + pipeW / 2, WORLD.GROUND_Y - pipeH - 64, 2, 42, 8);
         break;
       }
 
-      // ===== STAGE 4: BULLET ROCKET (TÊN LỬA), BOMB, FIREBALL & LAVA PIT =====
+      case 'fireball_drop': {
+        // Vertical falling fireball with 0.65s top-screen ⚠️ warning -> dodge Left / Right!
+        const count = st >= 4 ? 2 : 1;
+        const spread = Math.max(300, this.worldWidth - 200);
+        for (let i = 0; i < count; i++) {
+          const baseX = i === 0
+            ? Math.max(84, Math.min(this.worldWidth - 130, Math.round(this.player.x + (this.rand() - 0.5) * 90)))
+            : 95 + ((Math.floor(this.rand() * spread) + 180) % spread);
+          this.obstacles.push({
+            type: 'fireball',
+            x: baseX,
+            y: -48,
+            w: 32,
+            h: 32,
+            vy: 235 + this.speedMult * 46,
+            warnTimer: 0.65 + i * 0.35,
+            warnMax: 0.65 + i * 0.35,
+            stationaryX: true,
+            damageHalf: 2,
+          });
+        }
+        break;
+      }
+
+      // ===== STAGE 4: BULLET ROCKET (TÊN LỬA), BOUNCY BOMB, LAVA PIT & COMBO =====
       case 'bullet_rocket': {
         const yPos = this.rand() < 0.65 ? WORLD.GROUND_Y - 76 : WORLD.GROUND_Y - 40;
         this.obstacles.push({
@@ -822,43 +905,35 @@ class RunnerInstance {
           damageHalf: 2,
         });
         if (yPos < WORLD.GROUND_Y - 52) {
-          for (let i = 0; i < 3; i++) {
-            this.items.push({ type: 'coin', x: spawnX + i * 32, y: WORLD.GROUND_Y - 18, r: 13, phase: i * 0.4 });
+          for (let i = 0; i < 2; i++) {
+            this._pushItemSafe({
+              type: 'coin',
+              x: spawnX + 12 + i * 44,
+              y: WORLD.GROUND_Y - 18,
+              r: 13,
+              phase: i * 0.5,
+            }, 38);
           }
         }
         break;
       }
 
-      case 'bomb_walk': {
+      case 'bomb_bounce': {
+        // Bouncy Bob-omb! Hops rhythmically -> time your jump or slide beneath its arc (-1 full heart!)
         this.obstacles.push({
           type: 'bomb',
+          bouncy: true,
           x: spawnX,
           y: WORLD.GROUND_Y - 46,
+          baseY: WORLD.GROUND_Y - 46,
+          bounceH: 64,
+          phase: this.rand() * Math.PI,
           w: 44,
           h: 46,
-          extraSpeed: 58 + this.speedMult * 15,
+          extraSpeed: 64 + this.speedMult * 16,
           damageHalf: 2,
         });
-        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 128, 4, 30, 16);
-        break;
-      }
-
-      case 'fireball_drop': {
-        const count = 2;
-        const spread = Math.max(360, this.worldWidth - 190);
-        for (let i = 0; i < count; i++) {
-          const zoneX = 90 + ((i * 195 + Math.floor(this.rand() * 105)) % spread);
-          this.obstacles.push({
-            type: 'fireball',
-            x: zoneX,
-            y: -45 - i * 115,
-            w: 32,
-            h: 32,
-            vy: 230 + this.speedMult * 50,
-            stationaryX: true,
-            damageHalf: 2,
-          });
-        }
+        this._spawnCoinArc(spawnX + 22, WORLD.GROUND_Y - 156, 2, 46, 8);
         break;
       }
 
@@ -866,42 +941,44 @@ class RunnerInstance {
         const pitW = Math.min(138, Math.floor(90 + this.speedMult * 18));
         this.pits.push({ x: spawnX, w: pitW });
         extraPatternWidth = pitW + 36;
-        this._spawnCoinArc(spawnX + pitW / 2, WORLD.GROUND_Y - 118, 4, 30, 18);
+        this._spawnCoinArc(spawnX + pitW / 2, WORLD.GROUND_Y - 118, 3, 42, 16);
         break;
       }
 
       case 'jump_duck_combo': {
+        // Jump over Bomb -> slide under (or hop onto) solid hanging Brick Beam!
         this.obstacles.push({
-          type: 'spiked_ball',
+          type: 'bomb',
           x: spawnX,
-          y: WORLD.GROUND_Y - 44,
+          y: WORLD.GROUND_Y - 46,
+          baseY: WORLD.GROUND_Y - 46,
           w: 44,
-          h: 44,
-          extraSpeed: 50,
-          damageHalf: 1,
+          h: 46,
+          extraSpeed: 42,
+          damageHalf: 2,
         });
-        const gap = Math.floor(225 + this.speedMult * 38);
+        const gap = Math.floor(235 + this.speedMult * 38);
         this.obstacles.push({
           type: 'beam',
           x: spawnX + gap,
           y: WORLD.GROUND_Y - 72,
-          w: 118,
+          w: 124,
           h: 30,
           harmlessPlatform: true,
         });
-        extraPatternWidth = gap + 118;
+        extraPatternWidth = gap + 124;
         break;
       }
     }
 
     if (shouldDropBonus) {
-      this.items.push({
+      this._pushItemSafe({
         type: bonusIsStar ? 'star' : 'heart',
-        x: spawnX + extraPatternWidth + 95,
+        x: spawnX + extraPatternWidth + 105,
         y: WORLD.GROUND_Y - 134,
         r: 17,
         phase: 0,
-      });
+      }, 48);
     }
 
     // Gradual spacing: extra generous & calm early on, steadily tighter in Stages 2 -> 3 -> 4!
@@ -911,26 +988,70 @@ class RunnerInstance {
     this.nextSpawnDist = extraPatternWidth + baseGap + variance;
   }
 
-  // High food row floating in the sky: reward for skilled double-jumps (no hazards)
-  _spawnSkyRow() {
-    const count = 4 + Math.floor(this.rand() * 3);
-    const high = this.rand() < 0.5;
-    const peakY = WORLD.GROUND_Y - (high ? 205 : 175);
-    this._spawnCoinArc(this.worldWidth + 120 + count * 15, peakY, count, 34, high ? 26 : 18);
-    this.nextSkyDist = 760 + this.rand() * 520;
+  // Spatial guard: prevents overlapping carrots/fish/corns/acorns or items stuck inside solid blocks
+  _pushItemSafe(item, minDist = 38) {
+    const minDistSq = minDist * minDist;
+    for (const existing of this.items) {
+      if (existing.collected) continue;
+      const dx = existing.x - item.x;
+      const dy = existing.y - item.y;
+      if (dx * dx + dy * dy < minDistSq) {
+        return false;
+      }
+    }
+    for (const qb of this.qblocks) {
+      if (
+        item.x > qb.x - 16 &&
+        item.x < qb.x + qb.size + 16 &&
+        item.y > qb.y - 16 &&
+        item.y < qb.y + qb.size + 16
+      ) {
+        return false;
+      }
+    }
+    for (const obs of this.obstacles) {
+      if (obs.defeated) continue;
+      if (obs.type === 'pipe' || obs.type === 'piranha' || obs.type === 'beam') {
+        if (
+          item.x > obs.x - 10 &&
+          item.x < obs.x + obs.w + 10 &&
+          item.y > obs.y - 10 &&
+          item.y < obs.y + obs.h + 10
+        ) {
+          return false;
+        }
+      }
+    }
+    this.items.push(item);
+    return true;
   }
 
-  _spawnCoinArc(centerX, peakY, count, spacing, arcDepth) {
+  // High food row floating in the sky: reward for skilled double-jumps (cleanly spaced, never overlaps!)
+  _spawnSkyRow() {
+    const count = 3 + Math.floor(this.rand() * 2); // 3-4 crisp spaced items
+    const high = this.rand() < 0.5;
+    const peakY = WORLD.GROUND_Y - (high ? 204 : 178);
+    const centerX = this.worldWidth + 130 + count * 18;
+    // Skip if a tall Piranha or ? block already occupies this sky column
+    const crowded = this.obstacles.some((o) => !o.defeated && o.type === 'piranha' && Math.abs(o.x - centerX) < 180)
+      || this.qblocks.some((qb) => Math.abs(qb.x - centerX) < 160);
+    if (!crowded) {
+      this._spawnCoinArc(centerX, peakY, count, 46, high ? 22 : 14);
+    }
+    this.nextSkyDist = 1080 + this.rand() * 520;
+  }
+
+  _spawnCoinArc(centerX, peakY, count, spacing = 42, arcDepth = 16) {
     const mid = (count - 1) / 2;
     for (let i = 0; i < count; i++) {
       const norm = mid === 0 ? 0 : (i - mid) / mid;
-      this.items.push({
+      this._pushItemSafe({
         type: 'coin',
         x: centerX + (i - mid) * spacing,
         y: peakY + norm * norm * arcDepth,
         r: 13,
         phase: i * 0.45,
-      });
+      }, 38);
     }
   }
 
@@ -942,15 +1063,21 @@ class RunnerInstance {
 
     for (const obs of this.obstacles) {
       if (obs.stationaryX) {
-        obs.y += obs.vy * dt;
-        if (obs.y > WORLD.GROUND_Y + 18) {
-          obs.defeated = true;
-          this._spawnBurst(obs.x + obs.w / 2, WORLD.GROUND_Y - 4, '#ff6d00', 8);
+        if (obs.warnTimer && obs.warnTimer > 0) {
+          obs.warnTimer = Math.max(0, obs.warnTimer - dt);
+        } else {
+          obs.y += obs.vy * dt;
+          if (obs.y > WORLD.GROUND_Y + 18) {
+            obs.defeated = true;
+            this._spawnBurst(obs.x + obs.w / 2, WORLD.GROUND_Y - 4, '#ff6d00', 8);
+          }
         }
       } else {
         obs.x -= dx + (obs.extraSpeed || 0) * dt;
-        if (obs.type === 'paratroopa' || obs.type === 'bee') {
-          obs.y = obs.baseY + Math.sin(this.animTime * (obs.type === 'bee' ? 7 : 8) + obs.phase) * 6;
+        if (obs.type === 'bee') {
+          obs.y = obs.baseY + Math.sin(this.animTime * 7 + obs.phase) * 6;
+        } else if (obs.type === 'bomb' && obs.bouncy) {
+          obs.y = obs.baseY - Math.abs(Math.sin(this.animTime * 4.4 + obs.phase)) * (obs.bounceH || 64);
         }
       }
     }
@@ -1108,9 +1235,10 @@ class RunnerInstance {
     // 3. Obstacles & Enemies
     for (const obs of this.obstacles) {
       if (obs.defeated) continue;
-      // Normal green pipes are safe platforms — NEVER damage!
+      // Normal green pipes & solid beams are safe platforms — NEVER damage!
       if (obs.harmlessPlatform) continue;
       if (obs.type === 'bullet' && obs.x > this.worldWidth - 4) continue;
+      if (obs.type === 'fireball' && obs.warnTimer > 0) continue;
 
       let ox, oy, ow, oh;
       if (obs.type === 'piranha') {
