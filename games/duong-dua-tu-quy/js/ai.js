@@ -88,11 +88,13 @@ class BotController {
       const tti = nearestDist / Math.max(120, obsRelSpeed); // time to impact in sec
 
       if (obs.type === 'beam') {
-        // Duck underneath hanging beam!
+        // Duck underneath hanging solid brick beam (or jump onto it if pushed back)!
         if (tti < 0.42 && nearestDist > -obs.w - 10) {
           if (Math.random() < cfg.crouchSkill || this.holdCrouchTimer > 0) {
             wantsCrouch = true;
             this.holdCrouchTimer = Math.max(this.holdCrouchTimer, 0.24);
+          } else if (p.onGround && (tti < 0.34 || p.x < WORLD.MIN_PLAYER_X + 8)) {
+            wantsJump = true;
           }
         }
       } else if (obs.type === 'bullet') {

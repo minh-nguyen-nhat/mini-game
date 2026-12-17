@@ -265,6 +265,7 @@ class RunnerInstance {
 
   _updatePlayer(dt, input) {
     const p = this.player;
+    const prevTop = p.y;
     const prevBottom = p.y + p.h;
 
     if (p.invincibleTimer > 0) p.invincibleTimer = Math.max(0, p.invincibleTimer - dt);
@@ -342,7 +343,7 @@ class RunnerInstance {
           );
         }
       }
-    } else if (!wantsCrouch && p.crouching) {
+    } else if (!wantsCrouch && p.crouching && !this._hasBeamCeilingAbove(p)) {
       const bottom = p.y + p.h;
       p.crouching = false;
       p.slideBoostTimer = 0;
@@ -355,7 +356,8 @@ class RunnerInstance {
     p.wasCrouchHeld = wantsCrouch;
 
     // Jump + Combo Double Jump!
-    const jumpPressedNow = (input.up && !p.wasJumpHeld) || !!input.jumpPressed;
+    const trappedUnderBeam = p.crouching && this._hasBeamCeilingAbove(p);
+    const jumpPressedNow = !trappedUnderBeam && ((input.up && !p.wasJumpHeld) || !!input.jumpPressed);
     if (jumpPressedNow) {
       p.jumpBufferTimer = WORLD.JUMP_BUFFER_TIME;
     } else if (p.jumpBufferTimer > 0) {
@@ -410,25 +412,35 @@ class RunnerInstance {
 
     let landed = false;
 
-    // Solid Pipes! Green pipes can be jumped onto; failing to jump blocks & pushes player off-screen (KO)!
+    // Solid Static Blocks (Green Pipes, Piranha Pipes & Hanging Brick Beams)!
+    // Pipes & Beams can be jumped onto and run across; Beams can also be slid underneath.
+    // Failing to jump or slide blocks & pushes the player backward (KO if pushed off-screen)!
     for (const obs of this.obstacles) {
-      if (obs.defeated || (obs.type !== 'pipe' && obs.type !== 'piranha')) continue;
+      if (obs.defeated || (obs.type !== 'pipe' && obs.type !== 'piranha' && obs.type !== 'beam')) continue;
       const horizOverlap = p.x + p.w - 6 > obs.x && p.x + 6 < obs.x + obs.w;
 
-      // Landing on top of normal green pipe
-      if (obs.type === 'pipe' && horizOverlap && p.vy >= 0 && prevBottom <= obs.y + 20 && p.y + p.h >= obs.y) {
+      // 1. Landing on top of a normal green pipe or solid brick beam
+      if ((obs.type === 'pipe' || obs.type === 'beam') && horizOverlap && p.vy >= 0 && prevBottom <= obs.y + 20 && p.y + p.h >= obs.y) {
         p.y = obs.y - p.h;
         p.vy = 0;
         p.onGround = true;
         p.jumpsLeft = WORLD.MAX_JUMPS;
         landed = true;
-        break;
+        continue;
       }
 
-      // Solid front-wall block: pushes player backward with the scrolling pipe!
+      // 2. Bonking head against the underside of a solid hanging brick beam
+      if (obs.type === 'beam' && horizOverlap && p.vy < 0 && prevTop >= obs.y + obs.h - 16 && p.y < obs.y + obs.h) {
+        p.y = obs.y + obs.h;
+        p.vy = 45;
+        this._spawnBurst(p.x + p.w / 2, obs.y + obs.h, '#d97736', 4);
+        continue;
+      }
+
+      // 3. Solid front-wall block: pushes player backward with the scrolling obstacle!
       if (
-        p.y + p.h > obs.y + 12 &&
-        p.y < obs.y + obs.h &&
+        p.y + p.h > obs.y + 10 &&
+        p.y < obs.y + obs.h - 4 &&
         p.x + p.w > obs.x &&
         p.x < obs.x + obs.w * 0.65
       ) {
@@ -452,7 +464,9 @@ class RunnerInstance {
             sound.playHit();
             this._addPopup(p.x + p.w / 2, p.y - 12, lost > 0 ? `-${lost} ${this.charDef.food.icon}` : 'CHẬM!', '#ff6b7b', 16);
           } else {
-            this._instantKO('Bị kẹt ống cống!', '#43b047');
+            const koLabel = obs.type === 'beam' ? 'Bị kẹt tường gạch!' : 'Bị kẹt ống cống!';
+            const koColor = obs.type === 'beam' ? '#c96024' : '#43b047';
+            this._instantKO(koLabel, koColor);
           }
           return;
         }
@@ -545,6 +559,18 @@ class RunnerInstance {
     }
   }
 
+  _hasBeamCeilingAbove(p) {
+    const standTop = (p.y + p.h) - p.standH;
+    for (const obs of this.obstacles) {
+      if (obs.defeated || obs.type !== 'beam') continue;
+      const horizOverlap = p.x + p.w - 6 > obs.x && p.x + 6 < obs.x + obs.w;
+      if (horizOverlap && obs.y + obs.h > standTop && obs.y < p.y + p.h) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   _standUpIfCrouching() {
     const p = this.player;
     if (p.crouching) {
@@ -626,7 +652,7 @@ class RunnerInstance {
       }
 
       case 'beam_duck': {
-        // Hanging brick beam! Must crouch (S / Down) to slide cleanly underneath!
+        // Solid hanging brick beam! Slide underneath for coins OR jump up and run across the top!
         const beamW = 118 + Math.floor(this.rand() * 44);
         this.obstacles.push({
           type: 'beam',
@@ -634,7 +660,7 @@ class RunnerInstance {
           y: WORLD.GROUND_Y - 72,
           w: beamW,
           h: 30,
-          damageHalf: 1, // -0.5 heart
+          harmlessPlatform: true,
         });
         extraPatternWidth = beamW;
         for (let i = 0; i < 4; i++) {
@@ -861,7 +887,7 @@ class RunnerInstance {
           y: WORLD.GROUND_Y - 72,
           w: 118,
           h: 30,
-          damageHalf: 1,
+          harmlessPlatform: true,
         });
         extraPatternWidth = gap + 118;
         break;
