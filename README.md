@@ -80,6 +80,19 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - Khi bật **`🔄 Đối Mặt`** ở chế độ 2P (trên điện thoại/máy tính bảng), hệ thống nhân đôi thẻ câu hỏi ở giữa: **thẻ trên xoay 180° hướng về P2**, **thẻ dưới hướng xuôi về P1** (đồng bộ thanh thời gian, phản hồi & rung thẻ) để 2 người ngồi đối diện đọc công bằng như nhau.
   - Phím bấm: **1P** dùng `W A S D`, `↑ ← ↓ →`, `1–4` hoặc chạm trực tiếp; **2P** chia đôi **P1 (`W A S D`)** vs **P2 (`↑ ← ↓ →` / `I J K L`)** hoặc chạm cảm ứng đa điểm đồng thời.
 
+### 5. 🏪 Cửa Hàng Hay Quên — Spot the Swap (`games/cua-hang-hay-quen/`)
+- **Thể loại:** Trí nhớ hình ảnh & quan sát nhanh · 1 người / 2 người đua bấm / Team Meeting (2 đội) · Hỗ trợ cả Desktop & Mobile
+- **Cách chơi:** Khung cảnh cửa hàng minh họa dễ thương xuất hiện trong **5 giây** (tùy chỉnh `🌱 Dễ 6s` / `⚡ Chuẩn 5s` / `🔥 Tinh Mắt 4s`) với **8–15 đồ vật** xếp trên kệ. Sau đó **màn rèm đóng lại 1 giây** rồi mở ra kèm **1–3 thay đổi tinh quái**:
+  - **👻 Biến Mất:** Một món biến mất hoàn toàn để lại khoảng trống (hiện bóng mờ khi tìm ra).
+  - **🎨 Đổi Màu:** Một món lén đổi sang bảng màu hoàn toàn mới.
+  - **🙃 Xoay Ngược:** Một món bị lộn ngược 180° trồng cây chuối.
+  - **🎭 Kẻ Giả Mạo:** Một nhân vật lạ mặt (*Vịt Kính Râm, UFO, Ếch Hoàng Tử, Bạch Tuộc Hồng, Bé Ma Đeo Nơ, Robot, Chuối Ngầu, Cáo Ninja*) lẻn vào chỗ trống hoặc đánh tráo một món cũ!
+- **5 khung cảnh vector minh họa & 44 đồ vật SVG tùy biến:** *🧋 Quán Trà Sữa Mèo Ú*, *💻 Bàn Làm Việc Sáng Tạo*, *🌻 Khu Vườn Nắng Sớm*, *🥐 Tiệm Bánh Ngọt Pháp*, *📚 Hiệu Sách Cổ Tích*.
+- **3 chế độ chơi:**
+  - **👤 Solo Thử Thách:** Tìm hết điểm khác biệt trước khi hết giờ, số đồ vật (`8→15`) và độ tinh vi tăng dần theo màn, có 3 mạng, chuỗi Combo nhân điểm, nút **`👀 Hé Rèm`** (2 lần/ván) và lưu kỷ lục cục bộ (`localStorage`).
+  - **⚡ 2P Đua Bấm Nhanh:** Hai khung cảnh đồng bộ song song trên cùng màn hình — ai chạm/bấm đúng điểm đổi trước ăn điểm ngay, bấm bừa bị trừ `-35đ` và choáng `0,85s`! Hỗ trợ chạm trực tiếp trên tablet/điện thoại và bàn phím trên laptop (**P1:** `W A S D + Space`, **P2:** `↑ ← ↓ → + Enter`).
+  - **🎤 Team Meeting (2 Đội Hô Đáp Án):** Một sân chơi siêu lớn để share màn hình họp nhóm, tự động bật **số thứ tự ô `1–15`**, thanh chọn nhanh **`🟠 Đội 1 (Q)`** / **`🔵 Đội 2 (P)`** (đúng `+điểm`, hô sai `-40đ`), nút **`🔄 Xem Cảnh Gốc`** so sánh trước/sau cuối mỗi vòng và **Thử Thách Vui Sau Trận**.
+
 ---
 
 ## 📁 Cấu trúc thư mục
@@ -120,13 +133,21 @@ mini-game/
     │       ├── blocks.js       # 10 vật thể vector biểu cảm, trọng lượng & tốc độ rơi
     │       ├── audio.js        # Âm thanh tổng hợp Web Audio API (va chạm, mèo kêu, sập tháp)
     │       └── game.js         # Engine vật lý bập bênh, Bot AI, 3 chế độ, gió & camera động
-    └── bay-nao-3-giay/         # Game 4: Bẫy Não 3 Giây (Stroop Battle)
+    ├── bay-nao-3-giay/         # Game 4: Bẫy Não 3 Giây (Stroop Battle)
+    │   ├── index.html
+    │   ├── style.css
+    │   └── js/
+    │       ├── questions.js    # Bộ sinh 6 kiểu câu hỏi bẫy não & thẻ Đảo Ngược
+    │       ├── audio.js        # Âm thanh tổng hợp Web Audio API (combo, đóng băng, đảo ngược)
+    │       └── game.js         # Điều phối Solo 60s, Sinh Tồn, 2P đóng băng 1,5s & chế độ Đối Mặt
+    └── cua-hang-hay-quen/      # Game 5: Cửa Hàng Hay Quên (Spot the Swap)
         ├── index.html
         ├── style.css
         └── js/
-            ├── questions.js    # Bộ sinh 6 kiểu câu hỏi bẫy não & thẻ Đảo Ngược
-            ├── audio.js        # Âm thanh tổng hợp Web Audio API (combo, đóng băng, đảo ngược)
-            └── game.js         # Điều phối Solo 60s, Sinh Tồn, 2P đóng băng 1,5s & chế độ Đối Mặt
+            ├── items.js        # 36 đồ vật vector 3 bảng màu + 8 Kẻ Giả Mạo SVG
+            ├── scenes.js       # 5 khung cảnh minh họa & bộ sinh vòng 8–15 món, 1–3 thay đổi
+            ├── audio.js        # Âm thanh tổng hợp Web Audio API (rèm đóng/mở, chuông, tìm trúng)
+            └── game.js         # Điều phối Solo, 2P Đua Bấm Nhanh, Team Meeting & So sánh Trước/Sau
 ```
 
 ---

@@ -301,4 +301,98 @@ window.MINI_GAMES = [
       </svg>
     `,
   },
+  {
+    id: 'cua-hang-hay-quen',
+    title: 'Cửa Hàng Hay Quên',
+    subtitle: 'Trí nhớ hình ảnh · Solo · 2P Đua Bấm · Team Meeting',
+    path: 'games/cua-hang-hay-quen/index.html',
+    playersMode: '2p',
+    playersModes: ['1p', '2p'],
+    playersLabel: '👥 1–2 Người · 🎤 Team',
+    genreLabel: '👀 Trí nhớ · Quan sát',
+    description:
+      'Ghi nhớ 8–15 đồ vật dễ thương trong 5 giây trước khi màn rèm đóng lại 1 giây rồi mở ra kèm 1–3 thay đổi tinh quái: biến mất, đổi màu, xoay ngược 180° hay kẻ giả mạo trà trộn! Hỗ trợ Solo leo màn, 2P Đua Bấm song song và chế độ Team Meeting gắn số ô 1–15!',
+    highlights: [
+      '🏪 5 khung cảnh minh họa vector (Trà Sữa, Bàn Làm Việc, Khu Vườn...)',
+      '🎭 4 chiêu tráo đồ: Biến Mất · Đổi Màu · Xoay Ngược · Kẻ Giả Mạo',
+      '🎤 3 chế độ: Solo · 2P Đua Bấm Nhanh · Team Meeting (hô số ô 1–15)',
+    ],
+    accent: '#ea580c',
+    ctaGradient: 'linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%)',
+    ctaShadow: '#9a3412',
+    coverBg: 'linear-gradient(155deg, #fff7ed 0%, #fed7aa 48%, #bae6fd 100%)',
+    coverSVG: `
+      <svg viewBox="0 0 420 210" class="card-cover-svg" aria-hidden="true">
+        <!-- Cozy boutique wall & striped awning -->
+        <rect x="0" y="0" width="420" height="28" fill="#fb7185"/>
+        <g fill="#fff1f2">
+          <rect x="35" y="0" width="35" height="28"/><rect x="105" y="0" width="35" height="28"/>
+          <rect x="175" y="0" width="35" height="28"/><rect x="245" y="0" width="35" height="28"/>
+          <rect x="315" y="0" width="35" height="28"/><rect x="385" y="0" width="35" height="28"/>
+        </g>
+        <g fill="#f43f5e">
+          <circle cx="17.5" cy="28" r="17.5"/><circle cx="87.5" cy="28" r="17.5"/>
+          <circle cx="157.5" cy="28" r="17.5"/><circle cx="227.5" cy="28" r="17.5"/>
+          <circle cx="297.5" cy="28" r="17.5"/><circle cx="367.5" cy="28" r="17.5"/>
+        </g>
+        <g fill="#ffe4e6">
+          <circle cx="52.5" cy="28" r="17.5"/><circle cx="122.5" cy="28" r="17.5"/>
+          <circle cx="192.5" cy="28" r="17.5"/><circle cx="262.5" cy="28" r="17.5"/>
+          <circle cx="332.5" cy="28" r="17.5"/><circle cx="402.5" cy="28" r="17.5"/>
+        </g>
+        <!-- Two Wooden Shelves -->
+        <rect x="44" y="114" width="332" height="12" rx="5" fill="#d97706" stroke="#78350f" stroke-width="2.4"/>
+        <rect x="24" y="182" width="372" height="14" rx="5" fill="#ea580c" stroke="#7c2d12" stroke-width="2.4"/>
+        <!-- Top shelf: Cute Boba Cup -->
+        <g transform="translate(72, 54)">
+          <rect x="22" y="2" width="6" height="18" rx="3" fill="#ef4444" stroke="#2b1e1a" stroke-width="2"/>
+          <path d="M10 18 L40 18 L36 56 C35 58 32 60 25 60 C18 60 15 58 14 56 Z" fill="#f5d0a9" stroke="#2b1e1a" stroke-width="2.4"/>
+          <path d="M12 28 L38 28 L36 56 C35 58 32 60 25 60 C18 60 15 58 14 56 Z" fill="#65a30d"/>
+          <circle cx="20" cy="52" r="2.8" fill="#3b2314"/><circle cx="29" cy="52" r="2.8" fill="#3b2314"/>
+          <circle cx="20" cy="39" r="2" fill="#2b1e1a"/><circle cx="30" cy="39" r="2" fill="#2b1e1a"/>
+        </g>
+        <!-- Top shelf: Ghost Missing Slot -->
+        <g transform="translate(154, 58)">
+          <rect x="0" y="0" width="52" height="54" rx="12" fill="#ffffff" fill-opacity="0.45" stroke="#e11d48" stroke-width="2.6" stroke-dasharray="5 4"/>
+          <text x="26" y="34" text-anchor="middle" font-size="22">👻</text>
+        </g>
+        <!-- Top shelf: Upside-down Potted Cactus! -->
+        <g transform="translate(242, 56) rotate(180 26 28)">
+          <rect x="16" y="8" width="20" height="28" rx="10" fill="#22c55e" stroke="#2b1e1a" stroke-width="2.4"/>
+          <circle cx="26" cy="6" r="4.5" fill="#f43f5e" stroke="#2b1e1a" stroke-width="2"/>
+          <path d="M12 34 L40 34 L36 54 L16 54 Z" fill="#ea580c" stroke="#2b1e1a" stroke-width="2.4"/>
+        </g>
+        <!-- Bottom shelf: Cheeky Sunglasses Rubber Duck Impostor with Glow Ring -->
+        <g transform="translate(118, 124)">
+          <circle cx="30" cy="30" r="29" fill="#7c3aed" fill-opacity="0.18" stroke="#7c3aed" stroke-width="2.6"/>
+          <ellipse cx="29" cy="42" rx="19" ry="13" fill="#facc15" stroke="#2b1e1a" stroke-width="2.4"/>
+          <circle cx="34" cy="23" r="13" fill="#facc15" stroke="#2b1e1a" stroke-width="2.4"/>
+          <path d="M44 23 C53 22 53 30 44 29 Z" fill="#f97316" stroke="#2b1e1a" stroke-width="2"/>
+          <rect x="25" y="17" width="9" height="6" rx="2" fill="#1e293b"/>
+          <rect x="36" y="17" width="9" height="6" rx="2" fill="#1e293b"/>
+        </g>
+        <!-- Bottom shelf: Recolored Coffee Mug -->
+        <g transform="translate(232, 128)">
+          <path d="M40 18 C50 18 50 38 40 38" fill="none" stroke="#0ea5e9" stroke-width="5" stroke-linecap="round"/>
+          <rect x="8" y="12" width="34" height="38" rx="8" fill="#0ea5e9" stroke="#2b1e1a" stroke-width="2.4"/>
+          <circle cx="20" cy="30" r="2" fill="#2b1e1a"/><circle cx="30" cy="30" r="2" fill="#2b1e1a"/>
+          <path d="M22 34 Q25 37 28 34" fill="none" stroke="#2b1e1a" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <!-- Side Theater Curtains peeking on Left & Right -->
+        <path d="M0 28 L38 28 C32 95 22 155 10 210 L0 210 Z" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+        <path d="M420 28 L382 28 C388 95 398 155 410 210 L420 210 Z" fill="#dc2626" stroke="#facc15" stroke-width="2.5"/>
+        <!-- Magnifying Glass Spotlight -->
+        <g transform="translate(290, 92) rotate(-18)">
+          <line x1="36" y1="36" x2="54" y2="54" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="22" cy="22" r="20" fill="#ffffff" fill-opacity="0.35" stroke="#facc15" stroke-width="5"/>
+          <path d="M13 15 Q19 10 27 14" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <!-- Floating 5s Badge -->
+        <g transform="translate(316, 42)">
+          <rect x="0" y="0" width="54" height="24" rx="12" fill="#0f172a" stroke="#facc15" stroke-width="2"/>
+          <text x="27" y="16" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="12" fill="#fef08a">⏱ 5.0s</text>
+        </g>
+      </svg>
+    `,
+  },
 ];

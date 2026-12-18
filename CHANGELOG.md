@@ -6,6 +6,26 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.12.0] - 2026-12-18 — Game mới: Cửa Hàng Hay Quên (Spot the Swap)
+
+### Thêm mới
+- **Ra mắt mini-game thứ 5 — 🏪 Cửa Hàng Hay Quên (`games/cua-hang-hay-quen/`):**
+  - **5 khung cảnh cửa hàng minh họa vector & 44 đồ vật SVG tùy biến (`js/items.js`, `js/scenes.js`):**
+    - 5 khung cảnh đa tầng 3 kệ (15 vị trí): **🧋 Quán Trà Sữa Mèo Ú**, **💻 Bàn Làm Việc Sáng Tạo**, **🌻 Khu Vườn Nắng Sớm**, **🥐 Tiệm Bánh Ngọt Pháp**, **📚 Hiệu Sách Cổ Tích** (chọn xoay vòng ngẫu nhiên hoặc cố định).
+    - **36 đồ vật kawaii vẽ tay bằng SVG** (mỗi món có 3 bảng màu độ tương phản rõ nét) + **8 Kẻ Giả Mạo hài hước** (*Vịt Kính Râm, Đĩa Bay UFO, Ếch Hoàng Tử, Bạch Tuộc Hồng, Bé Ma Đeo Nơ, Robot Tí Hon, Chuối Siêu Ngầu, Cáo Ninja*).
+  - **Cơ chế ghi nhớ 5 giây → rèm đóng 1 giây → bắt 1–3 thay đổi tinh quái (`js/scenes.js`, `js/game.js`, `style.css`):**
+    - 4 chiêu tráo đồ kết hợp đa dạng: **👻 Biến Mất** (giữ hitbox đồng nhất không lộ đáp án khi rê chuột, hiện bóng mờ khi tìm ra), **🎨 Đổi Màu**, **🙃 Xoay Ngược 180°**, và **🎭 Kẻ Giả Mạo** (trà trộn vào chỗ trống hoặc đánh tráo một món cũ).
+    - Hiệu ứng màn rèm 2 cánh kẻ sọc đóng kín đúng `1 giây` kèm tiếng bước chân tráo đồ và chuông cửa khi mở rèm.
+  - **3 chế độ chơi & 3 độ khó (`🌱 Dễ 6s / ⚡ Chuẩn 5s / 🔥 Tinh Mắt 4s`):**
+    - **👤 Solo Thử Thách:** Leo màn tăng dần số lượng đồ vật (`8 → 15`) và số điểm thay đổi (`1 → 3`), 3 mạng `❤️`, thưởng Combo & Màn Hoàn Hảo, nút **`👀 Hé Rèm`** (2 lần/ván) và lưu kỷ lục cục bộ (`localStorage`).
+    - **⚡ 2P Đua Bấm Nhanh:** Hai khung cảnh đồng bộ song song trên cùng màn hình (chạm trực tiếp đa điểm hoặc điều khiển bàn phím `W A S D + Space` vs `↑ ← ↓ → + Enter`). Ai chọn đúng trước ghi điểm ngay trên cả hai bảng, bấm bừa bị trừ `-35đ` và choáng `0,85s`.
+    - **🎤 Team Meeting (2 Đội Hô Đáp Án):** Một khung cảnh lớn tối ưu cho màn hình share, tự động bật **nhãn số ô `1–15`** để cả nhóm hô đáp án; Host bấm `Q` (Đội 1) / `P` (Đội 2) rồi click ô số (đúng `+điểm`, sai `-40đ`), kèm nút **`🔄 Xem Cảnh Gốc`** so sánh trước/sau cuối mỗi vòng và **Thử Thách Vui Sau Trận**.
+  - **Âm thanh tổng hợp Web Audio API (`js/audio.js`):** Đếm ngược giây cuối, hiệu ứng kéo rèm & tiếng rón rén tráo đồ, chuông mở cửa, chuỗi âm tìm trúng tăng cao độ, âm báo bấm nhầm & nhạc chiến thắng.
+- **Tích hợp vào Dashboard Kho Mini Game (`games-catalog.js`, `README.md`):**
+  - Thêm thẻ game **Cửa Hàng Hay Quên** kèm ảnh bìa vector SVG cửa hàng & màn rèm, hiển thị đầy đủ ở cả bộ lọc **👤 1 Người chơi** và **👥 2 Người chơi**.
+
+---
+
 ## [1.11.0] - 2026-12-18 — Game mới: Bẫy Não 3 Giây (Stroop Battle)
 
 ### Thêm mới
