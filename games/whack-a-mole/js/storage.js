@@ -134,11 +134,15 @@ window.ProfileStorage = (function () {
       ownedHammerSkills[hId] = Array.from(new Set([...freeIds, ...saved]));
     });
 
+    const validDifficulties = ['easy', 'normal', 'hard'];
+    const selectedDifficulty = validDifficulties.includes(p.selectedDifficulty) ? p.selectedDifficulty : 'normal';
+
     return {
       id: p.id || ('player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
       name: String(p.name || 'Người chơi').trim().slice(0, 18) || 'Người chơi',
       avatarId: AVATARS.some((a) => a.id === p.avatarId) ? p.avatarId : AVATARS[0].id,
       gold: Math.max(0, Number(p.gold) || 0),
+      selectedDifficulty,
       ownedHammers: owned,
       equippedHammer: equipped,
       ownedHammerSkills,
@@ -422,12 +426,22 @@ window.ProfileStorage = (function () {
     return { ok: true, profile: updateProfile(profile) };
   }
 
+  function setDifficulty(profileId, difficultyId) {
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    const valid = ['easy', 'normal', 'hard'];
+    if (!valid.includes(difficultyId)) return { ok: false };
+    profile.selectedDifficulty = difficultyId;
+    return { ok: true, profile: updateProfile(profile) };
+  }
+
   return {
     loadAll,
     createProfile,
     updateProfile,
     deleteProfile,
     getProfile,
+    setDifficulty,
     buyHammer,
     buyHammerSkill,
     buyHammerSkin,

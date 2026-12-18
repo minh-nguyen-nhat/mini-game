@@ -8,14 +8,9 @@ window.GameSprites = (function () {
   }
 
   function getCritterSVG(type, whacked = false, extra = null) {
-    // Native Map Critter Packs (Winter, Sahara, Ocean, Moon) for all 6 regular critters
+    // Native Map Critter Packs (Winter, Mù Cang Chải, Sahara, Ocean, Moon) including custom Pack Bosses & Puzzle overlays!
     const pack = extra && extra.themePack;
-    if (
-      pack &&
-      type !== 'king_mole' &&
-      !(extra.mathLabel !== undefined && extra.mathLabel !== null) &&
-      !extra.hatColor
-    ) {
+    if (pack) {
       const themed = themedCritterSVG(pack, type, whacked, extra);
       if (themed) return themed;
     }
@@ -52,10 +47,47 @@ window.GameSprites = (function () {
     `;
   }
 
+  function puzzleOverlay(extra, hatY = 0, signY = 6) {
+    if (!extra) return '';
+    const hatColors = {
+      red: { main: '#ef4444', dark: '#991b1b', brim: '#fca5a5', icon: '★' },
+      blue: { main: '#2563eb', dark: '#1e3a8a', brim: '#93c5fd', icon: '⚡' },
+      yellow: { main: '#eab308', dark: '#854d0e', brim: '#fef08a', icon: '👑' },
+      green: { main: '#16a34a', dark: '#14532d', brim: '#86efac', icon: '🍀' },
+    };
+    const hatCfg = extra.hatColor ? hatColors[extra.hatColor] : null;
+    const hasMath = extra.mathLabel !== undefined && extra.mathLabel !== null;
+    let out = '';
+    if (hatCfg) {
+      out += `
+        <g transform="translate(0, ${hatY})">
+          <path d="M24 34 C28 2, 92 2, 96 34 Z" fill="${hatCfg.main}" stroke="${hatCfg.dark}" stroke-width="2.6"/>
+          <ellipse cx="60" cy="34" rx="40" ry="7.5" fill="${hatCfg.dark}"/>
+          <ellipse cx="60" cy="32.5" rx="37" ry="5.5" fill="${hatCfg.brim}"/>
+          <circle cx="60" cy="17" r="9.5" fill="#ffffff" stroke="${hatCfg.dark}" stroke-width="1.8"/>
+          <text x="60" y="21.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="${hatCfg.dark}">${hatCfg.icon}</text>
+        </g>
+      `;
+    }
+    if (hasMath) {
+      out += `
+        <g transform="translate(60, ${signY})">
+          <rect x="-32" y="-22" width="64" height="34" rx="11" fill="#fffbeb" stroke="#d97706" stroke-width="3.4"/>
+          <rect x="-28" y="-18" width="56" height="26" rx="8" fill="#fef3c7"/>
+          <text x="0" y="3" text-anchor="middle" font-family="'Baloo 2', 'Nunito', sans-serif" font-size="24" font-weight="800" fill="#0f172a">${extra.mathLabel}</text>
+        </g>
+      `;
+    }
+    return out;
+  }
+
   function themedCritterSVG(pack, type, whacked, extra = null) {
     const id = nextId(`th_${pack}_${type}`);
     const frozenArmor = extra && extra.frozenArmor ? extra.frozenArmor : 0;
-    const iceCls = frozenArmor > 0 ? ' ice-encased-svg' : '';
+    const hasPuzzle = Boolean(
+      extra && ((extra.mathLabel !== undefined && extra.mathLabel !== null) || extra.hatColor)
+    );
+    const iceCls = (frozenArmor > 0 ? ' ice-encased-svg' : '') + (hasPuzzle ? ' puzzle-mole-svg' : '');
     const dizzy = whacked ? `<g class="dizzy-stars"><text x="24" y="18" font-size="15">⭐</text><text x="82" y="16" font-size="13">💫</text></g>` : '';
     const goldCrown = `
       <g transform="translate(0, -3)">
@@ -68,7 +100,7 @@ window.GameSprites = (function () {
     if (pack === 'ocean') {
       if (type === 'mole') {
         // Cua Biển (Detailed Coral-Red Crab with big articulated claws, 6 side legs, glossy scalloped shell & bubbles)
-        return `<svg viewBox="-12 -14 144 134" class="critter-svg${iceCls}" aria-hidden="true">
+        return `<svg viewBox="${hasPuzzle ? '-12 -24 144 144' : '-12 -14 144 134'}" class="critter-svg${iceCls}" aria-hidden="true">
           <defs>
             <radialGradient id="${id}_b" cx="42%" cy="30%" r="68%">
               <stop offset="0%" stop-color="#fda4af"/>
@@ -125,6 +157,7 @@ window.GameSprites = (function () {
           <ellipse cx="34" cy="74" rx="7" ry="4" fill="#fda4af" opacity="0.85"/>
           <ellipse cx="86" cy="74" rx="7" ry="4" fill="#fda4af" opacity="0.85"/>
           ${whacked ? `<circle cx="60" cy="76" r="4.5" fill="#7f1d1d"/>` : `<path d="M48 73 Q60 84 72 73" fill="none" stroke="#7f1d1d" stroke-width="2.8" stroke-linecap="round"/>`}
+          ${puzzleOverlay(extra, 6, 0)}
           ${iceArmorOverlay(id, frozenArmor)}
         </svg>`;
       }
@@ -358,7 +391,7 @@ window.GameSprites = (function () {
     if (pack === 'sahara') {
       if (type === 'mole') {
         // Sand-Ochre Desert Horned Lizard (shares warm sand-ochre family with Lion & Scorpion)
-        return `<svg viewBox="-6 -14 132 134" class="critter-svg${iceCls}" aria-hidden="true">
+        return `<svg viewBox="${hasPuzzle ? '-6 -24 132 144' : '-6 -14 132 134'}" class="critter-svg${iceCls}" aria-hidden="true">
           <defs>
             <radialGradient id="${id}_l" cx="44%" cy="32%" r="68%">
               <stop offset="0%" stop-color="#fcd34d"/>
@@ -396,6 +429,7 @@ window.GameSprites = (function () {
           <!-- Two tiny 3-toed lizard hands gripping front -->
           <path d="M30 88 L22 84 M30 88 L21 90 M30 88 L24 95" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
           <path d="M90 88 L98 84 M90 88 L99 90 M90 88 L96 95" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+          ${puzzleOverlay(extra, -4, 0)}
           ${iceArmorOverlay(id, frozenArmor)}
         </svg>`;
       }
@@ -610,7 +644,7 @@ window.GameSprites = (function () {
     if (pack === 'moon') {
       if (type === 'mole') {
         // Astro-Alien (Pear-shaped emerald Martian inside translucent crystal space helmet + glowing dual antennae + astro-suit!)
-        return `<svg viewBox="-10 -14 140 134" class="critter-svg${iceCls}" aria-hidden="true">
+        return `<svg viewBox="${hasPuzzle ? '-10 -28 140 148' : '-10 -14 140 134'}" class="critter-svg${iceCls}" aria-hidden="true">
           <defs>
             <radialGradient id="${id}_a" cx="42%" cy="30%" r="68%">
               <stop offset="0%" stop-color="#d9f99d"/>
@@ -673,6 +707,7 @@ window.GameSprites = (function () {
           <line x1="11" y1="80" x2="8" y2="74" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
           <line x1="16" y1="79" x2="15" y2="72" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
           <line x1="21" y1="80" x2="23" y2="74" stroke="#4ade80" stroke-width="3.2" stroke-linecap="round"/>
+          ${puzzleOverlay(extra, -14, -4)}
           ${iceArmorOverlay(id, frozenArmor)}
         </svg>`;
       }
@@ -939,7 +974,7 @@ window.GameSprites = (function () {
     if (pack === 'winter') {
       if (type === 'mole') {
         // Hải Cẩu Băng (Cute White/Frost-Blue Baby Harp Seal — Target +1!)
-        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+        return `<svg viewBox="${hasPuzzle ? '0 -24 120 144' : '0 -14 120 134'}" class="critter-svg${iceCls}" aria-hidden="true">
           <defs><radialGradient id="${id}_sl" cx="44%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffffff"/><stop offset="62%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#7dd3fc"/></radialGradient></defs>
           ${dizzy}
           <!-- Cute stubby seal flippers -->
@@ -960,6 +995,7 @@ window.GameSprites = (function () {
           <ellipse cx="86" cy="64" rx="6.5" ry="4" fill="#fda4af" opacity="0.78"/>
           ${eyesBlock(whacked, 51, 16, '#0f172a')}
           ${whacked ? `<circle cx="60" cy="77" r="4.5" fill="#7f1d1d"/>` : `<path d="M53 74 Q60 80 67 74" fill="none" stroke="#0369a1" stroke-width="2.4" stroke-linecap="round"/>`}
+          ${puzzleOverlay(extra, -2, 2)}
           ${iceArmorOverlay(id, frozenArmor)}
         </svg>`;
       }
@@ -1059,7 +1095,7 @@ window.GameSprites = (function () {
     if (pack === 'mucangchai') {
       if (type === 'mole') {
         // Ếch Đồng Xanh (Cute Rice-Field Green Frog — shares lush rice-green family with Turtle & Mantis!)
-        return `<svg viewBox="0 -14 120 134" class="critter-svg${iceCls}" aria-hidden="true">
+        return `<svg viewBox="${hasPuzzle ? '0 -24 120 144' : '0 -14 120 134'}" class="critter-svg${iceCls}" aria-hidden="true">
           <defs><radialGradient id="${id}_fr" cx="44%" cy="34%" r="66%"><stop offset="0%" stop-color="#86efac"/><stop offset="60%" stop-color="#22c55e"/><stop offset="100%" stop-color="#15803d"/></radialGradient></defs>
           ${dizzy}
           <!-- Iconic raised frog eye domes -->
@@ -1083,6 +1119,7 @@ window.GameSprites = (function () {
           <!-- Cute webbed hands -->
           <ellipse cx="28" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
           <ellipse cx="92" cy="96" rx="10" ry="6.5" fill="#4ade80" stroke="#14532d" stroke-width="1.8"/>
+          ${puzzleOverlay(extra, -6, 0)}
           ${iceArmorOverlay(id, frozenArmor)}
         </svg>`;
       }
@@ -1176,6 +1213,210 @@ window.GameSprites = (function () {
           <ellipse cx="60" cy="48" rx="22" ry="18" fill="#fde047" stroke="#a16207" stroke-width="1.8"/>
           ${eyesBlock(whacked, 48, 13, '#451a03')}
           <path d="M52 60 Q60 65 68 60" fill="none" stroke="#78350f" stroke-width="2.2"/>
+        </svg>`;
+      }
+    }
+
+    // ==================== PACK BOSSES (5 Custom Ecosystem Bosses!) ====================
+    if (type === 'king_mole') {
+      if (pack === 'winter') {
+        // 👑 Vua Hải Cẩu Băng Giáp (Armored Frost Seal Emperor with crystal ice crown, jagged frost cape & sapphire aura)
+        return `<svg viewBox="-14 -14 148 140" class="critter-svg boss-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_bw" cx="44%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="52%" stop-color="#bae6fd"/>
+              <stop offset="100%" stop-color="#0284c7"/>
+            </radialGradient>
+            <radialGradient id="${id}_ba" cx="50%" cy="54%" r="54%">
+              <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.82"/>
+              <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="62" r="64" fill="url(#${id}_ba)"/>
+          <!-- Jagged Royal Ice Crystal Cape & Shoulder Spikes -->
+          <path d="M12 118 L2 84 L18 72 L10 52 L34 58 L86 58 L110 52 L102 72 L118 84 L108 118 Z" fill="#0369a1" stroke="#bae6fd" stroke-width="2.4" stroke-linejoin="round"/>
+          <!-- Crystal Ice Crown -->
+          <polygon points="32,34 36,6 49,22 60,-2 71,22 84,6 88,34" fill="#7dd3fc" stroke="#0c4a6e" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="44,34 60,4 76,34" fill="#e0f2fe" opacity="0.7"/>
+          <circle cx="60" cy="20" r="4.5" fill="#fde047" stroke="#ffffff" stroke-width="1.4"/>
+          <!-- Armored Frost Seal Body -->
+          <path d="M18 118 C16 52, 30 28, 60 28 C90 28, 104 52, 102 118 Z" fill="url(#${id}_bw)" stroke="#0369a1" stroke-width="2.4"/>
+          <!-- Royal Crystal Chest Plate -->
+          <path d="M28 84 L60 100 L92 84 L96 116 L24 116 Z" fill="#0284c7" stroke="#bae6fd" stroke-width="2"/>
+          <polygon points="60,88 70,98 60,110 50,98" fill="#38bdf8" stroke="#ffffff" stroke-width="1.6"/>
+          <!-- Thick snowy emperor mustache + twin frost tusks -->
+          <ellipse cx="48" cy="74" rx="14" ry="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.6"/>
+          <ellipse cx="72" cy="74" rx="14" ry="9" fill="#ffffff" stroke="#7dd3fc" stroke-width="1.6"/>
+          <polygon points="40,78 46,96 52,78" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+          <polygon points="68,78 74,96 80,78" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+          <ellipse cx="60" cy="67" rx="8.5" ry="5.5" fill="#0f172a"/>
+          ${eyesBlock(whacked, 52, 18, '#0c4a6e')}
+          <path d="M35 42 L51 47 M85 42 L69 47" stroke="#0c4a6e" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (pack === 'mucangchai') {
+        // 👑 Vua Cá Chép Hóa Rồng (Imperial Golden Dragon-Carp with antlers, flowing dragon whiskers & jade aura)
+        return `<svg viewBox="-14 -14 148 140" class="critter-svg boss-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_bm" cx="44%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="48%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b91c1c"/>
+            </radialGradient>
+            <radialGradient id="${id}_ma" cx="50%" cy="54%" r="54%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.88"/>
+              <stop offset="55%" stop-color="#f97316" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#dc2626" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="62" r="64" fill="url(#${id}_ma)"/>
+          <!-- Sweeping Golden Dragon Fins / Mane -->
+          <path d="M22 76 C-4 58, -4 88, 18 104 Z M98 76 C124 58, 124 88, 102 104 Z" fill="#dc2626" stroke="#fde047" stroke-width="2.2" stroke-linejoin="round"/>
+          <!-- Imperial Dragon Antlers -->
+          <path d="M38 30 L24 4 M30 16 L16 14 M82 30 L96 4 M90 16 L104 14" stroke="#fde047" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Royal Crown with Jade Pearl -->
+          <path d="M36 32 L42 10 L52 22 L60 4 L68 22 L78 10 L84 32 Z" fill="#fde047" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="20" r="4.8" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+          <!-- Dragon-Carp Golden Scaled Body -->
+          <path d="M18 118 C16 54, 30 28, 60 28 C90 28, 104 54, 102 118 Z" fill="url(#${id}_bm)" stroke="#fef08a" stroke-width="2.4"/>
+          <path d="M32 88 Q46 98 60 88 Q74 98 88 88 M30 104 Q45 114 60 104 Q75 114 90 104" fill="none" stroke="#fef08a" stroke-width="2.2" opacity="0.72"/>
+          <!-- Flowing Crimson-Gold Dragon Whiskers -->
+          <path d="M40 72 C18 70, 6 54, 4 64 C2 74, 18 84, 36 82" fill="none" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>
+          <path d="M80 72 C102 70, 114 54, 116 64 C118 74, 102 84, 84 82" fill="none" stroke="#fde047" stroke-width="3.6" stroke-linecap="round"/>
+          ${eyesBlock(whacked, 52, 18, '#450a0a')}
+          <path d="M34 42 L51 47 M86 42 L69 47" stroke="#7f1d1d" stroke-width="3.6" stroke-linecap="round"/>
+          <ellipse cx="60" cy="74" rx="14" ry="8" fill="#7f1d1d" stroke="#fde047" stroke-width="1.8"/>
+          <path d="M51 71 L54 78 L57 71 M63 71 L66 78 L69 71" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (pack === 'sahara') {
+        // 👑 Pharaoh Bọ Hung Khổng Lồ (Ancient Scarab Pharaoh with striped blue-gold Nemes headdress, cobra uraeus & golden wings)
+        return `<svg viewBox="-14 -14 148 140" class="critter-svg boss-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_bs" cx="44%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="48%" stop-color="#eab308"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </radialGradient>
+            <radialGradient id="${id}_sa" cx="50%" cy="54%" r="54%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.9"/>
+              <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#b45309" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="62" r="64" fill="url(#${id}_sa)"/>
+          <!-- Spread Royal Golden Scarab Wings -->
+          <path d="M32 62 C2 42, -12 58, 0 84 C8 98, 24 94, 34 86 Z" fill="#facc15" stroke="#78350f" stroke-width="2.2"/>
+          <path d="M88 62 C118 42, 132 58, 120 84 C112 98, 96 94, 86 86 Z" fill="#facc15" stroke="#78350f" stroke-width="2.2"/>
+          <!-- Iconic Blue-and-Gold Striped Pharaoh Nemes Headdress -->
+          <path d="M10 108 L18 32 C22 14, 40 8, 60 8 C80 8, 98 14, 102 32 L110 108 L86 100 L86 58 L34 58 L34 100 Z" fill="#1d4ed8" stroke="#fde047" stroke-width="2.4" stroke-linejoin="round"/>
+          <g stroke="#fde047" stroke-width="3.2">
+            <line x1="16" y1="48" x2="34" y2="48"/><line x1="14" y1="66" x2="32" y2="66"/><line x1="12" y1="84" x2="32" y2="84"/>
+            <line x1="86" y1="48" x2="104" y2="48"/><line x1="88" y1="66" x2="106" y2="66"/><line x1="88" y1="84" x2="108" y2="84"/>
+          </g>
+          <!-- Glowing Sun Disc & Golden Cobra Crest -->
+          <circle cx="60" cy="4" r="11" fill="#fde047" stroke="#b45309" stroke-width="2"/>
+          <path d="M54 24 C50 12, 70 12, 66 24 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+          <!-- Golden Pharaoh Scarab Body & Split Armored Carapace -->
+          <path d="M26 118 C24 54, 34 32, 60 32 C86 32, 96 54, 94 118 Z" fill="url(#${id}_bs)" stroke="#78350f" stroke-width="2.4"/>
+          <line x1="60" y1="84" x2="60" y2="117" stroke="#78350f" stroke-width="2.8"/>
+          <!-- Turquoise Pharaoh Collar & Striped Beard -->
+          <path d="M30 82 Q60 96 90 82" fill="none" stroke="#06b6d4" stroke-width="6" stroke-linecap="round"/>
+          <polygon points="60,82 67,90 60,98 53,90" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="54" y="72" width="12" height="14" rx="4" fill="#1d4ed8" stroke="#fde047" stroke-width="1.6"/>
+          ${eyesBlock(whacked, 54, 15, '#1c1917')}
+          <path d="M36 44 L51 49 M84 44 L69 49" stroke="#451a03" stroke-width="3.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (pack === 'ocean') {
+        // 👑 Vua Bạch Tuộc Kraken (Colossal Sea-King Kraken with golden crown, Poseidon Trident & massive curling tentacles!)
+        return `<svg viewBox="-14 -14 148 140" class="critter-svg boss-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_bo" cx="44%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#f472b6"/>
+              <stop offset="48%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </radialGradient>
+            <radialGradient id="${id}_oa" cx="50%" cy="54%" r="54%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.82"/>
+              <stop offset="55%" stop-color="#9333ea" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#312e81" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="60" cy="62" r="64" fill="url(#${id}_oa)"/>
+          <!-- Poseidon's Golden Trident held aloft on right -->
+          <line x1="112" y1="116" x2="112" y2="12" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>
+          <path d="M98 28 L98 8 L104 16 M126 28 L126 8 L120 16 M98 28 Q112 36 126 28 M112 28 L112 0" fill="none" stroke="#fde047" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Massive Curling Kraken Tentacles -->
+          <path d="M24 88 C2 78, -6 56, 8 46 C18 40, 24 52, 16 58" fill="none" stroke="#6b21a8" stroke-width="13" stroke-linecap="round"/>
+          <path d="M24 88 C2 78, -6 56, 8 46 C18 40, 24 52, 16 58" fill="none" stroke="#c084fc" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M92 92 C110 88, 122 72, 114 60" fill="none" stroke="#6b21a8" stroke-width="12" stroke-linecap="round"/>
+          <path d="M92 92 C110 88, 122 72, 114 60" fill="none" stroke="#c084fc" stroke-width="6" stroke-linecap="round"/>
+          <!-- Sea-King Royal Golden Crown -->
+          <path d="M32 32 L38 6 L50 20 L60 0 L70 20 L82 6 L88 32 Z" fill="#fde047" stroke="#92400e" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="60" cy="18" r="4.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.4"/>
+          <!-- Giant Bulbous Kraken Mantle & Head -->
+          <path d="M18 98 C14 48, 30 22, 60 22 C90 22, 106 48, 102 98 C98 114, 82 118, 60 118 C38 118, 22 114, 18 98 Z" fill="url(#${id}_bo)" stroke="#3b0764" stroke-width="2.4"/>
+          <!-- Suction cups along front tentacles -->
+          <circle cx="28" cy="108" r="4" fill="#fbcfe8"/><circle cx="44" cy="112" r="4.2" fill="#fbcfe8"/>
+          <circle cx="76" cy="112" r="4.2" fill="#fbcfe8"/><circle cx="92" cy="108" r="4" fill="#fbcfe8"/>
+          <!-- Fierce Glowing Amber Boss Eyes -->
+          ${whacked
+            ? eyesBlock(true, 62, 18, '#fef08a')
+            : `<circle cx="42" cy="62" r="9.5" fill="#fef08a" stroke="#3b0764" stroke-width="2"/><ellipse cx="43" cy="62" rx="3" ry="6" fill="#0f172a"/>
+               <circle cx="78" cy="62" r="9.5" fill="#fef08a" stroke="#3b0764" stroke-width="2"/><ellipse cx="77" cy="62" rx="3" ry="6" fill="#0f172a"/>
+               <path d="M30 48 L52 56 M90 48 L68 56" stroke="#1e1b4b" stroke-width="4" stroke-linecap="round"/>`}
+          <!-- Kraken Beak Mouth -->
+          <path d="M46 84 Q60 96 74 84 Q60 78 46 84 Z" fill="#1e1b4b" stroke="#f472b6" stroke-width="1.8"/>
+          <polygon points="56,82 64,82 60,91" fill="#fde047"/>
+        </svg>`;
+      }
+      if (pack === 'moon') {
+        // 👑 Đại Đế UFO Vũ Trụ (Colossal Galactic Dreadnought Boss UFO with twin plasma cannons, crimson-gold armor & cosmic Emperor!)
+        return `<svg viewBox="-16 -14 152 140" class="critter-svg boss-glow" aria-hidden="true">
+          <defs>
+            <radialGradient id="${id}_bu" cx="44%" cy="28%" r="68%">
+              <stop offset="0%" stop-color="#f0abfc"/>
+              <stop offset="52%" stop-color="#9333ea"/>
+              <stop offset="100%" stop-color="#3b0764"/>
+            </radialGradient>
+            <linearGradient id="${id}_dh" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="45%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#7c2d12"/>
+            </linearGradient>
+          </defs>
+          <!-- Galactic Energy Halo -->
+          <ellipse cx="60" cy="62" rx="64" ry="22" transform="rotate(-12 60 62)" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 5" opacity="0.72"/>
+          <!-- Twin Wing-Mounted Plasma Cannons -->
+          <rect x="-12" y="66" width="24" height="14" rx="5" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="-11" cy="73" r="5" fill="#ef4444" stroke="#fecaca" stroke-width="1.6"/>
+          <rect x="108" y="66" width="24" height="14" rx="5" fill="#475569" stroke="#0f172a" stroke-width="2"/>
+          <circle cx="131" cy="73" r="5" fill="#ef4444" stroke="#fecaca" stroke-width="1.6"/>
+          <!-- Floating Royal Hologram Crown -->
+          <path d="M36 18 L42 0 L52 12 L60 -4 L68 12 L78 0 L84 18 Z" fill="#fde047" stroke="#92400e" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="8" r="4" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+          <!-- Galactic Emperor Alien inside Command Dome -->
+          <path d="M22 76 C22 22, 98 22, 98 76 Z" fill="#0f172a" opacity="0.32"/>
+          <path d="M60 18 C82 18, 92 34, 88 54 C84 68, 73 74, 60 74 C47 74, 36 68, 32 54 C28 34, 38 18, 60 18 Z" fill="url(#${id}_bu)" stroke="#f5d0fe" stroke-width="2"/>
+          ${whacked
+            ? eyesBlock(true, 48, 15, '#fef08a')
+            : `<ellipse cx="45" cy="48" rx="8" ry="10" transform="rotate(-14 45 48)" fill="#ef4444" stroke="#fecaca" stroke-width="1.5"/><circle cx="44" cy="46" r="2.6" fill="#ffffff"/>
+               <ellipse cx="75" cy="48" rx="8" ry="10" transform="rotate(14 75 48)" fill="#ef4444" stroke="#fecaca" stroke-width="1.5"/><circle cx="74" cy="46" r="2.6" fill="#ffffff"/>`}
+          <path d="M48 63 Q60 58 72 63" fill="none" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round"/>
+          <!-- Armored Crystal Command Dome -->
+          <path d="M20 78 C20 20, 100 20, 100 78 Z" fill="#38bdf8" opacity="0.22" stroke="#7dd3fc" stroke-width="2.4"/>
+          <path d="M34 40 C42 28, 54 24, 64 24" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linecap="round" opacity="0.72"/>
+          <!-- Colossal Dreadnought Warship Saucer Hull -->
+          <ellipse cx="60" cy="88" rx="60" ry="19" fill="url(#${id}_dh)" stroke="#451a03" stroke-width="2.6"/>
+          <ellipse cx="60" cy="100" rx="32" ry="9" fill="#ef4444" stroke="#7f1d1d" stroke-width="2"/>
+          <circle cx="16" cy="87" r="4.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="38" cy="94" r="4.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="60" cy="96" r="5" fill="#fef08a" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="82" cy="94" r="4.8" fill="#38bdf8" stroke="#ffffff" stroke-width="1.2"/>
+          <circle cx="104" cy="87" r="4.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.2"/>
         </svg>`;
       }
     }
