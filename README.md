@@ -63,6 +63,23 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - Bầu trời chuyển cảnh mượt theo chiều cao tháp: *Đồng Cỏ Nắng Sớm → Hoàng Hôn Rực Rỡ → Đêm Sao Lấp Lánh → Ngoài Vũ Trụ*.
   - Điều khiển **1 chạm**: chạm màn hình / click chuột / bấm nút **THẢ KHỐI!**, hoặc dùng phím bàn phím (P1: `Space`/`W`/`A`/`S`, P2: `Enter`/`↑`/`↓`/`L`, `P`/`Esc` tạm dừng).
 
+### 4. 🧠 Bẫy Não 3 Giây — Stroop Battle (`games/bay-nao-3-giay/`)
+- **Thể loại:** 1 người chơi / 2 người đối kháng chia màn hình & phím · Phản xạ siêu tốc & đánh lừa thị giác · Hỗ trợ cả Desktop & Mobile
+- **3 chế độ chơi:**
+  - **⏱️ Solo 60 Giây:** Chạy đua trả lời đúng nhiều nhất trong 60 giây, thưởng **⚡ Siêu Tốc**, chuỗi Combo lên **🔥 FEVER ×4**, lưu kỷ lục điểm cục bộ (`localStorage`).
+  - **❤️ Solo Sinh Tồn (3 Mạng):** Vô tận với thanh thời gian mỗi câu rút ngắn dần theo độ khó, lưu kỷ lục số câu vượt qua.
+  - **⚔️ 2P Đối Kháng (`Đua 10 Điểm` / `Đua 15 Điểm`):** Hai người cùng nhìn một câu hỏi — ai bấm đúng trước ăn điểm; **bấm sai bị phủ băng `🧊 ĐÓNG BĂNG 1,5 giây`**, kèm tùy chọn tên người chơi và **Thử Thách Vui Sau Trận**.
+- **6 kiểu câu hỏi bẫy não xoay vòng (`3 độ khó`: Dễ / Chuẩn / Siêu Lú):**
+  - **🎨 Màu & Chữ:** Chọn Màu chữ, Nghĩa chữ hoặc **📦 Màu nền thẻ** (`🔴 ĐỎ · 🔵 XANH · 🟡 VÀNG · 🟣 TÍM`).
+  - **🧭 Mũi Tên & Hướng:** Chọn theo Mũi tên, Chữ, hoặc thẻ tím **`🔄 ĐẢO NGƯỢC MŨI TÊN / CHỮ`**.
+  - **🔢 Đếm Số Lượng:** Hiện dãy số lặp (ví dụ `3 3 3 3`) → đếm số lượng chữ số (`4`) hay đọc giá trị số (`3`).
+  - **🔷 Hình Khối & Tên:** Hình vẽ (`⭕ 🟥 🔺 ⭐`) đánh lừa với tên hình khác.
+  - **🐾 Con Vật & Tiếng Kêu:** Hình con vật (`🐱 🐶 🐸 🦆`) xen lẫn tên gọi hoặc tiếng kêu (`GÂU GÂU`, `MEO MEO`, `ỘP ỘP`, `QUẠC QUẠC`).
+  - **🔍 Cỡ Chữ vs Giá Trị:** 4 con số với cỡ chữ chênh lệch mạnh → chọn Giá trị lớn/nhỏ nhất hay Số in cỡ to/nhỏ nhất.
+- **Chế độ `🔄 Đối Mặt` công bằng 100% & Điều khiển:**
+  - Khi bật **`🔄 Đối Mặt`** ở chế độ 2P (trên điện thoại/máy tính bảng), hệ thống nhân đôi thẻ câu hỏi ở giữa: **thẻ trên xoay 180° hướng về P2**, **thẻ dưới hướng xuôi về P1** (đồng bộ thanh thời gian, phản hồi & rung thẻ) để 2 người ngồi đối diện đọc công bằng như nhau.
+  - Phím bấm: **1P** dùng `W A S D`, `↑ ← ↓ →`, `1–4` hoặc chạm trực tiếp; **2P** chia đôi **P1 (`W A S D`)** vs **P2 (`↑ ← ↓ →` / `I J K L`)** hoặc chạm cảm ứng đa điểm đồng thời.
+
 ---
 
 ## 📁 Cấu trúc thư mục
@@ -96,13 +113,20 @@ mini-game/
             ├── renderer.js     # Render Canvas nhân vật, 4 mùa & Ngày/Đêm
             ├── engine.js       # Vật lý, va chạm, chướng ngại vật & đối kháng
             └── main.js         # Điều phối giao diện, HUD, phím bấm & vòng lặp
-    └── thap-bap-benh/          # Game 3: Tháp Bập Bênh (Wobbly Stack)
+    ├── thap-bap-benh/          # Game 3: Tháp Bập Bênh (Wobbly Stack)
+    │   ├── index.html
+    │   ├── style.css
+    │   └── js/
+    │       ├── blocks.js       # 10 vật thể vector biểu cảm, trọng lượng & tốc độ rơi
+    │       ├── audio.js        # Âm thanh tổng hợp Web Audio API (va chạm, mèo kêu, sập tháp)
+    │       └── game.js         # Engine vật lý bập bênh, Bot AI, 3 chế độ, gió & camera động
+    └── bay-nao-3-giay/         # Game 4: Bẫy Não 3 Giây (Stroop Battle)
         ├── index.html
         ├── style.css
         └── js/
-            ├── blocks.js       # 10 vật thể vector biểu cảm, trọng lượng & tốc độ rơi
-            ├── audio.js        # Âm thanh tổng hợp Web Audio API (va chạm, mèo kêu, sập tháp)
-            └── game.js         # Engine vật lý bập bênh, Bot AI, 3 chế độ, gió & camera động
+            ├── questions.js    # Bộ sinh 6 kiểu câu hỏi bẫy não & thẻ Đảo Ngược
+            ├── audio.js        # Âm thanh tổng hợp Web Audio API (combo, đóng băng, đảo ngược)
+            └── game.js         # Điều phối Solo 60s, Sinh Tồn, 2P đóng băng 1,5s & chế độ Đối Mặt
 ```
 
 ---
