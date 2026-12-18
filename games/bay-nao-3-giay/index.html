@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#ede9fe" />
+  <title>Bẫy Não 3 Giây — Stroop Battle 🧠⚡</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ccircle cx='32' cy='32' r='22' fill='%23fef08a'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-size='28'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Arcade Header -->
+    <header class="top-bar" id="topBar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🧠</div>
+        <div class="brand-text">
+          <h1>BẪY NÃO 3 GIÂY</h1>
+          <span class="brand-sub">Stroop Battle</span>
+        </div>
+      </div>
+
+      <!-- Gameplay Stats (hidden in Lobby) -->
+      <div class="top-stats hidden" id="topStats">
+        <div class="stat-pill stat-timer" id="hudTimerWrap">
+          <span class="stat-label" id="hudTimerLabel">THỜI GIAN</span>
+          <span class="stat-val" id="hudTimer">60s</span>
+        </div>
+        <div class="stat-pill stat-hearts hidden" id="hudHeartsWrap">
+          <span class="stat-label">MẠNG</span>
+          <span class="stat-val" id="hudHearts">❤️❤️❤️</span>
+        </div>
+        <div class="stat-pill stat-score" id="hudScoreWrap">
+          <span class="stat-label">ĐIỂM</span>
+          <span class="stat-val" id="hudScore">0</span>
+        </div>
+        <div class="stat-pill stat-combo" id="hudComboWrap">
+          <span class="stat-label">COMBO</span>
+          <span class="stat-val" id="hudCombo">x1</span>
+        </div>
+        <div class="stat-pill stat-vs hidden" id="hudVsWrap">
+          <span class="stat-label" id="hudVsGoalLabel">MỤC TIÊU 10</span>
+          <span class="stat-val" id="hudVsScore">0 - 0</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="../../index.html" class="icon-btn" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game">
+          <span aria-hidden="true">←</span><span class="btn-text">Kho Game</span>
+        </a>
+        <button id="btnFlipP2" type="button" class="icon-btn hidden" title="Bật chế độ Đối Mặt: xoay cả câu hỏi & bảng P2 180° để 2 người ngồi đối diện đọc công bằng" aria-label="Chế độ Đối Mặt 2 người">
+          <span>🔄</span><span class="btn-text">Đối Mặt</span>
+        </button>
+        <button id="btnSound" type="button" class="icon-btn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button id="btnHelp" type="button" class="icon-btn" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi">
+          <span>❓</span>
+        </button>
+        <button id="btnPause" type="button" class="icon-btn hidden" title="Tạm dừng (P)" aria-label="Tạm dừng">
+          <span>⏸️</span>
+        </button>
+        <button id="btnMenu" type="button" class="icon-btn hidden" title="Về màn chọn chế độ" aria-label="Về màn chọn chế độ">
+          <span>🏠</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <!-- ==================== FULL-SCREEN LOBBY ==================== -->
+      <section id="lobbyScreen" class="lobby-screen">
+        <div class="lobby-container">
+          <!-- Left / Main Setup Panel -->
+          <div class="lobby-main-panel">
+            <div class="lobby-hero">
+              <div class="lobby-badge">⚡ PHẢN XẠ SIÊU TỐC · ĐÁNH LỪA THỊ GIÁC</div>
+              <h2>Bẫy Não 3 Giây</h2>
+              <p>
+                Đọc thật nhanh quy tắc phía trên thẻ trước khi bấm! Chữ ghi một đằng, màu tô một nẻo, lại còn bất ngờ <strong>ĐẢO NGƯỢC</strong> khiến ai cũng dễ bị "lú"!
+              </p>
+              <!-- Scannable Quick Tips Strip -->
+              <div class="quick-strip" aria-label="Mẹo chơi nhanh">
+                <span class="quick-pill">👀 Đọc kỹ <strong>QUY TẮC</strong> ở đỉnh thẻ</span>
+                <span class="quick-pill">⚡ Bấm đúng liên tiếp lên <strong>🔥 FEVER ×4</strong></span>
+                <span class="quick-pill">🧊 2P bấm sai bị <strong>đóng băng 1,5 giây</strong></span>
+              </div>
+            </div>
+
+            <!-- 1. Mode Selection (3 clear modes) -->
+            <div class="setup-section">
+              <div class="section-label">1. Chọn chế độ chơi</div>
+              <div class="mode-grid" id="modeGrid">
+                <button type="button" class="mode-card active" data-mode="solo60">
+                  <span class="mode-ico">⏱️</span>
+                  <strong>Solo 60 Giây</strong>
+                  <small>Chạy đua điểm &amp; chuỗi Combo</small>
+                </button>
+                <button type="button" class="mode-card" data-mode="endless">
+                  <span class="mode-ico">❤️</span>
+                  <strong>Solo Sinh Tồn</strong>
+                  <small>Vô tận 3 mạng · Nhanh dần</small>
+                </button>
+                <button type="button" class="mode-card" data-mode="vs2p">
+                  <span class="mode-ico">⚔️</span>
+                  <strong>2P Đối Kháng</strong>
+                  <small>Ai nhanh ăn điểm · Sai đóng băng</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- 2. Difficulty & 2P Target -->
+            <div class="setup-row">
+              <div class="setup-section flex-1">
+                <div class="section-label">2. Độ khó</div>
+                <div class="pill-group" id="diffGroup">
+                  <button type="button" class="choice-pill" data-diff="easy">🌱 Dễ (Trẻ em)</button>
+                  <button type="button" class="choice-pill active" data-diff="normal">⚡ Chuẩn (3s)</button>
+                  <button type="button" class="choice-pill" data-diff="chaos">🔥 Siêu Lú</button>
+                </div>
+              </div>
+
+              <div class="setup-section hidden" id="goalSection">
+                <div class="section-label">3. Mục tiêu thắng</div>
+                <div class="pill-group" id="goalGroup">
+                  <button type="button" class="choice-pill active" data-goal="10">Đua 10 Điểm</button>
+                  <button type="button" class="choice-pill" data-goal="15">Đua 15 Điểm</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2P Names & Fun Challenge Toggle -->
+            <div class="setup-section hidden" id="namesSection">
+              <div class="section-label">Tên người chơi (tuỳ chọn)</div>
+              <div class="names-row">
+                <label class="name-input-wrap p1-wrap">
+                  <span>🟠 P1 (WASD)</span>
+                  <input id="inputP1" type="text" maxlength="14" value="Người Chơi 1" placeholder="Tên P1" />
+                </label>
+                <label class="name-input-wrap p2-wrap">
+                  <span>🔵 P2 (Mũi tên)</span>
+                  <input id="inputP2" type="text" maxlength="14" value="Người Chơi 2" placeholder="Tên P2" />
+                </label>
+              </div>
+            </div>
+
+            <div class="party-toggle-row hidden" id="partyToggleRow">
+              <label class="switch-label">
+                <input type="checkbox" id="chkPartyPrompt" checked />
+                <span>🎉 Hiện <strong>Thử Thách Vui</strong> cho người thua khi hết trận</span>
+              </label>
+            </div>
+
+            <div class="lobby-footer">
+              <button id="btnStartGame" type="button" class="primary-cta">
+                ▶ BẮT ĐẦU THỬ THÁCH!
+              </button>
+              <div class="records-strip" id="lobbyRecords">
+                🏆 Kỷ lục 60s: <strong id="rec60">0</strong> điểm · ❤️ Sinh Tồn: <strong id="recEndless">0</strong> câu
+              </div>
+            </div>
+          </div>
+
+          <!-- Right / Visual Examples Panel (All 6 Brain-Trap Families!) -->
+          <aside class="lobby-side-panel" aria-label="Ví dụ 6 kiểu bẫy não">
+            <div class="side-card">
+              <div class="side-card-title">🎭 6 Kiểu Bẫy Não Siêu "Lú"</div>
+              <p class="side-card-sub">Đa dạng câu hỏi xoay vòng liên tục — nhìn lướt là hiểu ngay:</p>
+
+              <div class="example-grid-6">
+                <div class="example-item ex-color">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-color">🎨 MÀU &amp; CHỮ</span>
+                    <span class="ex-ans">✅ <strong>🔴 ĐỎ</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-word" style="color: #ef4444;">XANH</span>
+                    <small>Chữ "XANH" tô màu Đỏ (còn có bẫy Màu Nền!)</small>
+                  </div>
+                </div>
+
+                <div class="example-item ex-arrow">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-reverse">🔄 MŨI TÊN / ĐẢO</span>
+                    <span class="ex-ans">✅ <strong>⬇️ XUỐNG</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-arrow-ico">⬆️</span>
+                    <span class="ex-word-sm" style="color: #9333ea;">TRÁI</span>
+                    <small>Gặp thẻ tím ĐẢO NGƯỢC → chọn hướng ngược lại!</small>
+                  </div>
+                </div>
+
+                <div class="example-item ex-count">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-count">🔢 ĐẾM SỐ LƯỢNG</span>
+                    <span class="ex-ans">✅ <strong>4️⃣ Số 4</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-word-sm" style="color: #0284c7;">3 3 3 3</span>
+                    <small>Có 4 chữ số "3" — đếm số lượng hay đọc giá trị?</small>
+                  </div>
+                </div>
+
+                <div class="example-item ex-shape">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-arrow">🔷 HÌNH &amp; TÊN</span>
+                    <span class="ex-ans">✅ <strong>⭐ SAO</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-arrow-ico">⭐</span>
+                    <span class="ex-word-sm" style="color: #e11d48;">TRÒN</span>
+                    <small>Hình ngôi sao nhưng chữ ghi "TRÒN"!</small>
+                  </div>
+                </div>
+
+                <div class="example-item ex-animal">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-tint">🐾 THÚ &amp; TIẾNG KÊU</span>
+                    <span class="ex-ans">✅ <strong>🐶 CHÓ</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-arrow-ico">🐸</span>
+                    <span class="ex-word-sm" style="color: #d97706;">GÂU GÂU</span>
+                    <small>Hình con ếch nhưng chữ lại kêu "GÂU GÂU"!</small>
+                  </div>
+                </div>
+
+                <div class="example-item ex-size">
+                  <div class="ex-top">
+                    <span class="ex-rule rule-reverse">🔍 CỠ CHỮ VS GIÁ TRỊ</span>
+                    <span class="ex-ans">✅ <strong>Số 2</strong></span>
+                  </div>
+                  <div class="ex-preview">
+                    <span class="ex-size-demo"><b style="font-size:1.45rem;color:#ef4444;">2</b> <b style="font-size:0.8rem;color:#2563eb;">9</b></span>
+                    <small>Số 2 in khổng lồ vs số 9 tí hon — chọn số in to nhất!</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="keys-legend">
+                <span>⌨️ <strong>1P:</strong> <code>W A S D</code> / <code>↑ ← ↓ →</code> / <code>1-4</code> hoặc chạm · <strong>2P:</strong> P1 <code>W A S D</code> · P2 <code>↑ ← ↓ →</code> (bấm <code>🔄 Đối Mặt</code> khi ngồi đối diện!)</span>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ==================== ACTIVE PLAY ARENA ==================== -->
+      <section id="playArena" class="play-arena hidden">
+        <!-- P2 Side Panel (Visible in 2P mode; top on Portrait Mobile, right on Desktop via flex/grid order) -->
+        <div id="p2Zone" class="player-zone p2-zone hidden">
+          <div class="pz-header">
+            <span class="pz-name" id="p2NameLabel">🔵 Người Chơi 2</span>
+            <span class="pz-score" id="p2ScoreLabel">0 / 10</span>
+          </div>
+          <div class="pz-progress"><div class="pz-progress-fill p2-fill" id="p2ProgressFill"></div></div>
+          <div class="answer-pad" id="p2Pad" data-player="2"></div>
+          <div class="freeze-overlay hidden" id="p2Freeze">
+            <div class="freeze-badge">🧊 ĐÓNG BĂNG! <span id="p2FreezeTime">1.5s</span></div>
+          </div>
+        </div>
+
+        <!-- Center Stimulus Card Column -->
+        <div class="center-stage" id="centerStage">
+          <!-- Fever / Speed Callout Strip -->
+          <div class="callout-bar" id="calloutBar" aria-live="polite">
+            <span id="calloutText" class="callout-pill hidden">⚡ SIÊU TỐC!</span>
+          </div>
+
+          <!-- Mirrored Question Card for P2 in Face-to-Face (Đối Mặt) mode -->
+          <div class="trap-card trap-card-mirror hidden" id="trapCardP2" aria-hidden="true">
+            <div class="card-fuse-track">
+              <div class="card-fuse-fill" id="cardFuseFillP2"></div>
+            </div>
+
+            <div class="rule-banner" id="ruleBannerP2">🎨 CHỌN THEO MÀU CHỮ</div>
+
+            <div class="stimulus-box" id="stimulusBoxP2">
+              <div class="stimulus-arrow hidden" id="stimulusArrowP2">⬅️</div>
+              <div class="stimulus-word" id="stimulusWordP2">XANH</div>
+              <div class="stimulus-size-row hidden" id="stimulusSizeRowP2"></div>
+            </div>
+
+            <div class="card-footer-info">
+              <span id="cardQuestionNumP2">Câu #1</span>
+              <span id="cardSpeedTagP2">⏱️ 3.0s</span>
+            </div>
+
+            <div class="round-flash hidden" id="roundFlashP2"></div>
+          </div>
+
+          <!-- Primary Brain-Trap Card (P1 / Solo / Shared Upright) -->
+          <div class="trap-card" id="trapCard">
+            <div class="card-fuse-track">
+              <div class="card-fuse-fill" id="cardFuseFill"></div>
+            </div>
+
+            <div class="rule-banner" id="ruleBanner">🎨 CHỌN THEO MÀU CHỮ</div>
+
+            <div class="stimulus-box" id="stimulusBox">
+              <div class="stimulus-arrow hidden" id="stimulusArrow">⬅️</div>
+              <div class="stimulus-word" id="stimulusWord">XANH</div>
+              <div class="stimulus-size-row hidden" id="stimulusSizeRow"></div>
+            </div>
+
+            <div class="card-footer-info">
+              <span id="cardQuestionNum">Câu #1</span>
+              <span id="cardSpeedTag">⏱️ 3.0s</span>
+            </div>
+
+            <!-- Instant Round Feedback Flash -->
+            <div class="round-flash hidden" id="roundFlash"></div>
+          </div>
+
+          <!-- 1P Answer Pad (directly below card in Solo modes) -->
+          <div id="soloPadWrap" class="solo-pad-wrap">
+            <div class="answer-pad solo-pad" id="soloPad" data-player="1"></div>
+          </div>
+        </div>
+
+        <!-- P1 Side Panel (Visible in 2P mode; bottom on Portrait Mobile, left on Desktop) -->
+        <div id="p1Zone" class="player-zone p1-zone hidden">
+          <div class="pz-header">
+            <span class="pz-name" id="p1NameLabel">🟠 Người Chơi 1</span>
+            <span class="pz-score" id="p1ScoreLabel">0 / 10</span>
+          </div>
+          <div class="pz-progress"><div class="pz-progress-fill p1-fill" id="p1ProgressFill"></div></div>
+          <div class="answer-pad" id="p1Pad" data-player="1"></div>
+          <div class="freeze-overlay hidden" id="p1Freeze">
+            <div class="freeze-badge">🧊 ĐÓNG BĂNG! <span id="p1FreezeTime">1.5s</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <section id="pauseModal" class="overlay-modal hidden">
+        <div class="modal-card compact-card">
+          <h2>⏸️ Đang Tạm Dừng</h2>
+          <p class="modal-sub">Thả lỏng mắt 1 chút rồi chiến tiếp nhé!</p>
+          <div class="modal-actions">
+            <button id="btnResume" type="button" class="primary-cta">▶ Tiếp Tục</button>
+            <button id="btnRestartFromPause" type="button" class="secondary-cta">🔄 Chơi Lại</button>
+            <button id="btnLobbyFromPause" type="button" class="ghost-cta">🏠 Đổi Chế Độ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help Modal -->
+      <section id="helpModal" class="overlay-modal hidden">
+        <div class="modal-card help-card">
+          <h2>📖 Cách Chơi Bẫy Não 3 Giây</h2>
+          <ul class="help-list">
+            <li><strong>Đọc quy tắc trước khi nhìn chữ:</strong> Dải màu ở đỉnh thẻ sẽ báo bạn cần chọn theo <em>Màu chữ</em>, <em>Nghĩa chữ</em>, <em>Màu nền thẻ</em>, hay <em>Mũi tên</em>.</li>
+            <li><strong>Cẩn thận thẻ 🔄 ĐẢO NGƯỢC!:</strong> Khi thấy dải tím Đảo Ngược, hãy chọn hướng đối lập (<code>Trái ↔ Phải</code>, <code>Lên ↔ Xuống</code>).</li>
+            <li><strong>Chế độ Solo:</strong> Chạy đua <strong>60 Giây</strong> để phá kỷ lục điểm &amp; chuỗi Combo 🔥 Fever, hoặc <strong>Sinh Tồn 3 Mạng</strong> với tốc độ tăng dần.</li>
+            <li><strong>Chế độ 2P Đối Kháng:</strong> P1 dùng <code>W A S D</code> (hoặc chạm bảng bên Trái/Dưới), P2 dùng <code>↑ ← ↓ →</code> (hoặc chạm bảng bên Phải/Trên). Ai bấm đúng trước ăn 1 điểm; bấm sai bị <strong>🧊 đóng băng 1,5 giây</strong>!</li>
+          </ul>
+          <div class="modal-actions">
+            <button id="btnCloseHelp" type="button" class="primary-cta">👍 Đã Hiểu!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Result Modal -->
+      <section id="resultModal" class="overlay-modal hidden">
+        <div class="modal-card result-card">
+          <div class="result-emoji" id="resEmoji">🏆</div>
+          <h2 id="resTitle">Hoàn Thành!</h2>
+          <p class="modal-sub" id="resSubtitle">Phản xạ cực kỳ ấn tượng!</p>
+
+          <div class="result-stats">
+            <div class="res-stat-box">
+              <span id="resStat1Label">Điểm số</span>
+              <strong id="resStat1Val">0</strong>
+            </div>
+            <div class="res-stat-box">
+              <span id="resStat2Label">Chính xác</span>
+              <strong id="resStat2Val">0%</strong>
+            </div>
+            <div class="res-stat-box">
+              <span id="resStat3Label">Tốc độ TB</span>
+              <strong id="resStat3Val">0.00s</strong>
+            </div>
+          </div>
+
+          <div class="new-record-banner hidden" id="resNewRecord">
+            🎉 KỶ LỤC MỚI! Não bạn chạy nhanh hơn cả ánh sáng!
+          </div>
+
+          <!-- Optional Fun Challenge for 2P Loser -->
+          <div class="party-card hidden" id="partyCard">
+            <div class="party-card-head">
+              <span>🎉 THỬ THÁCH VUI SAU TRẬN</span>
+              <button type="button" id="btnShuffleParty" class="mini-btn">🎲 Đổi câu</button>
+            </div>
+            <p id="partyPromptText"></p>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnPlayAgain" type="button" class="primary-cta">🔄 Chơi Lại Ngay</button>
+            <button id="btnBackToLobby" type="button" class="secondary-cta">🏠 Đổi Chế Độ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/questions.js?v=2"></script>
+  <script src="js/game.js?v=2"></script>
+</body>
+</html>

@@ -6,6 +6,30 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.11.0] - 2026-12-18 — Game mới: Bẫy Não 3 Giây (Stroop Battle)
+
+### Thêm mới
+- **Ra mắt mini-game thứ 4 — 🧠 Bẫy Não 3 Giây (`games/bay-nao-3-giay/`):**
+  - **6 kiểu câu hỏi bẫy não xoay vòng (`js/questions.js`):**
+    1. **🎨 Màu & Chữ:** Chọn Màu chữ, Nghĩa chữ và **📦 Màu nền thẻ** (`🔴 ĐỎ · 🔵 XANH · 🟡 VÀNG · 🟣 TÍM`).
+    2. **🧭 Mũi Tên & Hướng:** Chọn Mũi tên, Chữ và thẻ tím **`🔄 ĐẢO NGƯỢC MŨI TÊN / CHỮ`**.
+    3. **🔢 Đếm Số Lượng:** Dãy chữ số lặp (như `3 3 3 3`) đánh lừa giữa số lượng chữ số và giá trị số.
+    4. **🔷 Hình Khối & Tên:** Biểu tượng hình học (`⭕ 🟥 🔺 ⭐`) mâu thuẫn với tên hình.
+    5. **🐾 Con Vật & Tiếng Kêu:** Hình con vật (`🐱 🐶 🐸 🦆`) xen lẫn tên gọi hoặc tiếng kêu (`MEO MEO`, `GÂU GÂU`, `ỘP ỘP`, `QUẠC QUẠC`).
+    6. **🔍 Cỡ Chữ vs Giá Trị:** 4 con số in cỡ chữ chênh lệch mạnh, yêu cầu phân biệt giá trị lớn/nhỏ nhất với kích thước in to/nhỏ nhất.
+  - **3 chế độ chơi & 3 mức độ khó (`🌱 Dễ / ⚡ Chuẩn / 🔥 Siêu Lú`) (`index.html`, `js/game.js`):**
+    - **⏱️ Solo 60 Giây:** Chạy đua điểm số, thưởng **⚡ Siêu Tốc**, chuỗi Combo lên **🔥 FEVER ×4**, lưu kỷ lục điểm cục bộ (`localStorage`).
+    - **❤️ Solo Sinh Tồn (3 Mạng):** Vô tận với thanh thời gian mỗi câu rút ngắn dần theo tiến độ, lưu kỷ lục số câu vượt qua.
+    - **⚔️ 2P Đối Kháng (`Đua 10 Điểm` / `Đua 15 Điểm`):** Chia đôi bàn phím (**P1: `W A S D`**, **P2: `↑ ← ↓ →`**) hoặc cảm ứng đa điểm đồng thời; ai bấm đúng trước ăn điểm, **bấm sai bị phủ băng `🧊 ĐÓNG BĂNG 1,5 giây`**, kèm thống kê độ chính xác, tốc độ phản xạ trung bình và **Thử Thách Vui Sau Trận** tùy chọn.
+  - **Chế độ `🔄 Đối Mặt` công bằng 100% cho 2 người (`index.html`, `style.css`, `js/game.js`):**
+    - Nhân đôi thẻ câu hỏi ở giữa sân chơi: **thẻ trên xoay ngược 180° hướng về P2**, **thẻ dưới hướng xuôi về P1** (giữ xoay 180° mượt mà cả trong hiệu ứng nảy & rung thẻ) giúp 2 người ngồi đối diện trên cùng điện thoại/tablet đọc xuôi chiều công bằng như nhau.
+  - **Âm thanh tổng hợp Web Audio API (`js/audio.js`):** Chuông combo tăng cao độ, hiệu ứng FEVER, tiếng băng vỡ khi đóng băng 1,5s, âm cảnh báo thẻ Đảo Ngược & nhạc chiến thắng.
+  - **Giao diện Lobby toàn màn hình (`index.html`, `style.css`):** Bố cục 2 cột trên Desktop với 6 ví dụ trực quan, tràn màn hình gọn gàng trên Mobile, dải 3 mẹo nhanh ngay dưới tiêu đề và ẩn chỉ số ván đấu khi đang ở Lobby.
+- **Tích hợp vào Dashboard Kho Mini Game (`games-catalog.js`):**
+  - Thêm thẻ game **Bẫy Não 3 Giây** kèm ảnh bìa vector SVG thẻ Stroop & hiển thị đầy đủ ở cả bộ lọc **👤 1 Người chơi** và **👥 2 Người chơi**.
+
+---
+
 ## [1.10.0] - 2026-12-18 — Game mới: Tháp Bập Bênh (Wobbly Stack)
 
 ### Thêm mới

@@ -237,4 +237,68 @@ window.MINI_GAMES = [
       </svg>
     `,
   },
+  {
+    id: 'bay-nao-3-giay',
+    title: 'Bẫy Não 3 Giây',
+    subtitle: 'Phản xạ Stroop · Solo 60s · Sinh Tồn · 2P Đối Kháng',
+    path: 'games/bay-nao-3-giay/index.html',
+    playersMode: '2p',
+    playersModes: ['1p', '2p'],
+    playersLabel: '👥 1–2 Người chơi',
+    genreLabel: '🧠 Phản xạ · Đánh lừa não',
+    description:
+      'Đọc nhanh quy tắc và đừng để mắt đánh lừa! 6 kiểu bẫy não xoay vòng: Màu & Chữ, Mũi Tên Đảo Ngược, Đếm Số Lượng, Hình Khối, Con Vật & Tiếng Kêu, Cỡ Chữ vs Giá Trị. Đấu 2P có chế độ Đối Mặt xoay ngược cả câu hỏi công bằng 100%!',
+    highlights: [
+      '⚡ 3 chế độ: Solo 60 Giây · Sinh Tồn 3 Mạng · 2P Đối Kháng',
+      '🎭 6 kiểu bẫy não đa dạng + thẻ 🔄 ĐẢO NGƯỢC cực "lú"',
+      '🧊 2P chia phím / cảm ứng Đối Mặt 2 chiều · Sai đóng băng 1,5s',
+    ],
+    accent: '#7c3aed',
+    ctaGradient: 'linear-gradient(135deg, #a78bfa 0%, #7c3aed 55%, #6d28d9 100%)',
+    ctaShadow: '#4c1d95',
+    coverBg: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 52%, #ec4899 100%)',
+    coverSVG: `
+      <svg viewBox="0 0 420 210" class="card-cover-svg" aria-hidden="true">
+        <!-- Decorative glow orbs -->
+        <circle cx="72" cy="52" r="44" fill="#fde047" opacity="0.18"/>
+        <circle cx="354" cy="158" r="54" fill="#38bdf8" opacity="0.22"/>
+        <!-- Left tilted mini card (Arrow Trap) -->
+        <g transform="translate(30, 56) rotate(-11 55 46)">
+          <rect x="0" y="0" width="110" height="92" rx="16" fill="#f0f9ff" stroke="#0284c7" stroke-width="3"/>
+          <rect x="14" y="10" width="82" height="18" rx="9" fill="#0ea5e9"/>
+          <text x="55" y="23" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="900" font-size="9.5" fill="#ffffff">MŨI TÊN</text>
+          <text x="55" y="58" text-anchor="middle" font-size="28">⬅️</text>
+          <text x="55" y="81" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="16" fill="#2563eb">PHẢI</text>
+        </g>
+        <!-- Right tilted mini card (Reverse Trap) -->
+        <g transform="translate(280, 58) rotate(10 55 46)">
+          <rect x="0" y="0" width="110" height="92" rx="16" fill="#faf5ff" stroke="#9333ea" stroke-width="3"/>
+          <rect x="10" y="10" width="90" height="18" rx="9" fill="#9333ea"/>
+          <text x="55" y="23" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="900" font-size="9" fill="#ffffff">🔄 ĐẢO NGƯỢC!</text>
+          <text x="55" y="58" text-anchor="middle" font-size="28">⬆️</text>
+          <text x="55" y="81" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="16" fill="#ea580c">TRÁI</text>
+        </g>
+        <!-- Center Hero Stroop Card -->
+        <g transform="translate(126, 28)">
+          <rect x="0" y="0" width="168" height="150" rx="22" fill="#ffffff" stroke="#fde047" stroke-width="4"/>
+          <!-- Fuse bar -->
+          <rect x="10" y="9" width="148" height="7" rx="3.5" fill="#e2e8f0"/>
+          <rect x="10" y="9" width="102" height="7" rx="3.5" fill="#22c55e"/>
+          <!-- Rule pill -->
+          <rect x="22" y="24" width="124" height="24" rx="12" fill="#f97316"/>
+          <text x="84" y="40" text-anchor="middle" font-family="'Nunito', sans-serif" font-weight="900" font-size="10.5" fill="#ffffff">🎨 CHỌN MÀU CHỮ</text>
+          <!-- Tricky Big Red Word "XANH" -->
+          <text x="84" y="102" text-anchor="middle" font-family="'Baloo 2', sans-serif" font-weight="800" font-size="44" fill="#ef4444">XANH</text>
+          <!-- 4 color dots at bottom -->
+          <circle cx="38" cy="129" r="9" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          <circle cx="69" cy="129" r="9" fill="#2563eb" stroke="#1e3a8a" stroke-width="2"/>
+          <circle cx="100" cy="129" r="9" fill="#eab308" stroke="#854d0e" stroke-width="2"/>
+          <circle cx="131" cy="129" r="9" fill="#9333ea" stroke="#581c87" stroke-width="2"/>
+        </g>
+        <!-- Lightning & Freeze Icons -->
+        <text x="98" y="42" font-size="22">⚡</text>
+        <text x="302" y="44" font-size="22">🧊</text>
+      </svg>
+    `,
+  },
 ];
