@@ -26,6 +26,34 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.9.1] - 2026-12-18 — Đập Chuột Chũi v6.1: 3 Độ Khó, Đấu Trùm Tương Tác & 5 Trùm Hệ Sinh Thái, Siêu Tốc Siêu Xung
+
+### Thêm mới
+- **Hệ thống 3 Độ Khó cho cả 3 chế độ chơi (`config.js`, `storage.js`, `index.html`, `style.css`, `game.js`):**
+  - Thêm 3 nút chọn gọn ngay dưới thanh chế độ ở Sảnh (**`🌱 Dễ · x1`**, **`⚡ Trung Bình · x1.15`**, **`🔥 Cao · x1.35`**), lưu riêng theo từng hồ sơ người chơi và cộng thưởng độ khó minh bạch ở tổng kết cuối màn.
+  - Điều chỉnh toàn diện cả tốc độ lẫn mật độ thử thách theo độ khó để tránh dồn dập ở **Sinh Tồn**:
+    - **🌱 Dễ:** Tăng tốc êm (tối đa `x1.75`), chu kỳ 90s chỉ có Sự kiện bản đồ nhẹ & Mini-Boss (không Đố nhanh, không Đảo Luật).
+    - **⚡ Trung Bình:** Tăng tốc mượt (tối đa `x2.35`), chu kỳ 84s thoáng nhịp **luân phiên xen kẽ** Đố Nhanh và Đảo Luật giữa các đợt.
+    - **🔥 Cao:** Tăng tốc cao (tối đa `x3.1`), chu kỳ 68s mở đủ Sự kiện bản đồ, Đố nhanh khó, Đảo Luật & Mini-Boss.
+- **5 Trùm riêng đồng bộ theo từng bộ Sinh Vật Bản Địa (`sprites.js`, `config.js`):**
+  - Tự động đổi tạo hình SVG & tên Trùm theo bộ thú đang bật thay vì chỉ dùng Chuột Vua mặc định: **❄️ Vua Hải Cẩu Băng Giáp**, **🌾 Vua Cá Chép Hóa Rồng**, **🏜️ Pharaoh Bọ Hung**, **🌊 Vua Bạch Tuộc Kraken**, **🌙 Đại Đế UFO Vũ Trụ**.
+- **Đấu Trùm tương tác 3 cơ chế có hướng dẫn thao tác theo độ khó (`game.js`, `style.css`):**
+  - Mở rộng trận quyết đấu Trùm trong **14–16s cuối** (tách biệt với Mini-Boss nhẹ ở Sinh Tồn):
+    1. **Lặn chuyển hố:** Tự động lặn sang hố khác sau mỗi `2–3` nhát đập.
+    2. **Gồng chiêu phản công (`⚡ ĐẬP NGAY!`):** Đập kịp khi Trùm rung đỏ để **`💥 PHÁ CHIÊU!`** (`+4 🪙` & làm choáng Trùm `1.15s`); không kịp Trùm sẽ triệu hồi 2–3 thú cản đường + vệt cào ngắn (ở mức Cao trừ thêm `-2s`).
+    3. **Khiên Gai phản đòn (`🛑 ĐỪNG ĐẬP!`):** Mở ở mức **Trung Bình (1 lần)** và **Cao (2 lần)** — đập nhầm lúc bật khiên sẽ bị dội choáng búa `0.75s`.
+  - Bổ sung nhãn thao tác trực tiếp ngay trên đầu Trùm và banner hướng dẫn/cảnh báo phân cấp theo **Dễ** (gợi ý chi tiết cho người mới), **Trung Bình** (cảnh báo nổi bật khi bật Khiên Gai mới) và **Cao** (cảnh báo gọn sắc).
+
+### Thay đổi & Cải tiến
+- **Nâng cấp Chế độ Siêu Tốc (30s) thật sự chớp nhoáng (`game.js`, `style.css`):**
+  - Rút ngắn mạnh tốc độ trồi/thụt (`--critter-pop-ms` còn `105ms–150ms` tùy độ khó) và thời gian thú ở lại (`0.68s–1.55s`) với mật độ dày `5–7` ô.
+  - Thêm cao trào **⚡ 10s cuối Siêu Xung (Blitz Rush):** viền sân phát sáng điện vàng, tăng thêm ~20% tốc độ và **nhân `x2` vàng cho mọi cú đập chuẩn**.
+- **Đồng bộ Sinh Vật Bản Địa cho thử thách Đố Toán & Đội Mũ Màu (`sprites.js`, `game.js`):**
+  - Bổ sung lớp phủ `puzzleOverlay` (mũ màu `★ / ⚡ / 👑 / 🍀` và bảng số toán học trên đầu có mở rộng `viewBox`) cho cả 5 bộ sinh vật bản địa (**Cua Biển, Thằn Lằn Cát, Alien Xanh, Hải Cẩu Băng, Ếch Đồng Xanh**) thay vì quay về chuột nâu mặc định.
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=56`).
+
+---
+
 ## [1.9.0] - 2026-12-17 — Đập Chuột Chũi v6: Sự Kiện Bản Đồ, Đố Nhanh Phản Xạ, Đảo Luật Sinh Tồn, 5 Bộ Thú Bản Địa & Khung Cảnh Đêm
 
 ### Thêm mới

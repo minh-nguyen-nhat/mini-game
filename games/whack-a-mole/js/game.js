@@ -11,6 +11,7 @@
     BEAR_CLAW_DURATION_MS,
     HEDGEHOG_STUN_MS,
     BUSH_COUNT,
+    DIFFICULTY_LEVELS,
     GAME_MODES,
     DIFFICULTY_PHASES,
     COMBO_TIERS,
@@ -25,6 +26,7 @@
   let currentProfile = null;
   let selectedAvatarId = AVATARS[0].id;
   let selectedModeId = GAME_MODES[0].id;
+  let selectedDifficultyId = 'normal';
   let currentShopTab = 'hammers';
   let selectedShopHammerId = HAMMERS[0].id;
   let selectedShopSeasonId = SEASONS[0].id;
@@ -43,6 +45,9 @@
   let currentPopDurationMs = 240;
   let bossSpawned = false;
   let bossWarned = false;
+  let bossDuel = null;
+  let blitzRushActive = false;
+  let survivalCycleIndex = 0;
   let activeMapEvent = null;
   let mapEventTimeoutId = null;
   let mapEventWarnTimeoutId = null;
@@ -140,6 +145,7 @@
     critterLegend: document.getElementById('critter-legend'),
     critterDetailBar: document.getElementById('critter-detail-bar'),
     modePickerGrid: document.getElementById('mode-picker-grid'),
+    difficultyPickerGrid: document.getElementById('difficulty-picker-grid'),
     modeDescText: document.getElementById('mode-desc-text'),
     shopAffordDot: document.getElementById('shop-afford-dot'),
     btnHubSound: document.getElementById('btn-hub-sound'),
@@ -436,59 +442,116 @@
     `;
   }
 
+  function getDifficulty(diffId = selectedDifficultyId) {
+    return (DIFFICULTY_LEVELS || []).find((d) => d.id === diffId) || (DIFFICULTY_LEVELS && DIFFICULTY_LEVELS[1]) || {
+      id: 'normal',
+      name: 'Trung Bình',
+      icon: '⚡',
+      goldMult: 1.15,
+      goldBadge: 'x1.15',
+      shortDesc: '',
+    };
+  }
+
   function getSurvivalSpeedMultiplier() {
-    return Math.min(3.6, 1 + elapsedSec * 0.02 + Math.pow(elapsedSec / 65, 1.5) * 0.45);
+    if (selectedDifficultyId === 'easy') {
+      return Math.min(1.75, 0.85 + elapsedSec * 0.0065);
+    }
+    if (selectedDifficultyId === 'hard') {
+      return Math.min(3.1, 1.12 + elapsedSec * 0.016 + Math.pow(elapsedSec / 70, 1.45) * 0.38);
+    }
+    // Normal: smooth, fair progression without sudden crazy spikes
+    return Math.min(2.35, 1.0 + elapsedSec * 0.01 + Math.pow(elapsedSec / 95, 1.4) * 0.25);
   }
 
   function getBasePhase() {
     if (selectedModeId === 'blitz') {
+      const rushMult = blitzRushActive ? 0.82 : 1;
+      if (selectedDifficultyId === 'easy') {
+        return {
+          popMs: blitzRushActive ? 120 : 150,
+          spawnDelayMin: Math.round(230 * rushMult),
+          spawnDelayMax: Math.round(380 * rushMult),
+          maxSimultaneous: blitzRushActive ? 6 : 5,
+          stayMinMs: Math.round(1150 * rushMult),
+          stayMaxMs: Math.round(1550 * rushMult),
+          specialStayMs: Math.round(980 * rushMult),
+          weights: { mole: 42, special_mole: 9, bear: 13, sparrow: 14, hedgehog: 11, bee: 11 },
+        };
+      }
+      if (selectedDifficultyId === 'hard') {
+        return {
+          popMs: blitzRushActive ? 85 : 105,
+          spawnDelayMin: Math.round(145 * rushMult),
+          spawnDelayMax: Math.round(255 * rushMult),
+          maxSimultaneous: blitzRushActive ? 7 : 6,
+          stayMinMs: Math.round(680 * rushMult),
+          stayMaxMs: Math.round(1020 * rushMult),
+          specialStayMs: Math.round(640 * rushMult),
+          weights: { mole: 32, special_mole: 8, bear: 15, sparrow: 15, hedgehog: 15, bee: 15 },
+        };
+      }
+      // Normal Blitz: super snappy pop & retreat + 10s final Blitz Rush!
       return {
-        spawnDelayMin: 270,
-        spawnDelayMax: 470,
-        maxSimultaneous: 5,
-        stayMinMs: 1750,
-        stayMaxMs: 2350,
-        specialStayMs: 1400,
-        weights: {
-          mole: 31,
-          special_mole: 5,
-          bear: 16,
-          sparrow: 16,
-          hedgehog: 16,
-          bee: 16,
-        },
+        popMs: blitzRushActive ? 100 : 125,
+        spawnDelayMin: Math.round(180 * rushMult),
+        spawnDelayMax: Math.round(320 * rushMult),
+        maxSimultaneous: blitzRushActive ? 6 : 5,
+        stayMinMs: Math.round(880 * rushMult),
+        stayMaxMs: Math.round(1260 * rushMult),
+        specialStayMs: Math.round(780 * rushMult),
+        weights: { mole: 36, special_mole: 8, bear: 14, sparrow: 14, hedgehog: 14, bee: 14 },
       };
     }
 
     if (selectedModeId === 'survival') {
       const speedMult = getSurvivalSpeedMultiplier();
-      const popMs = Math.max(100, Math.round(230 / Math.sqrt(speedMult)));
+      const popMs = Math.max(115, Math.round(240 / Math.sqrt(Math.max(0.85, speedMult))));
+      const maxSimCap = selectedDifficultyId === 'easy' ? 5 : selectedDifficultyId === 'hard' ? 7 : 6;
+      const simStepSec = selectedDifficultyId === 'easy' ? 32 : selectedDifficultyId === 'hard' ? 20 : 26;
+      const weights =
+        selectedDifficultyId === 'easy'
+          ? elapsedSec < 25
+            ? { mole: 54, special_mole: 10, bear: 14, sparrow: 14, hedgehog: 4, bee: 4 }
+            : { mole: 44, special_mole: 10, bear: 13, sparrow: 13, hedgehog: 10, bee: 10 }
+          : elapsedSec < 18
+          ? { mole: 48, special_mole: 9, bear: 17, sparrow: 16, hedgehog: 5, bee: 5 }
+          : elapsedSec < 45
+          ? { mole: 39, special_mole: 9, bear: 14, sparrow: 14, hedgehog: 12, bee: 12 }
+          : { mole: 33, special_mole: 8, bear: 15, sparrow: 15, hedgehog: 15, bee: 14 };
       return {
         speedMult,
         popMs,
-        spawnDelayMin: Math.max(125, Math.round(480 / speedMult)),
-        spawnDelayMax: Math.max(210, Math.round(780 / speedMult)),
-        maxSimultaneous: Math.min(8, 3 + Math.floor(elapsedSec / 18)),
-        stayMinMs: Math.max(620, Math.round(2550 / speedMult)),
-        stayMaxMs: Math.max(860, Math.round(3350 / speedMult)),
-        specialStayMs: Math.max(560, Math.round(1850 / speedMult)),
-        weights:
-          elapsedSec < 15
-            ? { mole: 46, special_mole: 9, bear: 18, sparrow: 17, hedgehog: 5, bee: 5 }
-            : elapsedSec < 35
-            ? { mole: 38, special_mole: 9, bear: 14, sparrow: 14, hedgehog: 13, bee: 12 }
-            : { mole: 31, special_mole: 8, bear: 15, sparrow: 15, hedgehog: 16, bee: 15 },
+        spawnDelayMin: Math.max(155, Math.round(520 / speedMult)),
+        spawnDelayMax: Math.max(255, Math.round(840 / speedMult)),
+        maxSimultaneous: Math.min(maxSimCap, 3 + Math.floor(elapsedSec / simStepSec)),
+        stayMinMs: Math.max(760, Math.round(2600 / speedMult)),
+        stayMaxMs: Math.max(1040, Math.round(3400 / speedMult)),
+        specialStayMs: Math.max(660, Math.round(1900 / speedMult)),
+        weights,
       };
     }
 
-    // Boss (60s) base progressive phases
+    // Boss (60s) base progressive phases scaled by Difficulty
     let activePhase = DIFFICULTY_PHASES[0];
     for (const phase of DIFFICULTY_PHASES) {
       if (elapsedSec >= phase.startSec) {
         activePhase = phase;
       }
     }
-    return activePhase;
+    const diffSpawnMult = selectedDifficultyId === 'easy' ? 1.18 : selectedDifficultyId === 'hard' ? 0.84 : 1;
+    const diffStayMult = selectedDifficultyId === 'easy' ? 1.16 : selectedDifficultyId === 'hard' ? 0.84 : 1;
+    const diffPopMs = selectedDifficultyId === 'easy' ? 250 : selectedDifficultyId === 'hard' ? 190 : 225;
+    return {
+      ...activePhase,
+      popMs: diffPopMs,
+      spawnDelayMin: Math.round(activePhase.spawnDelayMin * diffSpawnMult),
+      spawnDelayMax: Math.round(activePhase.spawnDelayMax * diffSpawnMult),
+      maxSimultaneous: Math.min(6, activePhase.maxSimultaneous + (selectedDifficultyId === 'hard' ? 1 : 0)),
+      stayMinMs: Math.round(STAY_DURATION_MIN_MS * diffStayMult),
+      stayMaxMs: Math.round(STAY_DURATION_MAX_MS * diffStayMult),
+      specialStayMs: Math.round(SPECIAL_MOLE_STAY_MS * diffStayMult),
+    };
   }
 
   function isCurrentTargetCritter(type) {
@@ -544,6 +607,7 @@
     if (activeMapEvent === 'heat_rush') spawnDelayMult *= 0.78;
     if (activeMapEvent === 'petal_gust') spawnDelayMult *= 0.86;
     if (activeMapEvent === 'golden_swarm') spawnDelayMult *= 0.82;
+    if (bossDuel && !bossDuel.isSurvivalWave) spawnDelayMult *= 1.38;
 
     const stayMult = env.stayMult || 1;
     const specialStayMult = env.specialStayMult || 1;
@@ -736,11 +800,38 @@
       });
       els.modePickerGrid.appendChild(btn);
     });
+    buildDifficultyPicker();
     syncModePickerUI();
+  }
+
+  function buildDifficultyPicker() {
+    if (!els.difficultyPickerGrid || !Array.isArray(DIFFICULTY_LEVELS)) return;
+    els.difficultyPickerGrid.innerHTML = '';
+    DIFFICULTY_LEVELS.forEach((diff) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diff-pill' + (diff.id === selectedDifficultyId ? ' active' : '');
+      btn.dataset.diff = diff.id;
+      btn.setAttribute('role', 'radio');
+      btn.setAttribute('aria-checked', String(diff.id === selectedDifficultyId));
+      btn.title = diff.shortDesc || '';
+      btn.innerHTML = `<span>${diff.icon} ${diff.name}</span><span class="diff-pill-mult">${diff.goldBadge}</span>`;
+      btn.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        selectedDifficultyId = diff.id;
+        if (currentProfile && window.ProfileStorage.setDifficulty) {
+          const res = window.ProfileStorage.setDifficulty(currentProfile.id, diff.id);
+          if (res.ok) currentProfile = res.profile;
+        }
+        syncModePickerUI();
+      });
+      els.difficultyPickerGrid.appendChild(btn);
+    });
   }
 
   function syncModePickerUI() {
     const mode = getMode(selectedModeId);
+    const diff = getDifficulty(selectedDifficultyId);
     if (els.modePickerGrid) {
       els.modePickerGrid.querySelectorAll('.mode-btn').forEach((btn) => {
         const isActive = btn.dataset.modeId === mode.id;
@@ -748,16 +839,41 @@
         btn.setAttribute('aria-checked', String(isActive));
       });
     }
+    if (els.difficultyPickerGrid) {
+      els.difficultyPickerGrid.querySelectorAll('.diff-pill').forEach((btn) => {
+        const isActive = btn.dataset.diff === diff.id;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute('aria-checked', String(isActive));
+      });
+    }
     if (els.modeDescText) {
-      els.modeDescText.innerHTML = withGoldCoin(mode.glanceDesc || mode.shortDesc);
-      els.modeDescText.title = mode.shortDesc;
+      const modeDescByDiff = {
+        boss: {
+          easy: '60s • Có gợi ý thao tác: Trùm đổi hố & gồng chiêu (đập ngay để phá, chưa có khiên) • x1 vàng',
+          normal: '60s • Mở cơ chế mới: Trùm có Khiên Gai (đừng đập!) & cảnh báo phá chiêu • x1.15 vàng',
+          hard: '60s • Đố nhanh + Trùm hung hãn đổi hố nhanh, 2 Khiên Gai & phản công -2s • x1.35 vàng',
+        },
+        survival: {
+          easy: 'Vô tận 3 ❤️ • Nhịp tăng êm (tối đa x1.7), chỉ Sự kiện bản đồ & Mini-Boss • x1 vàng',
+          normal: 'Vô tận 3 ❤️ • Nhịp cân bằng (tối đa x2.3), Đố nhanh & Đảo Luật xen kẽ thoáng nhịp • x1.15 vàng',
+          hard: 'Vô tận 3 ❤️ • Tốc độ cao (tối đa x3.1), mở đủ thử thách phản xạ & Đảo Luật • x1.35 vàng',
+        },
+        blitz: {
+          easy: '30s nhanh • Thú trồi thụt nhanh + 10s cuối Siêu Xung x2 vàng (không đố popup) • x1 vàng',
+          normal: '30s chớp nhoáng • Trồi thụt siêu tốc, Sự kiện bản đồ + 10s cuối x2 vàng • x1.15 vàng',
+          hard: '30s cực tốc • Chớp mắt thụt hố, Đố nhanh + 10s cuối Siêu Xung x2 vàng • x1.35 vàng',
+        },
+      };
+      const line = (modeDescByDiff[mode.id] && modeDescByDiff[mode.id][diff.id]) || mode.glanceDesc || mode.shortDesc;
+      els.modeDescText.innerHTML = withGoldCoin(line);
+      els.modeDescText.title = `${mode.shortDesc} | ${diff.shortDesc}`;
     }
     if (els.btnStartGame) {
       const envEff = getActiveEnvEffect();
       const effDuration = mode.durationSec > 0 ? mode.durationSec + (envEff.bonusRoundSec || 0) : 0;
       const effLives = (mode.maxLives || 3) + (envEff.bonusLives || 0);
       const timeLabel = effDuration > 0 ? formatTime(effDuration) : `${effLives} ❤️`;
-      els.btnStartGame.innerHTML = `<span>${mode.icon}</span> Chơi ${mode.name} (${timeLabel})`;
+      els.btnStartGame.innerHTML = `<span>${mode.icon}</span> Chơi ${mode.name} · ${diff.name} (${timeLabel})`;
     }
   }
 
@@ -804,6 +920,7 @@
       slot.className = 'bush-slot';
       slot.dataset.index = String(i);
       slot.innerHTML = `
+        <div class="boss-state-tag hidden"></div>
         <div class="boss-hp-bar hidden">
           <div class="boss-hp-fill"></div>
           <span class="boss-hp-text"></span>
@@ -821,6 +938,7 @@
       const bossHpBar = slot.querySelector('.boss-hp-bar');
       const bossHpFill = slot.querySelector('.boss-hp-fill');
       const bossHpText = slot.querySelector('.boss-hp-text');
+      const bossStateTag = slot.querySelector('.boss-state-tag');
 
       const state = {
         index: i,
@@ -830,6 +948,7 @@
         bossHpBarEl: bossHpBar,
         bossHpFillEl: bossHpFill,
         bossHpTextEl: bossHpText,
+        bossStateTagEl: bossStateTag,
         active: false,
         whacked: false,
         critterType: null,
@@ -1009,6 +1128,7 @@
     currentProfile = window.ProfileStorage.getProfile(profileId);
     if (!currentProfile) return;
     selectedModeId = GAME_MODES[0].id;
+    selectedDifficultyId = currentProfile.selectedDifficulty || 'normal';
     applySeasonTheme(currentProfile.equippedSeason || 'summer');
     renderHubScreen();
     switchScreen('hub');
@@ -1414,6 +1534,7 @@
     closeAllModals();
 
     const mode = getMode(selectedModeId);
+    const diff = getDifficulty(selectedDifficultyId);
     const env = getSeason(currentProfile.equippedSeason || 'summer');
     const envEff = env.effect || {};
     isPlaying = true;
@@ -1424,9 +1545,11 @@
     survivalLives = roundMaxLives;
     survivalBossWaveCount = 0;
     survivalSpeedMilestone = 0;
-    currentPopDurationMs = 240;
+    survivalCycleIndex = 0;
+    blitzRushActive = false;
     bossSpawned = false;
     bossWarned = false;
+    clearBossDuel();
     challengeCountThisRound = Math.random() < 0.5 ? 0 : 1;
     reversalCycleIndex = 0;
     scheduledEvents = { map1: false, map2: false, puzzle1: false };
@@ -1440,8 +1563,12 @@
     clearSplats();
     hideModeEventBadge();
     stopComboCountdown();
-    els.meadowBoard.style.removeProperty('--critter-pop-ms');
-    els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling');
+
+    const initPhase = getCurrentPhase();
+    currentPopDurationMs = initPhase.popMs || 240;
+    els.meadowBoard.style.setProperty('--critter-pop-ms', `${currentPopDurationMs}ms`);
+    els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling', 'blitz-rush', 'boss-counter-hit');
+    els.meadowBoard.classList.toggle('blitz-mode', mode.id === 'blitz');
 
     roundStats = {
       goldDelta: 0,
@@ -1463,7 +1590,7 @@
 
     els.gameAvatar.textContent = av.emoji;
     els.gamePlayerName.textContent = currentProfile.name;
-    els.gameModeChip.textContent = `${mode.icon} ${mode.name}`;
+    els.gameModeChip.textContent = `${mode.icon} ${mode.name} · ${diff.icon} ${diff.name}`;
     if (els.gameEnvChip) {
       let hudEnvBadge = envEff.badge || `${env.icon} ${env.shortName}`;
       if (env.id === 'moon') {
@@ -1501,26 +1628,74 @@
         els.meadowBoard.style.setProperty('--critter-pop-ms', `${currentPopDurationMs}ms`);
         checkSurvivalSpeedMilestone(phase.speedMult);
 
-        // Structured 60s Survival Cycle: Map Event (10s) -> Reflex Puzzle (24s) -> Rule Reversal 15s (34s) -> Boss Wave (60s)
-        const waveTick = elapsedSec % 60;
-        if (waveTick === 10 && !activeChallenge && !activeMapEvent && !reversalState) {
-          scheduleMapEventWithWarning();
-        } else if (waveTick === 24 && !activeChallenge && !reversalState) {
-          scheduleReflexChallenge();
-        } else if (waveTick === 34 && !activeChallenge && !reversalState) {
-          scheduleSurvivalRuleReversal();
-        } else if (waveTick === 57) {
-          window.SoundFX.playEventWarn();
-          showModeEventBadge(`⚠️ Chuột Vua Wave #${survivalBossWaveCount + 1} sắp xuất hiện! Hạ để hồi +1 ❤️!`, 'event-boss', 2600);
-        } else if (waveTick === 0 && elapsedSec > 0) {
-          survivalBossWaveCount += 1;
-          spawnBossKingMole({
-            isSurvivalWave: true,
-            waveNum: survivalBossWaveCount,
-            maxHp: Math.min(10, 6 + survivalBossWaveCount),
-            stayMs: 7400,
-            rewardGold: 25 + survivalBossWaveCount * 5,
-          });
+        const bossMeta = getCritterDisplayMeta('king_mole');
+        const bossLabel = bossMeta.name || 'Chuột Vua';
+
+        if (selectedDifficultyId === 'easy') {
+          // Easy Survival (90s gentle cycle): Map Event (22s) -> Mini-Boss Wave (75s), no hectic puzzles/reversals
+          const cycleTick = elapsedSec % 90;
+          if (cycleTick === 22 && !activeMapEvent && !bossDuel) {
+            scheduleMapEventWithWarning();
+          } else if (cycleTick === 72) {
+            window.SoundFX.playEventWarn();
+            showModeEventBadge(`⚠️ ${bossLabel} Mini-Boss #${survivalBossWaveCount + 1} sắp xuất hiện! Hạ để hồi +1 ❤️!`, 'event-boss', 2600);
+          } else if (cycleTick === 75) {
+            survivalBossWaveCount += 1;
+            spawnBossKingMole({
+              isSurvivalWave: true,
+              waveNum: survivalBossWaveCount,
+              maxHp: Math.min(8, 5 + survivalBossWaveCount),
+              stayMs: 8800,
+              rewardGold: 22 + survivalBossWaveCount * 4,
+            });
+          }
+        } else if (selectedDifficultyId === 'normal') {
+          // Normal Survival (84s spaced cycle with breathing room): Map Event (15s) -> Alternates Puzzle / Rule Reversal (40s) -> Mini-Boss (72s)
+          const cycleTick = elapsedSec % 84;
+          if (cycleTick === 1 && elapsedSec > 1) survivalCycleIndex += 1;
+          if (cycleTick === 15 && !activeChallenge && !activeMapEvent && !reversalState && !bossDuel) {
+            scheduleMapEventWithWarning();
+          } else if (cycleTick === 40 && !activeChallenge && !reversalState && !bossDuel) {
+            if (survivalCycleIndex % 2 === 0) {
+              scheduleReflexChallenge();
+            } else {
+              scheduleSurvivalRuleReversal();
+            }
+          } else if (cycleTick === 69) {
+            window.SoundFX.playEventWarn();
+            showModeEventBadge(`⚠️ ${bossLabel} Mini-Boss #${survivalBossWaveCount + 1} sắp xuất hiện! Hạ để hồi +1 ❤️!`, 'event-boss', 2600);
+          } else if (cycleTick === 72) {
+            survivalBossWaveCount += 1;
+            spawnBossKingMole({
+              isSurvivalWave: true,
+              waveNum: survivalBossWaveCount,
+              maxHp: Math.min(9, 6 + survivalBossWaveCount),
+              stayMs: 8200,
+              rewardGold: 26 + survivalBossWaveCount * 5,
+            });
+          }
+        } else {
+          // Hard Survival (68s intense cycle): Map Event (12s) -> Hard Puzzle (28s) -> Rule Reversal (44s) -> Mini-Boss (64s)
+          const cycleTick = elapsedSec % 68;
+          if (cycleTick === 12 && !activeChallenge && !activeMapEvent && !reversalState && !bossDuel) {
+            scheduleMapEventWithWarning();
+          } else if (cycleTick === 28 && !activeChallenge && !reversalState && !bossDuel) {
+            scheduleReflexChallenge();
+          } else if (cycleTick === 44 && !activeChallenge && !reversalState && !bossDuel) {
+            scheduleSurvivalRuleReversal();
+          } else if (cycleTick === 61) {
+            window.SoundFX.playEventWarn();
+            showModeEventBadge(`⚠️ ${bossLabel} Mini-Boss #${survivalBossWaveCount + 1} sắp xuất hiện! Hạ để hồi +1 ❤️!`, 'event-boss', 2600);
+          } else if (cycleTick === 64) {
+            survivalBossWaveCount += 1;
+            spawnBossKingMole({
+              isSurvivalWave: true,
+              waveNum: survivalBossWaveCount,
+              maxHp: Math.min(11, 7 + survivalBossWaveCount),
+              stayMs: 7800,
+              rewardGold: 30 + survivalBossWaveCount * 6,
+            });
+          }
         }
 
         updateGameHUD();
@@ -1530,35 +1705,60 @@
       timeLeftSec -= 1;
       updateGameHUD();
 
-      // Boss (60s) structured timeline: Map Event #1 (14s) -> Reflex Puzzle (28s) -> Map Event #2 (39s) -> Boss (8s left)
+      // Boss (60s) timeline scaled by difficulty -> 15s final Interactive Boss Duel!
       if (mode.id === 'boss') {
-        if (elapsedSec >= 14 && !scheduledEvents.map1 && timeLeftSec > 18) {
-          scheduledEvents.map1 = true;
-          scheduleMapEventWithWarning();
-        }
-        if (elapsedSec >= 28 && !scheduledEvents.puzzle1 && timeLeftSec > 16) {
-          scheduledEvents.puzzle1 = true;
-          scheduleReflexChallenge();
-        }
-        if (elapsedSec >= 39 && !scheduledEvents.map2 && timeLeftSec > 14 && !activeChallenge) {
-          scheduledEvents.map2 = true;
-          scheduleMapEventWithWarning();
+        if (selectedDifficultyId === 'easy') {
+          if (elapsedSec >= 18 && !scheduledEvents.map1 && timeLeftSec > 24) {
+            scheduledEvents.map1 = true;
+            scheduleMapEventWithWarning();
+          }
+        } else if (selectedDifficultyId === 'normal') {
+          if (elapsedSec >= 14 && !scheduledEvents.map1 && timeLeftSec > 25) {
+            scheduledEvents.map1 = true;
+            scheduleMapEventWithWarning();
+          }
+          if (elapsedSec >= 29 && !scheduledEvents.puzzle1 && timeLeftSec > 22) {
+            scheduledEvents.puzzle1 = true;
+            scheduleReflexChallenge();
+          }
+        } else {
+          if (elapsedSec >= 11 && !scheduledEvents.map1 && timeLeftSec > 26) {
+            scheduledEvents.map1 = true;
+            scheduleMapEventWithWarning();
+          }
+          if (elapsedSec >= 23 && !scheduledEvents.puzzle1 && timeLeftSec > 23) {
+            scheduledEvents.puzzle1 = true;
+            scheduleReflexChallenge();
+          }
+          if (elapsedSec >= 35 && !scheduledEvents.map2 && timeLeftSec > 20 && !activeChallenge) {
+            scheduledEvents.map2 = true;
+            scheduleMapEventWithWarning();
+          }
         }
       }
 
-      // Blitz (30s) structured timeline: Map Event (9s) -> Reflex Puzzle (19s)
+      // Blitz (30s) timeline: snappy lightning reflexes + 10s final Blitz Rush (x2 gold!)
       if (mode.id === 'blitz') {
-        if (elapsedSec >= 9 && !scheduledEvents.map1 && timeLeftSec > 10) {
+        if (selectedDifficultyId !== 'easy' && elapsedSec >= 7 && !scheduledEvents.map1 && timeLeftSec > 14) {
           scheduledEvents.map1 = true;
           scheduleMapEventWithWarning();
         }
-        if (elapsedSec >= 19 && !scheduledEvents.puzzle1 && timeLeftSec > 6) {
+        if (selectedDifficultyId === 'hard' && elapsedSec >= 14 && !scheduledEvents.puzzle1 && timeLeftSec > 11) {
           scheduledEvents.puzzle1 = true;
           scheduleReflexChallenge();
         }
+        if (!blitzRushActive && timeLeftSec <= 10 && timeLeftSec > 0) {
+          blitzRushActive = true;
+          const rushPhase = getCurrentPhase();
+          currentPopDurationMs = rushPhase.popMs || 100;
+          els.meadowBoard.style.setProperty('--critter-pop-ms', `${currentPopDurationMs}ms`);
+          els.meadowBoard.classList.add('blitz-rush');
+          window.SoundFX.playEventWarn();
+          showModeEventBadge('⚡ 10s SIÊU XUNG! Tốc độ tối đa & x2 VÀNG!', 'event-fever', 2600);
+        }
       }
 
-      // Boss mode: warn near end and summon Giant King Mole in the final 8 seconds!
+      // Boss mode: warn & launch interactive Boss Duel in the final 15 seconds!
       checkBossTriggers(mode);
 
       if (timeLeftSec <= 10 && timeLeftSec > 0) {
@@ -1691,7 +1891,7 @@
   }
 
   function buildMathPuzzleSpec() {
-    const hard = elapsedSec >= 32 || selectedModeId === 'blitz';
+    const hard = selectedDifficultyId === 'hard' || (selectedDifficultyId === 'normal' && elapsedSec >= 35);
     const roll = Math.random();
     let prompt = '';
     let answer = 0;
@@ -1804,11 +2004,18 @@
       bush.expiresAt = Date.now() + durationMs;
 
       if (bush.bossHpBarEl) bush.bossHpBarEl.classList.add('hidden');
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.classList.add('hidden');
+      bush.bossStateTagEl.textContent = '';
+      bush.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun');
+    }
       bush.slotEl.classList.remove('whacked', 'boss-slot', 'boss-hit-bounce', 'bush-frozen', 'bush-transmuted', 'bush-ice-armor');
       bush.slotEl.classList.add('active', 'rustle', 'bush-puzzle');
       setTimeout(() => bush.slotEl.classList.remove('rustle'), 260);
 
+      const themePack = getActiveCritterPack();
       const extra = kind === 'math' ? { mathLabel: choice.label } : { hatColor: choice.hat.id };
+      if (themePack) extra.themePack = themePack;
       bush.critterEl.innerHTML = window.GameSprites.getCritterSVG('mole', false, extra);
       bush.critterEl.classList.add('idle-bob');
 
@@ -1883,8 +2090,13 @@
 
     bushState.whacked = true;
     clearBushTimers(bushState);
+    const themePack = getActiveCritterPack();
     bushState.critterEl.classList.remove('idle-bob');
-    bushState.critterEl.innerHTML = window.GameSprites.getCritterSVG('mole', true);
+    bushState.critterEl.innerHTML = window.GameSprites.getCritterSVG(
+      'mole',
+      true,
+      themePack ? { themePack } : null
+    );
     bushState.slotEl.classList.add('whacked', 'rustle');
     setTimeout(() => bushState.slotEl.classList.remove('rustle'), 240);
 
@@ -2116,19 +2328,90 @@
     }
   }
 
+  function clearBossDuel() {
+    if (!bossDuel) return;
+    clearTimeout(bossDuel.actionTimeoutId);
+    clearTimeout(bossDuel.stateTimeoutId);
+    clearTimeout(bossDuel.escapeTimeoutId);
+    clearTimeout(bossDuel.teleportTimeoutId);
+    if (bossDuel.bush) {
+      setBossVisualState(bossDuel.bush, 'normal');
+    }
+    bossDuel = null;
+  }
+
+  function setBossVisualState(bush, phaseState, tagText = '') {
+    if (!bush || !bush.slotEl) return;
+    bush.slotEl.classList.remove('boss-charging', 'boss-shielded', 'boss-stunned');
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun');
+      if (phaseState === 'normal' || !tagText) {
+        bush.bossStateTagEl.classList.add('hidden');
+        bush.bossStateTagEl.textContent = '';
+      } else {
+        bush.bossStateTagEl.textContent = tagText;
+        bush.bossStateTagEl.classList.remove('hidden');
+        if (phaseState === 'charging') bush.bossStateTagEl.classList.add('tag-charge');
+        if (phaseState === 'shielded') bush.bossStateTagEl.classList.add('tag-shield');
+        if (phaseState === 'stunned') bush.bossStateTagEl.classList.add('tag-stun');
+      }
+    }
+    if (phaseState === 'charging') bush.slotEl.classList.add('boss-charging');
+    if (phaseState === 'shielded') bush.slotEl.classList.add('boss-shielded');
+    if (phaseState === 'stunned') bush.slotEl.classList.add('boss-stunned');
+  }
+
   function checkBossTriggers(mode) {
     if (!mode || mode.id !== 'boss' || !isPlaying || timeLeftSec <= 0) return;
-    const triggerSec = mode.bossTriggerLeftSec || 8;
-    const warnSec = mode.bossWarnLeftSec || 11;
+    const triggerSec = selectedDifficultyId === 'hard' ? 16 : selectedDifficultyId === 'easy' ? 14 : (mode.bossTriggerLeftSec || 15);
+    const warnSec = triggerSec + 3;
+    const bossMeta = getCritterDisplayMeta('king_mole');
+    const bossName = bossMeta.name || 'Chuột Vua';
     if (!bossWarned && !bossSpawned && timeLeftSec <= warnSec && timeLeftSec > triggerSec) {
       bossWarned = true;
       window.SoundFX.playEventWarn();
-      showModeEventBadge(`⚠️ Chuột Vua sắp xuất hiện ở ${triggerSec}s cuối!`, 'event-boss', 2400);
+      showModeEventBadge(`⚠️ ${bossName} sắp xuất hiện ở ${triggerSec}s cuối!`, 'event-boss', 2600);
     }
     if (!bossSpawned && timeLeftSec <= triggerSec) {
       bossWarned = true;
       spawnBossKingMole();
     }
+  }
+
+  function mountBossIntoBush(bush, duel, remainingMs) {
+    clearBushTimers(bush);
+    bush.active = true;
+    bush.whacked = false;
+    bush.critterType = 'king_mole';
+    bush.hp = duel.hp;
+    bush.maxHp = duel.maxHp;
+    bush.bossRewardGold = duel.rewardGold;
+    bush.isSurvivalBoss = duel.isSurvivalWave;
+    bush.frozenArmor = 0;
+    bush.wasFrozenMole = false;
+    bush.puzzleRole = null;
+    bush.puzzleLabel = null;
+
+    bush.critterEl.innerHTML = window.GameSprites.getCritterSVG(
+      'king_mole',
+      false,
+      duel.themePack ? { themePack: duel.themePack } : null
+    );
+    bush.critterEl.classList.add('idle-bob');
+    bush.slotEl.classList.remove('whacked', 'boss-hit-bounce', 'bush-puzzle', 'bush-ice-armor');
+    bush.slotEl.classList.add('active', 'rustle', 'boss-slot');
+    setTimeout(() => bush.slotEl.classList.remove('rustle'), 280);
+
+    duel.bush = bush;
+    updateBossHpUI(bush);
+    setBossVisualState(bush, duel.phaseState, duel.phaseTag || '');
+
+    if (bush.timerAnim) bush.timerAnim.cancel();
+    bush.timerFillEl.style.background = '#f97316';
+    bush.timerAnim = bush.timerFillEl.animate(
+      [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+      { duration: Math.max(400, remainingMs), easing: 'linear', fill: 'forwards' }
+    );
   }
 
   function spawnBossKingMole(opts = null) {
@@ -2137,12 +2420,51 @@
     if (!isPlaying) return;
     if (!isSurvivalWave) bossSpawned = true;
 
+    clearBossDuel();
     const mode = getMode('boss');
-    const maxHp = (opts && opts.maxHp) || mode.bossMaxHp || 8;
-    const rewardGold = (opts && opts.rewardGold) || mode.bossRewardGold || 30;
+    const themePack = getActiveCritterPack();
+    const bossMeta = getCritterDisplayMeta('king_mole');
+    const bossName = bossMeta.name || 'Chuột Vua';
+
+    let maxHp = (opts && opts.maxHp) || mode.bossMaxHp || 12;
+    let rewardGold = (opts && opts.rewardGold) || mode.bossRewardGold || 35;
+    let hitsPerMove = 3;
+    let shieldRemaining = 0;
+    let chargeWarnMs = 1500;
+    let chargeIntervalMs = 3600;
+
+    if (!isSurvivalWave) {
+      if (selectedDifficultyId === 'easy') {
+        maxHp = 10;
+        rewardGold = 30;
+        hitsPerMove = 3;
+        shieldRemaining = 0;
+        chargeWarnMs = 1750;
+        chargeIntervalMs = 4300;
+      } else if (selectedDifficultyId === 'hard') {
+        maxHp = 15;
+        rewardGold = 48;
+        hitsPerMove = 2;
+        shieldRemaining = 2;
+        chargeWarnMs = 1150;
+        chargeIntervalMs = 2900;
+      } else {
+        maxHp = 12;
+        rewardGold = 38;
+        hitsPerMove = 3;
+        shieldRemaining = 1;
+        chargeWarnMs = 1400;
+        chargeIntervalMs = 3500;
+      }
+    } else {
+      // Survival Mini-Boss: lighter, teleports after 3 hits, no thorny shield or harsh counter-attack
+      hitsPerMove = 3;
+      shieldRemaining = 0;
+    }
+
     const stayDuration = isSurvivalWave
-      ? (opts.stayMs || 7400)
-      : Math.max(1800, Math.min(mode.bossStayMs || 7800, timeLeftSec * 1000 + 250));
+      ? (opts.stayMs || 8200)
+      : Math.max(2500, Math.min(mode.bossStayMs || 15500, timeLeftSec * 1000 + 300));
 
     // Pick a free bush closest to center, or force-clear the closest-to-center non-boss bush
     const sorted = [...bushStates].sort((a, b) => {
@@ -2154,49 +2476,186 @@
     });
     const bush = sorted.find((b) => !b.active) || sorted.find((b) => b.critterType !== 'king_mole') || sorted[0];
 
-    clearBushTimers(bush);
-    bush.active = true;
-    bush.whacked = false;
-    bush.critterType = 'king_mole';
-    bush.hp = maxHp;
-    bush.maxHp = maxHp;
-    bush.bossRewardGold = rewardGold;
-    bush.isSurvivalBoss = isSurvivalWave;
-    bush.frozenArmor = 0;
-    bush.wasFrozenMole = false;
-    bush.puzzleRole = null;
-    bush.puzzleLabel = null;
+    const duel = {
+      bush,
+      isSurvivalWave,
+      difficultyId: selectedDifficultyId,
+      bossName,
+      themePack,
+      hp: maxHp,
+      maxHp,
+      rewardGold,
+      hitsSinceMove: 0,
+      hitsPerMove,
+      shieldRemaining,
+      nextShieldPct: selectedDifficultyId === 'hard' ? 0.68 : 0.55,
+      chargeWarnMs,
+      chargeIntervalMs,
+      chargeCount: 0,
+      phaseState: 'normal',
+      phaseTag: '',
+      endsAt: Date.now() + stayDuration,
+      actionTimeoutId: null,
+      stateTimeoutId: null,
+      escapeTimeoutId: null,
+      teleportTimeoutId: null,
+    };
+    bossDuel = duel;
 
-    bush.critterEl.innerHTML = window.GameSprites.getCritterSVG('king_mole', false);
-    bush.critterEl.classList.add('idle-bob');
-    bush.slotEl.classList.remove('whacked', 'boss-hit-bounce', 'bush-puzzle', 'bush-ice-armor');
-    bush.slotEl.classList.add('active', 'rustle', 'boss-slot');
-    setTimeout(() => bush.slotEl.classList.remove('rustle'), 280);
-
-    updateBossHpUI(bush);
-
-    if (bush.timerAnim) bush.timerAnim.cancel();
-    bush.timerFillEl.style.background = '#f97316';
-    bush.timerAnim = bush.timerFillEl.animate(
-      [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
-      { duration: stayDuration, easing: 'linear', fill: 'forwards' }
-    );
-
+    mountBossIntoBush(bush, duel, stayDuration);
     window.SoundFX.playBossAppear();
-    showModeEventBadge(
-      isSurvivalWave
-        ? `👑 CHUỘT VUA WAVE #${opts.waveNum}! Đập ${maxHp} nhát hồi +1 ❤️!`
-        : `👑 CHUỘT VUA 8s CUỐI! Đập nhanh ${maxHp} nhát!`,
-      'event-boss',
-      3000
-    );
+    let bossIntroMsg = `👑 ${bossName.toUpperCase()} MINI-BOSS #${opts?.waveNum || 1}! Đập ${maxHp} nhát hồi +1 ❤️!`;
+    if (!isSurvivalWave) {
+      if (selectedDifficultyId === 'easy') {
+        bossIntroMsg = `👑 ${bossName.toUpperCase()} XUẤT TRẬN! Khi thấy "⚡ ĐẬP NGAY!" hãy đập Trùm để phá chiêu!`;
+      } else if (selectedDifficultyId === 'normal') {
+        bossIntroMsg = `👑 ${bossName.toUpperCase()}! Đập khi "⚡ ĐẬP NGAY!" & DỪNG TAY khi bật 🛡️ Khiên Gai!`;
+      } else {
+        bossIntroMsg = `👑 ${bossName.toUpperCase()} XUẤT TRẬN! Phá chiêu khi rung đỏ & né 2 đợt 🛡️ Khiên Gai!`;
+      }
+    }
+    showModeEventBadge(bossIntroMsg, 'event-boss', 3200);
 
-    bush.hideTimeout = setTimeout(() => {
-      if (bush.active && bush.critterType === 'king_mole' && bush.hp > 0) {
-        showModeEventBadge('👑 Chuột Vua đã trốn mất!', '', 1600);
-        hideBush(bush);
+    duel.escapeTimeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+      const activeBush = duel.bush;
+      clearBossDuel();
+      showModeEventBadge(`👑 ${duel.bossName} đã trốn mất!`, '', 1600);
+      if (activeBush && activeBush.active && activeBush.critterType === 'king_mole') {
+        hideBush(activeBush);
       }
     }, stayDuration);
+
+    if (!isSurvivalWave) {
+      scheduleNextBossAction(duel, Math.round(chargeIntervalMs * 0.72));
+    }
+  }
+
+  function teleportBossToNewBush(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    const oldBush = duel.bush;
+    const candidates = bushStates.filter((b) => b !== oldBush && !b.active);
+    const fallback = bushStates.filter((b) => b !== oldBush);
+    const pool = candidates.length > 0 ? candidates : fallback;
+    if (pool.length === 0) return;
+    const nextBush = pool[Math.floor(Math.random() * pool.length)];
+
+    if (oldBush) {
+      setBossVisualState(oldBush, 'normal');
+      hideBush(oldBush);
+    }
+    duel.bush = null;
+
+    duel.teleportTimeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+      const remMs = duel.endsAt - Date.now();
+      if (remMs <= 250) return;
+      mountBossIntoBush(nextBush, duel, remMs);
+      window.SoundFX.playClick();
+    }, 170);
+  }
+
+  function scheduleNextBossAction(duel, delayMs) {
+    if (!duel || bossDuel !== duel || duel.isSurvivalWave || !isPlaying || duel.hp <= 0) return;
+    clearTimeout(duel.actionTimeoutId);
+    duel.actionTimeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+      if (!duel.bush || duel.phaseState !== 'normal') {
+        scheduleNextBossAction(duel, 900);
+        return;
+      }
+      triggerBossCharge(duel);
+    }, delayMs || duel.chargeIntervalMs);
+  }
+
+  function triggerBossCharge(duel) {
+    if (!duel || bossDuel !== duel || !duel.bush || !isPlaying || duel.hp <= 0) return;
+    duel.chargeCount = (duel.chargeCount || 0) + 1;
+    duel.phaseState = 'charging';
+    duel.phaseTag = '⚡ ĐẬP NGAY!';
+    setBossVisualState(duel.bush, 'charging', '⚡ ĐẬP NGAY!');
+    window.SoundFX.playEventWarn();
+
+    if (duel.difficultyId === 'easy') {
+      showModeEventBadge('⚡ Trùm đang gồng chiêu! ĐẬP NGAY vào Trùm để phá chiêu (+4 🪙)!', 'event-boss', duel.chargeWarnMs);
+    } else if (duel.difficultyId === 'normal') {
+      showModeEventBadge(
+        duel.chargeCount === 1
+          ? '⚡ Trùm sắp phản công! ĐẬP NGAY vào Trùm để phá chiêu (+4 🪙)!'
+          : '⚡ ĐẬP NGAY vào Trùm để phá chiêu!',
+        'event-boss',
+        duel.chargeWarnMs
+      );
+    } else {
+      showModeEventBadge('⚡ Trùm gồng chiêu (-2s)! ĐẬP NGAY để phá!', 'event-boss', duel.chargeWarnMs);
+    }
+
+    clearTimeout(duel.stateTimeoutId);
+    duel.stateTimeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !isPlaying || duel.hp <= 0 || duel.phaseState !== 'charging') return;
+      executeBossCounterAttack(duel);
+    }, duel.chargeWarnMs);
+  }
+
+  function executeBossCounterAttack(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    duel.phaseState = 'normal';
+    duel.phaseTag = '';
+    if (duel.bush) setBossVisualState(duel.bush, 'normal');
+
+    window.SoundFX.playHitBear();
+    els.meadowBoard.classList.remove('boss-counter-hit');
+    void els.meadowBoard.offsetWidth;
+    els.meadowBoard.classList.add('boss-counter-hit');
+    setTimeout(() => els.meadowBoard.classList.remove('boss-counter-hit'), 450);
+
+    // Summon 2-3 decoy friendly critters around the board to disrupt focus!
+    const decoyCount = duel.difficultyId === 'hard' ? 3 : 2;
+    const decoyPool = ['bear', 'sparrow', 'hedgehog', 'bee'];
+    for (let k = 0; k < decoyCount; k++) {
+      const decoy = decoyPool[Math.floor(Math.random() * decoyPool.length)];
+      spawnOneCritter(decoy);
+    }
+
+    if (duel.difficultyId !== 'easy') {
+      spawnBearClaw(0.95 * (getActiveEnvEffect().clawDurationMult || 1));
+    }
+    let counterMsg = `💢 ${duel.bossName} phản công triệu hồi thú cản đường!`;
+    if (duel.difficultyId === 'hard' && timeLeftSec > 3) {
+      timeLeftSec = Math.max(2, timeLeftSec - 2);
+      updateGameHUD();
+      counterMsg = `💢 ${duel.bossName} phản công! -2s & gọi thú cản đường!`;
+    }
+    showModeEventBadge(counterMsg, 'event-boss', 1800);
+    scheduleNextBossAction(duel, duel.chargeIntervalMs);
+  }
+
+  function activateBossShield(duel) {
+    if (!duel || bossDuel !== duel || !duel.bush || !isPlaying || duel.hp <= 0) return;
+    clearTimeout(duel.stateTimeoutId);
+    clearTimeout(duel.actionTimeoutId);
+    duel.shieldRemaining = Math.max(0, duel.shieldRemaining - 1);
+    duel.nextShieldPct = duel.difficultyId === 'hard' ? 0.32 : 0;
+    duel.phaseState = 'shielded';
+    duel.phaseTag = '🛑 ĐỪNG ĐẬP!';
+    setBossVisualState(duel.bush, 'shielded', '🛑 ĐỪNG ĐẬP!');
+    window.SoundFX.playEventWarn();
+    showModeEventBadge(
+      duel.difficultyId === 'normal'
+        ? '🛑 KHIÊN GAI ĐANG BẬT — ĐỪNG ĐẬP! Chờ 1.4s khiên tắt rồi đập tiếp!'
+        : '🛑 KHIÊN GAI — ĐỪNG ĐẬP! (1.4s)',
+      'event-boss',
+      1500
+    );
+
+    duel.stateTimeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+      duel.phaseState = 'normal';
+      duel.phaseTag = '';
+      if (duel.bush) setBossVisualState(duel.bush, 'normal');
+      teleportBossToNewBush(duel);
+      scheduleNextBossAction(duel, Math.round(duel.chargeIntervalMs * 0.85));
+    }, 1400);
   }
 
   function updateBossHpUI(bush) {
@@ -2209,6 +2668,7 @@
 
   function updateGameHUD() {
     const mode = getMode(selectedModeId);
+    const diff = getDifficulty(selectedDifficultyId);
     els.gameTotalGold.textContent = currentProfile.gold;
     const sign = roundStats.goldDelta >= 0 ? '+' : '';
     els.gameRoundGold.textContent = `Màn này: ${sign}${roundStats.goldDelta}`;
@@ -2216,12 +2676,16 @@
 
     if (mode.id === 'survival') {
       const speedMult = getSurvivalSpeedMultiplier();
-      els.gameModeChip.textContent = `${mode.icon} ${mode.name} • x${speedMult.toFixed(1)}`;
+      els.gameModeChip.textContent = `${mode.icon} ${diff.icon} ${diff.name} • x${speedMult.toFixed(1)}`;
       els.gameTimer.textContent = formatTime(elapsedSec);
       const maxLives = roundMaxLives || mode.maxLives || 3;
       const alive = Math.max(0, survivalLives);
       els.gameLivesPill.innerHTML = `<span class="lives-hearts">${'❤️'.repeat(alive)}${'🖤'.repeat(maxLives - alive)}</span><span class="lives-compact">❤️ ${alive}</span>`;
+    } else if (mode.id === 'blitz' && blitzRushActive) {
+      els.gameModeChip.textContent = `⚡ SIÊU XUNG x2 🪙`;
+      els.gameTimer.textContent = formatTime(Math.max(0, timeLeftSec));
     } else {
+      els.gameModeChip.textContent = `${mode.icon} ${mode.name} · ${diff.icon} ${diff.name}`;
       els.gameTimer.textContent = formatTime(Math.max(0, timeLeftSec));
     }
   }
@@ -2390,14 +2854,14 @@
     return chosen;
   }
 
-  function spawnOneCritter() {
-    if (activeChallenge || reversalState === 'warning') return;
+  function spawnOneCritter(forcedType = null) {
+    if (!forcedType && (activeChallenge || reversalState === 'warning')) return;
     const freeBushes = bushStates.filter((b) => !b.active);
     if (freeBushes.length === 0) return;
 
     const bush = freeBushes[Math.floor(Math.random() * freeBushes.length)];
     const phase = getCurrentPhase();
-    const type = pickRandomCritterType();
+    const type = forcedType || pickRandomCritterType();
     const isEffectiveTarget = isCurrentTargetCritter(type);
     const themePack = getActiveCritterPack();
 
@@ -2423,9 +2887,17 @@
     bush.puzzleLabel = null;
     bush.expiresAt = Date.now() + stayDuration;
     if (bush.bossHpBarEl) bush.bossHpBarEl.classList.add('hidden');
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.classList.add('hidden');
+      bush.bossStateTagEl.textContent = '';
+      bush.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun');
+    }
     bush.slotEl.classList.remove(
       'boss-slot',
       'boss-hit-bounce',
+      'boss-charging',
+      'boss-shielded',
+      'boss-stunned',
       'bush-frozen',
       'bush-transmuted',
       'bush-puzzle',
@@ -2481,6 +2953,9 @@
       'whacked',
       'boss-slot',
       'boss-hit-bounce',
+      'boss-charging',
+      'boss-shielded',
+      'boss-stunned',
       'bush-frozen',
       'bush-transmuted',
       'bush-puzzle',
@@ -2490,6 +2965,11 @@
     );
     bush.critterEl.classList.remove('idle-bob');
     if (bush.bossHpBarEl) bush.bossHpBarEl.classList.add('hidden');
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.classList.add('hidden');
+      bush.bossStateTagEl.textContent = '';
+      bush.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun');
+    }
     if (bush.timerAnim) bush.timerAnim.cancel();
     bush.expiresAt = 0;
 
@@ -2541,6 +3021,9 @@
         'rustle',
         'boss-slot',
         'boss-hit-bounce',
+        'boss-charging',
+        'boss-shielded',
+        'boss-stunned',
         'bush-frozen',
         'bush-transmuted',
         'bush-puzzle',
@@ -2549,6 +3032,11 @@
         'bush-reversal-forbidden'
       );
       if (b.bossHpBarEl) b.bossHpBarEl.classList.add('hidden');
+      if (b.bossStateTagEl) {
+        b.bossStateTagEl.classList.add('hidden');
+        b.bossStateTagEl.textContent = '';
+        b.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun');
+      }
       b.critterEl.innerHTML = '';
     });
   }
@@ -3048,8 +3536,23 @@
       const critter = CRITTERS[bushState.critterType];
       const envEff = getActiveEnvEffect();
 
-      // Multi-hit Boss King Mole handling
+      // Multi-hit Interactive Boss Duel handling (Pack Boss, Shield Reflect, Charge Interrupt & Teleport!)
       if (critter.isBoss) {
+        const duel = bossDuel && bossDuel.bush === bushState ? bossDuel : null;
+        const bossThemePack = duel ? duel.themePack : getActiveCritterPack();
+        const bossDisplayName = (duel && duel.bossName) || getCritterDisplayMeta('king_mole').name || 'Chuột Vua';
+
+        // 1. Thorny Reflect Shield active -> bounce hit & stun hammer briefly!
+        if (duel && duel.phaseState === 'shielded') {
+          window.SoundFX.playHitHedgehog();
+          applyHammerStun(750);
+          bushState.slotEl.classList.remove('boss-hit-bounce');
+          void bushState.slotEl.offsetWidth;
+          bushState.slotEl.classList.add('boss-hit-bounce');
+          window.FXEngine.spawnFloatingText(clientX, clientY - 30, '🛡️ DỘI KHIÊN!', 'Chờ khiên tắt!', '#f87171');
+          return;
+        }
+
         const skillCtx = rollHammerSkillContext(hammerId);
         let bossDmg = 1;
         if (skillCtx.triggered && skillCtx.candidate) {
@@ -3063,7 +3566,31 @@
             bossDmg = 3;
           }
         }
+
+        // 2. Breaking Boss Counter-Attack Charge -> interrupt + bonus gold + stun opening!
+        let brokeCharge = false;
+        let chargeBonusGold = 0;
+        if (duel && duel.phaseState === 'charging') {
+          brokeCharge = true;
+          chargeBonusGold = 4;
+          clearTimeout(duel.stateTimeoutId);
+          duel.phaseState = 'stunned';
+          duel.phaseTag = '💥 CHOÁNG! ĐẬP!';
+          setBossVisualState(bushState, 'stunned', '💥 CHOÁNG! ĐẬP!');
+          duel.stateTimeoutId = setTimeout(() => {
+            if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+            duel.phaseState = 'normal';
+            duel.phaseTag = '';
+            if (duel.bush) setBossVisualState(duel.bush, 'normal');
+            scheduleNextBossAction(duel, duel.chargeIntervalMs);
+          }, 1150);
+        }
+
         bushState.hp = Math.max(0, bushState.hp - bossDmg);
+        if (duel) {
+          duel.hp = bushState.hp;
+          duel.hitsSinceMove += 1;
+        }
         roundStats.combo += 1;
         if (roundStats.combo > roundStats.bestCombo) {
           roundStats.bestCombo = roundStats.combo;
@@ -3072,7 +3599,7 @@
         updateComboBadge();
 
         if (bushState.hp > 0) {
-          let hitGain = (envEff.baseGoldMult || 1) * bossDmg;
+          let hitGain = (envEff.baseGoldMult || 1) * bossDmg + chargeBonusGold;
           if (envEff.totalGoldMult) hitGain = Math.ceil(hitGain * envEff.totalGoldMult);
           currentProfile.gold += hitGain;
           roundStats.goldDelta += hitGain;
@@ -3080,12 +3607,16 @@
           bushState.slotEl.classList.remove('boss-hit-bounce', 'rustle');
           void bushState.slotEl.offsetWidth;
           bushState.slotEl.classList.add('boss-hit-bounce', 'rustle');
-          window.SoundFX.playBossHit(hammerId, bushState.hp / bushState.maxHp);
+          if (brokeCharge) {
+            window.SoundFX.playHitSpecial(hammerId);
+          } else {
+            window.SoundFX.playBossHit(hammerId, bushState.hp / bushState.maxHp);
+          }
           window.FXEngine.spawnHammerEffect(
             hammerId,
             clientX,
             clientY,
-            1.05,
+            brokeCharge ? 1.25 : 1.05,
             getHammerVariant(hammerId),
             skillCtx.visualKey || getUnlockedVisualKeys(hammerId)
           );
@@ -3094,23 +3625,45 @@
             clientX,
             clientY - 28,
             `+${hitGain} 🪙`,
-            bossDmg > 1 ? `👑 -${bossDmg} HP · Còn ${bushState.hp} HP!` : `👑 Còn ${bushState.hp} HP!`,
-            '#fde047'
+            brokeCharge
+              ? `💥 PHÁ CHIÊU! Còn ${bushState.hp} HP!`
+              : bossDmg > 1
+              ? `👑 -${bossDmg} HP · Còn ${bushState.hp} HP!`
+              : `👑 Còn ${bushState.hp} HP!`,
+            brokeCharge ? '#67e8f9' : '#fde047'
           );
           updateGameHUD();
           bumpGoldHUD();
+
+          // 3. Check Thorny Shield threshold (Boss Mode Normal/Hard) or Burrow Teleport!
+          if (duel) {
+            const hpPct = duel.hp / duel.maxHp;
+            if (!duel.isSurvivalWave && duel.shieldRemaining > 0 && hpPct <= duel.nextShieldPct && duel.phaseState === 'normal') {
+              duel.hitsSinceMove = 0;
+              activateBossShield(duel);
+            } else if (duel.hitsSinceMove >= duel.hitsPerMove && duel.phaseState === 'normal') {
+              duel.hitsSinceMove = 0;
+              teleportBossToNewBush(duel);
+            }
+          }
           return;
         }
 
         // Boss defeated — JACKPOT (scaled by environment gold multiplier!)
+        clearBossDuel();
         bushState.whacked = true;
         clearBushTimers(bushState);
         if (bushState.bossHpBarEl) bushState.bossHpBarEl.classList.add('hidden');
+        setBossVisualState(bushState, 'normal');
         bushState.critterEl.classList.remove('idle-bob');
-        bushState.critterEl.innerHTML = window.GameSprites.getCritterSVG('king_mole', true);
+        bushState.critterEl.innerHTML = window.GameSprites.getCritterSVG(
+          'king_mole',
+          true,
+          bossThemePack ? { themePack: bossThemePack } : null
+        );
         bushState.slotEl.classList.add('whacked', 'rustle');
 
-        let reward = Math.round((bushState.bossRewardGold || critter.goldDelta || 30) * (envEff.baseGoldMult || 1));
+        let reward = Math.round((bushState.bossRewardGold || critter.goldDelta || 35) * (envEff.baseGoldMult || 1));
         if (envEff.totalGoldMult) reward = Math.ceil(reward * envEff.totalGoldMult);
         currentProfile.gold += reward;
         roundStats.goldDelta += reward;
@@ -3136,10 +3689,10 @@
           clientX,
           clientY - 32,
           `+${reward} 🪙`,
-          `👑 NỔ HŨ CHUỘT VUA!${healNote}`,
+          `👑 HẠ ${bossDisplayName.toUpperCase()}!${healNote}`,
           '#fef08a'
         );
-        showModeEventBadge(`👑 HẠ GỤC CHUỘT VUA! +${reward} 🪙${healNote}`, 'event-boss', 2600);
+        showModeEventBadge(`👑 HẠ GỤC ${bossDisplayName.toUpperCase()}! +${reward} 🪙${healNote}`, 'event-boss', 2600);
 
         updateGameHUD();
         bumpGoldHUD();
@@ -3175,7 +3728,8 @@
         const iceBonus = bushState.wasFrozenMole ? 1 : 0;
         const baseRaw = isSwappedTarget ? 3 : critter.goldDelta;
         const baseGold = Math.round(baseRaw * (envEff.baseGoldMult || 1));
-        const rawGain = baseGold + comboBonus + iceBonus;
+        const rushMult = selectedModeId === 'blitz' && blitzRushActive ? 2 : 1;
+        const rawGain = (baseGold + comboBonus + iceBonus) * rushMult;
         const totalGain = envEff.totalGoldMult ? Math.ceil(rawGain * envEff.totalGoldMult) : rawGain;
 
         currentProfile.gold = Math.max(0, currentProfile.gold + totalGain);
@@ -3340,13 +3894,15 @@
     clearMapEvent();
     clearReflexChallenge();
     clearSurvivalRuleReversal();
+    clearBossDuel();
     clearHammerStun();
     clearSplats();
     hideModeEventBadge();
     stopComboCountdown();
+    blitzRushActive = false;
     currentPopDurationMs = 240;
     els.meadowBoard.style.removeProperty('--critter-pop-ms');
-    els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling');
+    els.meadowBoard.classList.remove('chaos-fever', 'chaos-shuffling', 'blitz-mode', 'blitz-rush', 'boss-counter-hit');
     els.hammerCursor.classList.add('hidden');
 
     if (!completedFullRound) {
@@ -3359,9 +3915,20 @@
     window.SoundFX.playRoundEnd();
 
     const mode = getMode(selectedModeId);
+    const diff = getDifficulty(selectedDifficultyId);
     const previouslyUnlocked = new Set(
       ACHIEVEMENTS.filter((a) => a.check(currentProfile)).map((a) => a.id)
     );
+
+    // Apply Difficulty Gold Multiplier cleanly as an end-of-round bonus (x1 / x1.15 / x1.35)
+    let diffBonusGold = 0;
+    if (diff.goldMult > 1 && roundStats.goldDelta > 0) {
+      diffBonusGold = Math.round(roundStats.goldDelta * (diff.goldMult - 1));
+      if (diffBonusGold > 0) {
+        currentProfile.gold += diffBonusGold;
+        roundStats.goldDelta += diffBonusGold;
+      }
+    }
 
     const netRoundGold = Math.max(0, roundStats.goldDelta);
     const isNewGoldRecord = netRoundGold > currentProfile.stats.bestRoundGold && netRoundGold > 0;
@@ -3410,9 +3977,9 @@
 
     const sign = roundStats.goldDelta >= 0 ? '+' : '';
     const totalMoles = roundStats.molesHit + roundStats.specialHit;
-    els.summaryModeTag.textContent = `${mode.icon} ${mode.name}`;
+    els.summaryModeTag.textContent = `${mode.icon} ${mode.name} · ${diff.icon} ${diff.name} (${diff.goldBadge})`;
     els.summaryTitle.textContent = mode.id === 'survival' ? '💔 Hết Mạng!' : '🎉 Hết Giờ!';
-    els.summaryRoundGold.innerHTML = `${sign}${roundStats.goldDelta} ${goldCoinHTML()}`;
+    els.summaryRoundGold.innerHTML = `${sign}${roundStats.goldDelta} ${goldCoinHTML()}${diffBonusGold > 0 ? ` <small style="font-size:0.72em;opacity:0.85">(+${diffBonusGold} thưởng ${diff.name})</small>` : ''}`;
     els.summaryTotalGold.innerHTML = `Tổng vàng: ${currentProfile.gold} ${goldCoinHTML()}`;
     els.sumMoles.textContent = `${totalMoles}`;
     els.sumBestCombo.textContent = `x${roundStats.bestCombo}`;
