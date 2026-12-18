@@ -19,6 +19,37 @@ window.GAME_CONFIG = {
   // Number of organically scattered grass bushes in the meadow
   BUSH_COUNT: 10,
 
+  // 3 Difficulty Levels selectable across all 3 modes (saves per profile)
+  DIFFICULTY_LEVELS: [
+    {
+      id: 'easy',
+      name: 'Dễ',
+      icon: '🌱',
+      goldMult: 1,
+      goldBadge: 'x1',
+      accent: '#16a34a',
+      shortDesc: 'Nhịp êm ái, ít biến cố bất ngờ, Trùm không dựng khiên • thưởng x1 vàng',
+    },
+    {
+      id: 'normal',
+      name: 'Trung Bình',
+      icon: '⚡',
+      goldMult: 1.15,
+      goldBadge: 'x1.15',
+      accent: '#0284c7',
+      shortDesc: 'Tốc độ vừa tay, thử thách luân phiên thoáng nhịp, Trùm đổi hố & phản công • x1.15 vàng',
+    },
+    {
+      id: 'hard',
+      name: 'Cao',
+      icon: '🔥',
+      goldMult: 1.35,
+      goldBadge: 'x1.35',
+      accent: '#dc2626',
+      shortDesc: 'Tốc độ cao, mở đủ đố nhanh & đảo luật, Trùm hung hãn có Khiên gai • x1.35 vàng',
+    },
+  ],
+
   // 3 Focused Game Modes (Consolidated from 6 for maximum replayability)
   GAME_MODES: [
     {
@@ -27,14 +58,14 @@ window.GAME_CONFIG = {
       icon: '👑',
       tag: '60s',
       durationSec: 60,
-      bossTriggerLeftSec: 8,
-      bossWarnLeftSec: 11,
-      bossMaxHp: 8,
-      bossStayMs: 7800,
-      bossRewardGold: 30,
+      bossTriggerLeftSec: 15,
+      bossWarnLeftSec: 18,
+      bossMaxHp: 12,
+      bossStayMs: 15200,
+      bossRewardGold: 35,
       accent: '#ea580c',
-      glanceDesc: '60s cao trào • Sự kiện bản đồ, đố nhanh & Chuột Vua 8s cuối',
-      shortDesc: '60 giây kịch tính kết hợp sự kiện bản đồ định kỳ, thử thách phản xạ nhanh và hạ Chuột Vua ở 8s cuối để nổ hũ +30 🪙!',
+      glanceDesc: '60s kịch tính • 15s cuối đấu Trùm đổi hố, phá chiêu & né khiên gai',
+      shortDesc: '60 giây cao trào với 15s cuối quyết đấu Trùm theo từng hệ sinh thái (đổi hố né đòn, gồng phản công & khiên gai)!',
     },
     {
       id: 'survival',
@@ -43,10 +74,10 @@ window.GAME_CONFIG = {
       tag: '3 ❤️',
       durationSec: 0,
       maxLives: 3,
-      bossWaveIntervalSec: 45,
+      bossWaveIntervalSec: 75,
       accent: '#e11d48',
-      glanceDesc: 'Vô tận 3 ❤️ • Đập nhầm mất tim • Sự kiện bản đồ & Trùm mỗi 45s hồi ❤️',
-      shortDesc: 'Vô tận với 3 tim! Đập nhầm thú bạn mất tim (Gấu -2 ❤️). Càng chơi lâu càng nhanh kèm sự kiện bản đồ, đố nhanh và Chuột Vua mỗi 45s (hạ để hồi +1 ❤️)!',
+      glanceDesc: 'Vô tận 3 ❤️ • Nhịp tăng theo độ khó & Mini-Boss hồi tim định kỳ',
+      shortDesc: 'Vô tận với 3 tim! Tốc độ và mật độ thử thách (Sự kiện bản đồ, Đố nhanh, Đảo Luật, Mini-Boss) co giãn mượt theo 3 độ khó.',
     },
     {
       id: 'blitz',
@@ -55,8 +86,8 @@ window.GAME_CONFIG = {
       tag: '30s',
       durationSec: 30,
       accent: '#f59e0b',
-      glanceDesc: '30s siêu nhanh • Thú bạn dày đặc, sự kiện bản đồ & Chuột Vàng 1.4s',
-      shortDesc: '30 giây nhịp độ cực nhanh! Thú bạn xuất hiện dày đặc kèm sự kiện bản đồ & đố nhanh siêu tốc, Chuột Hoàng Kim chỉ ở 1.4s.',
+      glanceDesc: '30s chớp nhoáng • Thú trồi thụt siêu tốc + 10s cuối Siêu Xung x2 vàng',
+      shortDesc: '30 giây phản xạ chớp nhoáng! Thú trồi lên & thụt xuống cực nhanh, 10s cuối bật Siêu Xung x2 vàng mỗi cú đập!',
     },
   ],
 
@@ -549,12 +580,12 @@ window.GAME_CONFIG = {
             desc: 'Cánh Cụt Hoàng Đế cổ vàng đội vương miện cực hiếm, chỉ hiện 2 giây! Đập nhanh để rinh +3 🪙.',
           },
           king_mole: {
-            name: 'Vua Băng Tuyết',
+            name: 'Vua Hải Cẩu Băng Giáp',
             shortName: 'Vua Băng',
             shortTag: 'Trùm',
             icon: '👑',
             subText: 'NỔ HŨ BẮC CỰC!',
-            desc: 'Trùm Bắc Cực khổng lồ! Đập liên tiếp nhiều nhát để hạ gục và nổ hũ vàng.',
+            desc: 'Vua Hải Cẩu khoác giáp băng tinh thể! Đập liên tiếp, phá chiêu phản công để nổ hũ vàng.',
           },
           bear: {
             name: 'Gấu Tuyết',
@@ -651,12 +682,12 @@ window.GAME_CONFIG = {
             desc: 'Đặc sản cá chép ruộng bậc thang đội vương miện cực hiếm, chỉ hiện 2 giây! Đập nhanh rinh +3 🪙.',
           },
           king_mole: {
-            name: 'Vua Mùa Gặt',
-            shortName: 'Vua Lúa',
+            name: 'Vua Cá Chép Hóa Rồng',
+            shortName: 'Cá Chép Rồng',
             shortTag: 'Trùm',
             icon: '👑',
             subText: 'NỔ HŨ MÙ CANG CHẢI!',
-            desc: 'Trùm ruộng lúa khổng lồ! Đập liên tiếp nhiều nhát để hạ gục và nổ hũ vàng.',
+            desc: 'Thần Cá Chép hóa rồng vàng rực rỡ! Nhanh tay phá chiêu và hạ gục để nổ hũ mùa gặt.',
           },
           bear: {
             name: 'Rùa Rêu Ruộng',
@@ -754,12 +785,12 @@ window.GAME_CONFIG = {
             desc: 'Bọ Hung Ai Cập đội vương miện cực hiếm, chỉ hiện 2 giây! Đập trúng nhận +3 🪙 (x2 ở Sahara).',
           },
           king_mole: {
-            name: 'Vua Sa Mạc',
-            shortName: 'Vua Cát',
+            name: 'Pharaoh Bọ Hung',
+            shortName: 'Pharaoh',
             shortTag: 'Trùm',
             icon: '👑',
             subText: 'NỔ HŨ SAHARA!',
-            desc: 'Trùm sa mạc khổng lồ! Đập liên tiếp nhiều nhát để hạ gục và nổ hũ vàng.',
+            desc: 'Pharaoh Bọ Hung cổ đại mang quyền trượng mặt trời! Né khiên gai, phá chiêu để đoạt kho báu.',
           },
           bear: {
             name: 'Sư Tử Cát',
@@ -859,12 +890,12 @@ window.GAME_CONFIG = {
             desc: 'Cá Hề sọc trắng đội vương miện cực hiếm, chỉ hiện 2 giây! Đập nhanh để nhận ngay +3 🪙.',
           },
           king_mole: {
-            name: 'Vua Đại Dương',
-            shortName: 'Vua Biển',
+            name: 'Vua Bạch Tuộc Kraken',
+            shortName: 'Kraken',
             shortTag: 'Trùm',
             icon: '👑',
             subText: 'NỔ HŨ ĐẠI DƯƠNG!',
-            desc: 'Trùm đại dương khổng lồ! Đập liên tiếp nhiều nhát để hạ gục và nổ hũ vàng.',
+            desc: 'Thủy quái Kraken cầm đinh ba Poseidon! Đập liên tiếp khi lặn đổi rạn để hạ gục nổ hũ.',
           },
           bear: {
             name: 'Cá Mập Xanh',
@@ -964,12 +995,12 @@ window.GAME_CONFIG = {
             desc: 'Alien đội vương miện cực hiếm, chỉ hiện 2 giây! Đập trúng nhận +3 🪙 (x1.5 trên Mặt Trăng).',
           },
           king_mole: {
-            name: 'Vua Vũ Trụ',
-            shortName: 'Vua Trăng',
+            name: 'Đại Đế UFO Vũ Trụ',
+            shortName: 'Đại Đế UFO',
             shortTag: 'Trùm',
             icon: '👑',
             subText: 'NỔ HŨ VŨ TRỤ!',
-            desc: 'Trùm vũ trụ khổng lồ! Đập liên tiếp nhiều nhát để hạ gục và nổ hũ vàng.',
+            desc: 'Chiến hạm Đại Đế Vũ Trụ trang bị khiên năng lượng! Phá tia phản công để đoạt kho báu ngân hà.',
           },
           bear: {
             name: 'Robot Bảo Vệ',
