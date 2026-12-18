@@ -46,6 +46,23 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - **Cân bằng vật phẩm:** Gom đủ **15 món yêu thích → 🛡️ Khiên**, đủ **30 món → 🚀 Bắn Tên Lửa** sang đối thủ (hoặc thưởng `+5 món` + tăng tốc ở chế độ Solo). Chỉ ăn **❤️ Trái Tim** rơi ra từ ô `?` (kèm hiệu ứng tim bay, nảy đất & đài phun tim) mới hồi máu!
   - Phím tắt: `P` / `Esc` tạm dừng, `M` bật/tắt âm thanh, `Enter` / `Space` bắt đầu hoặc đấu lại nhanh.
 
+### 3. ⚖️ Tháp Bập Bênh — Wobbly Stack (`games/thap-bap-benh/`)
+- **Thể loại:** 1 người chơi / 2 người đối kháng luân phiên / Đấu Bot AI · Vật lý cân bằng & căn nhịp 1 chạm · Hỗ trợ cả Desktop & Mobile
+- **3 chế độ chơi rõ ràng:**
+  - **👤 Solo Vô Tận:** 1 người chơi với 3 tim, đua kỷ lục điểm số & chiều cao tầng (lưu cục bộ trên `localStorage`).
+  - **⚔️ 2P Đối Kháng:** 2 người chơi thay phiên thả khối trên cùng một bệ bập bênh kiểu Jenga (chọn **1 Ván Nhanh** hoặc **3 Ván (Thắng 2)**), có đồng hồ đếm ngược mỗi lượt, đặt tên người chơi tùy chọn và **Thử Thách Vui Sau Trận** ngẫu nhiên.
+  - **🤖 Đấu Với Bot:** 1 người đấu luân phiên với Bot AI tự tính toán mô-men lực để cân bằng bệ và tương tác bằng bong bóng thoại vui nhộn.
+- **3 độ khó & 10 vật thể phân nhóm trọng lượng chiến thuật:**
+  - **Độ khó:** `🌱 Dễ (Trẻ em)` · `⚡ Chuẩn` · `🔥 Hỗn Loạn` (thêm hiệu ứng gió thổi đẩy tháp & tốc độ cần cẩu nhanh hơn).
+  - **🪶 Nhóm Nhẹ (`☁️ Gối Mây`, `🍞 Bánh Mì`, `🧸 Gấu Bông`):** Rơi chậm êm (riêng Gối Mây lơ lửng như lông vũ), bản rộng để mở nền an toàn.
+  - **⚖️ Nhóm Vừa (`🎁 Hộp Quà`, `🎂 Bánh Kem`, `📦 Thùng Gỗ`):** Cân bằng dễ kiểm soát, Bánh Kem cao giúp leo tầng nhanh.
+  - **🏋️ Nhóm Nặng (`🐱 Mèo Mập`, `🍉 Dưa Hấu`, `🪨 Tạ Sắt 10T`):** Rơi mạnh, tạo lực nghiêng lớn để kéo ngược bệ cứu nguy hoặc gài bẫy đối thủ 2P.
+  - **✨ Đặc Biệt (`👑 Vương Miện Vàng`):** Xuất hiện định kỳ, thả trúng giúp kéo bệ ổn định gần `0°` và nhân đôi điểm (`×2`).
+- **Trải nghiệm & Điều khiển:**
+  - Giao diện Lobby toàn màn hình kèm mẹo nhanh ở đầu trang, nhãn trọng lượng gắn trực tiếp trên cần cẩu và gợi ý thông minh tự ẩn trong vài lượt đầu.
+  - Bầu trời chuyển cảnh mượt theo chiều cao tháp: *Đồng Cỏ Nắng Sớm → Hoàng Hôn Rực Rỡ → Đêm Sao Lấp Lánh → Ngoài Vũ Trụ*.
+  - Điều khiển **1 chạm**: chạm màn hình / click chuột / bấm nút **THẢ KHỐI!**, hoặc dùng phím bàn phím (P1: `Space`/`W`/`A`/`S`, P2: `Enter`/`↑`/`↓`/`L`, `P`/`Esc` tạm dừng).
+
 ---
 
 ## 📁 Cấu trúc thư mục
@@ -79,6 +96,13 @@ mini-game/
             ├── renderer.js     # Render Canvas nhân vật, 4 mùa & Ngày/Đêm
             ├── engine.js       # Vật lý, va chạm, chướng ngại vật & đối kháng
             └── main.js         # Điều phối giao diện, HUD, phím bấm & vòng lặp
+    └── thap-bap-benh/          # Game 3: Tháp Bập Bênh (Wobbly Stack)
+        ├── index.html
+        ├── style.css
+        └── js/
+            ├── blocks.js       # 10 vật thể vector biểu cảm, trọng lượng & tốc độ rơi
+            ├── audio.js        # Âm thanh tổng hợp Web Audio API (va chạm, mèo kêu, sập tháp)
+            └── game.js         # Engine vật lý bập bênh, Bot AI, 3 chế độ, gió & camera động
 ```
 
 ---

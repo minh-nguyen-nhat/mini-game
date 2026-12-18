@@ -148,4 +148,93 @@ window.MINI_GAMES = [
       </svg>
     `,
   },
+  {
+    id: 'thap-bap-benh',
+    title: 'Tháp Bập Bênh',
+    subtitle: 'Xếp tháp vật lý · Solo · 2P Jenga · Đấu Bot',
+    path: 'games/thap-bap-benh/index.html',
+    playersMode: '2p',
+    playersModes: ['1p', '2p'],
+    playersLabel: '👥 1–2 Người · 🤖 Bot',
+    genreLabel: '⚖️ Cân bằng · Giải trí',
+    description:
+      'Thả mèo mập, bánh kem, dưa hấu và tạ sắt 10T từ cần cẩu xuống bệ bập bênh! 1 chạm siêu dễ cho cả trẻ em và người lớn, hỗ trợ Solo vô tận, 2P Đối kháng kiểu Jenga kèm thử thách vui và Đấu Bot AI!',
+    highlights: [
+      '⚖️ 3 chế độ rõ ràng: Solo · 2P Đối kháng · Đấu Bot AI',
+      '🐱 3 nhóm trọng lượng chiến thuật · Vương Miện ổn định ×2',
+      '🎉 3 độ khó · Bầu trời đổi theo độ cao · Thử thách vui sau trận',
+    ],
+    accent: '#f97316',
+    ctaGradient: 'linear-gradient(135deg, #fb923c 0%, #f97316 55%, #ea580c 100%)',
+    ctaShadow: '#9a3412',
+    coverBg: 'linear-gradient(180deg, #38bdf8 0%, #bae6fd 56%, #4ade80 78%, #0284c7 100%)',
+    coverSVG: `
+      <svg viewBox="0 0 420 210" class="card-cover-svg" aria-hidden="true">
+        <!-- Sun & Clouds -->
+        <circle cx="362" cy="40" r="24" fill="#fef08a" opacity="0.95"/>
+        <circle cx="362" cy="40" r="35" fill="#fde047" opacity="0.26"/>
+        <g fill="#ffffff" opacity="0.88">
+          <ellipse cx="76" cy="42" rx="26" ry="11"/>
+          <circle cx="66" cy="35" r="12"/>
+          <circle cx="85" cy="37" r="10"/>
+          <ellipse cx="294" cy="54" rx="22" ry="9"/>
+          <circle cx="288" cy="48" r="10"/>
+        </g>
+        <!-- Meadow Island -->
+        <ellipse cx="210" cy="198" rx="140" ry="26" fill="#4ade80" stroke="#15803d" stroke-width="2.5"/>
+        <!-- Overhead Crane Cable & Falling Gift -->
+        <line x1="0" y1="16" x2="420" y2="16" stroke="#1e293b" stroke-width="2.5" opacity="0.28"/>
+        <line x1="252" y1="16" x2="252" y2="48" stroke="#334155" stroke-width="2.5"/>
+        <rect x="238" y="10" width="28" height="11" rx="4" fill="#f59e0b" stroke="#78350f" stroke-width="2"/>
+        <path d="M244 54 L252 46 L260 54" fill="none" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Hanging Gift Box -->
+        <g transform="translate(226, 52) rotate(5 26 20)">
+          <rect x="0" y="0" width="52" height="38" rx="8" fill="#ec4899" stroke="#831843" stroke-width="2.2"/>
+          <rect x="21" y="1" width="10" height="36" fill="#fde047"/>
+          <rect x="1" y="15" width="50" height="8" fill="#fde047"/>
+          <circle cx="19" cy="22" r="2.5" fill="#4a044e"/>
+          <circle cx="33" cy="22" r="2.5" fill="#4a044e"/>
+          <path d="M23 27 Q26 30 29 27" stroke="#4a044e" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- Fulcrum Triangle -->
+        <polygon points="210,148 184,186 236,186" fill="#fbbf24" stroke="#78350f" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="210" cy="172" r="5" fill="#fef3c7" stroke="#78350f" stroke-width="2"/>
+        <!-- Tilted Seesaw Plank + Cute Stacked Blocks -->
+        <g transform="translate(210, 148) rotate(-8)">
+          <rect x="-112" y="-8" width="224" height="16" rx="7" fill="#d97706" stroke="#451a03" stroke-width="2.5"/>
+          <rect x="-12" y="-6" width="24" height="3.5" fill="#fef08a"/>
+          <circle cx="0" cy="0" r="5.5" fill="#e2e8f0" stroke="#334155" stroke-width="2"/>
+          <!-- Bread Loaf Base -->
+          <g transform="translate(-58, -42)">
+            <rect x="0" y="0" width="76" height="34" rx="11" fill="#fbbf24" stroke="#92400e" stroke-width="2.2"/>
+            <rect x="3" y="12" width="70" height="20" rx="8" fill="#fef3c7"/>
+            <circle cx="29" cy="21" r="2.5" fill="#1e293b"/>
+            <circle cx="47" cy="21" r="2.5" fill="#1e293b"/>
+            <path d="M35 25 Q38 28 41 25" stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Chubby Cat on Bread -->
+          <g transform="translate(-44, -82)">
+            <polygon points="8,6 14,-7 22,4" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+            <polygon points="60,6 54,-7 46,4" fill="#fb923c" stroke="#9a3412" stroke-width="2"/>
+            <rect x="0" y="0" width="68" height="40" rx="14" fill="#fb923c" stroke="#9a3412" stroke-width="2.2"/>
+            <circle cx="25" cy="20" r="2.8" fill="#1e293b"/>
+            <circle cx="43" cy="20" r="2.8" fill="#1e293b"/>
+            <path d="M31 25 Q34 28 37 25" stroke="#1e293b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+          <!-- Watermelon Counterweight Right -->
+          <g transform="translate(30, -46)">
+            <rect x="0" y="0" width="52" height="38" rx="12" fill="#22c55e" stroke="#14532d" stroke-width="2.2"/>
+            <circle cx="19" cy="19" r="2.5" fill="#052e16"/>
+            <circle cx="33" cy="19" r="2.5" fill="#052e16"/>
+            <path d="M23 24 Q26 27 29 24" stroke="#052e16" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+        </g>
+        <!-- Sparkles -->
+        <g fill="#fef08a">
+          <path d="M134 52 L137 44 L140 52 L148 55 L140 58 L137 66 L134 58 L126 55 Z"/>
+          <path d="M312 104 L314 98 L316 104 L322 106 L316 108 L314 114 L312 108 L306 106 Z"/>
+        </g>
+      </svg>
+    `,
+  },
 ];

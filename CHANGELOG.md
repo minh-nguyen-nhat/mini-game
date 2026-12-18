@@ -6,6 +6,26 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.10.0] - 2026-12-18 — Game mới: Tháp Bập Bênh (Wobbly Stack)
+
+### Thêm mới
+- **Ra mắt mini-game thứ 3 — ⚖️ Tháp Bập Bênh (`games/thap-bap-benh/`):**
+  - **Engine vật lý bệ bập bênh & con lắc ngược (`js/game.js`):** Mô phỏng mô-men xoắn theo trọng lượng, đòn bẩy và độ cao tháp; phát hiện trượt mép rơi xuống vực, sập tháp nổ tung thành mảnh vỡ xoay tròn biểu cảm `😵`, camera tự co giãn theo chiều cao và chuyển 4 khung cảnh bầu trời (*Đồng Cỏ Nắng Sớm → Hoàng Hôn → Đêm Sao → Vũ Trụ*).
+  - **3 chế độ chơi rõ ràng (`index.html`, `js/game.js`):**
+    - **👤 Solo Vô Tận:** 1 người chơi với 3 tim, combo *Cân Bằng Đỉnh / Chuẩn Tâm*, lưu kỷ lục điểm & tầng cao nhất cục bộ (`localStorage`).
+    - **⚔️ 2P Đối Kháng:** Luân phiên kiểu Jenga trên cùng một bệ với thể thức **1 Ván Nhanh** hoặc **3 Ván (Thắng 2)**, đồng hồ đếm ngược lượt, tùy chọn tên người chơi và **Thử Thách Vui Sau Trận** (có nút đổi câu ngẫu nhiên).
+    - **🤖 Đấu Với Bot:** Bot AI tính toán lực mô-men để chọn góc thả đối trọng thông minh theo 3 cấp độ khó kèm bong bóng thoại phản ứng vui nhộn.
+  - **10 vật thể vẽ vector Canvas với 3 nhóm trọng lượng chiến thuật (`js/blocks.js`):**
+    - *Nhóm Nhẹ* (`☁️ Gối Mây` rơi bồng bềnh chậm như lông vũ, `🍞 Bánh Mì`, `🧸 Gấu Bông`), *Nhóm Vừa* (`🎁 Hộp Quà`, `🎂 Bánh Kem`, `📦 Thùng Gỗ`), *Nhóm Nặng* (`🐱 Mèo Mập`, `🍉 Dưa Hấu`, `🪨 Tạ Sắt 10T` rơi nhanh kèm vệt gió & rung bệ mạnh) và vật thể đặc biệt **`👑 Vương Miện Vàng`** giúp kéo bệ ổn định gần `0°` và nhân đôi điểm (`×2`).
+    - Hiển thị trực tiếp **nhãn trọng lượng ngay trên cần cẩu**, thanh đo độ nghiêng thời gian thực, cảnh báo gió thổi và **gợi ý thông minh tự ẩn** trong các lượt đầu.
+  - **Âm thanh tổng hợp Web Audio API (`js/audio.js`):** Hiệu ứng thả khối, va chạm biến thiên theo trọng lượng, tiếng mèo kêu nhẹ, tiếng kim loại Tạ 10T, gỗ kẽo kẹt cảnh báo nghiêng, chuông combo, sập tháp & nhạc chiến thắng.
+  - **Giao diện Lobby toàn màn hình & Mobile-first (`index.html`, `style.css`):** Bố cục 2 cột rộng rãi trên Desktop (chọn chế độ & bảng *Chiến Thuật Trọng Lượng*), tràn toàn màn hình trên Mobile kèm 3 thẻ mẹo nhanh ngay dưới tiêu đề và điều khiển 1 chạm (`Space` / `Enter` / chạm màn hình / nút **THẢ KHỐI!**).
+- **Tích hợp vào Dashboard Kho Mini Game (`games-catalog.js`, `index.html`):**
+  - Thêm thẻ game **Tháp Bập Bênh** kèm ảnh bìa vector SVG bệ bập bênh.
+  - Nâng cấp bộ lọc trên `index.html` hỗ trợ thuộc tính mảng `playersModes` để các game hỗ trợ cả 1P và 2P hiển thị đầy đủ ở cả hai bộ lọc **👤 1 Người chơi** và **👥 2 Người chơi**.
+
+---
+
 ## [1.9.0] - 2026-12-17 — Đập Chuột Chũi v6: Sự Kiện Bản Đồ, Đố Nhanh Phản Xạ, Đảo Luật Sinh Tồn, 5 Bộ Thú Bản Địa & Khung Cảnh Đêm
 
 ### Thêm mới

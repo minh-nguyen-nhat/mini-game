@@ -59,7 +59,12 @@
       countAll.textContent = String(games.length);
 
       function renderGames(filter = 'all') {
-        const list = filter === 'all' ? games : games.filter((g) => g.playersMode === filter);
+        const list =
+          filter === 'all'
+            ? games
+            : games.filter((g) =>
+                Array.isArray(g.playersModes) ? g.playersModes.includes(filter) : g.playersMode === filter
+              );
         grid.innerHTML = '';
 
         list.forEach((game) => {
