@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kho Mini Game Vui Nhộn 🎮✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=2" />
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="portal-shell">
+    <!-- Top Hero Header -->
+    <header class="portal-hero">
+      <div class="hero-badge">🎮 BỘ SƯU TẬP MINI GAME TRÌNH DUYỆT</div>
+      <h1 class="hero-title">Kho Mini Game Vui Nhộn</h1>
+      <p class="hero-subtitle">
+        Chọn ngay một trò chơi yêu thích bên dưới và bắt đầu giải trí tức thì — chơi trực tiếp trên trình duyệt, không cần cài đặt!
+      </p>
+
+      <div class="filter-bar" role="tablist" aria-label="Lọc theo chế độ chơi">
+        <button class="filter-pill active" data-filter="all" role="tab" aria-selected="true">
+          ✨ Tất cả <span id="count-all" class="count-chip">2</span>
+        </button>
+        <button class="filter-pill" data-filter="1p" role="tab" aria-selected="false">
+          👤 1 Người chơi
+        </button>
+        <button class="filter-pill" data-filter="2p" role="tab" aria-selected="false">
+          👥 2 Người chơi
+        </button>
+      </div>
+    </header>
+
+    <!-- Games Dashboard Grid -->
+    <main class="dashboard-main">
+      <div id="games-grid" class="games-grid"></div>
+    </main>
+
+    <footer class="portal-footer">
+      <p>Made with ❤️ · Chơi mượt trên trình duyệt · Hỗ trợ lưu thành tích cục bộ</p>
+    </footer>
+  </div>
+
+  <script src="games-catalog.js"></script>
+  <script>
+    (function () {
+      const grid = document.getElementById('games-grid');
+      const countAll = document.getElementById('count-all');
+      const filterBtns = document.querySelectorAll('.filter-pill');
+      const games = window.MINI_GAMES || [];
+
+      countAll.textContent = String(games.length);
+
+      function renderGames(filter = 'all') {
+        const list =
+          filter === 'all'
+            ? games
+            : games.filter((g) =>
+                Array.isArray(g.playersModes) ? g.playersModes.includes(filter) : g.playersMode === filter
+              );
+        grid.innerHTML = '';
+
+        list.forEach((game) => {
+          const card = document.createElement('article');
+          card.className = 'game-card';
+          card.innerHTML = `
+            <a href="${game.path}" class="card-cover-link" aria-label="Chơi ${game.title}">
+              <div class="card-cover" style="background: ${game.coverBg}">
+                ${game.coverSVG}
+                <div class="card-badges">
+                  <span class="meta-badge">${game.playersLabel}</span>
+                  <span class="meta-badge">${game.genreLabel}</span>
+                </div>
+              </div>
+            </a>
+            <div class="card-body">
+              <div class="card-title-row">
+                <h2 class="card-title">${game.title}</h2>
+                <span class="card-subtitle">${game.subtitle}</span>
+              </div>
+              <p class="card-desc">${game.description}</p>
+              <ul class="card-highlights">
+                ${game.highlights.map((h) => `<li>${h}</li>`).join('')}
+              </ul>
+              <div class="card-footer">
+                <a
+                  href="${game.path}"
+                  class="play-btn"
+                  style="background: ${game.ctaGradient}; box-shadow: 0 5px 0 ${game.ctaShadow}, 0 12px 22px rgba(15, 23, 42, 0.16);"
+                >
+                  <span>▶</span> Chơi Ngay
+                </a>
+              </div>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+      }
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => {
+            b.classList.remove('active');
+            b.setAttribute('aria-selected', 'false');
+          });
+          btn.classList.add('active');
+          btn.setAttribute('aria-selected', 'true');
+          renderGames(btn.dataset.filter);
+        });
+      });
+
+      renderGames('all');
+    })();
+  </script>
+</body>
+</html>

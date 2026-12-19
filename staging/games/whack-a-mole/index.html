@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đập Chuột Chũi Đồng Cỏ 🐹✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=59" />
+</head>
+<body>
+  <!-- Global Ambient Scenic Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-orb"></div>
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+    <div id="sky-scene-layer" class="sky-scene-layer"></div>
+  </div>
+
+  <!-- Global FX Canvas Overlay (runs over arena & shop previews) -->
+  <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+  <!-- Custom Hammer Cursor (shown when hovering playfield) -->
+  <div id="hammer-cursor" class="hammer-cursor hidden" aria-hidden="true">
+    <div id="hammer-cursor-inner" class="hammer-cursor-inner"></div>
+    <div id="hammer-stun-icon" class="hammer-stun-icon hidden">💫</div>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== SCREEN 1: PROFILE SELECT (MAX 5 PLAYERS) ==================== -->
+    <section id="screen-profiles" class="screen active">
+      <div class="portal-nav-bar">
+        <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link">← Kho Mini Game</a>
+      </div>
+      <div class="brand-header">
+        <div class="brand-badge">🌿 ĐỒNG CỎ XANH VUI NHỘN</div>
+        <h1 class="game-title">Đập Chuột Chũi</h1>
+        <p class="game-subtitle">Chọn nhân vật để tiếp tục hành trình hoặc tạo mới (lưu tối đa 5 người chơi)</p>
+      </div>
+
+      <div class="panel-card profiles-panel">
+        <div class="panel-top-row">
+          <h2 class="panel-title">👤 Chọn Nhân Vật</h2>
+          <span id="profile-count-badge" class="pill-badge">0 / 5 người chơi</span>
+        </div>
+
+        <div id="profiles-grid" class="profiles-grid"></div>
+
+        <!-- Create Player Inline Form -->
+        <div id="create-player-box" class="create-player-box hidden">
+          <div class="create-header">
+            <h3>✨ Tạo Nhân Vật Mới</h3>
+            <button id="btn-cancel-create" class="btn-icon-close" title="Đóng">✕</button>
+          </div>
+          <div class="create-body">
+            <div class="form-group">
+              <label for="input-player-name">Tên nhân vật</label>
+              <input id="input-player-name" type="text" maxlength="18" placeholder="Ví dụ: Bé Na, Minh Pro..." autocomplete="off" />
+            </div>
+            <div class="form-group">
+              <label>Chọn ảnh đại diện</label>
+              <div id="avatar-picker" class="avatar-picker"></div>
+            </div>
+            <p id="create-error" class="form-error hidden"></p>
+            <div class="create-actions">
+              <button id="btn-confirm-create" class="btn btn-primary">Tạo & Bắt đầu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: PLAYER HUB / LOBBY ==================== -->
+    <section id="screen-hub" class="screen">
+      <header class="top-bar">
+        <div class="player-chip">
+          <div id="hub-avatar" class="avatar-circle">🧑‍🌾</div>
+          <div class="player-chip-info">
+            <div id="hub-player-name" class="player-name">Người chơi</div>
+            <div id="hub-player-best" class="player-sub">🏆 0 • 0 màn</div>
+          </div>
+        </div>
+
+        <div class="top-bar-right">
+          <div class="gold-pill" title="Tổng vàng tích lũy">
+            <span class="coin-icon">🪙</span>
+            <span id="hub-gold">0</span>
+          </div>
+          <button id="btn-hub-sound" class="btn-circle" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-switch-player" class="btn btn-soft btn-sm topbar-compact-btn" title="Đổi người chơi" aria-label="Đổi người chơi">
+            <span class="topbar-btn-icon" aria-hidden="true">⇄</span>
+            <span class="topbar-btn-label">Đổi người chơi</span>
+          </button>
+          <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link topbar-compact-btn" title="Về Kho Mini Game" aria-label="Về Kho Mini Game">
+            <span class="topbar-btn-icon" aria-hidden="true">←</span>
+            <span class="topbar-btn-label">Kho Game</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="hub-main">
+        <div class="hub-hero panel-card">
+          <div class="hub-hero-left">
+            <div class="hub-headline-row">
+              <h1 class="hub-title">Đập Chuột Chũi</h1>
+              <span id="hub-mode-pill" class="pill-badge pill-green">🎮 4 chế độ</span>
+            </div>
+
+            <!-- 4. Compact 3-Mode Picker + 3-Difficulty Picker + 1-line Glance Description -->
+            <div class="mode-picker-wrap">
+              <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
+              <div id="difficulty-picker-grid" class="difficulty-picker-grid" role="radiogroup" aria-label="Chọn độ khó"></div>
+              <p id="mode-desc-text" class="mode-desc-text">60s kịch tính • 15s cuối đấu Trùm đổi hố, phá chiêu & né khiên gai</p>
+            </div>
+
+            <!-- 2 & 3. Compact Side-by-Side Loadout Cards: Hammer & Environment -->
+            <div class="loadout-duo-grid">
+              <!-- Compact Hammer Card -->
+              <div class="loadout-card loadout-card-hammer">
+                <div class="loadout-card-top">
+                  <span class="equipped-label">🔨 Búa</span>
+                  <div class="loadout-controls">
+                    <span id="hub-hammer-count" class="loadout-count">1/11</span>
+                    <button type="button" id="btn-prev-hammer" class="btn-mini-step" title="Búa trước" aria-label="Búa trước">◀</button>
+                    <button type="button" id="btn-next-hammer" class="btn-mini-step" title="Búa tiếp theo" aria-label="Búa tiếp theo">▶</button>
+                  </div>
+                </div>
+                <div class="loadout-card-main">
+                  <button type="button" id="hub-hammer-icon" class="equipped-hammer-icon" title="Chạm xem thử hiệu ứng búa" aria-label="Xem thử hiệu ứng búa"></button>
+                  <button type="button" id="btn-open-hammer-picker" class="loadout-select-trigger" title="Mở bảng chọn nhanh búa">
+                    <div class="loadout-trigger-head">
+                      <strong id="hub-hammer-name">Búa Gỗ</strong>
+                      <span class="loadout-chevron" aria-hidden="true">▾</span>
+                    </div>
+                    <span id="hub-hammer-fx" class="loadout-sub-chip">Tia sao & mùn gỗ</span>
+                  </button>
+                </div>
+                <div id="hub-cosmic-skin-row" class="hub-cosmic-skin-row hidden"></div>
+              </div>
+
+              <!-- Compact Environment Card -->
+              <div class="loadout-card loadout-card-env">
+                <div class="loadout-card-top">
+                  <span class="equipped-label">🌍 Bản đồ</span>
+                  <div class="loadout-controls">
+                    <span id="hub-env-count" class="loadout-count">1/9</span>
+                    <button type="button" id="btn-prev-env" class="btn-mini-step" title="Bản đồ trước" aria-label="Bản đồ trước">◀</button>
+                    <button type="button" id="btn-next-env" class="btn-mini-step" title="Bản đồ tiếp theo" aria-label="Bản đồ tiếp theo">▶</button>
+                  </div>
+                </div>
+                <button type="button" id="btn-open-env-picker" class="loadout-env-trigger" title="Mở bảng chọn nhanh bản đồ">
+                  <div id="hub-env-banner" class="loadout-env-mini-banner"></div>
+                  <div class="loadout-env-meta">
+                    <div class="loadout-trigger-head">
+                      <strong id="hub-env-name">Mùa Hạ</strong>
+                      <span class="loadout-chevron" aria-hidden="true">▾</span>
+                    </div>
+                    <span id="hub-env-effect" class="loadout-sub-chip loadout-env-chip">Chuẩn</span>
+                  </div>
+                </button>
+                <div id="hub-env-addons-row" class="hub-cosmic-skin-row hidden"></div>
+              </div>
+            </div>
+
+            <!-- Compact Tactical Charms Strip (up to 2 equipped per round) -->
+            <div id="hub-charms-strip" class="hub-charms-strip" aria-label="Bùa bổ trợ mang vào trận"></div>
+
+            <div class="hub-cta-row">
+              <button id="btn-start-game" class="btn btn-play btn-lg">
+                <span>👑</span> Chơi Đấu Trùm (01:00)
+              </button>
+              <button id="btn-open-shop" class="btn btn-gold">
+                <span>🛍️</span> Cửa Hàng
+                <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua vật phẩm mới!"></span>
+              </button>
+              <button id="btn-open-stats" class="btn btn-soft">
+                <span>🏆</span> Thành Tích
+              </button>
+            </div>
+          </div>
+
+          <!-- 5. Compact At-a-Glance Critter Tiles + Tap-to-Inspect Bar -->
+          <div class="hub-hero-right">
+            <div class="legend-header-row">
+              <h3 class="legend-title">🐾 Con Vật</h3>
+              <span class="legend-hint">Chạm để xem chi tiết</span>
+            </div>
+            <div id="critter-legend" class="critter-legend" role="tablist" aria-label="Thông tin các con vật">
+              <button type="button" class="legend-item legend-good active" data-critter="mole" role="tab" aria-selected="true">
+                <span class="score-tag tag-plus">+1 🪙</span>
+                <div class="legend-sprite" data-sprite="mole"></div>
+                <strong class="legend-short-name">Chuột</strong>
+                <span class="legend-short-tag">Đập!</span>
+              </button>
+
+              <button type="button" class="legend-item legend-special" data-critter="special_mole" role="tab" aria-selected="false">
+                <span class="score-tag tag-gold">+3 🪙</span>
+                <div class="legend-sprite" data-sprite="special_mole"></div>
+                <strong class="legend-short-name">Hoàng Kim</strong>
+                <span class="legend-short-tag">Hiếm 2s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-bad" data-critter="bear" role="tab" aria-selected="false">
+                <span class="score-tag tag-danger">-2 🪙</span>
+                <div class="legend-sprite" data-sprite="bear"></div>
+                <strong class="legend-short-name">Gấu Nâu</strong>
+                <span class="legend-short-tag">Cào 1s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-bad" data-critter="sparrow" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="sparrow"></div>
+                <strong class="legend-short-name">Chim Sẻ</strong>
+                <span class="legend-short-tag">Phân 2s</span>
+              </button>
+
+              <button type="button" class="legend-item legend-tricky" data-critter="hedgehog" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="hedgehog"></div>
+                <strong class="legend-short-name">Nhím Nâu</strong>
+                <span class="legend-short-tag">Choáng</span>
+              </button>
+
+              <button type="button" class="legend-item legend-tricky" data-critter="bee" role="tab" aria-selected="false">
+                <span class="score-tag tag-minus">-1 🪙</span>
+                <div class="legend-sprite" data-sprite="bee"></div>
+                <strong class="legend-short-name">Ong Vàng</strong>
+                <span class="legend-short-tag">-2s giờ</span>
+              </button>
+            </div>
+            <div id="critter-detail-bar" class="critter-detail-bar" aria-live="polite"></div>
+          </div>
+        </div>
+      </main>
+    </section>
+
+    <!-- ==================== SCREEN 3: ACTIVE GAMEPLAY ARENA ==================== -->
+    <section id="screen-game" class="screen">
+      <header class="game-hud">
+        <div class="hud-group">
+          <div class="hud-player-mini">
+            <span id="game-avatar" class="avatar-mini">🧑‍🌾</span>
+            <span id="game-player-name" class="hud-name">Người chơi</span>
+          </div>
+          <div class="gold-pill hud-gold-pill" id="hud-gold-pill">
+            <span class="coin-icon">🪙</span>
+            <span id="game-total-gold">0</span>
+          </div>
+          <div class="round-delta-pill" id="game-round-gold">Màn này: +0</div>
+        </div>
+
+        <div class="hud-center-group">
+          <div class="mode-hud-chip" id="game-mode-chip">👑 Đấu Trùm</div>
+          <div class="env-hud-chip" id="game-env-chip" title="Hiệu ứng bản đồ">Chuẩn</div>
+          <div class="timer-pill" id="game-timer-pill">
+            <span class="timer-icon">⏱️</span>
+            <span id="game-timer">01:00</span>
+          </div>
+          <div class="lives-pill hidden" id="game-lives-pill" aria-label="Số mạng còn lại"><span class="lives-hearts">❤️❤️❤️</span><span class="lives-compact">❤️ 3</span></div>
+        </div>
+
+        <div class="hud-group">
+          <div class="hud-hammer-badge" id="game-hammer-badge" title="Búa đang dùng">
+            <div id="game-hammer-mini" class="hud-hammer-mini"></div>
+            <span id="game-hammer-label">Búa Gỗ</span>
+          </div>
+          <button id="btn-game-sound" class="btn-circle" title="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-quit-game" class="btn btn-danger-soft btn-sm">Dừng</button>
+        </div>
+      </header>
+
+      <!-- Lush Sunlit Meadow Playfield -->
+      <div id="meadow-board" class="meadow-board">
+        <!-- Integrated Illustrated Environment Playfield Background -->
+        <div id="board-scene-layer" class="board-scene-layer" aria-hidden="true"></div>
+        <!-- Optional Night / Alternate Atmosphere Overlay -->
+        <div id="board-night-layer" class="board-night-layer" aria-hidden="true"></div>
+
+        <!-- Periodic Map Event Atmospheric Overlay (Sandstorm, Eclipse, Blizzard, etc.) -->
+        <div id="env-event-layer" class="env-event-layer" aria-hidden="true"></div>
+
+        <!-- Boss Rush 5-Stage Progress Bar -->
+        <div id="boss-rush-bar" class="boss-rush-bar hidden" aria-live="polite"></div>
+
+        <!-- Active Charms HUD Strip (inside board) -->
+        <div id="active-charms-bar" class="active-charms-bar hidden" aria-live="polite"></div>
+
+        <!-- Active Thunder Bomb Floating Trigger -->
+        <button type="button" id="btn-use-bomb" class="btn-use-bomb hidden" title="Kích hoạt Bom Sấm Sét (Phím Space)" aria-label="Kích hoạt Bom Sấm Sét">
+          <span class="bomb-btn-icon">💥</span>
+          <span class="bomb-btn-label">BOM SÉT</span>
+          <span class="bomb-btn-key">Space</span>
+        </button>
+
+        <!-- Survival Rule Reversal Pinned Target Banner -->
+        <div id="reversal-banner" class="reversal-banner hidden" aria-live="polite">
+          <div id="reversal-banner-text" class="reversal-banner-text"></div>
+          <div class="reversal-timer-track"><div id="reversal-timer-fill" class="reversal-timer-fill"></div></div>
+        </div>
+
+        <!-- In-Board Reflex Challenge Banner (Quick Math / Color Hat Focus) -->
+        <div id="challenge-banner" class="challenge-banner hidden" aria-live="polite">
+          <div id="challenge-banner-text" class="challenge-banner-text"></div>
+          <div class="challenge-timer-track"><div id="challenge-timer-fill" class="challenge-timer-fill"></div></div>
+        </div>
+
+        <!-- Combo Pill, Mode Event Pill & Stun Pill floating inside board -->
+        <div id="combo-badge" class="combo-badge hidden">
+          <svg id="combo-ring-svg" class="combo-ring-svg" aria-hidden="true">
+            <rect id="combo-ring-track" class="combo-ring-track" pathLength="100" />
+            <rect id="combo-ring-bar" class="combo-ring-bar" pathLength="100" />
+          </svg>
+          <span id="combo-text" class="combo-text">Combo x2</span>
+        </div>
+        <div id="mode-event-badge" class="mode-event-badge hidden"></div>
+        <div id="stun-badge" class="stun-badge hidden">🦔 Búa đang choáng!</div>
+
+        <!-- Partial-screen bird poop splat & bear claw overlay layer -->
+        <div id="splat-layer" class="splat-layer" aria-hidden="true"></div>
+
+        <!-- 10 Randomly Scattered Organic Grass Bushes populated by JS -->
+        <div id="bush-grid" class="bush-grid"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== MODAL: SHOP (HAMMERS + 4 SEASONS) ==================== -->
+  <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="shop-modal-title">
+    <div class="modal-card modal-shop-card">
+      <div class="shop-sticky-top">
+        <div class="modal-header shop-modal-header">
+          <h2 id="shop-modal-title">🛍️ Cửa Hàng</h2>
+          <div class="modal-header-right">
+            <div class="gold-pill">
+              <span class="coin-icon">🪙</span>
+              <span id="shop-gold">0</span>
+            </div>
+            <button id="btn-close-shop" class="btn-icon-close" title="Đóng" aria-label="Đóng cửa hàng">✕</button>
+          </div>
+        </div>
+
+        <div class="shop-tabs" role="tablist">
+          <button id="tab-shop-hammers" class="shop-tab active" data-tab="hammers" role="tab" aria-selected="true">
+            🔨 Búa (11)
+          </button>
+          <button id="tab-shop-seasons" class="shop-tab" data-tab="seasons" role="tab" aria-selected="false">
+            🌍 Bản Đồ (9)
+          </button>
+          <button id="tab-shop-charms" class="shop-tab" data-tab="charms" role="tab" aria-selected="false">
+            🎒 Bùa (4)
+          </button>
+        </div>
+      </div>
+
+      <div class="shop-workspace">
+        <div id="shop-body-scroll" class="shop-body-scroll">
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+        <aside id="shop-inspector" class="shop-inspector" aria-live="polite"></aside>
+      </div>
+      <div id="shop-skin-sheet" class="shop-skin-sheet hidden" role="dialog" aria-label="Danh sách skin búa"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ACHIEVEMENTS & STATS ==================== -->
+  <div id="modal-stats" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="stats-modal-title">
+    <div class="modal-card modal-stats-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="stats-modal-title">🏆 Thành Tích & Kỷ Lục</h2>
+          <p id="stats-player-subtitle" class="modal-sub">Hồ sơ người chơi</p>
+        </div>
+        <button id="btn-close-stats" class="btn-icon-close" title="Đóng">✕</button>
+      </div>
+
+      <div id="stats-numbers-grid" class="stats-numbers-grid"></div>
+
+      <div class="section-subhead-row">
+        <h3 class="section-subhead">🎖️ Huy Hiệu Đạt Được</h3>
+        <span id="ach-count-pill" class="pill-badge">0 / 27</span>
+      </div>
+      <div id="achievements-grid" class="achievements-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ROUND SUMMARY ==================== -->
+  <div id="modal-summary" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+    <div class="modal-card modal-summary-card">
+      <div class="summary-banner">
+        <div id="summary-mode-tag" class="summary-mode-tag">🌿 Cổ Điển</div>
+        <h2 id="summary-title">🎉 Hết Giờ!</h2>
+        <div id="summary-rank-pill" class="summary-rank-pill hidden"></div>
+        <div id="summary-record-badge" class="record-badge hidden">🌟 Kỷ lục mới!</div>
+      </div>
+
+      <div class="summary-gold-hero">
+        <div id="summary-round-gold" class="summary-gold-value">+0 🪙</div>
+        <div id="summary-total-gold" class="summary-total-note">Tổng vàng: 0 🪙</div>
+      </div>
+
+      <div class="summary-stats-row">
+        <div class="summary-stat">
+          <span class="summary-stat-label">🐹 Chuột</span>
+          <strong id="sum-moles">0</strong>
+        </div>
+        <div class="summary-stat">
+          <span class="summary-stat-label">🔥 Combo</span>
+          <strong id="sum-best-combo">x0</strong>
+        </div>
+        <div class="summary-stat">
+          <span id="sum-stat3-label" class="summary-stat-label">🐾 Nhầm</span>
+          <strong id="sum-wrong">0</strong>
+        </div>
+      </div>
+
+      <div id="summary-new-ach" class="summary-new-ach hidden"></div>
+
+      <div class="summary-actions">
+        <button id="btn-play-again" class="btn btn-play">🔄 Chơi Lại</button>
+        <button id="btn-summary-shop" class="btn btn-gold">🛍️ Cửa Hàng</button>
+        <button id="btn-summary-hub" class="btn btn-soft">🏡 Về Sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: QUICK PICKER (HAMMER / ENVIRONMENT) ==================== -->
+  <div id="modal-quick-picker" class="modal-backdrop modal-sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="quick-picker-title">
+    <div class="modal-card modal-quick-sheet">
+      <div class="sheet-grab-bar" aria-hidden="true"></div>
+      <div class="modal-header sheet-header">
+        <div class="sheet-title-wrap">
+          <h2 id="quick-picker-title">🔨 Chọn Búa</h2>
+          <span id="quick-picker-count" class="pill-badge">1/10</span>
+        </div>
+        <button id="btn-close-quick-picker" class="btn-icon-close" title="Đóng" aria-label="Đóng">✕</button>
+      </div>
+      <div id="quick-picker-body" class="quick-picker-body">
+        <div id="quick-picker-grid" class="quick-picker-grid"></div>
+        <div id="quick-picker-extra" class="quick-picker-extra hidden"></div>
+      </div>
+      <div class="quick-picker-footer">
+        <button id="btn-quick-picker-shop" class="btn btn-gold btn-sm">🛍️ Mở Cửa Hàng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: BOSS RUSH BLESSING DRAFT ==================== -->
+  <div id="modal-boss-blessing" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="blessing-title">
+    <div class="modal-card modal-blessing-card">
+      <div class="blessing-header">
+        <span id="blessing-stage-pill" class="pill-badge pill-green">✅ HẠ ẢI 1/5! +8s</span>
+        <h2 id="blessing-title">🃏 Chọn 1 Cường Hóa</h2>
+        <p id="blessing-next-preview" class="blessing-next-preview">Tiếp theo: 🌾 Vua Cá Chép Hóa Rồng</p>
+      </div>
+      <div id="blessing-cards-grid" class="blessing-cards-grid"></div>
+      <div id="blessing-owned-bar" class="blessing-owned-bar hidden"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/config.js?v=59"></script>
+  <script src="js/storage.js?v=59"></script>
+  <script src="js/audio.js?v=59"></script>
+  <script src="js/environments.js?v=59"></script>
+  <script src="js/sprites.js?v=59"></script>
+  <script src="js/particles.js?v=63"></script>
+  <script src="js/game.js?v=63"></script>
+</body>
+</html>

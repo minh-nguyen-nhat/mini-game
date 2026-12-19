@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#e0f2fe" />
+  <title>Tháp Bập Bênh — Wobbly Stack ⚖️🏗️</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2338bdf8'/%3E%3Cpolygon points='32,36 22,56 42,56' fill='%23f59e0b' stroke='%2392400e' stroke-width='2.5'/%3E%3Cg transform='rotate(-8 32 36)'%3E%3Crect x='8' y='31' width='48' height='8' rx='4' fill='%23b45309' stroke='%23451a03' stroke-width='2'/%3E%3Crect x='19' y='15' width='26' height='16' rx='5' fill='%23fb923c' stroke='%239a3412' stroke-width='2'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=3" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Arcade Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚖️</div>
+        <div class="brand-text">
+          <h1>THÁP BẬP BÊNH</h1>
+          <span class="brand-sub">Wobbly Stack</span>
+        </div>
+      </div>
+
+      <div class="top-stats hidden" id="topStats">
+        <div class="stat-pill">
+          <span class="stat-label">TẦNG</span>
+          <span class="stat-val" id="hudFloor">0</span>
+        </div>
+        <div class="stat-pill stat-score">
+          <span class="stat-label">ĐIỂM</span>
+          <span class="stat-val" id="hudScore">0</span>
+        </div>
+        <div class="stat-pill stat-hearts" id="hudHeartsWrap">
+          <span class="stat-label">TIM</span>
+          <span class="stat-val" id="hudHearts">❤️❤️❤️</span>
+        </div>
+        <div class="stat-pill stat-series hidden" id="hudSeriesWrap">
+          <span class="stat-label">TỈ SỐ</span>
+          <span class="stat-val" id="hudSeries">0 - 0</span>
+        </div>
+        <div class="stat-pill stat-best" id="hudBestWrap">
+          <span class="stat-label">🏆 KỶ LỤC</span>
+          <span class="stat-val" id="hudBest">0</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <a href="../../index.html" class="icon-btn" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game">
+          <span aria-hidden="true">←</span><span class="btn-text">Kho Game</span>
+        </a>
+        <button id="btnSound" type="button" class="icon-btn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">
+          <span id="soundIcon">🔊</span>
+        </button>
+        <button id="btnHelp" type="button" class="icon-btn" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi">
+          <span>❓</span>
+        </button>
+        <button id="btnPause" type="button" class="icon-btn hidden" title="Tạm dừng (P)" aria-label="Tạm dừng">
+          <span>⏸️</span>
+        </button>
+        <button id="btnMenu" type="button" class="icon-btn hidden" title="Về màn chọn chế độ" aria-label="Về màn chọn chế độ">
+          <span>🏠</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Interactive Stage -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" aria-label="Khu vực chơi Tháp Bập Bênh"></canvas>
+
+      <!-- Active Turn Banner (for 2P / Bot) -->
+      <div id="turnBanner" class="turn-banner hidden" aria-live="polite">
+        <div class="turn-pill" id="turnPill">
+          <span class="turn-dot" id="turnDot"></span>
+          <span id="turnText">Lượt Người Chơi 1</span>
+          <span class="turn-timer hidden" id="turnTimer">8s</span>
+        </div>
+        <div class="bot-bubble hidden" id="botBubble">🤖 Để mình cân lại!</div>
+      </div>
+
+      <!-- Contextual In-Game Smart Hint (auto-fades once learned) -->
+      <div id="liveHint" class="live-hint hidden" aria-live="polite">
+        <span id="liveHintText">💡 Chạm màn hình hoặc bấm THẢ KHỐI!</span>
+      </div>
+
+      <!-- Wind Warning Pill -->
+      <div id="windBadge" class="wind-badge hidden" aria-live="polite">
+        <span id="windArrow">💨</span>
+        <span id="windText">Gió nhẹ</span>
+      </div>
+
+      <!-- Altitude Zone Pill -->
+      <div id="zoneBadge" class="zone-badge hidden">
+        <span id="zoneText">🌤️ Đồng Cỏ Nắng Sớm</span>
+      </div>
+
+      <!-- Next Block Preview Card (top-right inside stage) -->
+      <aside id="nextCard" class="next-card hidden" aria-label="Khối tiếp theo">
+        <div class="next-head">KHỐI TIẾP THEO</div>
+        <div class="next-body">
+          <span class="next-emoji" id="nextEmoji">🎁</span>
+          <div class="next-info">
+            <div class="next-name" id="nextName">Hộp Quà</div>
+            <div class="next-weight" id="nextWeight">⚖️ Vừa</div>
+          </div>
+        </div>
+        <div class="curr-chip" id="currChip">
+          Đang treo: <strong id="currName">Bánh Mì</strong> (<span id="currWeight">🪶 Nhẹ</span>)
+        </div>
+      </aside>
+
+      <!-- Bottom Tilt Gauge + 1-Tap Drop CTA -->
+      <div id="playControls" class="play-controls hidden">
+        <div class="tilt-gauge-card" aria-label="Đồng hồ độ nghiêng bệ bập bênh">
+          <div class="tilt-header">
+            <span>⚖️ ĐỘ NGHIÊNG</span>
+            <strong id="tiltDegLabel">0°</strong>
+          </div>
+          <div class="tilt-track">
+            <div class="tilt-danger-left"></div>
+            <div class="tilt-safe-center"></div>
+            <div class="tilt-danger-right"></div>
+            <div class="tilt-needle" id="tiltNeedle"></div>
+          </div>
+        </div>
+
+        <button id="btnDrop" type="button" class="drop-btn">
+          <span class="drop-btn-main">⬇️ THẢ KHỐI!</span>
+          <span class="drop-btn-hint" id="dropHint">Space / Click / Chạm</span>
+        </button>
+      </div>
+
+      <!-- Full-Screen Lobby / Mode Setup Screen -->
+      <section id="lobbyModal" class="lobby-screen">
+        <div class="lobby-container">
+          <!-- Left / Main Setup Column -->
+          <div class="lobby-main-panel">
+            <div class="lobby-hero">
+              <div class="lobby-badge">⚖️ VẬT LÝ VUI NHỘN · 1 CHẠM DỄ CHƠI</div>
+              <h2>Tháp Bập Bênh</h2>
+              <p>
+                Căn đúng nhịp thả mèo béo, bánh kem, dưa hấu và tạ sắt 10T lên bệ bập bênh! Giữ thăng bằng thật khéo — ai làm sập tháp sẽ thua!
+              </p>
+              <!-- Scannable Quick Tips right at the top -->
+              <div class="quick-strip" aria-label="Mẹo chơi nhanh">
+                <span class="quick-pill">👆 <strong>1 chạm</strong> thả khối (<code>Space</code> / <code>Enter</code>)</span>
+                <span class="quick-pill">⚖️ Thả <strong>bên nhẹ</strong> để kéo cân về 0°</span>
+                <span class="quick-pill">👑 <strong>Vương Miện</strong> ổn định bệ ×2</span>
+              </div>
+            </div>
+
+            <!-- Game Mode Selector (3 clear modes) -->
+            <div class="setup-section">
+              <div class="section-label">1. Chọn chế độ chơi</div>
+              <div class="mode-grid mode-grid-3" id="modeGrid">
+                <button type="button" class="mode-card active" data-mode="solo">
+                  <span class="mode-ico">👤</span>
+                  <strong>Solo Vô Tận</strong>
+                  <small>1 người · 3 Tim · Đua kỷ lục</small>
+                </button>
+                <button type="button" class="mode-card" data-mode="vs2p">
+                  <span class="mode-ico">⚔️</span>
+                  <strong>2P Đối Kháng</strong>
+                  <small>Luân phiên kiểu Jenga · 2 người</small>
+                </button>
+                <button type="button" class="mode-card" data-mode="bot">
+                  <span class="mode-ico">🤖</span>
+                  <strong>Đấu Với Bot</strong>
+                  <small>1 người đấu AI cân bằng</small>
+                </button>
+              </div>
+            </div>
+
+            <!-- Difficulty + Extra Options -->
+            <div class="setup-row">
+              <div class="setup-section flex-1">
+                <div class="section-label">2. Độ khó</div>
+                <div class="pill-group" id="diffGroup">
+                  <button type="button" class="choice-pill" data-diff="easy">🌱 Dễ (Trẻ em)</button>
+                  <button type="button" class="choice-pill active" data-diff="normal">⚡ Chuẩn</button>
+                  <button type="button" class="choice-pill" data-diff="chaos">🔥 Hỗn Loạn</button>
+                </div>
+              </div>
+
+              <div class="setup-section hidden" id="seriesSection">
+                <div class="section-label">3. Thể thức đấu</div>
+                <div class="pill-group" id="seriesGroup">
+                  <button type="button" class="choice-pill active" data-rounds="1">1 Ván Nhanh</button>
+                  <button type="button" class="choice-pill" data-rounds="3">3 Ván (Thắng 2)</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Custom Player Names for 2P / Bot -->
+            <div class="setup-section hidden" id="namesSection">
+              <div class="section-label">Tên người chơi (tuỳ chọn)</div>
+              <div class="names-row">
+                <label class="name-input-wrap p1-wrap">
+                  <span>🟠 P1</span>
+                  <input id="inputP1" type="text" maxlength="14" value="Người Chơi 1" placeholder="Tên P1" />
+                </label>
+                <label class="name-input-wrap p2-wrap" id="p2InputWrap">
+                  <span>🔵 P2</span>
+                  <input id="inputP2" type="text" maxlength="14" value="Người Chơi 2" placeholder="Tên P2" />
+                </label>
+              </div>
+            </div>
+
+            <!-- Fun Challenge Toggle for 2P VS -->
+            <div class="party-toggle-row hidden" id="partyToggleRow">
+              <label class="switch-label">
+                <input type="checkbox" id="chkPartyPrompt" checked />
+                <span>🎉 Hiện <strong>Thử Thách Vui</strong> cho người thua khi hết trận</span>
+              </label>
+            </div>
+
+            <div class="lobby-footer">
+              <button id="btnStartGame" type="button" class="primary-cta">
+                ▶ BẮT ĐẦU XÂY THÁP!
+              </button>
+              <div class="records-strip" id="lobbyRecords">
+                🏆 Kỷ lục Solo: <strong id="recSoloScore">0</strong> điểm · Tầng cao nhất: <strong id="recSoloFloor">0</strong> tầng
+              </div>
+            </div>
+          </div>
+
+          <!-- Right / Tactical Weight Groups Column -->
+          <aside class="lobby-side-panel" aria-label="Công dụng các nhóm vật thể">
+            <div class="side-card">
+              <div class="side-card-title">⚖️ Chiến Thuật Trọng Lượng</div>
+              <p class="side-card-sub">Mỗi vật thể có tốc độ rơi, độ rộng và sức nặng khác nhau — tận dụng khéo để cứu bệ hoặc gài đối thủ!</p>
+
+              <div class="weight-groups">
+                <div class="weight-group wg-light">
+                  <div class="wg-head">
+                    <span class="wg-badge">🪶 NHÓM NHẸ · Mở nền an toàn</span>
+                    <span class="wg-icons">☁️ 🍞 🧸</span>
+                  </div>
+                  <p>Rơi chậm êm như lông vũ, bản rộng, đặt lệch mép ít làm nghiêng bệ — lý tưởng để mở rộng mặt đỡ.</p>
+                </div>
+
+                <div class="weight-group wg-mid">
+                  <div class="wg-head">
+                    <span class="wg-badge">⚖️ NHÓM VỪA · Xây tầng ổn định</span>
+                    <span class="wg-icons">🎁 🎂 📦</span>
+                  </div>
+                  <p>Cân bằng dễ kiểm soát; đặc biệt <strong>🎂 Bánh Kem</strong> cao giúp leo tầng &amp; đổi khung cảnh nhanh.</p>
+                </div>
+
+                <div class="weight-group wg-heavy">
+                  <div class="wg-head">
+                    <span class="wg-badge">🏋️ NHÓM NẶNG · Kéo cân &amp; Gài bẫy</span>
+                    <span class="wg-icons">🐱 🍉 🪨</span>
+                  </div>
+                  <p>Rơi mạnh, tạo lực nghiêng lớn! Dùng <strong>🪨 Tạ 10T</strong> làm đối trọng cứu bệ sắp đổ hoặc gài bẫy đối thủ 2P.</p>
+                </div>
+
+                <div class="weight-group wg-golden">
+                  <div class="wg-head">
+                    <span class="wg-badge">✨ ĐẶC BIỆT · Vương Miện Vàng</span>
+                    <span class="wg-icons">👑</span>
+                  </div>
+                  <p>Xuất hiện định kỳ — thả trúng sẽ <strong>kéo bệ ổn định gần 0°</strong> và <strong>nhân đôi điểm (×2)</strong>!</p>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="pauseModal" class="overlay-modal hidden">
+        <div class="modal-card compact-card">
+          <h2>⏸️ Đang Tạm Dừng</h2>
+          <p class="modal-sub">Tháp đang đứng yên chờ bạn quay lại!</p>
+          <div class="modal-actions">
+            <button id="btnResume" type="button" class="primary-cta">▶ Tiếp Tục</button>
+            <button id="btnRestartFromPause" type="button" class="secondary-cta">🔄 Chơi Lại</button>
+            <button id="btnLobbyFromPause" type="button" class="ghost-cta">🏠 Đổi Chế Độ</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Help Overlay -->
+      <section id="helpModal" class="overlay-modal hidden">
+        <div class="modal-card help-card">
+          <h2>📖 Cách Chơi Tháp Bập Bênh</h2>
+          <ul class="help-list">
+            <li><strong>1 Chạm siêu dễ:</strong> Chạm màn hình, click chuột hoặc bấm nút <strong>THẢ KHỐI!</strong> (Phím <code>Space</code> cho P1, <code>Enter</code> cho P2) để thả vật thể từ cần cẩu.</li>
+            <li><strong>Giữ thăng bằng:</strong> Mỗi vật có trọng lượng khác nhau (☁️ Siêu nhẹ → 🐱 Mèo Mập nặng → 🪨 Tạ 10T cực nặng!). Hãy thả lệch sang phía nhẹ hơn để cân lại bệ bập bênh.</li>
+            <li><strong>Cân Bằng Vàng &amp; Vương Miện 👑:</strong> Thả chuẩn tâm hoặc cứu bệ khỏi nghiêng để nhận combo điểm thưởng. Khối <strong>Vương Miện Vàng</strong> giúp <em>ổn định bệ</em> và nhân đôi điểm!</li>
+            <li><strong>Chế độ 2P Đối Kháng:</strong> Thay phiên nhau thả trên cùng 1 bệ (kiểu Jenga). Ai làm <strong>sập tháp</strong> hoặc <strong>rơi khối xuống vực</strong> sẽ thua ván đó!</li>
+          </ul>
+          <div class="modal-actions">
+            <button id="btnCloseHelp" type="button" class="primary-cta">👍 Đã Hiểu!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Round / Match End Overlay -->
+      <section id="resultModal" class="overlay-modal hidden">
+        <div class="modal-card result-card">
+          <div class="result-emoji" id="resEmoji">🏆</div>
+          <h2 id="resTitle">Tháp Đã Sập!</h2>
+          <p class="modal-sub" id="resReason">Bệ bập bênh nghiêng quá giới hạn!</p>
+
+          <div class="result-stats" id="resStats">
+            <div class="res-stat-box">
+              <span>Chiều cao</span>
+              <strong id="resFloor">0 tầng</strong>
+            </div>
+            <div class="res-stat-box">
+              <span>Tổng điểm</span>
+              <strong id="resScore">0</strong>
+            </div>
+            <div class="res-stat-box">
+              <span>Cân bằng đỉnh</span>
+              <strong id="resPerfect">0 lần</strong>
+            </div>
+          </div>
+
+          <div class="new-record-banner hidden" id="resNewRecord">
+            🎉 KỶ LỤC MỚI! Xuất sắc quá!
+          </div>
+
+          <!-- Optional Fun Challenge -->
+          <div class="party-card hidden" id="partyCard">
+            <div class="party-card-head">
+              <span>🎉 THỬ THÁCH VUI SAU TRẬN</span>
+              <button type="button" id="btnShuffleParty" class="mini-btn">🎲 Đổi câu</button>
+            </div>
+            <p id="partyPromptText"></p>
+          </div>
+
+          <div class="modal-actions">
+            <button id="btnPlayAgain" type="button" class="primary-cta">🔄 Chơi Tiếp</button>
+            <button id="btnBackToLobby" type="button" class="secondary-cta">🏠 Đổi Chế Độ</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/audio.js?v=1"></script>
+  <script src="js/blocks.js?v=2"></script>
+  <script src="js/game.js?v=4"></script>
+</body>
+</html>
