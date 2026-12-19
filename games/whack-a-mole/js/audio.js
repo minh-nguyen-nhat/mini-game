@@ -54,8 +54,8 @@ window.SoundFX = (function () {
       playTone(520, 180, 0.08, 'sawtooth', 0.07);
     } else if (hammerId === 'frost') {
       playTone(980, 1340, 0.08, 'sine', 0.06);
-    } else if (hammerId === 'phoenix') {
-      playTone(220, 420, 0.1, 'sawtooth', 0.07);
+    } else if (hammerId === 'phoenix' || hammerId === 'magma') {
+      playTone(170, 420, 0.11, 'sawtooth', 0.08);
     } else if (hammerId === 'cosmic' || hammerId === 'diamond') {
       playTone(220, 140, 0.12, 'triangle', 0.09);
     } else {
@@ -98,6 +98,12 @@ window.SoundFX = (function () {
       playTone(190, 480, 0.18, 'sawtooth', 0.09);
       [440, 554.4, 659.3, 880].forEach((f, i) => {
         playTone(f, f * 1.03, 0.2, 'triangle', 0.075, 0.03 + i * 0.035);
+      });
+    } else if (hammerId === 'magma') {
+      // Deep seismic magma boom + blazing dragon roar shimmer
+      playTone(130, 56, 0.24, 'sawtooth', 0.14);
+      [330, 440, 587.3, 880].forEach((f, i) => {
+        playTone(f, f * 1.05, 0.2, 'triangle', 0.08, 0.02 + i * 0.035);
       });
     } else if (hammerId === 'cosmic') {
       playTone(180, 540, 0.24, 'sine', 0.11, 0.01);
@@ -253,6 +259,39 @@ window.SoundFX = (function () {
     });
   }
 
+  function playHitBear() {
+    playHitWrong('bear');
+  }
+
+  function playHitHedgehog() {
+    playHitWrong('hedgehog');
+  }
+
+  function playShieldBlock() {
+    // Crisp crystalline barrier deflection chime
+    playTone(587.3, 880, 0.12, 'triangle', 0.14, 0);
+    playTone(1174.6, 1568, 0.2, 'sine', 0.12, 0.05);
+    playTone(392, 523.25, 0.16, 'sine', 0.1, 0.02);
+  }
+
+  function playBombBlast() {
+    // Dramatic thunder bomb blast + sparkling electric cascade
+    playTone(140, 42, 0.42, 'sawtooth', 0.2, 0);
+    playTone(95, 34, 0.48, 'triangle', 0.18, 0.02);
+    playTone(1320, 320, 0.16, 'square', 0.1, 0.03);
+    [523.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, f * 1.08, 0.18, 'triangle', 0.11, 0.09 + i * 0.045);
+    });
+  }
+
+  function playStageClear() {
+    // Upbeat stage-clear triumph chord for Boss Rush transitions
+    const notes = [440, 554.4, 659.25, 880, 1108.7];
+    notes.forEach((f, i) => {
+      playTone(f, f * 1.02, i === 4 ? 0.32 : 0.14, 'triangle', 0.14, i * 0.06);
+    });
+  }
+
   return {
     isMuted,
     toggleMute,
@@ -260,6 +299,8 @@ window.SoundFX = (function () {
     playHitMole,
     playHitSpecial,
     playHitWrong,
+    playHitBear,
+    playHitHedgehog,
     playStunBlocked,
     playPopUp,
     playBuySuccess,
@@ -278,5 +319,8 @@ window.SoundFX = (function () {
     playIceCrack,
     playEscapeWarn,
     playHealHeart,
+    playShieldBlock,
+    playBombBlast,
+    playStageClear,
   };
 })();

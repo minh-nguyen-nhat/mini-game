@@ -9,13 +9,13 @@ window.MINI_GAMES = [
     path: 'games/whack-a-mole/index.html',
     playersMode: '1p',
     playersLabel: '👤 1 Người chơi',
-    genreLabel: '⚡ Phản xạ · 3 Chế độ',
+    genreLabel: '⚡ Phản xạ · 4 Chế độ',
     description:
-      'Đập chuột chũi luyện tập trung & phản xạ qua 3 chế độ tinh gọn (Đấu Trùm 60s, Sinh Tồn vô tận, Siêu Tốc 30s) với sự kiện môi trường định kỳ (bão cát, nhật thực, chuột băng), thử thách toán & mũ màu siêu tốc, 10 loại búa, 8 bản đồ và 22 huy hiệu!',
+      'Đập chuột chũi luyện tập trung & phản xạ qua 4 chế độ (Đấu Trùm 60s, Liên Đấu 5 Trùm Roguelite, Sinh Tồn vô tận, Siêu Tốc 30s) với 4 Bùa Bổ Trợ chiến thuật, 11 loại búa (kèm Búa Hỏa Long & 8 bộ skin), 9 bản đồ (kèm Núi Lửa Dung Nham) và 27 huy hiệu!',
     highlights: [
-      '🎮 3 chế độ tinh gọn: Đấu Trùm · Sinh Tồn · Siêu Tốc',
-      '🧠 Sự kiện bản đồ định kỳ & Đố nhanh luyện phản xạ',
-      '🔨 10 loại búa · 8 bản đồ · 22 huy hiệu · 5 nhân vật',
+      '⚔️ 4 chế độ: Đấu Trùm · Liên Đấu 5 Trùm · Sinh Tồn · Siêu Tốc',
+      '🎒 4 Bùa Bổ Trợ · 🌋 Bản đồ Núi Lửa Dung Nham & Hỏa Long',
+      '🔨 11 loại búa · 9 bản đồ · 27 huy hiệu · 5 nhân vật',
     ],
     accent: '#16a34a',
     ctaGradient: 'linear-gradient(135deg, #4ade80 0%, #16a34a 100%)',
