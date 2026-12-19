@@ -169,3 +169,14 @@ Không cần Node.js, npm hay công cụ build:
 
 1. Tạo thư mục game mới bên trong `games/<ten-game>/` (có `index.html` và nút quay lại `../../index.html`).
 2. Khai báo thêm một mục tương ứng vào mảng `window.MINI_GAMES` trong `games-catalog.js`. Dashboard sẽ tự động hiển thị thẻ game và cập nhật bộ đếm.
+
+---
+
+## 🌐 Deploy GitHub Pages (Production & Staging)
+
+Repo đi kèm 2 GitHub Actions workflow đẩy lên cùng nhánh `gh-pages`:
+
+- **Production (`/`):** [`.github/workflows/deploy-production.yml`](./.github/workflows/deploy-production.yml) — tự động chạy khi push vào `master` (hoặc bấm tay `workflow_dispatch`), giữ nguyên thư mục `/staging/`.
+- **Staging (`/staging/`):** [`.github/workflows/deploy-staging.yml`](./.github/workflows/deploy-staging.yml) — gắn với GitHub Environment `staging`, tự động chạy khi push nhánh `staging`, mở/cập nhật PR vào `master`, hoặc chạy tay từ bất kỳ nhánh nào.
+
+> **Thiết lập 1 lần duy nhất trên GitHub:** Vào **Settings → Pages → Branch**, chọn nhánh **`gh-pages`** · **`/ (root)`** → **Save**, và đảm bảo **Settings → Environments → `staging`** cho phép deploy các nhánh bạn cần.
