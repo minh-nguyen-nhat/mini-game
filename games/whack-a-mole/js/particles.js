@@ -8,10 +8,26 @@ window.FXEngine = (function () {
   let floatTexts = [];
   let ambientItems = [];
   let currentSeason = 'summer';
+  let currentBubbleStyle = 'aqua';
+  let currentFrostStyle = 'glacier';
+  let currentDiamondStyle = 'sapphire';
   let currentRainbowStyle = 'prism';
   let currentCosmicStyle = 'indigo';
   let currentPhoenixStyle = 'crimson';
   let currentThunderStyle = 'storm';
+  let currentMagmaStyle = 'molten';
+
+  function setBubbleStyle(styleId) {
+    currentBubbleStyle = styleId === 'coral' ? 'coral' : 'aqua';
+  }
+
+  function setFrostStyle(styleId) {
+    currentFrostStyle = ['glacier', 'amethyst', 'sakura_ice'].includes(styleId) ? styleId : 'glacier';
+  }
+
+  function setDiamondStyle(styleId) {
+    currentDiamondStyle = ['sapphire', 'ruby', 'obsidian'].includes(styleId) ? styleId : 'sapphire';
+  }
 
   function setRainbowStyle(styleId) {
     currentRainbowStyle = styleId === 'aurora' ? 'aurora' : 'prism';
@@ -27,6 +43,10 @@ window.FXEngine = (function () {
 
   function setThunderStyle(styleId) {
     currentThunderStyle = ['storm', 'violet', 'crimson'].includes(styleId) ? styleId : 'storm';
+  }
+
+  function setMagmaStyle(styleId) {
+    currentMagmaStyle = ['molten', 'abyss', 'amethyst'].includes(styleId) ? styleId : 'molten';
   }
   let logicalW = 1200;
   let logicalH = 800;
@@ -109,7 +129,7 @@ window.FXEngine = (function () {
   }
 
   function setSeason(seasonId) {
-    const valid = ['summer', 'spring', 'autumn', 'winter', 'mucangchai', 'sahara', 'ocean', 'moon'];
+    const valid = ['summer', 'spring', 'autumn', 'winter', 'mucangchai', 'sahara', 'ocean', 'moon', 'volcano'];
     const next = valid.includes(seasonId) ? seasonId : 'summer';
     if (next === currentSeason && ambientItems.length > 0) return;
     currentSeason = next;
@@ -261,6 +281,22 @@ window.FXEngine = (function () {
           color: ['#ffffff', '#fef08a', '#7dd3fc', '#e879f9', '#c4b5fd'][i % 5],
         });
       }
+    } else if (currentSeason === 'volcano') {
+      // Rising glowing volcanic embers & warm ash sparks
+      const n = mob ? 14 : 36;
+      const cols = ['#fef08a', '#fb923c', '#f97316', '#ef4444', '#fde047'];
+      for (let i = 0; i < n; i++) {
+        ambientItems.push({
+          kind: 'ambient_ember',
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 2.2 + Math.random() * 3.8,
+          phase: Math.random() * Math.PI * 2,
+          vx: (Math.random() - 0.5) * 28,
+          vy: -(24 + Math.random() * 48),
+          color: cols[i % cols.length],
+        });
+      }
     } else {
       // Summer: fluttering butterflies & golden sunlit pollen
       const n = mob ? 8 : 16;
@@ -372,13 +408,13 @@ window.FXEngine = (function () {
         spawnHeartEffect(x, y, scale);
         break;
       case 'bubble':
-        spawnBubbleEffect(x, y, scale);
+        spawnBubbleEffect(x, y, scale, variant);
         break;
       case 'frost':
-        spawnFrostEffect(x, y, scale);
+        spawnFrostEffect(x, y, scale, variant);
         break;
       case 'diamond':
-        spawnDiamondEffect(x, y, scale);
+        spawnDiamondEffect(x, y, scale, variant);
         break;
       case 'thunder':
         spawnThunderEffect(x, y, scale, variant, skillKey);
@@ -391,6 +427,9 @@ window.FXEngine = (function () {
         break;
       case 'cosmic':
         spawnCosmicEffect(x, y, scale, variant, skillKey);
+        break;
+      case 'magma':
+        spawnMagmaEffect(x, y, scale, variant, skillKey);
         break;
       case 'wood':
       default:
@@ -546,11 +585,20 @@ window.FXEngine = (function () {
     }
   }
 
-  // 4. Glass / Bubble Hammer (350): iridescent wavy aqua-glass ripple ring + bubble cascade
-  function spawnBubbleEffect(x, y, s) {
-    spawnImpactFlash(x, y, 74 * s, 'rgba(224, 242, 254, 0.88)', 'rgba(14, 165, 233, 0)', 0.32);
+  // 4. Glass / Bubble Hammer: iridescent wavy ripple ring + bubble cascade (Aqua / Coral Pearl)
+  function spawnBubbleEffect(x, y, s, styleOverride = null) {
+    const isCoral = (styleOverride || currentBubbleStyle) === 'coral';
+    spawnImpactFlash(
+      x,
+      y,
+      74 * s,
+      isCoral ? 'rgba(255, 228, 230, 0.9)' : 'rgba(224, 242, 254, 0.88)',
+      isCoral ? 'rgba(244, 63, 94, 0)' : 'rgba(14, 165, 233, 0)',
+      0.32
+    );
     shockwaves.push({
       x, y, radius: 12, maxRadius: 86 * s,
+      style: isCoral ? 'coral' : 'aqua',
       life: 0.54, maxLife: 0.54, kind: 'aqua_ripple',
     });
     const count = Math.round(28 * Math.max(1, s));
@@ -567,7 +615,7 @@ window.FXEngine = (function () {
         wobblePhase: Math.random() * Math.PI * 2,
         wobbleAmp: 24 + Math.random() * 20,
         size: 8.5 + Math.random() * 13.5,
-        hue: 180 + Math.random() * 68,
+        hue: isCoral ? 330 + Math.random() * 48 : 180 + Math.random() * 68,
         life: 1.0 + Math.random() * 0.65,
         maxLife: 1.65,
       });
@@ -583,18 +631,30 @@ window.FXEngine = (function () {
         gravity: 390,
         drag: 0.95,
         size: 4 + Math.random() * 3.6,
-        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#7dd3fc' : '#f5d0fe',
+        color: isCoral
+          ? (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fb7185' : '#fef08a')
+          : (i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#7dd3fc' : '#f5d0fe'),
         life: 0.5 + Math.random() * 0.25,
         maxLife: 0.75,
       });
     }
   }
 
-  // 5. Frost Hammer (500): rotating 6-point hexagonal frost mandala + snowflakes & ice shards
-  function spawnFrostEffect(x, y, s) {
-    spawnImpactFlash(x, y, 78 * s, 'rgba(236, 254, 255, 0.92)', 'rgba(6, 182, 212, 0)', 0.34);
+  // 5. Frost Hammer: 6-point frost mandala + snowflakes & ice shards (Glacier / Amethyst / Sakura Ice)
+  function spawnFrostEffect(x, y, s, styleOverride = null) {
+    const fStyle = ['glacier', 'amethyst', 'sakura_ice'].includes(styleOverride)
+      ? styleOverride
+      : currentFrostStyle;
+    const fCol =
+      fStyle === 'amethyst'
+        ? { flashIn: 'rgba(243, 232, 255, 0.92)', flashOut: 'rgba(168, 85, 247, 0)', ring: '#c084fc', p1: '#ffffff', p2: '#c084fc', p3: '#e9d5ff' }
+        : fStyle === 'sakura_ice'
+        ? { flashIn: 'rgba(255, 241, 242, 0.92)', flashOut: 'rgba(236, 72, 153, 0)', ring: '#f472b6', p1: '#ffffff', p2: '#f472b6', p3: '#fbcfe8' }
+        : { flashIn: 'rgba(236, 254, 255, 0.92)', flashOut: 'rgba(6, 182, 212, 0)', ring: '#38bdf8', p1: '#ffffff', p2: '#67e8f9', p3: '#a5f3fc' };
+    spawnImpactFlash(x, y, 78 * s, fCol.flashIn, fCol.flashOut, 0.34);
     shockwaves.push({
       x, y, radius: 12, maxRadius: 90 * s,
+      style: fStyle,
       life: 0.58, maxLife: 0.58, kind: 'frost_mandala',
     });
     const flakeCount = Math.round(20 * Math.max(1, s));
@@ -602,7 +662,7 @@ window.FXEngine = (function () {
       const ang = (Math.PI * 2 * i) / flakeCount + (Math.random() - 0.5) * 0.28;
       const spd = 55 + Math.random() * 118;
       particles.push({
-        kind: 'snowflake',
+        kind: fStyle === 'sakura_ice' && i % 3 === 0 ? 'sakura_petal' : 'snowflake',
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 52,
@@ -613,7 +673,7 @@ window.FXEngine = (function () {
         size: 9 + Math.random() * 8,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 4.5,
-        color: i % 2 === 0 ? '#ffffff' : '#67e8f9',
+        color: i % 2 === 0 ? fCol.p1 : fCol.p2,
         life: 0.88 + Math.random() * 0.5,
         maxLife: 1.38,
       });
@@ -623,16 +683,16 @@ window.FXEngine = (function () {
       const ang = Math.random() * Math.PI * 2;
       const spd = 88 + Math.random() * 130;
       particles.push({
-        kind: 'diamond_gem',
+        kind: 'ice_shard',
         x, y,
         vx: Math.cos(ang) * spd,
         vy: Math.sin(ang) * spd - 48,
         gravity: 235,
         drag: 0.94,
-        size: 6 + Math.random() * 6,
-        rot: Math.random() * Math.PI,
-        vrot: (Math.random() - 0.5) * 9,
-        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#38bdf8' : '#a5f3fc',
+        size: 7 + Math.random() * 7,
+        rot: ang,
+        vrot: (Math.random() - 0.5) * 5,
+        color: i % 3 === 0 ? fCol.p1 : i % 3 === 1 ? fCol.p2 : fCol.p3,
         life: 0.58 + Math.random() * 0.3,
         maxLife: 0.88,
       });
@@ -648,21 +708,36 @@ window.FXEngine = (function () {
         gravity: 22,
         drag: 0.94,
         size: 5.5 + Math.random() * 5,
-        color: i % 2 === 0 ? '#ffffff' : '#cffafe',
+        color: i % 2 === 0 ? fCol.p1 : fCol.p3,
         life: 0.5 + Math.random() * 0.25,
         maxLife: 0.75,
       });
     }
   }
 
-  // 6. Royal Diamond Hammer (700): dazzling 12-ray sunburst prism + compact diamond shower!
-  function spawnDiamondEffect(x, y, s) {
-    spawnImpactFlash(x, y, 82 * s, 'rgba(255, 255, 255, 0.92)', 'rgba(56, 189, 248, 0)', 0.34);
+  // 6. Royal Diamond Hammer: dazzling 12-ray sunburst + diamond shower (Sapphire / Ruby / Obsidian)
+  function spawnDiamondEffect(x, y, s, styleOverride = null) {
+    const dStyle = ['sapphire', 'ruby', 'obsidian'].includes(styleOverride)
+      ? styleOverride
+      : currentDiamondStyle;
+    const gemColors =
+      dStyle === 'ruby'
+        ? ['#ffffff', '#fda4af', '#f43f5e', '#fde047', '#fb7185']
+        : dStyle === 'obsidian'
+        ? ['#e2e8f0', '#475569', '#0f172a', '#facc15', '#94a3b8']
+        : ['#ffffff', '#a5f3fc', '#38bdf8', '#fde047', '#c4b5fd'];
+    const flashOut =
+      dStyle === 'ruby'
+        ? 'rgba(225, 29, 72, 0)'
+        : dStyle === 'obsidian'
+        ? 'rgba(250, 204, 21, 0)'
+        : 'rgba(56, 189, 248, 0)';
+    spawnImpactFlash(x, y, 82 * s, 'rgba(255, 255, 255, 0.92)', flashOut, 0.34);
     shockwaves.push({
       x, y, radius: 12, maxRadius: 96 * s,
+      style: dStyle,
       life: 0.62, maxLife: 0.62, kind: 'diamond_burst',
     });
-    const gemColors = ['#ffffff', '#a5f3fc', '#38bdf8', '#fde047', '#c4b5fd'];
     const gemCount = Math.round(20 * Math.max(1, s));
     for (let i = 0; i < gemCount; i++) {
       const ang = (Math.PI * 2 * i) / gemCount + (Math.random() - 0.5) * 0.35;
@@ -695,9 +770,274 @@ window.FXEngine = (function () {
         drag: 0.935,
         size: 6 + Math.random() * 9,
         twinkle: Math.random() * Math.PI * 2,
-        color: i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#fef08a' : '#7dd3fc',
+        color: gemColors[i % gemColors.length],
         life: 0.72 + Math.random() * 0.48,
         maxLife: 1.2,
+      });
+    }
+  }
+
+  // 11. Magma Dragon Hammer (10,800 — MYTHIC TIER): 3 Jaw-Dropping Cinematic Dragon Ultimates!
+  //    (1) 'fissure'   -> 🌋 Địa Chấn Dung Nham (Volcanic Geyser Pillar + 6 Obsidian Spires + 9 Branching Tectonic Lava Cracks)
+  //    (2) 'breath'    -> 🐉 Hơi Thở Hỏa Long (FULL Coiling Mythic Fire Dragon with Horned Head, Wings & Roaring Breath Spiral!)
+  //    (3) 'cataclysm' -> ☄️ Thiên Thạch Hỏa Long (5-Meteor Volcanic Bombardment + Colossal Dragon Meteor Caldera & Mushroom Plume!)
+  function spawnMagmaEffect(x, y, s, styleOverride = null, skillKey = null) {
+    const mStyle = ['molten', 'abyss', 'amethyst'].includes(styleOverride) ? styleOverride : currentMagmaStyle;
+    const flameStyle = mStyle === 'abyss' ? 'azure' : mStyle === 'amethyst' ? 'amethyst' : 'crimson';
+    const pal =
+      mStyle === 'abyss'
+        ? { flashIn: 'rgba(224, 242, 254, 0.98)', flashOut: 'rgba(6, 182, 212, 0)', lava: '#22d3ee', deep: '#1d4ed8', hot: '#e0f2fe', rock: '#0f172a', smoke: 'rgba(12, 74, 110, 0.45)', cols: ['#ffffff', '#e0f2fe', '#38bdf8', '#0284c7'] }
+        : mStyle === 'amethyst'
+        ? { flashIn: 'rgba(250, 232, 255, 0.98)', flashOut: 'rgba(192, 38, 211, 0)', lava: '#e879f9', deep: '#6b21a8', hot: '#fae8ff', rock: '#1e0b36', smoke: 'rgba(88, 28, 135, 0.45)', cols: ['#ffffff', '#fae8ff', '#e879f9', '#a21caf'] }
+        : { flashIn: 'rgba(254, 249, 195, 0.98)', flashOut: 'rgba(220, 38, 38, 0)', lava: '#f97316', deep: '#991b1b', hot: '#fef08a', rock: '#292524', smoke: 'rgba(69, 10, 10, 0.45)', cols: ['#ffffff', '#fef08a', '#f97316', '#dc2626'] };
+
+    let chosen = 'fissure';
+    if (typeof skillKey === 'string') {
+      chosen = skillKey;
+    } else if (Array.isArray(skillKey) && skillKey.length > 0) {
+      chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
+    }
+
+    if (chosen === 'breath') {
+      // 🐉 MYTHIC ULTIMATE #2: HƠI THỞ HỎA LONG — Heroic Front-Facing Roaring Dragon Summon + Massive Blazing Inferno Breath!
+      spawnImpactFlash(x, y + 10, 140 * s, pal.flashIn, pal.flashOut, 0.44);
+      shockwaves.push({
+        x, y, radius: 18, maxRadius: 158 * s,
+        style: mStyle,
+        life: 1.12, maxLife: 1.12, kind: 'dragon_breath',
+      });
+
+      // 32 roaring flame tongues jetting downward & fanning across the ground from the Dragon's open jaws!
+      const fCount = Math.round(32 * Math.max(1, s));
+      for (let i = 0; i < fCount; i++) {
+        const fan = (Math.random() - 0.5) * 1.45;
+        const spd = 145 + Math.random() * 215;
+        particles.push({
+          kind: 'flame',
+          style: flameStyle,
+          x: x + (Math.random() - 0.5) * 20,
+          y: y - 34 + Math.random() * 14,
+          vx: Math.sin(fan) * spd,
+          vy: Math.cos(fan) * spd * 0.85 + 35,
+          gravity: -40,
+          drag: 0.935,
+          wobblePhase: Math.random() * Math.PI * 2,
+          size: 16 + Math.random() * 15,
+          life: 0.62 + Math.random() * 0.42,
+          maxLife: 1.04,
+        });
+      }
+      // 24 blazing ember streaks & fire sparks shooting out of the breath wave
+      for (let i = 0; i < 24; i++) {
+        const fan = (Math.random() - 0.5) * 2.1;
+        const spd = 210 + Math.random() * 195;
+        particles.push({
+          kind: 'blast_streak',
+          x, y: y - 28,
+          vx: Math.sin(fan) * spd,
+          vy: Math.cos(fan) * spd * 0.82 + 20,
+          gravity: 0,
+          drag: 0.915,
+          size: 20 + Math.random() * 16,
+          color: pal.cols[i % pal.cols.length],
+          life: 0.42 + Math.random() * 0.22,
+          maxLife: 0.64,
+        });
+      }
+      // 18 bright fiery cinders scattering along the scorched impact zone
+      for (let i = 0; i < 18; i++) {
+        const spreadX = (Math.random() - 0.5) * 155 * s;
+        particles.push({
+          kind: 'sparkle',
+          x: x + spreadX * 0.45,
+          y: y + 58 + (Math.random() - 0.5) * 24,
+          vx: spreadX * 1.5,
+          vy: -55 - Math.random() * 105,
+          gravity: 130,
+          drag: 0.94,
+          size: 6 + Math.random() * 6,
+          color: i % 2 === 0 ? '#ffffff' : pal.hot,
+          life: 0.55 + Math.random() * 0.32,
+          maxLife: 0.87,
+        });
+      }
+      return;
+    }
+
+    if (chosen === 'cataclysm') {
+      // ☄️ MYTHIC ULTIMATE #3: THIÊN THẠCH HỎA LONG — 5-Meteor Volcanic Bombardment + Colossal Dragon Caldera!
+      const dir = Math.random() > 0.5 ? 1 : -1;
+      const meteors = [
+        { ox: 0, oy: 0, delay: 0, sz: 22, hero: true },
+        { ox: -54 * s, oy: 12 * s, delay: 45, sz: 14, hero: false },
+        { ox: 56 * s, oy: -8 * s, delay: 85, sz: 14.5, hero: false },
+        { ox: -28 * s, oy: -28 * s, delay: 125, sz: 13, hero: false },
+        { ox: 32 * s, oy: 24 * s, delay: 165, sz: 13.5, hero: false },
+      ];
+
+      meteors.forEach((m, idx) => {
+        setTimeout(() => {
+          const tx = x + m.ox;
+          const ty = y + m.oy;
+          const startDx = dir * (96 + idx * 10) * s;
+          const startDy = -(165 + idx * 14) * s;
+          shockwaves.push({
+            x: tx,
+            y: ty,
+            startDx,
+            startDy,
+            meteorSize: m.sz * Math.max(0.9, s),
+            life: 0.24,
+            maxLife: 0.24,
+            kind: 'dragon_meteor_strike',
+            style: mStyle,
+          });
+
+          setTimeout(() => {
+            if (m.hero) {
+              spawnImpactFlash(tx, ty + 6, 156 * s, pal.flashIn, pal.flashOut, 0.54);
+              shockwaves.push({
+                x: tx, y: ty + 8, radius: 16, maxRadius: 156 * s,
+                style: mStyle,
+                life: 0.88, maxLife: 0.88, kind: 'dragon_cataclysm',
+              });
+            } else {
+              spawnImpactFlash(tx, ty + 4, 68 * s, pal.flashIn, pal.flashOut, 0.3);
+              shockwaves.push({
+                x: tx, y: ty + 6, radius: 10, maxRadius: 68 * s,
+                style: mStyle,
+                life: 0.42, maxLife: 0.42, kind: 'magma_fissure',
+              });
+            }
+
+            const rockN = m.hero ? Math.round(18 * Math.max(1, s)) : 5;
+            for (let i = 0; i < rockN; i++) {
+              const ang = (Math.PI * 2 * i) / rockN + (Math.random() - 0.5) * 0.35;
+              const spd = (m.hero ? 120 : 75) + Math.random() * 175;
+              particles.push({
+                kind: 'magma_rock',
+                x: tx, y: ty,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd - (m.hero ? 145 : 90),
+                gravity: 430,
+                drag: 0.96,
+                size: (m.hero ? 9 : 6.5) + Math.random() * 7.5,
+                rot: Math.random() * Math.PI * 2,
+                vrot: (Math.random() - 0.5) * 12,
+                color: pal.rock,
+                lavaColor: pal.lava,
+                life: 0.72 + Math.random() * 0.42,
+                maxLife: 1.14,
+              });
+            }
+
+            const flameN = m.hero ? Math.round(22 * Math.max(1, s)) : 7;
+            for (let i = 0; i < flameN; i++) {
+              const fan = (Math.random() - 0.5) * 1.4;
+              const upSpd = 120 + Math.random() * 195;
+              particles.push({
+                kind: 'flame',
+                style: flameStyle,
+                x: tx + (Math.random() - 0.5) * 32 * s,
+                y: ty + 8,
+                vx: Math.sin(fan) * upSpd * 0.58,
+                vy: -Math.cos(fan) * upSpd,
+                gravity: -45,
+                drag: 0.935,
+                wobblePhase: Math.random() * Math.PI * 2,
+                size: (m.hero ? 16 : 12) + Math.random() * 13,
+                life: 0.56 + Math.random() * 0.38,
+                maxLife: 0.94,
+              });
+            }
+
+            if (m.hero) {
+              for (let i = 0; i < 22; i++) {
+                const ang = (Math.PI * 2 * i) / 22 + (Math.random() - 0.5) * 0.2;
+                const spd = 220 + Math.random() * 200;
+                particles.push({
+                  kind: 'blast_streak',
+                  x: tx, y: ty,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd,
+                  gravity: 0,
+                  drag: 0.91,
+                  size: 22 + Math.random() * 18,
+                  color: pal.cols[i % pal.cols.length],
+                  life: 0.4 + Math.random() * 0.18,
+                  maxLife: 0.58,
+                });
+              }
+            }
+          }, 95);
+        }, m.delay);
+      });
+      return;
+    }
+
+    // 🌋 MYTHIC ULTIMATE #1: ĐỊA CHẤN DUNG NHAM — Erupting Volcanic Geyser Pillar + Obsidian Spires + 9 Branching Faults!
+    spawnImpactFlash(x, y, 128 * s, pal.flashIn, pal.flashOut, 0.46);
+    shockwaves.push({
+      x, y, radius: 16, maxRadius: 138 * s,
+      style: mStyle,
+      life: 0.82, maxLife: 0.82, kind: 'magma_fissure',
+    });
+    // 18 jagged obsidian boulders launching skyward
+    const rockCount = Math.round(18 * Math.max(1, s));
+    for (let i = 0; i < rockCount; i++) {
+      const ang = (Math.PI * 2 * i) / rockCount + (Math.random() - 0.5) * 0.35;
+      const spd = 95 + Math.random() * 165;
+      particles.push({
+        kind: 'magma_rock',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 125,
+        gravity: 400,
+        drag: 0.955,
+        size: 8.5 + Math.random() * 7.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 11,
+        color: pal.rock,
+        lavaColor: pal.lava,
+        life: 0.68 + Math.random() * 0.42,
+        maxLife: 1.1,
+      });
+    }
+    // 20 roaring volcanic fire plumes erupting up from the geyser
+    const flameCount = Math.round(20 * Math.max(1, s));
+    for (let i = 0; i < flameCount; i++) {
+      const fan = (Math.random() - 0.5) * 1.15;
+      const upSpd = 115 + Math.random() * 185;
+      particles.push({
+        kind: 'flame',
+        style: flameStyle,
+        x: x + (Math.random() - 0.5) * 36 * s,
+        y: y + 10,
+        vx: Math.sin(fan) * upSpd * 0.52,
+        vy: -Math.cos(fan) * upSpd,
+        gravity: -55,
+        drag: 0.935,
+        wobblePhase: Math.random() * Math.PI * 2,
+        size: 14 + Math.random() * 13,
+        life: 0.58 + Math.random() * 0.38,
+        maxLife: 0.96,
+      });
+    }
+    // 20 incandescent lava droplets splashing high
+    for (let i = 0; i < 20; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 125 + Math.random() * 170;
+      particles.push({
+        kind: 'droplet',
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 115,
+        gravity: 390,
+        drag: 0.955,
+        size: 4.5 + Math.random() * 4.5,
+        color: pal.cols[i % pal.cols.length],
+        life: 0.58 + Math.random() * 0.32,
+        maxLife: 0.9,
       });
     }
   }
@@ -1936,9 +2276,10 @@ window.FXEngine = (function () {
   function drawFlameTongue(ctx, s, flicker, style = 'crimson') {
     const isAzure = style === 'azure';
     const isJade = style === 'jade';
+    const isAmethyst = style === 'amethyst';
     const tipX = Math.sin(flicker) * s * 0.22;
     // Outer flame
-    ctx.fillStyle = isAzure ? '#1d4ed8' : isJade ? '#059669' : '#ef4444';
+    ctx.fillStyle = isAzure ? '#1d4ed8' : isJade ? '#059669' : isAmethyst ? '#7e22ce' : '#ef4444';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.65);
     ctx.bezierCurveTo(-s * 0.68, s * 0.35, -s * 0.52, -s * 0.42, tipX, -s * 1.05);
@@ -1946,7 +2287,7 @@ window.FXEngine = (function () {
     ctx.closePath();
     ctx.fill();
     // Middle flame
-    ctx.fillStyle = isAzure ? '#38bdf8' : isJade ? '#34d399' : '#f97316';
+    ctx.fillStyle = isAzure ? '#38bdf8' : isJade ? '#34d399' : isAmethyst ? '#e879f9' : '#f97316';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.54);
     ctx.bezierCurveTo(-s * 0.48, s * 0.26, -s * 0.36, -s * 0.26, tipX * 0.75, -s * 0.78);
@@ -1954,13 +2295,52 @@ window.FXEngine = (function () {
     ctx.closePath();
     ctx.fill();
     // Hot core
-    ctx.fillStyle = isAzure ? '#e0f2fe' : isJade ? '#fef9c3' : '#fef08a';
+    ctx.fillStyle = isAzure ? '#e0f2fe' : isJade ? '#fef9c3' : isAmethyst ? '#fae8ff' : '#fef08a';
     ctx.beginPath();
     ctx.moveTo(0, s * 0.42);
     ctx.bezierCurveTo(-s * 0.26, s * 0.18, -s * 0.18, -s * 0.12, tipX * 0.45, -s * 0.46);
     ctx.bezierCurveTo(s * 0.18, -s * 0.12, s * 0.26, s * 0.18, 0, s * 0.42);
     ctx.closePath();
     ctx.fill();
+  }
+
+  function drawIceShard(ctx, r) {
+    // Razor-sharp elongated icicle spear (distinct from diamond gem!)
+    ctx.beginPath();
+    ctx.moveTo(r * 1.35, 0);
+    ctx.lineTo(0, -r * 0.32);
+    ctx.lineTo(-r * 0.95, 0);
+    ctx.lineTo(0, r * 0.32);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  function drawMagmaRock(ctx, r, rockColor, lavaColor) {
+    // Jagged dark obsidian volcanic boulder with glowing magma fracture vein!
+    ctx.fillStyle = rockColor || '#292524';
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.9, -r * 0.35);
+    ctx.lineTo(-r * 0.2, -r * 0.95);
+    ctx.lineTo(r * 0.75, -r * 0.55);
+    ctx.lineTo(r * 0.95, r * 0.25);
+    ctx.lineTo(r * 0.18, r * 0.88);
+    ctx.lineTo(-r * 0.72, r * 0.58);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = lavaColor || '#f97316';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    // Glowing internal lava fracture crack
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.55, -r * 0.1);
+    ctx.lineTo(0, r * 0.12);
+    ctx.lineTo(r * 0.52, -r * 0.22);
+    ctx.strokeStyle = '#fef9c3';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
   }
 
   function drawDiamondGem(ctx, r) {
@@ -2112,6 +2492,22 @@ window.FXEngine = (function () {
             ctx.arc(0, 0, a.size, 0, Math.PI * 2);
             ctx.fill();
           }
+        } else if (a.kind === 'ambient_ember') {
+          a.phase += dt * 3.2;
+          a.x += (a.vx + Math.sin(a.phase) * 18) * dt;
+          a.y += a.vy * dt;
+          if (a.y < -14) {
+            a.y = h + 12;
+            a.x = Math.random() * w;
+          }
+          if (a.x < -14) a.x = w + 10;
+          if (a.x > w + 14) a.x = -10;
+          ctx.translate(a.x, a.y);
+          ctx.fillStyle = a.color;
+          ctx.globalAlpha = 0.5 + 0.45 * Math.abs(Math.sin(a.phase));
+          ctx.beginPath();
+          ctx.arc(0, 0, a.size, 0, Math.PI * 2);
+          ctx.fill();
         } else if (a.kind === 'ambient_moon_star') {
           a.phase += dt * 2.6;
           ctx.translate(a.x, a.y);
@@ -3310,24 +3706,23 @@ window.FXEngine = (function () {
           ctx.lineWidth = 4 * (1 - prog * 0.35);
           ctx.stroke();
         } else if (s.kind === 'aqua_ripple') {
-          // Búa Thủy Tinh (350): wavy crystalline water-glass ring + iridescent inner ripple + orbiting pearl bubbles
+          // Búa Thủy Tinh: wavy crystalline water-glass ring + iridescent inner ripple + orbiting pearl bubbles (Aqua / Coral)
+          const isCoral = s.style === 'coral';
           ctx.save();
           const waves = 10;
           const amp = (4.8 + rad * 0.045) * (1 - prog * 0.35);
           const steps = 72;
 
-          // Soft translucent glass-aqua wash inside ring
           const glassGrad = ctx.createRadialGradient(0, 0, rad * 0.45, 0, 0, rad * 1.05);
-          glassGrad.addColorStop(0, 'rgba(224, 242, 254, 0)');
-          glassGrad.addColorStop(0.75, 'rgba(56, 189, 248, 0.16)');
-          glassGrad.addColorStop(1, 'rgba(244, 114, 182, 0.12)');
+          glassGrad.addColorStop(0, isCoral ? 'rgba(255, 228, 230, 0)' : 'rgba(224, 242, 254, 0)');
+          glassGrad.addColorStop(0.75, isCoral ? 'rgba(251, 113, 133, 0.18)' : 'rgba(56, 189, 248, 0.16)');
+          glassGrad.addColorStop(1, isCoral ? 'rgba(253, 224, 71, 0.14)' : 'rgba(244, 114, 182, 0.12)');
           ctx.globalAlpha = alpha * 0.9;
           ctx.fillStyle = glassGrad;
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fill();
 
-          // Outer wavy ocean-glass ring
           ctx.beginPath();
           for (let st = 0; st <= steps; st++) {
             const ang = (st / steps) * Math.PI * 2;
@@ -3338,7 +3733,7 @@ window.FXEngine = (function () {
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = '#38bdf8';
+          ctx.strokeStyle = isCoral ? '#fb7185' : '#38bdf8';
           ctx.globalAlpha = alpha * 0.85;
           ctx.lineWidth = 6.5 * (1 - prog * 0.4);
           ctx.stroke();
@@ -3348,10 +3743,9 @@ window.FXEngine = (function () {
           ctx.lineWidth = 2.4 * (1 - prog * 0.3);
           ctx.stroke();
 
-          // Iridescent pink-pearl glass refraction arcs
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.84, prog * 1.4 - 0.6, prog * 1.4 + 1.1);
-          ctx.strokeStyle = '#f5d0fe';
+          ctx.strokeStyle = isCoral ? '#fef08a' : '#f5d0fe';
           ctx.globalAlpha = alpha * 0.78;
           ctx.lineWidth = 3.2;
           ctx.lineCap = 'round';
@@ -3359,20 +3753,18 @@ window.FXEngine = (function () {
 
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.84, prog * 1.4 + 2.5, prog * 1.4 + 4.2);
-          ctx.strokeStyle = '#bae6fd';
+          ctx.strokeStyle = isCoral ? '#fecdd3' : '#bae6fd';
           ctx.globalAlpha = alpha * 0.78;
           ctx.lineWidth = 3.2;
           ctx.stroke();
 
-          // Inner concentric ripple
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.64, 0, Math.PI * 2);
-          ctx.strokeStyle = '#7dd3fc';
+          ctx.strokeStyle = isCoral ? '#fda4af' : '#7dd3fc';
           ctx.globalAlpha = alpha * 0.62;
           ctx.lineWidth = 2.8 * (1 - prog * 0.35);
           ctx.stroke();
 
-          // 8 glossy mini pearl bubbles riding along the expanding wave crest
           const beadCount = 8;
           for (let b = 0; b < beadCount; b++) {
             const ang = (Math.PI * 2 * b) / beadCount + prog * 0.9;
@@ -3382,7 +3774,9 @@ window.FXEngine = (function () {
             const beadR = (4.2 + (b % 2) * 1.6) * (1 - prog * 0.35);
             if (beadR > 1) {
               ctx.globalAlpha = alpha * 0.92;
-              ctx.fillStyle = b % 2 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(251, 207, 232, 0.75)';
+              ctx.fillStyle = isCoral
+                ? (b % 2 === 0 ? 'rgba(255, 228, 230, 0.82)' : 'rgba(254, 240, 138, 0.8)')
+                : (b % 2 === 0 ? 'rgba(224, 242, 254, 0.75)' : 'rgba(251, 207, 232, 0.75)');
               ctx.strokeStyle = '#ffffff';
               ctx.lineWidth = 1.4;
               ctx.beginPath();
@@ -3397,22 +3791,27 @@ window.FXEngine = (function () {
           }
           ctx.restore();
         } else if (s.kind === 'frost_mandala') {
-          // Búa Băng Giá (500): rotating 6-point hexagonal crystalline frost mandala + ice needles
+          // Búa Băng Giá: rotating 6-point hexagonal crystalline frost mandala (Glacier / Amethyst / Sakura Ice)
+          const fStyle = s.style || 'glacier';
+          const fm =
+            fStyle === 'amethyst'
+              ? { g0: 'rgba(243, 232, 255, 0.3)', g1: 'rgba(192, 132, 252, 0.18)', g2: 'rgba(126, 34, 206, 0)', outer: '#a855f7', arm: '#f3e8ff', inner: '#d8b4fe' }
+              : fStyle === 'sakura_ice'
+              ? { g0: 'rgba(255, 241, 242, 0.3)', g1: 'rgba(244, 114, 182, 0.18)', g2: 'rgba(190, 24, 93, 0)', outer: '#ec4899', arm: '#ffe4e6', inner: '#fbcfe8' }
+              : { g0: 'rgba(236, 254, 255, 0.28)', g1: 'rgba(34, 211, 238, 0.16)', g2: 'rgba(2, 132, 199, 0)', outer: '#06b6d4', arm: '#ecfeff', inner: '#67e8f9' };
           ctx.save();
           ctx.rotate(prog * 0.75);
 
-          // Faint glacial crystal wash
           const frostGrad = ctx.createRadialGradient(0, 0, rad * 0.15, 0, 0, rad * 1.08);
-          frostGrad.addColorStop(0, 'rgba(236, 254, 255, 0.28)');
-          frostGrad.addColorStop(0.65, 'rgba(34, 211, 238, 0.16)');
-          frostGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+          frostGrad.addColorStop(0, fm.g0);
+          frostGrad.addColorStop(0.65, fm.g1);
+          frostGrad.addColorStop(1, fm.g2);
           ctx.globalAlpha = alpha;
           ctx.fillStyle = frostGrad;
           ctx.beginPath();
           ctx.arc(0, 0, rad * 1.08, 0, Math.PI * 2);
           ctx.fill();
 
-          // Outer 12-vertex crystalline star-hexagon (6 sharp ice tips + 6 crystal facets)
           ctx.beginPath();
           for (let v = 0; v < 12; v++) {
             const ang = (Math.PI * 2 * v) / 12;
@@ -3423,7 +3822,7 @@ window.FXEngine = (function () {
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = '#06b6d4';
+          ctx.strokeStyle = fm.outer;
           ctx.globalAlpha = alpha * 0.85;
           ctx.lineWidth = 6 * (1 - prog * 0.4);
           ctx.lineJoin = 'miter';
@@ -3433,8 +3832,7 @@ window.FXEngine = (function () {
           ctx.lineWidth = 2.4 * (1 - prog * 0.3);
           ctx.stroke();
 
-          // 6 radiating crystalline frost arms with V-barbs toward the 6 tips
-          ctx.strokeStyle = '#ecfeff';
+          ctx.strokeStyle = fm.arm;
           ctx.globalAlpha = alpha * 0.88;
           ctx.lineWidth = 2.2 * (1 - prog * 0.3);
           ctx.lineCap = 'round';
@@ -3449,7 +3847,6 @@ window.FXEngine = (function () {
             ctx.lineTo(c * r2, sn * r2);
             ctx.stroke();
 
-            // Snowflake V-chevron at 74% radius
             const rb = rad * 0.74;
             const bx = c * rb;
             const by = sn * rb;
@@ -3461,7 +3858,6 @@ window.FXEngine = (function () {
             ctx.stroke();
           }
 
-          // Counter-rotating inner hexagonal frost ring
           ctx.rotate(-prog * 1.5);
           ctx.beginPath();
           for (let hIdx = 0; hIdx < 6; hIdx++) {
@@ -3473,12 +3869,17 @@ window.FXEngine = (function () {
             else ctx.lineTo(px, py);
           }
           ctx.closePath();
-          ctx.strokeStyle = '#67e8f9';
+          ctx.strokeStyle = fm.inner;
           ctx.globalAlpha = alpha * 0.82;
           ctx.lineWidth = 3 * (1 - prog * 0.35);
           ctx.stroke();
           ctx.restore();
         } else if (s.kind === 'diamond_burst') {
+          const dStyle = s.style || 'sapphire';
+          const rayA = dStyle === 'ruby' ? '#fef08a' : dStyle === 'obsidian' ? '#facc15' : '#fef08a';
+          const rayB = dStyle === 'ruby' ? '#fb7185' : dStyle === 'obsidian' ? '#94a3b8' : '#7dd3fc';
+          const outerRing = dStyle === 'obsidian' ? '#e2e8f0' : '#ffffff';
+          const innerRing = dStyle === 'ruby' ? '#f43f5e' : dStyle === 'obsidian' ? '#facc15' : '#fde047';
           ctx.save();
           ctx.rotate(prog * 1.1);
           for (let rIdx = 0; rIdx < 12; rIdx++) {
@@ -3486,7 +3887,7 @@ window.FXEngine = (function () {
             ctx.beginPath();
             ctx.moveTo(rad * 0.2, 0);
             ctx.lineTo(rad * 1.15, 0);
-            ctx.strokeStyle = rIdx % 2 === 0 ? '#fef08a' : '#7dd3fc';
+            ctx.strokeStyle = rIdx % 2 === 0 ? rayA : rayB;
             ctx.globalAlpha = alpha * 0.8;
             ctx.lineWidth = 4.2 * (1 - prog * 0.4);
             ctx.lineCap = 'round';
@@ -3495,16 +3896,619 @@ window.FXEngine = (function () {
           ctx.restore();
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = '#ffffff';
+          ctx.strokeStyle = outerRing;
           ctx.globalAlpha = alpha * 0.92;
           ctx.lineWidth = 6 * (1 - prog * 0.45);
           ctx.stroke();
           ctx.beginPath();
           ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = '#fde047';
+          ctx.strokeStyle = innerRing;
           ctx.globalAlpha = alpha * 0.85;
           ctx.lineWidth = 4;
           ctx.stroke();
+        } else if (s.kind === 'magma_fissure') {
+          // 🌋 MYTHIC #1: Volcanic Geyser Pillar + 6 Erupting Obsidian Spires + 9 Branching Tectonic Faults!
+          const ms = s.style || 'molten';
+          const cDark = ms === 'abyss' ? '#0f172a' : ms === 'amethyst' ? '#1e0b36' : '#1c1917';
+          const cOut = ms === 'abyss' ? '#0284c7' : ms === 'amethyst' ? '#a21caf' : '#dc2626';
+          const cMid = ms === 'abyss' ? '#22d3ee' : ms === 'amethyst' ? '#e879f9' : '#f97316';
+          const cHot = ms === 'abyss' ? '#e0f2fe' : ms === 'amethyst' ? '#fae8ff' : '#fef08a';
+          ctx.save();
+
+          // 1. Skyward Volcanic Magma Geyser Pillar blasting upward!
+          const geyserH = rad * 1.85;
+          const geyserW = 34 * (1 - prog * 0.35);
+          const gGrad = ctx.createLinearGradient(0, 20, 0, -geyserH);
+          gGrad.addColorStop(0, cOut);
+          gGrad.addColorStop(0.28, cHot);
+          gGrad.addColorStop(0.65, cMid);
+          gGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.fillStyle = gGrad;
+          ctx.beginPath();
+          ctx.moveTo(-geyserW * 0.95, 16);
+          ctx.quadraticCurveTo(-geyserW * 0.52, -geyserH * 0.45, -geyserW * 0.32, -geyserH);
+          ctx.lineTo(geyserW * 0.32, -geyserH);
+          ctx.quadraticCurveTo(geyserW * 0.52, -geyserH * 0.45, geyserW * 0.95, 16);
+          ctx.closePath();
+          ctx.fill();
+          // White-hot geyser core
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.moveTo(-geyserW * 0.25, 10);
+          ctx.lineTo(-geyserW * 0.08, -geyserH * 0.82);
+          ctx.lineTo(geyserW * 0.08, -geyserH * 0.82);
+          ctx.lineTo(geyserW * 0.25, 10);
+          ctx.closePath();
+          ctx.fill();
+
+          // 2. 9 Deep Branching Tectonic Fault Cracks (with dark obsidian rim + white-hot magma vein)
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          const cracks = 9;
+          for (let c = 0; c < cracks; c++) {
+            const baseAng = (Math.PI * 2 * c) / cracks + (c % 2) * 0.12;
+            const len = rad * (1.02 + (c % 3) * 0.12);
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            let bx = 0;
+            let by = 0;
+            for (let sg = 1; sg <= 4; sg++) {
+              const t = sg / 4;
+              const jag = ((c + sg) % 2 === 0 ? 1 : -1) * (11 + sg * 3.4) * (1 - prog * 0.2);
+              const px = Math.cos(baseAng) * len * t - Math.sin(baseAng) * jag;
+              const py = Math.sin(baseAng) * len * t + Math.cos(baseAng) * jag;
+              ctx.lineTo(px, py);
+              if (sg === 2) {
+                bx = px;
+                by = py;
+              }
+            }
+            ctx.strokeStyle = cDark;
+            ctx.globalAlpha = alpha * 0.82;
+            ctx.lineWidth = 13 * (1 - prog * 0.4);
+            ctx.stroke();
+            ctx.strokeStyle = cOut;
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.lineWidth = 8.5 * (1 - prog * 0.4);
+            ctx.stroke();
+            ctx.strokeStyle = cHot;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = 3 * (1 - prog * 0.35);
+            ctx.stroke();
+            // Fork branch from mid-crack
+            const forkAng = baseAng + (c % 2 === 0 ? 0.46 : -0.46);
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + Math.cos(forkAng) * len * 0.34, by + Math.sin(forkAng) * len * 0.34);
+            ctx.strokeStyle = cMid;
+            ctx.globalAlpha = alpha * 0.88;
+            ctx.lineWidth = 4 * (1 - prog * 0.4);
+            ctx.stroke();
+          }
+
+          // 3. 6 Erupting Sharp Obsidian Spires jutting upward around epicenter!
+          const spireGrow = Math.min(1, prog * 3.2) * (1 - prog * 0.35);
+          for (let sp = 0; sp < 6; sp++) {
+            const sAng = (Math.PI * 2 * sp) / 6 + 0.22;
+            const dist = rad * 0.46;
+            const sx = Math.cos(sAng) * dist;
+            const sy = Math.sin(sAng) * dist * 0.62;
+            const sh = (32 + (sp % 2) * 14) * spireGrow;
+            const sw = 10 * spireGrow;
+            if (sh > 4) {
+              ctx.save();
+              ctx.translate(sx, sy);
+              ctx.rotate((sx / Math.max(20, dist)) * 0.28);
+              ctx.globalAlpha = alpha * 0.95;
+              ctx.fillStyle = cDark;
+              ctx.strokeStyle = cMid;
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(-sw, 6);
+              ctx.lineTo(0, -sh);
+              ctx.lineTo(sw, 6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              // Molten highlight edge
+              ctx.strokeStyle = cHot;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(0, -sh + 2);
+              ctx.lineTo(-sw * 0.2, 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // 4. Perspective 3D Ground Seismic Shockwave Ellipses
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.strokeStyle = cMid;
+          ctx.lineWidth = 5 * (1 - prog * 0.4);
+          ctx.beginPath();
+          ctx.ellipse(0, 8, rad * 1.08, rad * 0.56, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        } else if (s.kind === 'dragon_breath') {
+          // 🐉 MYTHIC #2: HEROIC FRONT-FACING ROARING ANCIENT DRAGON + SOLID-CORE BLAZING INFERNO BREATH TORRENT!
+          const ms = s.style || 'molten';
+          const cInk = ms === 'abyss' ? '#082f49' : ms === 'amethyst' ? '#2e1065' : '#450a0a';
+          const cDark = ms === 'abyss' ? '#0c4a6e' : ms === 'amethyst' ? '#581c87' : '#991b1b';
+          const cOut = ms === 'abyss' ? '#0284c7' : ms === 'amethyst' ? '#c026d3' : '#ef4444';
+          const cMid = ms === 'abyss' ? '#38bdf8' : ms === 'amethyst' ? '#e879f9' : '#f97316';
+          const cBright = ms === 'abyss' ? '#7dd3fc' : ms === 'amethyst' ? '#f0abfc' : '#facc15';
+          const cHot = ms === 'abyss' ? '#e0f2fe' : ms === 'amethyst' ? '#fae8ff' : '#fef08a';
+          const cHorn = ms === 'abyss' ? '#bae6fd' : ms === 'amethyst' ? '#f5d0fe' : '#fde047';
+
+          // Hold full vivid opacity for the first 60% of the animation so the dragon & flames never look washed out!
+          const holdAlpha = prog < 0.60 ? 1.0 : Math.max(0, 1 - (prog - 0.60) / 0.40);
+          ctx.save();
+          const rise = Math.min(1, prog * 4.0);
+          const scalePop = 0.78 + rise * 0.28;
+          const liftY = -prog * 14;
+          ctx.translate(0, liftY);
+          ctx.scale(scalePop, scalePop);
+
+          // 1. Twin Massive Sweeping Bat-Like Dragon Flame Wings (vivid gradient membrane + dark obsidian silhouette)
+          const wSpan = rad * (0.76 + rise * 0.50);
+          const wFlap = Math.sin(prog * Math.PI * 2.4) * 0.13;
+          [-1, 1].forEach((sign) => {
+            ctx.save();
+            ctx.translate(0, -40);
+            ctx.scale(sign, 1);
+            ctx.rotate(-0.15 + wFlap);
+
+            const wingGrad = ctx.createLinearGradient(14, -wSpan * 0.55, wSpan * 1.05, wSpan * 0.18);
+            wingGrad.addColorStop(0, cDark);
+            wingGrad.addColorStop(0.5, cOut);
+            wingGrad.addColorStop(1, cMid);
+
+            ctx.globalAlpha = holdAlpha * 0.96;
+            ctx.fillStyle = wingGrad;
+            ctx.strokeStyle = cInk;
+            ctx.lineWidth = 3.4;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(14, 0);
+            ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.72, wSpan * 1.12, -wSpan * 0.52);
+            ctx.quadraticCurveTo(wSpan * 0.84, -wSpan * 0.22, wSpan * 0.96, -wSpan * 0.06);
+            ctx.quadraticCurveTo(wSpan * 0.66, 0.04 * wSpan, wSpan * 0.72, wSpan * 0.24);
+            ctx.quadraticCurveTo(wSpan * 0.4, wSpan * 0.14, 18, 22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing hot inner flame membrane
+            const innerGrad = ctx.createLinearGradient(18, -wSpan * 0.35, wSpan * 0.85, 16);
+            innerGrad.addColorStop(0, cBright);
+            innerGrad.addColorStop(0.6, cMid);
+            innerGrad.addColorStop(1, cOut);
+            ctx.globalAlpha = holdAlpha * 0.9;
+            ctx.fillStyle = innerGrad;
+            ctx.beginPath();
+            ctx.moveTo(18, 4);
+            ctx.quadraticCurveTo(wSpan * 0.46, -wSpan * 0.5, wSpan * 0.88, -wSpan * 0.38);
+            ctx.quadraticCurveTo(wSpan * 0.56, -wSpan * 0.04, 22, 16);
+            ctx.closePath();
+            ctx.fill();
+
+            // Crisp golden wing bone ribs + wing-tip claw
+            ctx.strokeStyle = cHot;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(14, 0);
+            ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.62, wSpan * 1.08, -wSpan * 0.5);
+            ctx.moveTo(wSpan * 0.5, -wSpan * 0.35);
+            ctx.lineTo(wSpan * 0.92, -wSpan * 0.06);
+            ctx.moveTo(wSpan * 0.38, -wSpan * 0.22);
+            ctx.lineTo(wSpan * 0.68, wSpan * 0.2);
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // 2. MASSIVE SOLID-CORE BLAZING DRAGON BREATH TORRENT BLASTING DOWNWARD FROM JAWS!
+          const breathProg = Math.min(1, prog * 2.8);
+          const breathLen = rad * (0.72 + breathProg * 0.92);
+          const breathW = rad * (0.34 + breathProg * 0.64);
+          const wave = Math.sin(prog * 22) * 9;
+
+          ctx.save();
+          ctx.translate(0, -34);
+
+          // Layer A: Rich saturated outer roaring crimson-orange flame torrent (fully vibrant!)
+          const outerConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen);
+          outerConeGrad.addColorStop(0, cOut);
+          outerConeGrad.addColorStop(0.45, cMid);
+          outerConeGrad.addColorStop(0.82, cOut);
+          outerConeGrad.addColorStop(1, cDark);
+          ctx.globalAlpha = holdAlpha * 0.96;
+          ctx.fillStyle = outerConeGrad;
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 2.8;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.bezierCurveTo(-breathW * 0.52 + wave, breathLen * 0.34, -breathW * 0.98 - wave, breathLen * 0.7, -breathW * 0.92, breathLen * 0.94);
+          // Jagged roaring flame-wave front edge!
+          ctx.lineTo(-breathW * 0.64, breathLen * 0.80);
+          ctx.lineTo(-breathW * 0.42, breathLen * 1.05);
+          ctx.lineTo(-breathW * 0.18, breathLen * 0.84);
+          ctx.lineTo(0, breathLen * 1.09);
+          ctx.lineTo(breathW * 0.18, breathLen * 0.84);
+          ctx.lineTo(breathW * 0.42, breathLen * 1.05);
+          ctx.lineTo(breathW * 0.64, breathLen * 0.80);
+          ctx.lineTo(breathW * 0.92, breathLen * 0.94);
+          ctx.bezierCurveTo(breathW * 0.98 + wave, breathLen * 0.7, breathW * 0.52 - wave, breathLen * 0.34, 16, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Layer B: Blazing orange-gold mid-inferno stream
+          const midConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.92);
+          midConeGrad.addColorStop(0, cHot);
+          midConeGrad.addColorStop(0.42, cBright);
+          midConeGrad.addColorStop(0.82, cMid);
+          midConeGrad.addColorStop(1, cOut);
+          ctx.globalAlpha = holdAlpha * 0.96;
+          ctx.fillStyle = midConeGrad;
+          ctx.beginPath();
+          ctx.moveTo(-12, 2);
+          ctx.quadraticCurveTo(-breathW * 0.52 - wave * 0.5, breathLen * 0.45, -breathW * 0.62, breathLen * 0.86);
+          ctx.lineTo(-breathW * 0.28, breathLen * 0.76);
+          ctx.lineTo(0, breathLen * 0.96);
+          ctx.lineTo(breathW * 0.28, breathLen * 0.76);
+          ctx.lineTo(breathW * 0.62, breathLen * 0.86);
+          ctx.quadraticCurveTo(breathW * 0.52 + wave * 0.5, breathLen * 0.45, 12, 2);
+          ctx.closePath();
+          ctx.fill();
+
+          // Layer C: 6 Animated Billowing Fireballs rushing down the breath torrent!
+          for (let b = 0; b < 6; b++) {
+            const bf = ((prog * 2.2 + b / 6) % 1);
+            const bx = Math.sin(bf * Math.PI * 3 + b * 2.1) * (breathW * 0.36 * bf);
+            const by = 12 + bf * (breathLen * 0.82);
+            const br = (10 + bf * 22) * (1 - Math.max(0, bf - 0.82) * 3.5);
+            if (br > 2) {
+              const fbGrad = ctx.createRadialGradient(bx, by, 1, bx, by, br);
+              fbGrad.addColorStop(0, '#ffffff');
+              fbGrad.addColorStop(0.4, cHot);
+              fbGrad.addColorStop(0.75, cMid);
+              fbGrad.addColorStop(1, 'rgba(0,0,0,0)');
+              ctx.globalAlpha = holdAlpha * 0.92;
+              ctx.fillStyle = fbGrad;
+              ctx.beginPath();
+              ctx.arc(bx, by, br, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Layer D: Incandescent white-hot central plasma core jet!
+          const coreGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.72);
+          coreGrad.addColorStop(0, '#ffffff');
+          coreGrad.addColorStop(0.55, cHot);
+          coreGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.globalAlpha = holdAlpha * 0.98;
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.moveTo(-8, 0);
+          ctx.quadraticCurveTo(-breathW * 0.24, breathLen * 0.38, 0, breathLen * 0.74);
+          ctx.quadraticCurveTo(breathW * 0.24, breathLen * 0.38, 8, 0);
+          ctx.closePath();
+          ctx.fill();
+
+          // Layer E: Twin incandescent twisting fire ribbons surging downward
+          [-1, 1].forEach((dir) => {
+            ctx.beginPath();
+            for (let t = 0; t <= 16; t++) {
+              const f = t / 16;
+              const rx = dir * Math.sin(f * Math.PI * 2.5 - prog * 18) * (9 + f * breathW * 0.38);
+              const ry = f * breathLen * 0.86;
+              if (t === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = holdAlpha * 0.92;
+            ctx.lineWidth = 3.4;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          });
+
+          // Layer F: Blazing jagged ground fire-wave flare (upward-curling flame crown at bottom — NO plain smooth oval!)
+          const floorY = breathLen * 0.84;
+          ctx.globalAlpha = holdAlpha * 0.95;
+          ctx.fillStyle = cBright;
+          ctx.strokeStyle = cOut;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-breathW * 1.12, floorY + 8);
+          ctx.quadraticCurveTo(-breathW * 0.92, floorY - 22, -breathW * 0.68, floorY + 2);
+          ctx.quadraticCurveTo(-breathW * 0.42, floorY - 18, -breathW * 0.2, floorY + 5);
+          ctx.quadraticCurveTo(0, floorY - 20, breathW * 0.2, floorY + 5);
+          ctx.quadraticCurveTo(breathW * 0.42, floorY - 18, breathW * 0.68, floorY + 2);
+          ctx.quadraticCurveTo(breathW * 0.92, floorY - 22, breathW * 1.12, floorY + 8);
+          ctx.quadraticCurveTo(0, floorY + 28, -breathW * 1.12, floorY + 8);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // 3. HEROIC LARGE FRONT-FACING ROARING DRAGON HEAD (High up & 100% crisp, unobstructed!)
+          ctx.save();
+          ctx.translate(0, -68);
+          const headPulse = 1.22 + Math.sin(prog * Math.PI * 3.2) * 0.06;
+          ctx.scale(headPulse, headPulse);
+          ctx.globalAlpha = holdAlpha;
+
+          // Blazing fiery mane crest flaring behind skull
+          ctx.fillStyle = cMid;
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 2.2;
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(0, -48);
+          ctx.lineTo(-14, -26);
+          ctx.lineTo(-34, -36);
+          ctx.lineTo(-24, -12);
+          ctx.lineTo(-42, -8);
+          ctx.lineTo(-24, 12);
+          ctx.lineTo(24, 12);
+          ctx.lineTo(42, -8);
+          ctx.lineTo(24, -12);
+          ctx.lineTo(34, -36);
+          ctx.lineTo(14, -26);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Twin Giant Sweeping Curved Golden Dragon Horns!
+          [-1, 1].forEach((sign) => {
+            ctx.save();
+            ctx.scale(sign, 1);
+            const hornGrad = ctx.createLinearGradient(12, -16, 46, -60);
+            hornGrad.addColorStop(0, cMid);
+            hornGrad.addColorStop(0.55, cHorn);
+            hornGrad.addColorStop(1, '#ffffff');
+            ctx.fillStyle = hornGrad;
+            ctx.strokeStyle = cInk;
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(11, -18);
+            ctx.quadraticCurveTo(36, -40, 48, -60);
+            ctx.quadraticCurveTo(44, -32, 23, -8);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          });
+
+          // Armored Dragon Skull & Fierce Brow Plates
+          ctx.fillStyle = cDark;
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(0, -34);
+          ctx.lineTo(-25, -18);
+          ctx.lineTo(-30, 3);
+          ctx.lineTo(-19, 20);
+          ctx.lineTo(0, 12);
+          ctx.lineTo(19, 20);
+          ctx.lineTo(30, 3);
+          ctx.lineTo(25, -18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Glowing golden brow-ridge trim
+          ctx.strokeStyle = cHot;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-24, -16);
+          ctx.lineTo(-6, -6);
+          ctx.moveTo(24, -16);
+          ctx.lineTo(6, -6);
+          ctx.stroke();
+
+          // Inner Crimson Snout Bridge + Smoking Nostrils
+          ctx.fillStyle = cOut;
+          ctx.beginPath();
+          ctx.moveTo(0, -24);
+          ctx.lineTo(-14, -6);
+          ctx.lineTo(-12, 11);
+          ctx.lineTo(12, 11);
+          ctx.lineTo(14, -6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = cInk;
+          ctx.beginPath();
+          ctx.ellipse(-5, 5, 2.2, 3.2, -0.3, 0, Math.PI * 2);
+          ctx.ellipse(5, 5, 2.2, 3.2, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Roaring Open Blazing Dragon Mouth (incandescent white-gold fire throat + 6 Razor-Sharp Fangs!)
+          const throatGrad = ctx.createRadialGradient(0, 22, 2, 0, 22, 18);
+          throatGrad.addColorStop(0, '#ffffff');
+          throatGrad.addColorStop(0.55, cHot);
+          throatGrad.addColorStop(1, cOut);
+          ctx.fillStyle = throatGrad;
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.moveTo(-18, 11);
+          ctx.quadraticCurveTo(0, 5, 18, 11);
+          ctx.lineTo(14, 34);
+          ctx.quadraticCurveTo(0, 41, -14, 34);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // 6 Sharp Ivory-White Dragon Fangs
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 1.4;
+          [
+            [-14, 11, -10, 24, -6, 11],
+            [14, 11, 10, 24, 6, 11],
+            [-4, 10, 0, 18, 4, 10],
+            [-11, 33, -7, 23, -3, 34],
+            [11, 33, 7, 23, 3, 34],
+          ].forEach((f) => {
+            ctx.beginPath();
+            ctx.moveTo(f[0], f[1]);
+            ctx.lineTo(f[2], f[3]);
+            ctx.lineTo(f[4], f[5]);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          });
+
+          // Fierce Slanted Glowing Dragon Eyes + Slit Pupils!
+          ctx.fillStyle = cHot;
+          ctx.strokeStyle = cInk;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-24, -12);
+          ctx.lineTo(-6, -3);
+          ctx.lineTo(-17, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(24, -12);
+          ctx.lineTo(6, -3);
+          ctx.lineTo(17, 2);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          // Vertical fierce dragon slit pupils
+          ctx.fillStyle = cInk;
+          ctx.beginPath();
+          ctx.ellipse(-15, -5, 1.3, 3.6, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(15, -5, 1.3, 3.6, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          // White-hot eye glint
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(-18, -7, 1.8, 0, Math.PI * 2);
+          ctx.arc(18, -7, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+          ctx.restore();
+        } else if (s.kind === 'dragon_meteor_strike') {
+          // Incoming blazing Dragon-Wrapped Meteor Head streaking down from the sky!
+          const ms = s.style || 'molten';
+          const cOut = ms === 'abyss' ? '#0284c7' : ms === 'amethyst' ? '#a21caf' : '#dc2626';
+          const cMid = ms === 'abyss' ? '#38bdf8' : ms === 'amethyst' ? '#e879f9' : '#f97316';
+          const cHot = ms === 'abyss' ? '#e0f2fe' : ms === 'amethyst' ? '#fae8ff' : '#fef08a';
+          const ease = prog * prog;
+          const curX = s.startDx * (1 - ease);
+          const curY = s.startDy * (1 - ease);
+          const sz = s.meteorSize || 18;
+          ctx.save();
+          const tailGrad = ctx.createLinearGradient(curX, curY, curX + s.startDx * 0.72, curY + s.startDy * 0.72);
+          tailGrad.addColorStop(0, '#ffffff');
+          tailGrad.addColorStop(0.22, cHot);
+          tailGrad.addColorStop(0.55, cMid);
+          tailGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = tailGrad;
+          ctx.lineWidth = sz * 1.45;
+          ctx.lineCap = 'round';
+          ctx.globalAlpha = 0.96;
+          ctx.beginPath();
+          ctx.moveTo(curX, curY);
+          ctx.lineTo(curX + s.startDx * 0.72, curY + s.startDy * 0.72);
+          ctx.stroke();
+          // Blazing meteor core + fiery halo
+          ctx.fillStyle = cOut;
+          ctx.beginPath();
+          ctx.arc(curX, curY, sz * 1.15, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = cHot;
+          ctx.beginPath();
+          ctx.arc(curX, curY, sz * 0.76, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(curX, curY, sz * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        } else if (s.kind === 'dragon_cataclysm') {
+          // ☄️ MYTHIC #3: Cataclysmic Volcanic Caldera + Rising Mushroom Flame Pillar + 16 Lava Rays!
+          const ms = s.style || 'molten';
+          const cDark = ms === 'abyss' ? '#0f172a' : ms === 'amethyst' ? '#1e0b36' : '#1c1917';
+          const cOut = ms === 'abyss' ? '#0284c7' : ms === 'amethyst' ? '#9333ea' : '#b91c1c';
+          const cMid = ms === 'abyss' ? '#22d3ee' : ms === 'amethyst' ? '#e879f9' : '#f97316';
+          const cHot = ms === 'abyss' ? '#e0f2fe' : ms === 'amethyst' ? '#fae8ff' : '#fef08a';
+          ctx.save();
+
+          // 1. Rising Cataclysmic Volcanic Mushroom Pillar!
+          const stemH = rad * (0.9 + Math.min(1, prog * 2.2) * 0.85);
+          const capR = rad * (0.35 + Math.min(1, prog * 1.8) * 0.42);
+          const stemGrad = ctx.createLinearGradient(0, 12, 0, -stemH);
+          stemGrad.addColorStop(0, cHot);
+          stemGrad.addColorStop(0.45, cMid);
+          stemGrad.addColorStop(0.85, cOut);
+          stemGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = alpha * 0.88;
+          ctx.fillStyle = stemGrad;
+          ctx.beginPath();
+          ctx.moveTo(-26, 12);
+          ctx.quadraticCurveTo(-14, -stemH * 0.5, -22, -stemH * 0.82);
+          ctx.lineTo(22, -stemH * 0.82);
+          ctx.quadraticCurveTo(14, -stemH * 0.5, 26, 12);
+          ctx.closePath();
+          ctx.fill();
+          // Mushroom fireball crown
+          const capGrad = ctx.createRadialGradient(0, -stemH * 0.82, 4, 0, -stemH * 0.82, capR);
+          capGrad.addColorStop(0, '#ffffff');
+          capGrad.addColorStop(0.32, cHot);
+          capGrad.addColorStop(0.68, cMid);
+          capGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = capGrad;
+          ctx.beginPath();
+          ctx.ellipse(0, -stemH * 0.82, capR * 1.35, capR * 0.68, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 2. Blazing 16-Ray Volcanic Super-Burst
+          ctx.save();
+          ctx.rotate(prog * 0.65);
+          for (let r = 0; r < 16; r++) {
+            const ra = (Math.PI * 2 * r) / 16;
+            const rLen = rad * (r % 2 === 0 ? 1.24 : 0.92);
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(ra) * rad * 0.16, Math.sin(ra) * rad * 0.16);
+            ctx.lineTo(Math.cos(ra) * rLen, Math.sin(ra) * rLen);
+            ctx.strokeStyle = r % 2 === 0 ? cHot : cMid;
+            ctx.globalAlpha = alpha * (r % 2 === 0 ? 0.92 : 0.72);
+            ctx.lineWidth = (r % 2 === 0 ? 5.5 : 3) * (1 - prog * 0.4);
+            ctx.lineCap = 'round';
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // 3. Cracked Obsidian Caldera Rim (perspective 3D oval)
+          ctx.globalAlpha = alpha * 0.92;
+          ctx.strokeStyle = cDark;
+          ctx.lineWidth = 11 * (1 - prog * 0.35);
+          ctx.beginPath();
+          ctx.ellipse(0, 6, rad * 0.96, rad * 0.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.strokeStyle = cMid;
+          ctx.lineWidth = 5.5 * (1 - prog * 0.35);
+          ctx.stroke();
+          ctx.strokeStyle = cHot;
+          ctx.lineWidth = 2.2 * (1 - prog * 0.35);
+          ctx.stroke();
+
+          // Central blinding dragon-fire star core
+          ctx.fillStyle = '#ffffff';
+          ctx.globalAlpha = alpha;
+          drawSparkle4(ctx, 26 + (1 - prog) * 18);
+          ctx.restore();
         } else {
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
@@ -3600,6 +4604,15 @@ window.FXEngine = (function () {
           const shrink = 0.55 + 0.45 * (p.life / p.maxLife);
           ctx.globalAlpha = alpha * 0.92;
           drawFlameTongue(ctx, p.size * shrink, now * 0.024 + (p.wobblePhase || 0), p.style || 'crimson');
+        } else if (p.kind === 'ice_shard') {
+          ctx.rotate(p.rot || 0);
+          ctx.globalAlpha = alpha * 0.95;
+          ctx.fillStyle = p.color;
+          drawIceShard(ctx, p.size);
+        } else if (p.kind === 'magma_rock') {
+          ctx.rotate(p.rot || 0);
+          ctx.globalAlpha = alpha * 0.96;
+          drawMagmaRock(ctx, p.size, p.color, p.lavaColor);
         } else if (p.kind === 'diamond_gem') {
           ctx.rotate(p.rot || 0);
           ctx.globalAlpha = alpha * 0.98;
@@ -3818,10 +4831,14 @@ window.FXEngine = (function () {
     init,
     resize,
     setSeason,
+    setBubbleStyle,
+    setFrostStyle,
+    setDiamondStyle,
     setRainbowStyle,
     setCosmicStyle,
     setPhoenixStyle,
     setThunderStyle,
+    setMagmaStyle,
     spawnHammerEffect,
     spawnPhoenixSpreadMeteor,
     spawnSkillLinkBeam,

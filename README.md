@@ -9,22 +9,16 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
 ## 🕹️ Danh sách Mini Game
 
 ### 1. 🐹 Đập Chuột Chũi Đồng Cỏ (`games/whack-a-mole/`)
-- **Thể loại:** 1 người chơi · Phản xạ · Tích vàng & Sưu tầm · Hỗ trợ cả Desktop & Mobile
-- **6 chế độ chơi:**
-  - **🌿 Cổ Điển (60s):** Màn chuẩn 60 giây với 3 giai đoạn tăng độ khó mượt mà (mặc định).
-  - **⚡ Siêu Tốc (30s):** Nhịp độ cực nhanh với mật độ thú bạn cao cần né chuẩn, Chuột Hoàng Kim siêu hiếm (chỉ ở lại `1.4s`).
-  - **❤️ Sinh Tồn (3 ❤️):** Vô tận với 3 tim, đập nhầm thú bạn mất tim (Gấu Nâu `-2 ❤️`), tốc độ xuất hiện & biến mất tăng liên tục theo thời gian (`x1.0 → x3.6`).
-  - **🎯 Săn Vàng (45s):** Chỉ xuất hiện Chuột Hoàng Kim (`≤50%`) xen lẫn Chim Sẻ Vàng & Ong Vàng cực dễ gây nhiễu.
-  - **🌪️ Biến Ảo (60s):** Mỗi `15s` toàn bộ 10 khóm cỏ tự đổi vị trí; `10s` cuối nổ **Cơn Bão Chuột Fever**.
-  - **👑 Đấu Trùm (60s):** Đúng `5s` cuối **Chuột Vua** (`7 HP`) xuất hiện — đập liên tiếp 7 nhát trước khi hết giờ để nổ hũ `+25 vàng`.
-- **Sinh vật & Chuỗi Combo:**
-  - **Mục tiêu:** Chuột Chũi (`+1 vàng`, ở lại `3–4s`), Chuột Hoàng Kim (`+3 vàng`, chỉ ở lại `2s`), Chuột Vua (`+25 vàng`).
-  - **Thú bạn cần tránh:** Gấu Nâu (`-2 vàng`, cào 3 vuốt `1s`), Chim Sẻ Vàng (`-1 vàng`, phịch phân che màn hình `2s`), Nhím Nâu (`-1 vàng`, choáng búa `1.5s`), Ong Vàng (`-1 vàng`, `-2s` thời gian).
-  - **Thưởng Combo & Vòng đếm ngược:** Đạt mốc `x3` (`+1`), `x6` (`+2`), `x10` (`+3`), `x15` (`+4`) vàng mỗi cú đập trúng; chuỗi Combo có vòng đếm ngược linh hoạt chạy quanh huy hiệu và tự tạm dừng khi bị choáng.
-- **Cửa Hàng (`10 loại búa` · `Kỹ năng thực chiến` · `8 môi trường`) & Đổi nhanh tại Sảnh:**
-  - **10 loại búa** (kèm thanh đổi nhanh Búa / Ngoại trang / Môi trường ngay tại Sảnh không cần mở Cửa Hàng): *Búa Gỗ* (0), *Hoa Anh Đào* (100), *Trái Tim* (200) và **7 búa có kỹ năng thực chiến** (kèm sẵn kỹ năng đầu, mở khóa thêm kỹ năng nâng cao bằng vàng, hỗ trợ xem thử `✨` giữa màn hình): *Thủy Tinh* (350), *Băng Giá* (500), *Kim Cương Hoàng Gia* (700), *Cầu Vồng* (900), *Sấm Sét* (1200 · 2 ngoại trang), *Phượng Hoàng* (1600 · 2 ngoại trang), và *Búa Vũ Trụ* (2200 · 3 tuyệt kỹ *Tinh Đồ Vũ Trụ*, *Hố Đen Gargantua*, *Siêu Tân Tinh Bùng Nổ* · 2 ngoại trang).
-  - **8 môi trường có hiệu ứng gameplay riêng (lợi & đánh đổi)** kèm khóm cỏ và thời tiết 60fps: *Mùa Hạ* (0), *Mùa Xuân* (300), *Mùa Thu* (450), *Mùa Đông* (600), *Cánh Đồng Lúa Mù Cang Chải* (800), *Sa Mạc Sahara* (1000), *Đại Dương Xanh Thẳm* (1200), *Bề Mặt Mặt Trăng* (1500).
-- **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **22 huy hiệu** và bảng thống kê **12 chỉ số**.
+- **Thể loại:** 1 người chơi · Phản xạ · Chiến thuật Bùa & Sưu tầm · Hỗ trợ cả Desktop & Mobile
+- **4 chế độ chơi × 3 mức độ khó (`🌱 Dễ · ⚡ Trung Bình · 🔥 Cao`):**
+  - **👑 Đấu Trùm (60s):** 60 giây kịch tính kèm sự kiện bản đồ, thử thách Đố nhanh phản xạ và 15 giây cuối quyết đấu Trùm bản địa (đổi hố né đòn, gồng phản công phá chiêu & Khiên Gai phản đòn).
+  - **⚔️ Liên Đấu 5 Trùm (`Boss Rush` Roguelite):** Chinh phục liên tiếp cả **5 Trùm Hệ Sinh Thái** với **5 tuyệt chiêu độc quyền** (*❄️ Giáp Băng 2 Lớp → 🌾 Phân Thân Ảo Ảnh → 🏜️ Lời Nguyền Bão Cát & Giải Ấn Cổ Ngữ → 🌊 Sóng Ngầm Xáo 10 Rạn → 🌙 Pha 2 Nhật Thực Trăng Máu*), chọn **1 trong 3 Thẻ Cường Hóa Roguelite** giữa mỗi ải, chấm hạng **`S+ / S / A / B`** và nổ **Rương Vàng Quán Quân**!
+  - **❤️ Sinh Tồn (3 ❤️):** Vô tận với 3 tim, tốc độ co giãn mượt theo độ khó cùng chu kỳ Sự kiện bản đồ, Đố nhanh, Đảo Luật 15s và Mini-Boss hồi tim định kỳ.
+  - **⚡ Siêu Tốc (30s):** Thú trồi thụt siêu tốc độ, cao trào **10s cuối Siêu Xung (`x2` vàng)** mỗi cú đập chuẩn.
+- **Cửa Hàng (`11 loại búa` · `9 bản đồ` · `4 Bùa Bổ Trợ`):**
+  - **🎒 4 Bùa Bổ Trợ chiến thuật (mang tối đa 2 loại/ván, mua lẻ `×1` hoặc gói `×3` giảm 13%):** *🛡️ Bùa Hộ Mệnh* (đỡ trọn 1 lỗi đập nhầm đầu tiên), *🧲 Nam Châm Hoàng Kim* (`+60%` Chuột Vàng cả ván & `+1 🪙` mỗi cú đập trong `20s` đầu), *⏳ Đồng Hồ Sinh Lực* (`+10s` hoặc `+1 ❤️` ở Sinh Tồn) và *💥 Bom Sấm Sét* (kích hoạt nút nổi hoặc phím `Space` quét sạch chuột, giải phạt, phá Khiên & gây `3 HP` + choáng Trùm `1.4s`).
+  - **11 loại búa** (kèm thần binh mới **🐉 Búa Hỏa Long Dung Nham** với 3 tuyệt kỹ & 3 ngoại trang; tổng **8/11 búa có bộ Skin ngoại trang** kèm hiệu ứng hạt riêng) và **9 bản đồ** (kèm bản đồ mới **🌋 Núi Lửa Dung Nham** có Đêm Dung Nham Tím, bộ Quái Thú Nham Thạch & Trùm **👑 Hỏa Long Vương**).
+- **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **27 huy hiệu** và bảng thống kê chi tiết.
 
 ### 2. 👑 Đường Đua Tứ Quý — Giải Cứu Công Chúa (`games/duong-dua-tu-quy/`)
 - **Thể loại:** 1 người chơi / Đấu Bot AI / 2 người chơi chia màn hình · Đua vượt chướng ngại 4 mùa
