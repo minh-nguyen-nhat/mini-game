@@ -310,16 +310,16 @@ body {
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 9px;
 }
 
 .mode-card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  text-align: left;
-  gap: 2px;
-  padding: 11px 12px;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+  padding: 10px 8px;
   border-radius: 16px;
   border: 2.5px solid #e2e8f0;
   background: #f8fafc;
@@ -1574,7 +1574,27 @@ body {
   }
 
   .mode-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .mode-card {
+    padding: 9px 6px;
+    border-radius: 14px;
+  }
+
+  .mode-ico {
+    font-size: 1.25rem;
+  }
+
+  .mode-card strong {
+    font-size: 0.82rem;
+    line-height: 1.15;
+  }
+
+  .mode-card small {
+    font-size: 0.67rem;
+    line-height: 1.2;
   }
 }
 

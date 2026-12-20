@@ -1421,6 +1421,146 @@ window.GameSprites = (function () {
       }
     }
 
+    // ==================== 6. VOLCANO PACK (NÚI LỬA DUNG NHAM) ====================
+    if (pack === 'volcano') {
+      if (type === 'mole') {
+        // Kỳ Nhông Lửa (Fire Salamander — bright molten orange with flame crest!)
+        const puz = puzzleOverlay(extra, 14, 16);
+        const vb = puz ? '0 -12 120 132' : '0 0 120 120';
+        return `<svg viewBox="${vb}" class="critter-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_vb" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fb923c"/><stop offset="55%" stop-color="#ea580c"/><stop offset="100%" stop-color="#9a3412"/>
+            </linearGradient>
+          </defs>
+          <!-- Fiery head crest -->
+          <path d="M44 30 Q48 10 56 24 Q60 6 66 24 Q74 10 76 30 Z" fill="#facc15" stroke="#dc2626" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Salamander rounded body -->
+          <path d="M22 114 C22 52, 34 28, 60 28 C86 28, 98 52, 98 114 Z" fill="url(#${id}_vb)" stroke="#7c2d12" stroke-width="2.4"/>
+          <ellipse cx="60" cy="86" rx="22" ry="20" fill="#fed7aa" opacity="0.88"/>
+          <!-- Cheek ember spots -->
+          <circle cx="34" cy="68" r="5" fill="#fde047" opacity="0.72"/>
+          <circle cx="86" cy="68" r="5" fill="#fde047" opacity="0.72"/>
+          ${eyesBlock(whacked, 56, 17, '#1c1917')}
+          <path d="M49 72 Q60 80 71 72" fill="none" stroke="#431407" stroke-width="2.8" stroke-linecap="round"/>
+          ${iceArmorOverlay(id, extra?.frozenArmor)}
+          ${puz}
+        </svg>`;
+      }
+      if (type === 'special_mole') {
+        // Rồng Con Hoàng Kim (Golden Crowned Baby Dragon)
+        return `<svg viewBox="0 -8 120 128" class="critter-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_dg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+          </defs>
+          <!-- Little dragon wings -->
+          <path d="M24 68 C4 52, 4 36, 18 42 C16 52, 20 58, 28 60 Z" fill="#f97316" stroke="#92400e" stroke-width="2"/>
+          <path d="M96 68 C116 52, 116 36, 102 42 C104 52, 100 58, 92 60 Z" fill="#f97316" stroke="#92400e" stroke-width="2"/>
+          <!-- Golden horns & Royal Crown -->
+          <path d="M36 32 L28 14 L44 26 Z" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>
+          <path d="M84 32 L92 14 L76 26 Z" fill="#fde047" stroke="#92400e" stroke-width="1.8"/>
+          <path d="M40 28 L44 8 L53 19 L60 4 L67 19 L76 8 L80 28 Z" fill="#fde047" stroke="#b45309" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="60" cy="18" r="3" fill="#ef4444"/>
+          <path d="M24 114 C24 52, 36 26, 60 26 C84 26, 96 52, 96 114 Z" fill="url(#${id}_dg)" stroke="#b45309" stroke-width="2.4"/>
+          <ellipse cx="60" cy="86" rx="22" ry="18" fill="#fef9c3"/>
+          ${eyesBlock(whacked, 56, 16, '#451a03')}
+          <path d="M50 72 Q60 79 70 72" fill="none" stroke="#78350f" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M104 20 L107 12 L110 20 L118 23 L110 26 L107 34 L104 26 L96 23 Z" fill="#fef08a"/>
+        </svg>`;
+      }
+      if (type === 'king_mole') {
+        // Hỏa Long Vương (Ancient Fire Dragon Lord Boss!)
+        return `<svg viewBox="-6 -14 132 134" class="critter-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_dr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ef4444"/><stop offset="48%" stop-color="#991b1b"/><stop offset="100%" stop-color="#291518"/>
+            </linearGradient>
+            <linearGradient id="${id}_cr" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef08a"/><stop offset="60%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/>
+            </linearGradient>
+          </defs>
+          <!-- Sweeping Dragon Flame Wings -->
+          <path d="M20 76 C-2 54, -4 26, 16 20 C14 34, 18 46, 26 52 Z" fill="#dc2626" stroke="#facc15" stroke-width="2"/>
+          <path d="M100 76 C122 54, 124 26, 104 20 C106 34, 102 46, 94 52 Z" fill="#dc2626" stroke="#facc15" stroke-width="2"/>
+          <!-- Giant Curved Dragon Horns -->
+          <path d="M32 32 C16 14, 14 -2, 28 -10 C28 4, 34 14, 44 24 Z" fill="#fde047" stroke="#92400e" stroke-width="2.2"/>
+          <path d="M88 32 C104 14, 106 -2, 92 -10 C92 4, 86 14, 76 24 Z" fill="#fde047" stroke="#92400e" stroke-width="2.2"/>
+          <!-- Molten Dragon Lord Crown -->
+          <path d="M36 26 L42 2 L52 16 L60 -4 L68 16 L78 2 L84 26 Z" fill="url(#${id}_cr)" stroke="#7f1d1d" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="60" cy="14" r="4" fill="#fef9c3" stroke="#dc2626" stroke-width="1.4"/>
+          <!-- Armored Obsidian-Crimson Dragon Body -->
+          <path d="M16 116 C16 48, 30 22, 60 22 C90 22, 104 48, 104 116 Z" fill="url(#${id}_dr)" stroke="#f97316" stroke-width="2.6"/>
+          <!-- Molten Chest Plates -->
+          <path d="M36 78 Q60 68 84 78 L80 112 L40 112 Z" fill="#f97316" stroke="#fef08a" stroke-width="1.8"/>
+          <path d="M40 90 Q60 84 80 90 M42 102 Q60 96 78 102" fill="none" stroke="#fef08a" stroke-width="2" opacity="0.8"/>
+          <!-- Fierce Glowing Dragon Eyes -->
+          ${whacked
+            ? eyesBlock(true, 50, 17, '#fef08a')
+            : `<polygon points="34,44 52,50 38,56" fill="#fef08a" stroke="#7f1d1d" stroke-width="1.4"/>
+               <polygon points="86,44 68,50 82,56" fill="#fef08a" stroke="#7f1d1d" stroke-width="1.4"/>
+               <circle cx="43" cy="50" r="2.4" fill="#dc2626"/><circle cx="77" cy="50" r="2.4" fill="#dc2626"/>`}
+          <!-- Snout & Fangs -->
+          <path d="M44 66 Q60 60 76 66 Q60 76 44 66 Z" fill="#450a0a" stroke="#f97316" stroke-width="1.8"/>
+          <polygon points="49,66 53,73 56,66" fill="#ffffff"/>
+          <polygon points="71,66 67,73 64,66" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'bear') {
+        // Khỉ Đột Lửa (Magma Gorilla)
+        return `<svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+          <path d="M30 28 Q44 8 60 20 Q76 8 90 28 Z" fill="#f97316" stroke="#991b1b" stroke-width="2"/>
+          <circle cx="24" cy="52" r="10" fill="#292524" stroke="#7f1d1d" stroke-width="2"/>
+          <circle cx="96" cy="52" r="10" fill="#292524" stroke="#7f1d1d" stroke-width="2"/>
+          <path d="M18 114 C18 46, 32 24, 60 24 C88 24, 102 46, 102 114 Z" fill="#292524" stroke="#ef4444" stroke-width="2.4"/>
+          <ellipse cx="60" cy="64" rx="28" ry="22" fill="#44403c"/>
+          <path d="M34 48 L52 54 M86 48 L68 54" stroke="#f97316" stroke-width="3.6" stroke-linecap="round"/>
+          ${eyesBlock(whacked, 56, 15, '#fef08a')}
+          <ellipse cx="60" cy="74" rx="14" ry="8" fill="#1c1917"/>
+          <path d="M49 74 L53 80 L57 74 L63 74 L67 80 L71 74" fill="#ffffff"/>
+        </svg>`;
+      }
+      if (type === 'sparrow') {
+        // Quạ Tro Tàn (Ash Ember Crow)
+        return `<svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+          <path d="M16 74 Q4 52 24 44 L34 68 Z" fill="#1c1917" stroke="#f97316" stroke-width="2"/>
+          <path d="M104 74 Q116 52 96 44 L86 68 Z" fill="#1c1917" stroke="#f97316" stroke-width="2"/>
+          <path d="M28 112 C28 54, 38 26, 60 26 C82 26, 92 54, 92 112 Z" fill="#27272a" stroke="#52525b" stroke-width="2.4"/>
+          <path d="M46 28 L54 14 L60 24 L68 14 L74 28 Z" fill="#ef4444"/>
+          ${eyesBlock(whacked, 52, 14, '#f97316')}
+          <polygon points="50,62 70,62 60,78" fill="#f59e0b" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+        </svg>`;
+      }
+      if (type === 'hedgehog') {
+        // Rùa Đá Gai (Spiky Basalt Magma Turtle)
+        return `<svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+          <!-- Glowing volcanic spikes around shell -->
+          <polygon points="18,62 6,46 26,48" fill="#f97316" stroke="#7f1d1d" stroke-width="1.8"/>
+          <polygon points="28,40 20,20 42,32" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8"/>
+          <polygon points="50,28 60,10 70,28" fill="#fde047" stroke="#9a3412" stroke-width="1.8"/>
+          <polygon points="92,40 100,20 78,32" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.8"/>
+          <polygon points="102,62 114,46 94,48" fill="#f97316" stroke="#7f1d1d" stroke-width="1.8"/>
+          <path d="M22 114 C22 54, 34 30, 60 30 C86 30, 98 54, 98 114 Z" fill="#44403c" stroke="#1c1917" stroke-width="2.5"/>
+          <path d="M32 48 L52 60 L72 56 L88 46" fill="none" stroke="#f97316" stroke-width="2.6"/>
+          <ellipse cx="60" cy="76" rx="28" ry="24" fill="#78716c"/>
+          ${eyesBlock(whacked, 70, 14, '#1c1917')}
+          <path d="M52 84 Q60 80 68 84" fill="none" stroke="#1c1917" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      }
+      if (type === 'bee') {
+        // Bọ Nham Thạch (Obsidian Lava Beetle)
+        return `<svg viewBox="0 0 120 120" class="critter-svg" aria-hidden="true">
+          <ellipse cx="26" cy="52" rx="16" ry="9" transform="rotate(-24 26 52)" fill="#fef08a" fill-opacity="0.72" stroke="#f97316" stroke-width="2"/>
+          <ellipse cx="94" cy="52" rx="16" ry="9" transform="rotate(24 94 52)" fill="#fef08a" fill-opacity="0.72" stroke="#f97316" stroke-width="2"/>
+          <path d="M46 30 Q40 14 32 16 M74 30 Q80 14 88 16" fill="none" stroke="#f97316" stroke-width="3" stroke-linecap="round"/>
+          <path d="M28 110 C28 56, 38 30, 60 30 C82 30, 92 56, 92 110 Z" fill="#1c1917" stroke="#f59e0b" stroke-width="2.6"/>
+          <path d="M32 68 Q60 60 88 68 M30 86 Q60 78 90 86" fill="none" stroke="#facc15" stroke-width="4.5"/>
+          ${eyesBlock(whacked, 50, 14, '#fde047')}
+        </svg>`;
+      }
+    }
+
     return null;
   }
 
@@ -2070,62 +2210,71 @@ window.GameSprites = (function () {
       case 'frost': {
         const shardId = nextId('frostShard');
         const iceTailId = nextId('frostTail');
+        const fStyle = variant === 'amethyst' ? 'amethyst' : variant === 'sakura_ice' ? 'sakura_ice' : 'glacier';
+        const fp =
+          fStyle === 'amethyst'
+            ? {
+                h1: '#faf5ff', h2: '#d8b4fe', h3: '#a855f7', h4: '#581c87',
+                s1: '#f3e8ff', s2: '#c084fc', s3: '#4c1d95',
+                stroke: '#581c87', midStroke: '#7e22ce', acc: '#e9d5ff',
+              }
+            : fStyle === 'sakura_ice'
+            ? {
+                h1: '#fff1f2', h2: '#fecdd3', h3: '#f472b6', h4: '#be185d',
+                s1: '#ffe4e6', s2: '#fb7185', s3: '#881337',
+                stroke: '#881337', midStroke: '#db2777', acc: '#fce7f3',
+              }
+            : {
+                h1: '#ffffff', h2: '#a5f3fc', h3: '#06b6d4', h4: '#0369a1',
+                s1: '#ecfeff', s2: '#38bdf8', s3: '#0c4a6e',
+                stroke: '#0c4a6e', midStroke: '#0284c7', acc: '#e0f2fe',
+              };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="32%" stop-color="#a5f3fc"/>
-                <stop offset="72%" stop-color="#06b6d4"/>
-                <stop offset="100%" stop-color="#0369a1"/>
+                <stop offset="0%" stop-color="${fp.h1}"/>
+                <stop offset="32%" stop-color="${fp.h2}"/>
+                <stop offset="72%" stop-color="${fp.h3}"/>
+                <stop offset="100%" stop-color="${fp.h4}"/>
               </linearGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#ecfeff"/>
-                <stop offset="48%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#0c4a6e"/>
+                <stop offset="0%" stop-color="${fp.s1}"/>
+                <stop offset="48%" stop-color="${fp.s2}"/>
+                <stop offset="100%" stop-color="${fp.s3}"/>
               </linearGradient>
               <linearGradient id="${shardId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="50%" stop-color="#67e8f9"/>
-                <stop offset="100%" stop-color="#0284c7"/>
+                <stop offset="0%" stop-color="${fp.h1}"/>
+                <stop offset="50%" stop-color="${fp.h2}"/>
+                <stop offset="100%" stop-color="${fp.midStroke}"/>
               </linearGradient>
               <linearGradient id="${iceTailId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="45%" stop-color="#a5f3fc"/>
-                <stop offset="100%" stop-color="#0284c7"/>
+                <stop offset="0%" stop-color="${fp.h1}"/>
+                <stop offset="45%" stop-color="${fp.h2}"/>
+                <stop offset="100%" stop-color="${fp.midStroke}"/>
               </linearGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
-              <!-- Frosted Glacier Handle with Silver Wraps -->
-              <rect x="49.5" y="46" width="11" height="42" rx="5" fill="url(#${handleId})" stroke="#0c4a6e" stroke-width="2"/>
-              <path d="M50 58 L60 61 M50 67 L60 70 M50 76 L60 79" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round"/>
-
-              <!-- Silver Frost Collar + 3-Icicle Spear Tail Pommel -->
-              <polygon points="45,83 65,83 62,89 48,89" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6" stroke-linejoin="round"/>
-              <polygon points="51,88 41,105 51,95" fill="url(#${iceTailId})" stroke="#0369a1" stroke-width="1.2" stroke-linejoin="round"/>
-              <polygon points="59,88 69,105 59,95" fill="url(#${iceTailId})" stroke="#0369a1" stroke-width="1.2" stroke-linejoin="round"/>
-              <polygon points="50,88 60,88 55,114" fill="url(#${iceTailId})" stroke="#0284c7" stroke-width="1.4" stroke-linejoin="round"/>
+              <rect x="49.5" y="46" width="11" height="42" rx="5" fill="url(#${handleId})" stroke="${fp.stroke}" stroke-width="2"/>
+              <path d="M50 58 L60 61 M50 67 L60 70 M50 76 L60 79" stroke="${fp.acc}" stroke-width="1.8" stroke-linecap="round"/>
+              <polygon points="45,83 65,83 62,89 48,89" fill="${fp.acc}" stroke="${fp.midStroke}" stroke-width="1.6" stroke-linejoin="round"/>
+              <polygon points="51,88 41,105 51,95" fill="url(#${iceTailId})" stroke="${fp.h4}" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon points="59,88 69,105 59,95" fill="url(#${iceTailId})" stroke="${fp.h4}" stroke-width="1.2" stroke-linejoin="round"/>
+              <polygon points="50,88 60,88 55,114" fill="url(#${iceTailId})" stroke="${fp.midStroke}" stroke-width="1.4" stroke-linejoin="round"/>
               <polygon points="55,90 58,96 55,103 52,96" fill="#ffffff" opacity="0.85"/>
-
-              <!-- Twin Jagged 3-Spike Ice Crystal Wings -->
-              <g stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round">
+              <g stroke="${fp.midStroke}" stroke-width="1.5" stroke-linejoin="round">
                 <polygon points="22,20 5,15 15,27 3,31 15,35 7,44 22,40" fill="url(#${shardId})"/>
                 <polygon points="88,20 105,15 95,27 107,31 95,35 103,44 88,40" fill="url(#${shardId})"/>
               </g>
-
-              <!-- Faceted Hexagonal Glacier Head -->
               <polygon points="26,12 84,12 94,31 84,50 26,50 16,31" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
               <polygon points="28,15 82,15 73,27 37,27" fill="#ffffff" opacity="0.55"/>
-              <polygon points="28,47 82,47 73,36 37,36" fill="#0369a1" opacity="0.24"/>
-
-              <!-- Ornate 6-Point Royal Snowflake Emblem -->
+              <polygon points="28,47 82,47 73,36 37,36" fill="${fp.h4}" opacity="0.24"/>
               <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" transform="translate(55, 31)">
                 <line x1="0" y1="-12" x2="0" y2="12"/>
                 <line x1="-10.4" y1="-6" x2="10.4" y2="6"/>
                 <line x1="-10.4" y1="6" x2="10.4" y2="-6"/>
-                <!-- V-branches on top & bottom arms -->
                 <path d="M-3 -8.5 L0 -6 L3 -8.5 M-3 8.5 L0 6 L3 8.5" fill="none" stroke-width="1.5"/>
-                <circle cx="0" cy="0" r="3.4" fill="#ffffff" stroke="#06b6d4" stroke-width="1.2"/>
+                <circle cx="0" cy="0" r="3.4" fill="#ffffff" stroke="${fp.h3}" stroke-width="1.2"/>
               </g>
             </g>
           </svg>
@@ -2135,62 +2284,68 @@ window.GameSprites = (function () {
       case 'bubble': {
         const finId = nextId('bubbleFin');
         const pearlId = nextId('bubblePearl');
+        const isCoral = variant === 'coral';
+        const bp = isCoral
+          ? {
+              h1: '#fff1f2', h2: '#fecdd3', h3: '#fb7185', h4: '#e11d48',
+              s1: '#ffe4e6', s2: '#fb7185', s3: '#9f1239',
+              f1: '#fff1f2', f2: '#fda4af', f3: '#e11d48',
+              p2: '#fef08a', p3: '#fb7185',
+              stroke: '#9f1239', mid: '#e11d48', b1: '#ffe4e6', b2: '#fef08a',
+            }
+          : {
+              h1: '#ffffff', h2: '#bae6fd', h3: '#38bdf8', h4: '#0284c7',
+              s1: '#e0f2fe', s2: '#38bdf8', s3: '#0369a1',
+              f1: '#e0f2fe', f2: '#67e8f9', f3: '#0284c7',
+              p2: '#fbcfe8', p3: '#7dd3fc',
+              stroke: '#0369a1', mid: '#0284c7', b1: '#e0f2fe', b2: '#fbcfe8',
+            };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <radialGradient id="${headId}" cx="35%" cy="28%" r="72%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="32%" stop-color="#bae6fd"/>
-                <stop offset="70%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#0284c7"/>
+                <stop offset="0%" stop-color="${bp.h1}"/>
+                <stop offset="32%" stop-color="${bp.h2}"/>
+                <stop offset="70%" stop-color="${bp.h3}"/>
+                <stop offset="100%" stop-color="${bp.h4}"/>
               </radialGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#e0f2fe"/>
-                <stop offset="50%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#0369a1"/>
+                <stop offset="0%" stop-color="${bp.s1}"/>
+                <stop offset="50%" stop-color="${bp.s2}"/>
+                <stop offset="100%" stop-color="${bp.s3}"/>
               </linearGradient>
               <linearGradient id="${finId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#e0f2fe"/>
-                <stop offset="45%" stop-color="#67e8f9"/>
-                <stop offset="100%" stop-color="#0284c7"/>
+                <stop offset="0%" stop-color="${bp.f1}"/>
+                <stop offset="45%" stop-color="${bp.f2}"/>
+                <stop offset="100%" stop-color="${bp.f3}"/>
               </linearGradient>
               <radialGradient id="${pearlId}" cx="35%" cy="35%" r="65%">
                 <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="55%" stop-color="#fbcfe8"/>
-                <stop offset="100%" stop-color="#7dd3fc"/>
+                <stop offset="55%" stop-color="${bp.p2}"/>
+                <stop offset="100%" stop-color="${bp.p3}"/>
               </radialGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
-              <!-- Aqua Crystal Handle with Wave Spirals -->
-              <rect x="49.5" y="46" width="11" height="42" rx="5.5" fill="url(#${handleId})" stroke="#0369a1" stroke-width="2"/>
+              <rect x="49.5" y="46" width="11" height="42" rx="5.5" fill="url(#${handleId})" stroke="${bp.stroke}" stroke-width="2"/>
               <path d="M50 58 Q55 61 60 58 M50 68 Q55 71 60 68 M50 77 Q55 80 60 77" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.85"/>
-
-              <!-- Golden Shell Collar + Mermaid Fin Tail Pommel -->
-              <path d="M46 86 Q55 80 64 86 Q55 91 46 86 Z" fill="#fef08a" stroke="#0284c7" stroke-width="1.5"/>
-              <path d="M55 88 C47 93, 41 101, 39 109 C46 108, 52 103, 55 96 C58 103, 64 108, 71 109 C69 101, 63 93, 55 88 Z" fill="url(#${finId})" stroke="#0369a1" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M46 86 Q55 80 64 86 Q55 91 46 86 Z" fill="#fef08a" stroke="${bp.mid}" stroke-width="1.5"/>
+              <path d="M55 88 C47 93, 41 101, 39 109 C46 108, 52 103, 55 96 C58 103, 64 108, 71 109 C69 101, 63 93, 55 88 Z" fill="url(#${finId})" stroke="${bp.stroke}" stroke-width="1.5" stroke-linejoin="round"/>
               <path d="M55 91 L46 104 M55 91 L64 104" stroke="#ffffff" stroke-width="1.2" opacity="0.8" stroke-linecap="round"/>
-              <circle cx="55" cy="108" r="2.6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.1"/>
-
-              <!-- Twin Translucent Ocean Wave-Fin Wings -->
-              <g stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round">
+              <circle cx="55" cy="108" r="2.6" fill="${bp.b1}" stroke="${bp.mid}" stroke-width="1.1"/>
+              <g stroke="${bp.mid}" stroke-width="1.5" stroke-linejoin="round">
                 <path d="M22 22 C13 15, 6 17, 4 24 C9 25, 13 27, 16 29 C10 30, 7 33, 8 37 C13 38, 17 37, 22 36 Z" fill="url(#${finId})"/>
                 <path d="M88 22 C97 15, 104 17, 106 24 C101 25, 97 27, 94 29 C100 30, 103 33, 102 37 C97 38, 93 37, 88 36 Z" fill="url(#${finId})"/>
               </g>
-
-              <!-- Iridescent Crystal Bubble Tank Head -->
               <rect x="20" y="13" width="70" height="36" rx="18" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.6"/>
-              <!-- Center Iridescent Pearl Bubble + Orbiting Mini Bubbles -->
               <circle cx="55" cy="31" r="10.5" fill="url(#${pearlId})" stroke="#ffffff" stroke-width="1.8"/>
               <ellipse cx="51.5" cy="27" rx="3.4" ry="1.8" transform="rotate(-30 51.5 27)" fill="#ffffff" opacity="0.9"/>
               <circle cx="34" cy="30" r="5.2" fill="#ffffff" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.4"/>
-              <circle cx="76" cy="29" r="5.2" fill="#fbcfe8" fill-opacity="0.48" stroke="#ffffff" stroke-width="1.4"/>
+              <circle cx="76" cy="29" r="5.2" fill="${bp.b2}" fill-opacity="0.52" stroke="#ffffff" stroke-width="1.4"/>
               <circle cx="40" cy="40" r="2.6" fill="#fef08a" opacity="0.8"/>
               <circle cx="71" cy="40" r="2.4" fill="#ffffff" opacity="0.85"/>
-              <!-- Glossy Top Glass Highlight -->
               <path d="M32 18.5 Q55 14.5 78 18.5" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.88"/>
-              <!-- Floating Soap Bubbles -->
-              <circle cx="13" cy="14" r="3.6" fill="#e0f2fe" stroke="#38bdf8" stroke-width="1.2"/>
-              <circle cx="97" cy="15" r="3" fill="#fbcfe8" stroke="#38bdf8" stroke-width="1.1"/>
+              <circle cx="13" cy="14" r="3.6" fill="${bp.b1}" stroke="${bp.h3}" stroke-width="1.2"/>
+              <circle cx="97" cy="15" r="3" fill="${bp.b2}" stroke="${bp.h3}" stroke-width="1.1"/>
             </g>
           </svg>
         `;
@@ -2293,6 +2448,7 @@ window.GameSprites = (function () {
         const ribbonId = nextId('rainbowRibbon');
         const cloudId = nextId('rainbowCloud');
         const isAurora = variant === 'aurora';
+        const isSunset = variant === 'sunset';
         const pal = isAurora
           ? {
               stops: ['#0f172a', '#134e4a', '#14b8a6', '#4ade80', '#38bdf8', '#8b5cf6'],
@@ -2307,6 +2463,21 @@ window.GameSprites = (function () {
               cloudStroke: '#5eead4', wingStroke: '#2dd4bf', wingHi: '#4ade80',
               headStroke: '#99f6e4', arcStroke: '#5eead4',
               emblemStroke: '#5eead4', emblemCore: '#99f6e4',
+            }
+          : isSunset
+          ? {
+              stops: ['#fef08a', '#fb923c', '#f43f5e', '#ec4899', '#a855f7', '#4c1d95'],
+              s0: '#fef9c3', s1: '#fb7185', s2: '#581c87', sStroke: '#9d174d',
+              r0: '#fde047', r1: '#fb923c', r2: '#f43f5e', r3: '#a855f7',
+              c0: '#fffbeb', c1: '#fed7aa',
+              collarFill: '#4c1d95', collarStroke: '#fde047',
+              tailL: '#fb923c', tailLStroke: '#c2410c',
+              tailR: '#a855f7', tailRStroke: '#581c87',
+              tailCStroke: '#881337',
+              starFill: '#fde047', starStroke: '#ea580c',
+              cloudStroke: '#fdba74', wingStroke: '#f43f5e', wingHi: '#fde047',
+              headStroke: '#fef08a', arcStroke: '#fde047',
+              emblemStroke: '#fb923c', emblemCore: '#fef08a',
             }
           : {
               stops: ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'],
@@ -2607,14 +2778,33 @@ window.GameSprites = (function () {
       case 'diamond': {
         const wingId = nextId('diamondWing');
         const gemTailId = nextId('diamondTail');
+        const dStyle = variant === 'ruby' ? 'ruby' : variant === 'obsidian' ? 'obsidian' : 'sapphire';
+        const dp =
+          dStyle === 'ruby'
+            ? {
+                h1: '#fff1f2', h2: '#fda4af', h3: '#e11d48', h4: '#881337',
+                g1: '#fff1f2', g2: '#fb7185', g3: '#9f1239',
+                facet: '#ffe4e6', gemDot: '#fb7185', gemStroke: '#be123c', rim: '#ffffff',
+              }
+            : dStyle === 'obsidian'
+            ? {
+                h1: '#cbd5e1', h2: '#475569', h3: '#1e293b', h4: '#020617',
+                g1: '#e2e8f0', g2: '#334155', g3: '#020617',
+                facet: '#94a3b8', gemDot: '#facc15', gemStroke: '#facc15', rim: '#fde047',
+              }
+            : {
+                h1: '#ffffff', h2: '#bae6fd', h3: '#38bdf8', h4: '#6366f1',
+                g1: '#ffffff', g2: '#7dd3fc', g3: '#4f46e5',
+                facet: '#e0f2fe', gemDot: '#38bdf8', gemStroke: '#0284c7', rim: '#ffffff',
+              };
         return `
           <svg viewBox="-8 -8 126 126" class="hammer-svg ${sizeClass}" aria-hidden="true">
             <defs>
               <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="28%" stop-color="#bae6fd"/>
-                <stop offset="62%" stop-color="#38bdf8"/>
-                <stop offset="100%" stop-color="#6366f1"/>
+                <stop offset="0%" stop-color="${dp.h1}"/>
+                <stop offset="28%" stop-color="${dp.h2}"/>
+                <stop offset="62%" stop-color="${dp.h3}"/>
+                <stop offset="100%" stop-color="${dp.h4}"/>
               </linearGradient>
               <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
                 <stop offset="0%" stop-color="#fef9c3"/>
@@ -2627,50 +2817,112 @@ window.GameSprites = (function () {
                 <stop offset="100%" stop-color="#d97706"/>
               </linearGradient>
               <linearGradient id="${gemTailId}" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#ffffff"/>
-                <stop offset="45%" stop-color="#7dd3fc"/>
-                <stop offset="100%" stop-color="#4f46e5"/>
+                <stop offset="0%" stop-color="${dp.g1}"/>
+                <stop offset="45%" stop-color="${dp.g2}"/>
+                <stop offset="100%" stop-color="${dp.g3}"/>
               </linearGradient>
             </defs>
             <g transform="rotate(-35 55 55)">
-              <!-- Royal Solid Gold Scepter Handle with Diamond Filigree -->
               <rect x="49.5" y="48" width="11" height="40" rx="5" fill="url(#${handleId})" stroke="#92400e" stroke-width="2"/>
-              <polygon points="55,58 58,62 55,66 52,62" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
-              <polygon points="55,70 58,74 55,78 52,74" fill="#e0f2fe" stroke="#0284c7" stroke-width="0.9"/>
-
-              <!-- Royal Collar + 3-Pronged Diamond Scepter Tail -->
+              <polygon points="55,58 58,62 55,66 52,62" fill="${dp.facet}" stroke="${dp.gemStroke}" stroke-width="0.9"/>
+              <polygon points="55,70 58,74 55,78 52,74" fill="${dp.facet}" stroke="${dp.gemStroke}" stroke-width="0.9"/>
               <polygon points="45,83 65,83 62,89 48,89" fill="#fde047" stroke="#92400e" stroke-width="1.6" stroke-linejoin="round"/>
               <path d="M50 88 C44 93, 41 99, 41 106 C45 104, 49 100, 51 94 Z" fill="url(#${wingId})" stroke="#92400e" stroke-width="1.2"/>
               <path d="M60 88 C66 93, 69 99, 69 106 C65 104, 61 100, 59 94 Z" fill="url(#${wingId})" stroke="#92400e" stroke-width="1.2"/>
-              <polygon points="55,114 48,98 55,88 62,98" fill="url(#${gemTailId})" stroke="#0284c7" stroke-width="1.5" stroke-linejoin="round"/>
-              <polygon points="55,91 58.5,98 55,107 51.5,98" fill="#ffffff" opacity="0.65"/>
-
-              <!-- Twin Royal Gold & Sapphire Wings -->
+              <polygon points="55,114 48,98 55,88 62,98" fill="url(#${gemTailId})" stroke="${dp.gemStroke}" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="55,91 58.5,98 55,107 51.5,98" fill="#ffffff" opacity="0.55"/>
               <g stroke="#92400e" stroke-width="1.5" stroke-linejoin="round">
                 <path d="M22 21 C13 15, 6 16, 3 21 C8 24, 12 25, 16 27 C10 28, 7 31, 6 34 C12 35, 16 35, 22 33 Z" fill="url(#${wingId})"/>
                 <path d="M88 21 C97 15, 104 16, 107 21 C102 24, 98 25, 94 27 C100 28, 103 31, 104 34 C98 35, 94 35, 88 33 Z" fill="url(#${wingId})"/>
               </g>
-              <circle cx="14" cy="24" r="2.2" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
-              <circle cx="96" cy="24" r="2.2" fill="#38bdf8" stroke="#ffffff" stroke-width="0.9"/>
-
-              <!-- Golden Crown Collar Supporting Diamond -->
+              <circle cx="14" cy="24" r="2.2" fill="${dp.gemDot}" stroke="#ffffff" stroke-width="0.9"/>
+              <circle cx="96" cy="24" r="2.2" fill="${dp.gemDot}" stroke="#ffffff" stroke-width="0.9"/>
               <path d="M39 51 L43 42 L49.5 47 L55 39 L60.5 47 L67 42 L71 51 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
-              <circle cx="55" cy="46.5" r="2.2" fill="#ec4899"/>
-
-              <!-- Giant Faceted Royal Diamond Head -->
-              <polygon points="30,11 80,11 93,28 55,53 17,28" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.6" stroke-linejoin="round"/>
-              <!-- Crisp Multi-Facet Reflections -->
-              <polygon points="30,11 80,11 69,28 41,28" fill="#ffffff" opacity="0.68"/>
-              <polygon points="41,28 69,28 55,53" fill="#e0f2fe" opacity="0.52"/>
-              <line x1="17" y1="28" x2="93" y2="28" stroke="#ffffff" stroke-width="1.8" opacity="0.9"/>
-              <line x1="41" y1="28" x2="30" y2="11" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
-              <line x1="69" y1="28" x2="80" y2="11" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
-              <line x1="55" y1="11" x2="41" y2="28" stroke="#bae6fd" stroke-width="1.2" opacity="0.7"/>
-              <line x1="55" y1="11" x2="69" y2="28" stroke="#bae6fd" stroke-width="1.2" opacity="0.7"/>
-
-              <!-- Brilliant Royal 8-Point Diamond Glint -->
+              <circle cx="55" cy="46.5" r="2.2" fill="${dp.gemDot}"/>
+              <polygon points="30,11 80,11 93,28 55,53 17,28" fill="url(#${headId})" stroke="${dp.rim}" stroke-width="2.6" stroke-linejoin="round"/>
+              <polygon points="30,11 80,11 69,28 41,28" fill="#ffffff" opacity="${dStyle === 'obsidian' ? '0.28' : '0.68'}"/>
+              <polygon points="41,28 69,28 55,53" fill="${dp.facet}" opacity="${dStyle === 'obsidian' ? '0.26' : '0.52'}"/>
+              <line x1="17" y1="28" x2="93" y2="28" stroke="${dp.rim}" stroke-width="1.8" opacity="0.85"/>
+              <line x1="41" y1="28" x2="30" y2="11" stroke="${dp.rim}" stroke-width="1.5" opacity="0.8"/>
+              <line x1="69" y1="28" x2="80" y2="11" stroke="${dp.rim}" stroke-width="1.5" opacity="0.8"/>
               <path d="M35 19 L37.2 12 L39.4 19 L46.4 21.2 L39.4 23.4 L37.2 30.4 L35 23.4 L28 21.2 Z" fill="#fef9c3"/>
               <circle cx="72" cy="21" r="2.3" fill="#ffffff" opacity="0.9"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      case 'magma': {
+        const wingId = nextId('magmaWing');
+        const coreId = nextId('magmaCore');
+        const mStyle = variant === 'abyss' ? 'abyss' : variant === 'amethyst' ? 'amethyst' : 'molten';
+        const mp =
+          mStyle === 'abyss'
+            ? {
+                rock1: '#1e293b', rock2: '#0f172a', rock3: '#020617',
+                lava1: '#e0f2fe', lava2: '#22d3ee', lava3: '#0284c7',
+                wing1: '#a5f3fc', wing2: '#06b6d4', wing3: '#0c4a6e',
+                handle1: '#38bdf8', handle2: '#0c4a6e', rim: '#67e8f9',
+              }
+            : mStyle === 'amethyst'
+            ? {
+                rock1: '#2e1065', rock2: '#1e0b36', rock3: '#090314',
+                lava1: '#fae8ff', lava2: '#e879f9', lava3: '#a21caf',
+                wing1: '#f5d0fe', wing2: '#c026d3', wing3: '#581c87',
+                handle1: '#d946ef', handle2: '#4c1d95', rim: '#f0abfc',
+              }
+            : {
+                rock1: '#44403c', rock2: '#292524', rock3: '#0c0a09',
+                lava1: '#fef9c3', lava2: '#f97316', lava3: '#dc2626',
+                wing1: '#fde047', wing2: '#f97316', wing3: '#991b1b',
+                handle1: '#f59e0b', handle2: '#7c2d12', rim: '#fde047',
+              };
+        return `
+          <svg viewBox="-10 -10 130 130" class="hammer-svg ${sizeClass}" aria-hidden="true">
+            <defs>
+              <linearGradient id="${headId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${mp.rock1}"/>
+                <stop offset="55%" stop-color="${mp.rock2}"/>
+                <stop offset="100%" stop-color="${mp.rock3}"/>
+              </linearGradient>
+              <linearGradient id="${handleId}" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="${mp.handle1}"/>
+                <stop offset="55%" stop-color="${mp.rock2}"/>
+                <stop offset="100%" stop-color="${mp.handle2}"/>
+              </linearGradient>
+              <linearGradient id="${wingId}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="${mp.wing1}"/>
+                <stop offset="48%" stop-color="${mp.wing2}"/>
+                <stop offset="100%" stop-color="${mp.wing3}"/>
+              </linearGradient>
+              <radialGradient id="${coreId}" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="${mp.lava1}"/>
+                <stop offset="52%" stop-color="${mp.lava2}"/>
+                <stop offset="100%" stop-color="${mp.lava3}"/>
+              </radialGradient>
+            </defs>
+            <g transform="rotate(-35 55 55)">
+              <!-- Dragon-Scale Obsidian Handle -->
+              <rect x="49" y="48" width="12" height="40" rx="5" fill="url(#${handleId})" stroke="${mp.rock3}" stroke-width="2"/>
+              <path d="M50 58 L60 62 M50 67 L60 71 M50 76 L60 80" stroke="${mp.lava2}" stroke-width="2" stroke-linecap="round"/>
+              <!-- Dragon Fang Tail Pommel -->
+              <polygon points="44,84 66,84 62,91 48,91" fill="${mp.wing2}" stroke="${mp.rock3}" stroke-width="1.6"/>
+              <polygon points="49,90 55,116 61,90" fill="url(#${wingId})" stroke="${mp.rock3}" stroke-width="1.5" stroke-linejoin="round"/>
+              <polygon points="46,89 37,103 48,96" fill="${mp.lava2}" stroke="${mp.rock3}" stroke-width="1.2"/>
+              <polygon points="64,89 73,103 62,96" fill="${mp.lava2}" stroke="${mp.rock3}" stroke-width="1.2"/>
+              <!-- Twin Blazing Dragon-Scale Blade Wings -->
+              <g stroke="${mp.rock3}" stroke-width="1.6" stroke-linejoin="round">
+                <path d="M22 18 L2 8 L12 24 L0 32 L14 38 L5 48 L22 44 Z" fill="url(#${wingId})"/>
+                <path d="M88 18 L108 8 L98 24 L110 32 L96 38 L105 48 L88 44 Z" fill="url(#${wingId})"/>
+              </g>
+              <!-- Jagged Cracked-Obsidian Dragon Head -->
+              <polygon points="24,10 86,10 96,31 86,52 24,52 14,31" fill="url(#${headId})" stroke="${mp.rim}" stroke-width="2.4" stroke-linejoin="round"/>
+              <!-- Glowing Molten Lava Fissure Cracks -->
+              <path d="M22 24 L38 29 L46 22 M88 24 L72 29 L64 22 M26 42 L42 36 M84 42 L68 36" fill="none" stroke="${mp.lava2}" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M25 25 L37 29 M85 25 L73 29" fill="none" stroke="${mp.lava1}" stroke-width="1.2" stroke-linecap="round"/>
+              <!-- Blazing Dragon Heart Core -->
+              <polygon points="55,16 66,31 55,46 44,31" fill="url(#${coreId})" stroke="${mp.lava1}" stroke-width="1.8" stroke-linejoin="round"/>
+              <polygon points="55,22 60,31 55,40 50,31" fill="#ffffff" opacity="0.82"/>
             </g>
           </svg>
         `;

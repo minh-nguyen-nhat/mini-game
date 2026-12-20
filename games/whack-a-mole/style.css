@@ -381,9 +381,9 @@ body.season-moon.map-skin-night .meadow-board {
   z-index: 10;
   width: 100%;
   min-height: 100vh;
-  max-width: 1120px;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 20px 18px 30px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
 }
@@ -1001,7 +1001,7 @@ body.season-moon.map-skin-night .meadow-board {
 
 .mode-picker-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 7px;
 }
 
@@ -4507,7 +4507,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
     gap: 5px;
   }
   .mode-picker-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 5px;
   }
   .mode-btn {
@@ -4949,7 +4949,7 @@ body.season-sahara .bush-slot.rustle .bush-front {
   }
   .shop-sticky-top .shop-tabs {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
     gap: 5px;
     padding: 3px;
@@ -5505,5 +5505,1789 @@ body.season-sahara .bush-slot.rustle .bush-front {
     top: -25px;
     font-size: 0.66rem;
     padding: 2px 7px;
+  }
+}
+
+/* ==================== TACTICAL CHARMS (HUB + SHOP + IN-GAME) ==================== */
+.hub-charms-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fefce8 60%, #f0fdf4 100%);
+  border: 1.5px solid #fde68a;
+  min-width: 0;
+}
+
+.hub-charms-head {
+  flex: 0 0 auto;
+}
+
+.hub-charms-label {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #92400e;
+  white-space: nowrap;
+}
+
+.hub-charms-list {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+
+.hub-charms-list::-webkit-scrollbar {
+  display: none;
+}
+
+.hub-charm-empty {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-charm-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #334155;
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.hub-charm-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--charm-accent, #f59e0b);
+}
+
+.hub-charm-pill.equipped {
+  border-color: var(--charm-accent, #16a34a);
+  background: color-mix(in srgb, var(--charm-accent, #16a34a) 15%, #ffffff);
+  color: #0f172a;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--charm-accent, #16a34a) 22%, transparent);
+}
+
+.hub-charm-qty {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #64748b;
+}
+
+.hub-charm-check {
+  font-size: 0.68rem;
+  font-weight: 900;
+  color: #16a34a;
+}
+
+.hub-charm-shop-btn {
+  flex: 0 0 auto;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #f59e0b;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+  color: #92400e;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.hub-charm-shop-btn:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+}
+
+/* Shop Tab 3: Charms */
+.shop-grid-charms {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.shop-mini-charm {
+  padding: 10px 8px 9px;
+  gap: 6px;
+}
+
+.mini-charm-art {
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+
+.mini-charm-icon {
+  font-size: 2rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.2));
+}
+
+.inspector-charm-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inspector-charm-icon {
+  font-size: 2.35rem;
+  line-height: 1;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.25));
+}
+
+.charm-buy-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.charm-buy-row .btn {
+  padding: 9px 10px;
+  font-size: 0.85rem;
+  justify-content: center;
+}
+
+/* In-Game Active Charms HUD & Floating Thunder Bomb Trigger */
+.active-charms-bar {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  z-index: 24;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.active-charm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 900;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  backdrop-filter: blur(4px);
+}
+
+.active-charm-pill.charm-shield {
+  background: linear-gradient(135deg, rgba(2, 132, 199, 0.9), rgba(14, 165, 233, 0.88));
+  border-color: #bae6fd;
+}
+
+.active-charm-pill.charm-magnet {
+  background: linear-gradient(135deg, rgba(217, 119, 6, 0.92), rgba(245, 158, 11, 0.9));
+  border-color: #fef08a;
+}
+
+.active-charm-pill.charm-hourglass {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.9), rgba(16, 185, 129, 0.88));
+  border-color: #a7f3d0;
+}
+
+.btn-use-bomb {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 28;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2.5px solid #fef08a;
+  background: linear-gradient(135deg, #ef4444 0%, #f97316 55%, #eab308 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.55), 0 0 0 3px rgba(254, 240, 138, 0.35);
+  animation: bombBtnPulse 1.3s ease-in-out infinite alternate;
+  transition: transform 0.12s ease;
+}
+
+.btn-use-bomb:hover {
+  transform: scale(1.06);
+}
+
+.btn-use-bomb:active {
+  transform: scale(0.95);
+}
+
+.bomb-btn-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.bomb-btn-key {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+@keyframes bombBtnPulse {
+  from {
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.5), 0 0 0 2px rgba(254, 240, 138, 0.35);
+  }
+  to {
+    box-shadow: 0 8px 26px rgba(249, 115, 22, 0.78), 0 0 0 5px rgba(254, 240, 138, 0.65);
+  }
+}
+
+/* ==================== BOSS RUSH 5-STAGE PROGRESS BAR ==================== */
+.boss-rush-bar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 23;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1.5px solid rgba(254, 240, 138, 0.58);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.35);
+  backdrop-filter: blur(6px);
+  pointer-events: none;
+  max-width: calc(100% - 24px);
+}
+
+.br-track {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.br-node {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.76rem;
+  font-weight: 900;
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.12);
+  color: #e2e8f0;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.br-node.cleared {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  border-color: #bbf7d0;
+  color: #ffffff;
+}
+
+.br-node.current {
+  background: linear-gradient(135deg, #f59e0b, #ea580c);
+  border-color: #fef08a;
+  color: #ffffff;
+  transform: scale(1.18);
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+}
+
+.br-node.upcoming {
+  opacity: 0.55;
+}
+
+.br-connector {
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.br-stage-label {
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #fef08a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.meadow-board.boss-rush-transition {
+  animation: bossRushStageFlash 0.5s ease-out;
+}
+
+@keyframes bossRushStageFlash {
+  0% { box-shadow: inset 0 0 0 12px rgba(254, 240, 138, 0.92), inset 0 0 42px rgba(147, 51, 234, 0.6); }
+  100% { box-shadow: inset 0 0 0 0 rgba(254, 240, 138, 0), inset 0 0 0 rgba(147, 51, 234, 0); }
+}
+
+.meadow-board.boss-rush-mode .combo-badge,
+.meadow-board.boss-rush-mode .challenge-banner {
+  top: 52px;
+}
+
+.meadow-board.boss-rush-mode .mode-event-badge,
+.meadow-board.boss-rush-mode .stun-badge {
+  top: 96px;
+}
+
+@media (max-width: 600px) {
+  .hub-charms-strip {
+    padding: 5px 8px;
+    gap: 5px;
+    border-radius: 11px;
+  }
+  .hub-charms-label {
+    font-size: 0.68rem;
+  }
+  .hub-charm-pill {
+    padding: 2.5px 6px;
+    font-size: 0.68rem;
+    gap: 3px;
+  }
+  .hub-charm-empty {
+    font-size: 0.68rem;
+  }
+  .hub-charm-shop-btn {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+  .shop-sticky-top .shop-tabs {
+    gap: 4px;
+    padding: 4px;
+  }
+  .shop-tab {
+    padding: 6px 4px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .mini-charm-art {
+    width: 50px;
+    height: 50px;
+    border-radius: 14px;
+  }
+  .mini-charm-icon {
+    font-size: 1.6rem;
+  }
+  .charm-buy-row .btn {
+    padding: 8px 6px;
+    font-size: 0.76rem;
+  }
+  .boss-rush-bar {
+    top: 7px;
+    padding: 4px 9px;
+    gap: 6px;
+  }
+  .br-node {
+    width: 20px;
+    height: 20px;
+    font-size: 0.66rem;
+  }
+  .br-connector {
+    width: 5px;
+  }
+  .br-stage-label {
+    font-size: 0.7rem;
+    max-width: 165px;
+  }
+  .active-charms-bar {
+    left: 8px;
+    bottom: 8px;
+    gap: 4px;
+  }
+  .active-charm-pill {
+    padding: 3px 8px;
+    font-size: 0.68rem;
+  }
+  .btn-use-bomb {
+    right: 9px;
+    bottom: 9px;
+    padding: 8px 11px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+  .bomb-btn-key {
+    display: none;
+  }
+  .meadow-board.boss-rush-mode .combo-badge,
+  .meadow-board.boss-rush-mode .challenge-banner {
+    top: 42px;
+  }
+  .meadow-board.boss-rush-mode .mode-event-badge,
+  .meadow-board.boss-rush-mode .stun-badge {
+    top: 78px;
+  }
+}
+
+/* ==================== BOSS RUSH SIGNATURE VISUALS, BLESSING DRAFT & RANK ==================== */
+.br-blessings-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.78rem;
+}
+
+.br-bless-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(254, 240, 138, 0.45);
+  font-size: 0.72rem;
+}
+
+/* Stage 1: Boss Ice Armor */
+.bush-slot.boss-ice-armor .critter-wrap {
+  filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.95)) brightness(1.08);
+}
+
+.bush-slot.boss-ice-armor::after {
+  content: '❄️';
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  font-size: 1.35rem;
+  z-index: 12;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.9));
+  animation: bossIcePulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes bossIcePulse {
+  from { transform: scale(0.92); opacity: 0.85; }
+  to { transform: scale(1.15); opacity: 1; }
+}
+
+/* Stage 2: Mirage Clones vs Golden Real Boss */
+.bush-slot.boss-mirage-real .critter-wrap {
+  filter: drop-shadow(0 0 16px rgba(250, 204, 21, 1)) drop-shadow(0 0 28px rgba(245, 158, 11, 0.85)) brightness(1.1);
+}
+
+.bush-slot.bush-boss-mirage .critter-wrap {
+  opacity: 0.72;
+  filter: hue-rotate(215deg) saturate(1.15) drop-shadow(0 0 10px rgba(168, 85, 247, 0.8));
+  animation: mirageFlicker 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes mirageFlicker {
+  from { opacity: 0.58; transform: translateY(0); }
+  to { opacity: 0.82; transform: translateY(-3px); }
+}
+
+/* Stage 3: Pharaoh Immortal Sand Curse */
+.bush-slot.boss-cursed .critter-wrap {
+  filter: sepia(0.45) drop-shadow(0 0 14px rgba(245, 158, 11, 0.95));
+  opacity: 0.82;
+}
+
+/* Stage 5: Phase 2 Blood Eclipse Frenzy */
+.meadow-board.boss-phase2-frenzy {
+  box-shadow: inset 0 0 0 5px rgba(220, 38, 38, 0.9), inset 0 0 38px rgba(153, 27, 27, 0.55);
+  animation: bloodFrenzyPulse 0.85s ease-in-out infinite alternate;
+}
+
+@keyframes bloodFrenzyPulse {
+  from { box-shadow: inset 0 0 0 4px rgba(220, 38, 38, 0.8), inset 0 0 24px rgba(153, 27, 27, 0.45); }
+  to { box-shadow: inset 0 0 0 6px rgba(248, 113, 113, 0.98), inset 0 0 42px rgba(185, 28, 28, 0.65); }
+}
+
+.boss-state-tag.tag-ice {
+  background: linear-gradient(135deg, #0284c7, #38bdf8);
+  color: #ffffff;
+  border-color: #bae6fd;
+}
+
+.boss-state-tag.tag-mirage {
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: #ffffff;
+  border-color: #e9d5ff;
+}
+
+.boss-state-tag.tag-real {
+  background: linear-gradient(135deg, #d97706, #facc15);
+  color: #451a03;
+  border-color: #fef08a;
+}
+
+.boss-state-tag.tag-curse {
+  background: linear-gradient(135deg, #b45309, #f59e0b);
+  color: #ffffff;
+  border-color: #fde68a;
+}
+
+/* Roguelite Blessing Draft Modal */
+.modal-blessing-card {
+  max-width: 680px;
+  width: min(94vw, 680px);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: linear-gradient(160deg, #ffffff 0%, #faf5ff 55%, #fefce8 100%);
+  border: 3px solid #c084fc;
+}
+
+.blessing-header {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.blessing-header h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  color: #3b0764;
+  margin: 0;
+}
+
+.blessing-next-preview {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #475569;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin: 0;
+}
+
+.blessing-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.blessing-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+  padding: 14px 11px 12px;
+  border-radius: 18px;
+  border: 2.5px solid #e2e8f0;
+  background: #ffffff;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.blessing-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--bless-accent, #9333ea);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--bless-accent, #9333ea) 26%, transparent);
+}
+
+.blessing-card:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.blessing-card-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.85rem;
+  background: color-mix(in srgb, var(--bless-accent, #9333ea) 14%, #ffffff);
+  border: 2px solid color-mix(in srgb, var(--bless-accent, #9333ea) 40%, #ffffff);
+}
+
+.blessing-card-tag {
+  font-size: 0.66rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bless-accent, #9333ea) 16%, #ffffff);
+  color: var(--bless-accent, #7e22ce);
+}
+
+.blessing-card-name {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+}
+
+.blessing-card-desc {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #475569;
+  line-height: 1.35;
+  flex: 1 1 auto;
+}
+
+.blessing-card-cta {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 8px;
+  border-radius: 11px;
+  background: var(--bless-accent, #9333ea);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.blessing-owned-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1.5px dashed #e2e8f0;
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #64748b;
+}
+
+.blessing-owned-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #6b21a8;
+  border: 1px solid #d8b4fe;
+}
+
+/* Summary Boss Rush Rank Badge */
+.summary-rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #ffffff;
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.2);
+}
+
+.summary-rank-pill.rank-sp {
+  background: linear-gradient(135deg, #f59e0b 0%, #ec4899 52%, #7c3aed 100%);
+  border: 2px solid #fef08a;
+}
+
+.summary-rank-pill.rank-s {
+  background: linear-gradient(135deg, #eab308, #ea580c);
+  border: 2px solid #fef08a;
+}
+
+.summary-rank-pill.rank-a {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+  border: 2px solid #bae6fd;
+}
+
+.summary-rank-pill.rank-b {
+  background: linear-gradient(135deg, #64748b, #475569);
+  border: 2px solid #cbd5e1;
+}
+
+@media (max-width: 600px) {
+  .modal-blessing-card {
+    padding: 13px 12px;
+    gap: 10px;
+  }
+  .blessing-header h2 {
+    font-size: 1.18rem;
+  }
+  .blessing-next-preview {
+    font-size: 0.74rem;
+    padding: 4px 9px;
+  }
+  .blessing-cards-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .blessing-card {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-items: center;
+    text-align: left;
+    gap: 2px 9px;
+    padding: 9px 10px;
+    border-radius: 14px;
+  }
+  .blessing-card-icon {
+    grid-row: 1 / 3;
+    width: 44px;
+    height: 44px;
+    font-size: 1.45rem;
+    border-radius: 12px;
+  }
+  .blessing-card-tag {
+    display: none;
+  }
+  .blessing-card-name {
+    font-size: 0.9rem;
+  }
+  .blessing-card-desc {
+    grid-column: 2 / 3;
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .blessing-card-cta {
+    grid-column: 3 / 4;
+    grid-row: 1 / 3;
+    width: auto;
+    margin-top: 0;
+    padding: 7px 10px;
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  .br-blessings-mini {
+    display: none;
+  }
+}
+
+/* ==================== VOLCANO MAP THEME & LAVA ERUPTION EVENT ==================== */
+body.season-volcano .sky-backdrop {
+  background: linear-gradient(180deg, #1c1117 0%, #7f1d1d 55%, #ea580c 100%);
+}
+
+body.season-volcano .sun-orb,
+body.season-volcano .cloud {
+  opacity: 0;
+}
+
+body.season-volcano .meadow-board {
+  background: linear-gradient(180deg, #3b1616 0%, #231418 60%, #190e12 100%);
+  border-color: rgba(249, 115, 22, 0.72);
+  box-shadow: 0 18px 42px rgba(220, 38, 38, 0.32), inset 0 0 28px rgba(249, 115, 22, 0.25);
+}
+
+.env-event-layer.event-lava_eruption .lava-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 85%, rgba(250, 204, 21, 0.28) 0%, rgba(239, 68, 68, 0.22) 45%, rgba(127, 29, 29, 0.16) 100%);
+  box-shadow: inset 0 0 0 5px rgba(249, 115, 22, 0.78), inset 0 0 42px rgba(220, 38, 38, 0.55);
+  animation: lavaEruptionPulse 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes lavaEruptionPulse {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+/* ==================== BOSS RUSH v2: OVERDRIVE, PARRY, ARENA ENTITIES & PACTS ==================== */
+.btn-overdrive {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 28;
+  display: inline-flex;
+  align-items: center;
+  min-width: 136px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 2px solid rgba(251, 146, 60, 0.75);
+  background: rgba(15, 23, 42, 0.78);
+  color: #fde68a;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  overflow: hidden;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.42);
+  transition: transform 0.14s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-overdrive:not(.ready):not(.active) {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.btn-overdrive .od-fill {
+  position: absolute;
+  inset: 0;
+  width: 0%;
+  background: linear-gradient(90deg, #b91c1c 0%, #ea580c 55%, #facc15 100%);
+  opacity: 0.65;
+  transition: width 0.22s ease;
+  pointer-events: none;
+}
+
+.btn-overdrive .od-content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  justify-content: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+
+.btn-overdrive .od-icon {
+  font-size: 1.12rem;
+  line-height: 1;
+}
+
+.btn-overdrive .od-key {
+  font-family: var(--font-body);
+  font-size: 0.66rem;
+  font-weight: 900;
+  padding: 1.5px 6px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.btn-overdrive.ready {
+  border-color: #fef08a;
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(249, 115, 22, 0.72), 0 0 0 3px rgba(254, 240, 138, 0.45);
+  animation: overdriveReadyPulse 0.85s ease-in-out infinite alternate;
+}
+
+.btn-overdrive.ready .od-fill {
+  width: 100% !important;
+  opacity: 0.96;
+}
+
+.btn-overdrive.ready:hover {
+  transform: scale(1.06);
+}
+
+.btn-overdrive.active {
+  border-color: #67e8f9;
+  color: #ffffff;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.78), 0 0 0 3px rgba(253, 224, 71, 0.55);
+}
+
+.btn-overdrive.active .od-fill {
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 50%, #fef08a 100%);
+  opacity: 0.95;
+}
+
+@keyframes overdriveReadyPulse {
+  from { transform: scale(1); filter: brightness(1); }
+  to { transform: scale(1.06); filter: brightness(1.16); }
+}
+
+.meadow-board.overdrive-active {
+  box-shadow: inset 0 0 0 5px rgba(250, 204, 21, 0.85), inset 0 0 54px rgba(56, 189, 248, 0.42), 0 18px 46px rgba(234, 179, 8, 0.42) !important;
+}
+
+.meadow-board.overdrive-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 19;
+  background: radial-gradient(circle at center, transparent 58%, rgba(250, 204, 21, 0.22) 100%);
+  animation: overdriveAura 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes overdriveAura {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}
+
+/* Shrinking Golden Parry Timing Ring on Charging Boss */
+.boss-parry-ring {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 118px;
+  height: 118px;
+  margin-left: -59px;
+  margin-top: -59px;
+  border-radius: 50%;
+  border: 4px solid rgba(251, 146, 60, 0.92);
+  box-shadow: 0 0 14px rgba(251, 146, 60, 0.65), inset 0 0 12px rgba(254, 240, 138, 0.35);
+  pointer-events: none;
+  z-index: 16;
+  animation: parryRingShrink var(--parry-ms, 1500ms) linear forwards;
+}
+
+.boss-parry-ring.parry-sweet {
+  border-color: #fef08a;
+  border-width: 5px;
+  box-shadow: 0 0 22px #38bdf8, 0 0 36px #facc15, inset 0 0 16px rgba(255, 255, 255, 0.65);
+}
+
+.boss-parry-target {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 60px;
+  height: 60px;
+  margin-left: -30px;
+  margin-top: -30px;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(254, 240, 138, 0.88);
+  pointer-events: none;
+  z-index: 15;
+}
+
+@keyframes parryRingShrink {
+  from { transform: scale(1.42); opacity: 0.65; }
+  55% { opacity: 1; }
+  to { transform: scale(0.42); opacity: 1; }
+}
+
+/* Boss 50% Phase Gate Notch on Boss HP Bar */
+.boss-hp-track {
+  position: relative;
+}
+
+.boss-hp-gate-notch {
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  bottom: -1px;
+  width: 3px;
+  background: #fef08a;
+  box-shadow: 0 0 6px #f59e0b;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.boss-hp-gate-notch.broken {
+  opacity: 0;
+}
+
+/* Interactive Boss Rush Arena Entities (Healer, Time Bomb, Numbered Seals, Scorched Lava Tiles) */
+.bush-slot.arena-healer .critter {
+  filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.88));
+}
+
+.bush-slot.arena-bomb .critter {
+  filter: drop-shadow(0 0 11px rgba(239, 68, 68, 0.92));
+  animation: bombTickShake 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes bombTickShake {
+  from { transform: translate(-50%, 0) rotate(-4deg) scale(1); }
+  to { transform: translate(-50%, 0) rotate(4deg) scale(1.06); }
+}
+
+.bush-slot.arena-seal .critter {
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85));
+}
+
+.bush-slot.arena-seal.seal-next .critter {
+  filter: drop-shadow(0 0 16px rgba(250, 204, 21, 1)) drop-shadow(0 0 6px #ffffff);
+  animation: sealNextBounce 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes sealNextBounce {
+  from { transform: translate(-50%, 0) scale(1); }
+  to { transform: translate(-50%, -6px) scale(1.1); }
+}
+
+.boss-state-tag.tag-healer {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: #a7f3d0;
+  color: #ffffff;
+}
+
+.boss-state-tag.tag-bomb {
+  background: linear-gradient(135deg, #b91c1c, #ef4444);
+  border-color: #fef08a;
+  color: #ffffff;
+  animation: bossTagPulse 0.35s ease-in-out infinite alternate;
+}
+
+.boss-state-tag.tag-seal {
+  background: linear-gradient(135deg, #0369a1, #38bdf8);
+  border-color: #e0f2fe;
+  color: #ffffff;
+}
+
+.boss-state-tag.tag-seal-next {
+  background: linear-gradient(135deg, #d97706, #facc15);
+  border-color: #ffffff;
+  color: #451a03;
+  font-weight: 900;
+  transform: translateX(-50%) scale(1.12);
+}
+
+.boss-state-tag.tag-parry {
+  background: linear-gradient(135deg, #0284c7, #facc15);
+  border-color: #ffffff;
+  color: #0f172a;
+  box-shadow: 0 0 16px rgba(250, 204, 21, 0.95);
+}
+
+.boss-state-tag.tag-lava {
+  background: linear-gradient(135deg, #7f1d1d, #ea580c);
+  border-color: #fde047;
+  color: #fef9c3;
+}
+
+/* Stage 6 Volcano Scorched Lava Hazard Tile */
+.bush-slot.bush-lava-hazard::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 88%;
+  height: 58%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(254, 240, 138, 0.75) 0%, rgba(249, 115, 22, 0.72) 45%, rgba(185, 28, 28, 0.45) 78%, transparent 100%);
+  box-shadow: 0 0 18px rgba(239, 68, 68, 0.75);
+  pointer-events: none;
+  z-index: 9;
+  animation: lavaTileBurn 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes lavaTileBurn {
+  from { opacity: 0.72; transform: translateX(-50%) scale(0.96); }
+  to { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+/* Hades-Style Risk-Reward Pact Card inside Blessing Modal */
+.blessing-card.is-pact {
+  background: linear-gradient(180deg, #3b0a18 0%, #1f0812 100%);
+  border: 2.5px solid #fb7185;
+  color: #fff1f2;
+  box-shadow: 0 10px 26px rgba(190, 18, 60, 0.36), inset 0 0 18px rgba(244, 63, 94, 0.2);
+}
+
+.blessing-card.is-pact .blessing-card-name {
+  color: #fecdd3;
+}
+
+.blessing-card.is-pact .blessing-card-desc {
+  color: #ffe4e6;
+}
+
+.blessing-card.is-pact .blessing-card-tag {
+  background: linear-gradient(135deg, #be123c, #e11d48);
+  color: #ffffff;
+  border: 1px solid #fda4af;
+}
+
+.blessing-card.is-pact .blessing-card-cta {
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  color: #ffffff;
+}
+
+.blessing-card.is-pact:hover {
+  border-color: #fde047;
+  box-shadow: 0 12px 30px rgba(225, 29, 72, 0.55);
+}
+
+@media (max-width: 600px) {
+  .btn-overdrive {
+    left: 10px;
+    bottom: 10px;
+    min-width: 112px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+  }
+  .btn-overdrive .od-key {
+    display: none;
+  }
+  .boss-parry-ring {
+    width: 96px;
+    height: 96px;
+    margin-left: -48px;
+    margin-top: -48px;
+  }
+  .boss-parry-target {
+    width: 48px;
+    height: 48px;
+    margin-left: -24px;
+    margin-top: -24px;
+  }
+}
+
+/* ==================== UNIFIED ARCADE HEADER, HERO BANNER & RULES MODAL ==================== */
+.unified-arcade-topbar {
+  width: min(960px, 100%);
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 14px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 2px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+}
+
+.unified-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.unified-brand-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fde047, #4ade80);
+  border: 2px solid #15803d;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  box-shadow: 0 3px 0 #15803d;
+}
+
+.unified-brand-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  line-height: 1.05;
+  font-weight: 800;
+  color: #166534;
+  letter-spacing: 0.02em;
+}
+
+.unified-brand-sub {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.03em;
+}
+
+.unified-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.unified-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 11px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: var(--font-body);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #cbd5e1;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.unified-icon-btn:hover {
+  background: #f1f5f9;
+}
+
+.unified-icon-btn:active {
+  transform: translateY(2px);
+  box-shadow: none;
+}
+
+.btn-help-circle {
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 2px 0 #cbd5e1;
+}
+
+.unified-lobby-hero {
+  width: min(820px, 100%);
+  margin: 4px auto 16px;
+  text-align: center;
+}
+
+.unified-lobby-badge {
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #b45309;
+  font-size: 0.74rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.unified-hero-title {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: 2.05rem;
+  line-height: 1.08;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.unified-hero-sub {
+  margin: 0 auto;
+  max-width: 640px;
+  font-size: 0.92rem;
+  color: #475569;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.unified-quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.unified-quick-strip-left {
+  justify-content: flex-start;
+  margin-top: 8px;
+  gap: 6px;
+}
+
+.unified-quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #1e293b;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.unified-quick-pill code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #e2e8f0;
+  font-weight: 900;
+  font-size: 0.72rem;
+  font-family: inherit;
+  color: #0f172a;
+}
+
+.unified-hub-banner {
+  margin-bottom: 10px;
+}
+
+.unified-hub-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.unified-hub-banner-top .unified-lobby-badge {
+  margin-bottom: 0;
+}
+
+.unified-hub-title {
+  margin: 0 0 4px !important;
+  color: #0f172a !important;
+  -webkit-text-fill-color: #0f172a !important;
+  background: none !important;
+}
+
+.unified-hub-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  color: #475569;
+  line-height: 1.4;
+  font-weight: 700;
+}
+
+/* Unified Rules Help Modal */
+.unified-help-card {
+  width: min(620px, 100%) !important;
+  border-radius: 26px !important;
+  border: 3px solid #ffffff !important;
+  padding: 22px 26px 24px !important;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.98) !important;
+}
+
+.unified-help-card h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  line-height: 1.12;
+  color: #0f172a;
+}
+
+.unified-help-list {
+  margin: 0 0 18px;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: #334155;
+  line-height: 1.48;
+  font-weight: 700;
+}
+
+.unified-help-list strong {
+  color: #0f172a;
+  font-weight: 900;
+}
+
+.unified-help-list code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  font-weight: 800;
+  font-size: 0.84em;
+  color: #0f172a;
+}
+
+.unified-help-cta {
+  width: 100%;
+  padding: 13px 20px;
+  border-radius: 16px;
+  border: 2.5px solid #15803d;
+  background: linear-gradient(180deg, #68d37b 0%, #48bb5e 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #15803d, 0 8px 18px rgba(22, 163, 74, 0.25);
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.unified-help-cta:hover {
+  filter: brightness(1.05);
+}
+
+.unified-help-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #15803d;
+}
+
+@media (max-width: 640px) {
+  .unified-arcade-topbar {
+    padding: 7px 10px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+  .unified-brand-sub,
+  .unified-btn-text {
+    display: none;
+  }
+  .unified-brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+  }
+  .unified-brand-title {
+    font-size: 1.05rem;
+  }
+  .unified-icon-btn {
+    min-width: 38px;
+    height: 38px;
+    padding: 0 9px;
+  }
+  .unified-hero-title {
+    font-size: 1.6rem;
+  }
+  .unified-hero-sub {
+    font-size: 0.82rem;
+  }
+  .unified-quick-pill {
+    font-size: 0.72rem;
+    padding: 4px 9px;
+  }
+  .unified-hub-banner {
+    text-align: center;
+  }
+  .unified-hub-banner-top {
+    justify-content: center;
+  }
+  .unified-quick-strip-left {
+    justify-content: center;
+  }
+  .unified-help-card {
+    padding: 18px 16px 20px !important;
+  }
+  .unified-help-card h2 {
+    font-size: 1.38rem;
+  }
+  .unified-help-list {
+    font-size: 0.85rem;
+  }
+}
+
+/* ==================== FIXED TOP BAR + COMPACT 2-COLUMN HUB WITH RIGHT-PANEL PROFILES ==================== */
+#screen-hub.screen.active {
+  padding-top: 0;
+}
+
+.hub-fixed-topbar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 48;
+  width: 100%;
+  height: 56px;
+  padding: 6px 18px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 2px solid rgba(15, 23, 42, 0.08) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.07) !important;
+  flex-wrap: nowrap !important;
+}
+
+#screen-hub {
+  animation: none !important;
+}
+
+#screen-hub .hub-main {
+  padding-top: 52px;
+  padding-bottom: 0;
+  min-height: calc(100vh - 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeSlideIn 0.28s ease-out;
+}
+
+#screen-hub .hub-hero {
+  width: min(1200px, 100%);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.86fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+#screen-hub .hub-hero-left {
+  gap: 7px;
+}
+
+#screen-hub .unified-hub-banner {
+  margin-bottom: 2px;
+}
+
+#screen-hub .unified-hub-title {
+  font-size: 1.75rem !important;
+  line-height: 1.08 !important;
+}
+
+#screen-hub .unified-hub-sub {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+#screen-hub .unified-quick-strip-left {
+  margin-top: 6px;
+}
+
+#screen-hub .hub-hero-right {
+  padding: 12px 13px;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+/* Inline Player Switcher Card inside Right Panel */
+.hub-profiles-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #bbf7d0;
+  border-radius: 15px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hub-profiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hub-profiles-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-prof-count {
+  font-size: 0.68rem !important;
+  padding: 1px 7px !important;
+}
+
+.hub-profiles-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-prof-best {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.btn-hub-add-player {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #16a34a;
+  background: #dcfce7;
+  color: #166534;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.btn-hub-add-player:hover {
+  background: #bbf7d0;
+}
+
+.hub-profiles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hub-profile-chip {
+  flex: 1 1 calc(50% - 4px);
+  min-width: 118px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  position: relative;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.hub-profile-chip:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.hub-profile-chip.active {
+  border-color: #16a34a;
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  box-shadow: 0 2px 0 #16a34a;
+}
+
+.hub-prof-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+}
+
+.hub-prof-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hub-prof-name {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-prof-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #b45309;
+}
+
+.hub-prof-del {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: #94a3b8;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.hub-prof-del:hover {
+  color: #e11d48;
+  background: #ffe4e6;
+}
+
+.hub-create-box {
+  margin-top: 2px !important;
+  padding: 9px 10px !important;
+  border-radius: 12px !important;
+}
+
+.hub-create-box .create-header h3 {
+  font-size: 0.88rem;
+}
+
+.hub-create-box .form-group {
+  margin-bottom: 6px;
+}
+
+.hub-create-box input {
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
+}
+
+.hub-avatar-picker {
+  gap: 5px !important;
+}
+
+.hub-avatar-picker .avatar-option {
+  padding: 4px 6px !important;
+  font-size: 0.72rem !important;
+}
+
+/* Compact 3x2 Critters inside Right Panel so Players + Critters BOTH fit above the fold on Desktop! */
+.hub-critters-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+#screen-hub .critter-legend {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+#screen-hub .legend-item {
+  padding: 7px 5px 6px !important;
+  border-radius: 13px !important;
+}
+
+#screen-hub .legend-sprite {
+  width: 44px !important;
+  height: 40px !important;
+}
+
+#screen-hub .legend-short-name {
+  font-size: 0.74rem !important;
+}
+
+#screen-hub .legend-short-tag {
+  font-size: 0.64rem !important;
+}
+
+#screen-hub .critter-detail-bar {
+  padding: 6px 9px !important;
+  font-size: 0.74rem !important;
+}
+
+@media (max-width: 960px) {
+  #screen-hub .hub-main {
+    min-height: 0;
+    align-items: flex-start;
+  }
+  #screen-hub .hub-hero {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 13px 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 10px 8px 14px;
+  }
+  .hub-fixed-topbar {
+    height: 52px;
+    padding: 6px 10px !important;
+  }
+  #screen-hub .hub-main {
+    padding-top: 50px;
+    padding-bottom: 6px;
+  }
+  #screen-hub .hub-hero {
+    padding: 11px 10px;
+    gap: 10px;
+  }
+  #screen-hub .unified-hub-title {
+    font-size: 1.45rem !important;
+  }
+  #screen-hub .unified-hub-sub {
+    font-size: 0.78rem;
+  }
+  .hub-profile-chip {
+    min-width: 105px;
+    padding: 4px 7px;
   }
 }
