@@ -1,7 +1,7 @@
 // Player Profile Persistence (up to 5 players saved in localStorage)
 
 window.ProfileStorage = (function () {
-  const { STORAGE_KEY, MAX_PLAYERS, HAMMERS, SEASONS, AVATARS } = window.GAME_CONFIG;
+  const { STORAGE_KEY, MAX_PLAYERS, HAMMERS, SEASONS, AVATARS, CHARMS, MAX_EQUIPPED_CHARMS, MAX_CHARM_STACK } = window.GAME_CONFIG;
 
   function loadAll() {
     try {
@@ -27,10 +27,14 @@ window.ProfileStorage = (function () {
   }
 
   const SKIN_FIELD_MAP = {
+    bubble: { ownedKey: 'ownedBubbleSkins', styleKey: 'bubbleStyle' },
+    frost: { ownedKey: 'ownedFrostSkins', styleKey: 'frostStyle' },
+    diamond: { ownedKey: 'ownedDiamondSkins', styleKey: 'diamondStyle' },
     rainbow: { ownedKey: 'ownedRainbowSkins', styleKey: 'rainbowStyle' },
     thunder: { ownedKey: 'ownedThunderSkins', styleKey: 'thunderStyle' },
     phoenix: { ownedKey: 'ownedPhoenixSkins', styleKey: 'phoenixStyle' },
     cosmic: { ownedKey: 'ownedCosmicSkins', styleKey: 'cosmicStyle' },
+    magma: { ownedKey: 'ownedMagmaSkins', styleKey: 'magmaStyle' },
   };
 
   function getSkinMeta(hammerId) {
@@ -77,10 +81,14 @@ window.ProfileStorage = (function () {
       : ['wood'];
     const equipped = owned.includes(p.equippedHammer) ? p.equippedHammer : 'wood';
 
+    const bubbleNorm = normalizeHammerSkins(p, owned, 'bubble');
+    const frostNorm = normalizeHammerSkins(p, owned, 'frost');
+    const diamondNorm = normalizeHammerSkins(p, owned, 'diamond');
     const rainbowNorm = normalizeHammerSkins(p, owned, 'rainbow');
     const thunderNorm = normalizeHammerSkins(p, owned, 'thunder');
     const phoenixNorm = normalizeHammerSkins(p, owned, 'phoenix');
     const cosmicNorm = normalizeHammerSkins(p, owned, 'cosmic');
+    const magmaNorm = normalizeHammerSkins(p, owned, 'magma');
 
     const ownedSeasons = Array.isArray(p.ownedSeasons) && p.ownedSeasons.length > 0
       ? Array.from(new Set(['summer', ...p.ownedSeasons]))
@@ -137,6 +145,25 @@ window.ProfileStorage = (function () {
     const validDifficulties = ['easy', 'normal', 'hard'];
     const selectedDifficulty = validDifficulties.includes(p.selectedDifficulty) ? p.selectedDifficulty : 'normal';
 
+    // Normalize Consumable Charms inventory & equipped loadout (max 2 equipped)
+    const charmList = Array.isArray(CHARMS) ? CHARMS : [];
+    const maxStack = Number(MAX_CHARM_STACK) || 9;
+    const maxEquipped = Number(MAX_EQUIPPED_CHARMS) || 2;
+    const rawCharmInv = p.charmInventory && typeof p.charmInventory === 'object' ? p.charmInventory : {};
+    const charmInventory = {};
+    charmList.forEach((c) => {
+      const qty = Math.max(0, Math.min(maxStack, Math.floor(Number(rawCharmInv[c.id]) || 0)));
+      charmInventory[c.id] = qty;
+    });
+    const validCharmIds = new Set(charmList.map((c) => c.id));
+    const equippedCharms = Array.from(
+      new Set(
+        (Array.isArray(p.equippedCharms) ? p.equippedCharms : []).filter(
+          (id) => validCharmIds.has(id) && (charmInventory[id] || 0) > 0
+        )
+      )
+    ).slice(0, maxEquipped);
+
     return {
       id: p.id || ('player_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
       name: String(p.name || 'Người chơi').trim().slice(0, 18) || 'Người chơi',
@@ -146,6 +173,12 @@ window.ProfileStorage = (function () {
       ownedHammers: owned,
       equippedHammer: equipped,
       ownedHammerSkills,
+      ownedBubbleSkins: bubbleNorm.ownedSkins,
+      bubbleStyle: bubbleNorm.activeStyle,
+      ownedFrostSkins: frostNorm.ownedSkins,
+      frostStyle: frostNorm.activeStyle,
+      ownedDiamondSkins: diamondNorm.ownedSkins,
+      diamondStyle: diamondNorm.activeStyle,
       ownedRainbowSkins: rainbowNorm.ownedSkins,
       rainbowStyle: rainbowNorm.activeStyle,
       ownedThunderSkins: thunderNorm.ownedSkins,
@@ -154,12 +187,16 @@ window.ProfileStorage = (function () {
       phoenixStyle: phoenixNorm.activeStyle,
       ownedCosmicSkins: cosmicNorm.ownedSkins,
       cosmicStyle: cosmicNorm.activeStyle,
+      ownedMagmaSkins: magmaNorm.ownedSkins,
+      magmaStyle: magmaNorm.activeStyle,
       ownedSeasons,
       equippedSeason,
       ownedMapCritterPacks,
       activeMapCritterPacks,
       ownedMapSkins,
       mapSkinStyles,
+      charmInventory,
+      equippedCharms,
       createdAt: p.createdAt || Date.now(),
       lastPlayedAt: p.lastPlayedAt || Date.now(),
       stats: {
@@ -177,6 +214,10 @@ window.ProfileStorage = (function () {
         bossesDefeated: Number(p.stats?.bossesDefeated) || 0,
         puzzlesSolved: Number(p.stats?.puzzlesSolved) || 0,
         stormSurvivorRounds: Number(p.stats?.stormSurvivorRounds) || 0,
+        charmsUsed: Number(p.stats?.charmsUsed) || 0,
+        bestBossRushCleared: Number(p.stats?.bestBossRushCleared) || 0,
+        bossRushClears: Number(p.stats?.bossRushClears) || 0,
+        bestBossRushTimeSec: Number(p.stats?.bestBossRushTimeSec) || 0,
         modesPlayed: Array.isArray(p.stats?.modesPlayed)
           ? Array.from(new Set(p.stats.modesPlayed))
           : [],
@@ -435,6 +476,85 @@ window.ProfileStorage = (function () {
     return { ok: true, profile: updateProfile(profile) };
   }
 
+  function buyCharm(profileId, charmId, qty = 1) {
+    const charmList = Array.isArray(CHARMS) ? CHARMS : [];
+    const charm = charmList.find((c) => c.id === charmId);
+    if (!charm) return { ok: false, error: 'Không tìm thấy bùa này.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+
+    const maxStack = Number(MAX_CHARM_STACK) || 9;
+    const maxEquipped = Number(MAX_EQUIPPED_CHARMS) || 2;
+    const buyCount = qty === 3 ? 3 : 1;
+    const curQty = Number(profile.charmInventory?.[charmId]) || 0;
+    if (curQty >= maxStack) {
+      return { ok: false, error: `Kho ${charm.shortName} đã đầy (${maxStack}/${maxStack})!` };
+    }
+    const actualCount = Math.min(buyCount, maxStack - curQty);
+    const totalPrice = actualCount === 3 && charm.bundlePrice ? charm.bundlePrice : charm.price * actualCount;
+    if (profile.gold < totalPrice) {
+      return { ok: false, error: `Bạn cần thêm ${totalPrice - profile.gold} vàng nữa!` };
+    }
+
+    profile.gold -= totalPrice;
+    profile.charmInventory = {
+      ...(profile.charmInventory || {}),
+      [charmId]: curQty + actualCount,
+    };
+    const equipped = Array.isArray(profile.equippedCharms) ? [...profile.equippedCharms] : [];
+    if (!equipped.includes(charmId) && equipped.length < maxEquipped) {
+      equipped.push(charmId);
+      profile.equippedCharms = equipped;
+    }
+    return { ok: true, profile: updateProfile(profile), purchased: true, count: actualCount };
+  }
+
+  function toggleEquipCharm(profileId, charmId) {
+    const charmList = Array.isArray(CHARMS) ? CHARMS : [];
+    const charm = charmList.find((c) => c.id === charmId);
+    if (!charm) return { ok: false, error: 'Không tìm thấy bùa này.' };
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false, error: 'Không tìm thấy người chơi.' };
+
+    const curQty = Number(profile.charmInventory?.[charmId]) || 0;
+    if (curQty <= 0) {
+      return { ok: false, error: `Bạn chưa có ${charm.shortName} trong túi!` };
+    }
+    const maxEquipped = Number(MAX_EQUIPPED_CHARMS) || 2;
+    const equipped = Array.isArray(profile.equippedCharms) ? [...profile.equippedCharms] : [];
+    const idx = equipped.indexOf(charmId);
+    let nowEquipped = false;
+    if (idx !== -1) {
+      equipped.splice(idx, 1);
+      nowEquipped = false;
+    } else {
+      if (equipped.length >= maxEquipped) {
+        equipped.shift();
+      }
+      equipped.push(charmId);
+      nowEquipped = true;
+    }
+    profile.equippedCharms = equipped;
+    return { ok: true, equipped: nowEquipped, profile: updateProfile(profile) };
+  }
+
+  function consumeCharm(profileId, charmId) {
+    const profile = getProfile(profileId);
+    if (!profile) return { ok: false };
+    const curQty = Number(profile.charmInventory?.[charmId]) || 0;
+    if (curQty <= 0) return { ok: false };
+    const nextQty = Math.max(0, curQty - 1);
+    profile.charmInventory = {
+      ...(profile.charmInventory || {}),
+      [charmId]: nextQty,
+    };
+    if (nextQty <= 0 && Array.isArray(profile.equippedCharms)) {
+      profile.equippedCharms = profile.equippedCharms.filter((id) => id !== charmId);
+    }
+    profile.stats.charmsUsed = (Number(profile.stats.charmsUsed) || 0) + 1;
+    return { ok: true, remaining: nextQty, profile: updateProfile(profile) };
+  }
+
   return {
     loadAll,
     createProfile,
@@ -455,5 +575,8 @@ window.ProfileStorage = (function () {
     toggleMapCritterPack,
     buyMapSkin,
     equipMapSkin,
+    buyCharm,
+    toggleEquipCharm,
+    consumeCharm,
   };
 })();

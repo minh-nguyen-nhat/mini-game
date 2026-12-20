@@ -9,30 +9,32 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
-  <div id="app">
+  <div id="app" class="in-lobby">
     <!-- Top Arcade Header Bar -->
     <header class="top-bar">
       <div class="brand">
-        <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
-          <defs>
-            <clipPath id="tqBrandClip"><circle cx="32" cy="32" r="27" /></clipPath>
-          </defs>
-          <g clip-path="url(#tqBrandClip)">
-            <rect x="0" y="0" width="32" height="32" fill="#ff7096" />
-            <rect x="32" y="0" width="32" height="32" fill="#ffd000" />
-            <rect x="0" y="32" width="32" height="32" fill="#e85d04" />
-            <rect x="32" y="32" width="32" height="32" fill="#38bdf8" />
-          </g>
-          <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4" />
-          <circle cx="32" cy="32" r="29" fill="none" stroke="#ffbe0b" stroke-width="2" />
-          <path d="M18 42 L21 24 L28.5 31.5 L32 20 L35.5 31.5 L43 24 L46 42 Z" fill="#ffe066" stroke="#8a3c00" stroke-width="2.4" stroke-linejoin="round" />
-          <circle cx="32" cy="35.5" r="2.8" fill="#ff3b6b" />
-        </svg>
+        <div class="brand-icon-box" aria-hidden="true">
+          <svg class="brand-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
+            <defs>
+              <clipPath id="tqBrandClip"><circle cx="32" cy="32" r="27" /></clipPath>
+            </defs>
+            <g clip-path="url(#tqBrandClip)">
+              <rect x="0" y="0" width="32" height="32" fill="#ff7096" />
+              <rect x="32" y="0" width="32" height="32" fill="#ffd000" />
+              <rect x="0" y="32" width="32" height="32" fill="#e85d04" />
+              <rect x="32" y="32" width="32" height="32" fill="#38bdf8" />
+            </g>
+            <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4" />
+            <path d="M18 42 L21 24 L28.5 31.5 L32 20 L35.5 31.5 L43 24 L46 42 Z" fill="#ffe066" stroke="#8a3c00" stroke-width="2.4" stroke-linejoin="round" />
+            <circle cx="32" cy="35.5" r="2.8" fill="#ff3b6b" />
+          </svg>
+        </div>
         <div class="brand-text">
           <h1>ĐƯỜNG ĐUA TỨ QUÝ</h1>
+          <span class="brand-sub">Giải Cứu Công Chúa</span>
         </div>
       </div>
 
@@ -76,8 +78,8 @@
           <span class="btn-icon" id="swapSideIcon" aria-hidden="true">⇅</span>
           <span class="btn-label" id="swapSideText"> Đổi bên</span>
         </button>
-        <button id="btnSound" type="button" class="icon-btn" title="Bật/Tắt âm thanh (M)" aria-label="Âm thanh"><span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span></button>
-        <button id="btnMusic" type="button" class="icon-btn" title="Bật/Tắt nhạc nền" aria-label="Nhạc nền"><span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span></button>
+        <button id="btnSound" type="button" class="icon-btn" title="Bật/Tắt âm thanh &amp; nhạc nền (M)" aria-label="Âm thanh"><span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span></button>
+        <button id="btnHelp" type="button" class="icon-btn help-icon-btn" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi"><span class="btn-icon" aria-hidden="true">❓</span></button>
         <button id="btnPause" type="button" class="icon-btn hidden" title="Tạm dừng (P hoặc Esc)" aria-label="Tạm dừng"><span class="btn-icon" aria-hidden="true">⏸</span><span class="btn-label"> Tạm dừng</span></button>
         <button id="btnBackMenu" type="button" class="icon-btn hidden" title="Quay về chọn nhân vật" aria-label="Quay về chọn nhân vật"><span class="btn-icon" aria-hidden="true">🏠</span><span class="btn-label"> Chọn lại</span></button>
       </div>
@@ -194,140 +196,105 @@
     <!-- Character Selection Overlay (Start Screen) -->
     <div class="overlay-backdrop" id="selectOverlay">
       <div class="select-modal">
-        <div class="modal-header">
-          <div class="princess-story">
-            <h2>
-              <svg class="title-logo-svg" viewBox="0 0 64 64" aria-hidden="true">
-                <defs>
-                  <clipPath id="tqTitleClip"><circle cx="32" cy="32" r="27" /></clipPath>
-                </defs>
-                <g clip-path="url(#tqTitleClip)">
-                  <rect x="0" y="0" width="32" height="32" fill="#ff7096" />
-                  <rect x="32" y="0" width="32" height="32" fill="#ffd000" />
-                  <rect x="0" y="32" width="32" height="32" fill="#e85d04" />
-                  <rect x="32" y="32" width="32" height="32" fill="#38bdf8" />
-                </g>
-                <circle cx="32" cy="32" r="27" fill="none" stroke="#ffffff" stroke-width="4" />
-                <circle cx="32" cy="32" r="29" fill="none" stroke="#ffbe0b" stroke-width="2" />
-                <path d="M18 42 L21 24 L28.5 31.5 L32 20 L35.5 31.5 L43 24 L46 42 Z" fill="#ffe066" stroke="#8a3c00" stroke-width="2.4" stroke-linejoin="round" />
-                <circle cx="32" cy="35.5" r="2.8" fill="#ff3b6b" />
-              </svg>
-              <span class="title-text">ĐƯỜNG ĐUA TỨ QUÝ</span>
-            </h2>
+        <div class="lobby-left-card">
+          <div class="modal-header">
+            <div class="unified-lobby-hero">
+              <div class="unified-lobby-badge">👑 CHẠY ĐUA 4 MÙA · ĐA NGƯỜI CHƠI</div>
+              <h2 class="unified-hero-title">Đường Đua Tứ Quý</h2>
+              <p class="unified-hero-sub">
+                Chọn nhân vật Xuân – Hạ – Thu – Đông, vượt ống cống, né cầu lửa và gom món ăn bật Khiên &amp; Tên Lửa để về đích giải cứu Công Chúa!
+              </p>
+              <div class="unified-quick-strip" aria-label="Mẹo chơi nhanh">
+                <span class="unified-quick-pill">⬆️ <strong>Nhảy kép</strong> (<code>W</code> / <code>↑</code> / Chạm 2 lần)</span>
+                <span class="unified-quick-pill">⬇️ <strong>Trượt né</strong> (<code>S</code> / <code>↓</code> / Kéo xuống)</span>
+              </div>
+            </div>
+
+            <!-- Player Setup & Game Mode Selectors (Fixed Row 1 + Contextual Row 2) -->
+            <div class="mode-controls">
+              <div class="mode-controls-row mode-row-primary">
+                <div class="seg-group" id="playerTypeGroup" role="group" aria-label="Kiểu chơi">
+                  <button type="button" class="seg-btn active" data-players="2p">👥 2 Người</button>
+                  <button type="button" class="seg-btn" data-players="bot">🤖 Đấu Bot</button>
+                  <button type="button" class="seg-btn" data-players="solo">👤 1 Người</button>
+                </div>
+
+                <div class="seg-group" id="gameModeGroup" role="group" aria-label="Chế độ chơi">
+                  <button type="button" class="seg-btn active" data-mode="survival">⚔️ Sinh Tồn</button>
+                  <button type="button" class="seg-btn" data-mode="time60">⏱️ Đua 60s</button>
+                  <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
+                </div>
+              </div>
+
+              <div class="mode-controls-row mode-row-secondary">
+                <div class="seg-group bot-diff-group hidden" id="botLevelGroup" role="group" aria-label="Độ khó Bot">
+                  <button type="button" class="seg-btn seg-sm" data-bot="easy">Dễ</button>
+                  <button type="button" class="seg-btn seg-sm active" data-bot="medium">Vừa</button>
+                  <button type="button" class="seg-btn seg-sm" data-bot="hard">Khó</button>
+                </div>
+
+                <div class="seg-group bot-view-group hidden" id="botViewGroup" role="group" aria-label="Kiểu hiển thị Bot">
+                  <button type="button" class="seg-btn seg-sm active" data-botview="pip" title="Thu nhỏ màn hình Bot lên góc trên trái">▣ Bot góc trái</button>
+                  <button type="button" class="seg-btn seg-sm" data-botview="split" title="Chia đôi màn hình 50/50 với Bot">⬓ Chia 50/50</button>
+                </div>
+
+                <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
+                  <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
+                    <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                      <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
+                      <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
+                    </svg>
+                    <span>Ngang</span>
+                  </button>
+                  <button type="button" class="seg-btn seg-split" data-split="vertical" title="Chia dọc: Trái / Phải">
+                    <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                      <rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />
+                      <rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />
+                    </svg>
+                    <span>Dọc</span>
+                  </button>
+                </div>
+
+                <button type="button" class="seg-btn swap-side-modal-btn hidden" id="btnSwapSideModal" title="Đổi vị trí Bạn ↔ Bot">⇅ Bạn: Dưới</button>
+              </div>
+            </div>
+
+            <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
           </div>
 
-          <!-- Player Setup & Game Mode Selectors -->
-          <div class="mode-controls">
-            <div class="seg-group" id="playerTypeGroup" role="group" aria-label="Kiểu chơi">
-              <button type="button" class="seg-btn active" data-players="2p">👥 2 Người</button>
-              <button type="button" class="seg-btn" data-players="bot">🤖 Đấu Bot</button>
-              <button type="button" class="seg-btn" data-players="solo">👤 1 Người</button>
-            </div>
-
-            <div class="seg-group bot-diff-group hidden" id="botLevelGroup" role="group" aria-label="Độ khó Bot">
-              <button type="button" class="seg-btn seg-sm" data-bot="easy">Dễ</button>
-              <button type="button" class="seg-btn seg-sm active" data-bot="medium">Vừa</button>
-              <button type="button" class="seg-btn seg-sm" data-bot="hard">Khó</button>
-            </div>
-
-            <div class="seg-group" id="gameModeGroup" role="group" aria-label="Chế độ chơi">
-              <button type="button" class="seg-btn active" data-mode="survival">⚔️ Sinh Tồn</button>
-              <button type="button" class="seg-btn" data-mode="time60">⏱️ Đua 60s</button>
-              <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
-            </div>
-
-            <div class="seg-group bot-view-group hidden" id="botViewGroup" role="group" aria-label="Kiểu hiển thị Bot">
-              <button type="button" class="seg-btn seg-sm active" data-botview="pip" title="Thu nhỏ màn hình Bot lên góc trên trái">▣ Bot góc trái</button>
-              <button type="button" class="seg-btn seg-sm" data-botview="split" title="Chia đôi màn hình 50/50 với Bot">⬓ Chia 50/50</button>
-            </div>
-
-            <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
-              <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
-                <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
-                  <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
-                  <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
-                </svg>
-                <span>Chia ngang</span>
-              </button>
-              <button type="button" class="seg-btn seg-split" data-split="vertical" title="Chia dọc: Trái / Phải">
-                <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
-                  <rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />
-                  <rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />
-                </svg>
-                <span>Chia dọc</span>
-              </button>
-            </div>
-
-            <button type="button" class="seg-btn swap-side-modal-btn hidden" id="btnSwapSideModal" title="Đổi vị trí Bạn ↔ Bot">⇅ Bạn: Dưới</button>
-          </div>
-
-          <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
-        </div>
-
-        <div class="select-grid" id="selectGrid">
-          <!-- Player 1 Picker -->
-          <div class="picker-column p1-col" id="p1PickerCol">
-            <div class="picker-header">
-              <span class="player-badge p1-badge" id="p1PickerBadge">P1 · TRÁI</span>
-              <span class="picker-hint" id="p1PickerHint"><kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd></span>
-            </div>
-            <div class="char-cards" id="p1CharCards"></div>
-            <div class="ready-row" id="p1ReadyRow">
-              <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Sẵn sàng (W)</button>
-            </div>
-          </div>
-
-          <!-- Player 2 / Bot Picker -->
-          <div class="picker-column p2-col" id="p2PickerCol">
-            <div class="picker-header">
-              <span class="player-badge p2-badge" id="p2PickerBadge">P2 · PHẢI</span>
-              <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd></span>
-            </div>
-            <div class="char-cards" id="p2CharCards"></div>
-            <div class="ready-row" id="p2ReadyRow">
-              <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Sẵn sàng (↑)</button>
-            </div>
+          <div class="modal-footer modal-footer-clean">
+            <button id="btnStartGame" class="start-btn">▶ BẮT ĐẦU</button>
           </div>
         </div>
 
-        <div class="quick-tips-wrap">
-          <div class="quick-tips">
-            <span class="tip-pill">⬆️⬆️ Nhảy kép</span>
-            <span class="tip-pill">⬇️ Trượt né</span>
-            <span class="tip-pill">🟩 Bắt buộc nhảy ống</span>
-            <span class="tip-pill">15 món → 🛡️ · 30 → 🚀</span>
-            <button type="button" class="guide-toggle-btn" id="btnToggleGuide" aria-expanded="false" aria-controls="guideDetails">
-              📖 Chi tiết <span class="guide-arrow">▾</span>
-            </button>
-          </div>
+        <div class="lobby-right-card">
+          <div class="select-grid" id="selectGrid">
+            <!-- Player 1 Picker -->
+            <div class="picker-column p1-col" id="p1PickerCol">
+              <div class="picker-header">
+                <span class="player-badge p1-badge" id="p1PickerBadge">P1 · TRÁI</span>
+                <span class="picker-hint" id="p1PickerHint"><kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd></span>
+              </div>
+              <div class="char-cards" id="p1CharCards"></div>
+              <div class="ready-row" id="p1ReadyRow">
+                <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Sẵn sàng (W)</button>
+              </div>
+            </div>
 
-          <div class="guide-details hidden" id="guideDetails">
-            <div class="guide-grid">
-              <div class="guide-item">
-                <span class="guide-icon">🟩</span>
-                <div><strong>Ống cống &amp; Gạch treo:</strong> Đều là block rắn (đụng mặt trước bị đẩy lùi); có thể nhảy lên chạy trên đỉnh gạch để ăn thưởng hoặc kéo xuống / giữ <kbd>S</kbd>/<kbd>↓</kbd> trượt chui gầm.</div>
+            <!-- Player 2 / Bot Picker -->
+            <div class="picker-column p2-col" id="p2PickerCol">
+              <div class="picker-header">
+                <span class="player-badge p2-badge" id="p2PickerBadge">P2 · PHẢI</span>
+                <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd></span>
               </div>
-              <div class="guide-item">
-                <span class="guide-icon">⬆️⬆️</span>
-                <div><strong>Cử chỉ cảm ứng &amp; Đa điểm:</strong> Chạm để nhảy (chạm 2 lần nhảy kép), <strong>kéo ngang ◀▶</strong> để tiến/lùi né Cầu Lửa, <strong>kéo xuống</strong> để trượt; hỗ trợ đa điểm 2 tay tự do!</div>
-              </div>
-              <div class="guide-item">
-                <span class="guide-icon">📈</span>
-                <div><strong>Cấp độ tăng dần:</strong> Cấp 1 (Ống, Gạch, Ong) → Cấp 2 (+ Nấm, Ống bậc thang, Ống Hoa) → Cấp 3 (+ Bom -1 ❤️, Đàn Ong đôi, Cầu Lửa ⚠️) → Cấp 4 (+ Tên Lửa, Bom nảy, Hố lửa, Ngày/Đêm).</div>
-              </div>
-              <div class="guide-item">
-                <span class="guide-icon">❤️</span>
-                <div><strong>Món ăn &amp; Trái tim:</strong> Đủ 15 món → <strong>Khiên</strong>, đủ 30 món → <strong>🚀 Tên lửa</strong>. Chỉ ăn <strong>❤️ Tim</strong> rơi ra mới hồi tim!</div>
+              <div class="char-cards" id="p2CharCards"></div>
+              <div class="ready-row" id="p2ReadyRow">
+                <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Sẵn sàng (↑)</button>
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="modal-footer">
-          <a href="../../index.html" class="secondary-btn" style="text-decoration:none;">← Kho Game</a>
-          <button id="btnStartGame" class="start-btn">▶ BẮT ĐẦU</button>
         </div>
       </div>
     </div>
@@ -347,6 +314,20 @@
           <button id="btnRestartFromPause" class="secondary-btn">🔄 Chơi lại ngay</button>
           <button id="btnMenuFromPause" class="secondary-btn">🦊 Đổi nhân vật</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Help / How-to-Play Rules Overlay -->
+    <div class="overlay-backdrop help-overlay hidden" id="helpOverlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="help-modal-card">
+        <h2 id="helpTitle">📖 Cách Chơi Đường Đua Tứ Quý</h2>
+        <ul class="unified-help-list">
+          <li><strong>Điều khiển linh hoạt:</strong> Người chơi 1 dùng <code>W</code> (nhảy / nhảy kép), <code>S</code> (trượt), <code>A</code>/<code>D</code> (tiến lùi); Người chơi 2 dùng <code>↑</code> <code>↓</code> <code>←</code> <code>→</code>. Trên cảm ứng: <strong>chạm</strong> để nhảy, <strong>kéo xuống</strong> trượt chui gầm, <strong>kéo ngang</strong> né cầu lửa.</li>
+          <li><strong>Vượt chướng ngại vật:</strong> 🟩 <strong>Ống cống &amp; Gạch treo</strong> là block rắn — hãy nhảy lên đỉnh gạch ăn thưởng hoặc trượt chui qua gầm! Né 💣 <strong>Bom</strong>, 🐝 <strong>Ong</strong>, 🔥 <strong>Cầu Lửa</strong> và <strong>Hố lửa</strong> để giữ tim.</li>
+          <li><strong>Gom món ăn tích chiêu:</strong> Ăn đủ <strong>15 món</strong> tự động kích hoạt <strong>🛡️ Khiên Bảo Hộ</strong>; đủ <strong>30 món</strong> phóng <strong>🚀 Tên Lửa</strong> tấn công đối thủ! Ăn <strong>❤️ Tim rơi</strong> để hồi mạng.</li>
+          <li><strong>4 Cấp độ &amp; 3 Chế độ đấu:</strong> Cấp độ tăng dần từ <strong>Cấp 1 → Cấp 4</strong> (xuất hiện thêm Nấm, Bom nảy, Tên Lửa &amp; Ngày/Đêm). Chọn <strong>⚔️ Sinh Tồn</strong> (trụ lâu nhất), <strong>⏱️ Đua 60s</strong> (cao điểm nhất) hoặc <strong>🏰 Đua 500m</strong> (về đích trước giải cứu Công Chúa)!</li>
+        </ul>
+        <button id="btnCloseHelp" type="button" class="unified-help-cta">👍 Đã Hiểu!</button>
       </div>
     </div>
 
@@ -402,6 +383,6 @@
   <script src="js/audio.js?v=7"></script>
   <script src="js/renderer.js?v=9"></script>
   <script src="js/engine.js?v=11"></script>
-  <script src="js/main.js?v=12"></script>
+  <script src="js/main.js?v=15"></script>
 </body>
 </html>

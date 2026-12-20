@@ -1,6 +1,6 @@
 # 🎮 Kho Mini Game Vui Nhộn
 
-Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (không cần cài đặt thư viện hay bước build), đi kèm trang **Dashboard** (`index.html`) giúp lọc theo số người chơi và chuyển đổi game nhanh chóng. Toàn bộ âm thanh được tổng hợp trực tiếp bằng **Web Audio API**, hỗ trợ lưu tiến trình/kỷ lục cục bộ qua `localStorage` và hiển thị tiếng Việt đầy đủ với font `Baloo 2`.
+Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (không cần cài đặt thư viện hay bước build), đi kèm trang **Dashboard** (`index.html`) giúp lọc theo số người chơi và chuyển đổi game nhanh chóng. Cả 5 game đều chia sẻ chung ngôn ngữ thiết kế arcade sáng sủa (thanh Top Bar đồng bộ 3 nút **`← · 🔊 · ❓`**, Hero Banner mẹo nhanh, hộp thoại **`📖 Cách Chơi`** rõ ràng và favicon vector SVG riêng trên từng tab trình duyệt), tổng hợp âm thanh trực tiếp bằng **Web Audio API** và lưu tiến trình/kỷ lục cục bộ qua `localStorage`.
 
 > 📋 Xem lịch sử cập nhật chi tiết tại [CHANGELOG.md](./CHANGELOG.md).
 
@@ -9,22 +9,16 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
 ## 🕹️ Danh sách Mini Game
 
 ### 1. 🐹 Đập Chuột Chũi Đồng Cỏ (`games/whack-a-mole/`)
-- **Thể loại:** 1 người chơi · Phản xạ · Tích vàng & Sưu tầm · Hỗ trợ cả Desktop & Mobile
-- **6 chế độ chơi:**
-  - **🌿 Cổ Điển (60s):** Màn chuẩn 60 giây với 3 giai đoạn tăng độ khó mượt mà (mặc định).
-  - **⚡ Siêu Tốc (30s):** Nhịp độ cực nhanh với mật độ thú bạn cao cần né chuẩn, Chuột Hoàng Kim siêu hiếm (chỉ ở lại `1.4s`).
-  - **❤️ Sinh Tồn (3 ❤️):** Vô tận với 3 tim, đập nhầm thú bạn mất tim (Gấu Nâu `-2 ❤️`), tốc độ xuất hiện & biến mất tăng liên tục theo thời gian (`x1.0 → x3.6`).
-  - **🎯 Săn Vàng (45s):** Chỉ xuất hiện Chuột Hoàng Kim (`≤50%`) xen lẫn Chim Sẻ Vàng & Ong Vàng cực dễ gây nhiễu.
-  - **🌪️ Biến Ảo (60s):** Mỗi `15s` toàn bộ 10 khóm cỏ tự đổi vị trí; `10s` cuối nổ **Cơn Bão Chuột Fever**.
-  - **👑 Đấu Trùm (60s):** Đúng `5s` cuối **Chuột Vua** (`7 HP`) xuất hiện — đập liên tiếp 7 nhát trước khi hết giờ để nổ hũ `+25 vàng`.
-- **Sinh vật & Chuỗi Combo:**
-  - **Mục tiêu:** Chuột Chũi (`+1 vàng`, ở lại `3–4s`), Chuột Hoàng Kim (`+3 vàng`, chỉ ở lại `2s`), Chuột Vua (`+25 vàng`).
-  - **Thú bạn cần tránh:** Gấu Nâu (`-2 vàng`, cào 3 vuốt `1s`), Chim Sẻ Vàng (`-1 vàng`, phịch phân che màn hình `2s`), Nhím Nâu (`-1 vàng`, choáng búa `1.5s`), Ong Vàng (`-1 vàng`, `-2s` thời gian).
-  - **Thưởng Combo & Vòng đếm ngược:** Đạt mốc `x3` (`+1`), `x6` (`+2`), `x10` (`+3`), `x15` (`+4`) vàng mỗi cú đập trúng; chuỗi Combo có vòng đếm ngược linh hoạt chạy quanh huy hiệu và tự tạm dừng khi bị choáng.
-- **Cửa Hàng (`10 loại búa` · `Kỹ năng thực chiến` · `8 môi trường`) & Đổi nhanh tại Sảnh:**
-  - **10 loại búa** (kèm thanh đổi nhanh Búa / Ngoại trang / Môi trường ngay tại Sảnh không cần mở Cửa Hàng): *Búa Gỗ* (0), *Hoa Anh Đào* (100), *Trái Tim* (200) và **7 búa có kỹ năng thực chiến** (kèm sẵn kỹ năng đầu, mở khóa thêm kỹ năng nâng cao bằng vàng, hỗ trợ xem thử `✨` giữa màn hình): *Thủy Tinh* (350), *Băng Giá* (500), *Kim Cương Hoàng Gia* (700), *Cầu Vồng* (900), *Sấm Sét* (1200 · 2 ngoại trang), *Phượng Hoàng* (1600 · 2 ngoại trang), và *Búa Vũ Trụ* (2200 · 3 tuyệt kỹ *Tinh Đồ Vũ Trụ*, *Hố Đen Gargantua*, *Siêu Tân Tinh Bùng Nổ* · 2 ngoại trang).
-  - **8 môi trường có hiệu ứng gameplay riêng (lợi & đánh đổi)** kèm khóm cỏ và thời tiết 60fps: *Mùa Hạ* (0), *Mùa Xuân* (300), *Mùa Thu* (450), *Mùa Đông* (600), *Cánh Đồng Lúa Mù Cang Chải* (800), *Sa Mạc Sahara* (1000), *Đại Dương Xanh Thẳm* (1200), *Bề Mặt Mặt Trăng* (1500).
-- **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **22 huy hiệu** và bảng thống kê **12 chỉ số**.
+- **Thể loại:** 1 người chơi · Phản xạ · Chiến thuật Bùa & Sưu tầm · Hỗ trợ cả Desktop & Mobile
+- **4 chế độ chơi × 3 mức độ khó (`🌱 Dễ · ⚡ Trung Bình · 🔥 Cao`):**
+  - **👑 Đấu Trùm (60s):** 60 giây kịch tính kèm sự kiện bản đồ, thử thách Đố nhanh phản xạ và 15 giây cuối quyết đấu Trùm bản địa (đổi hố né đòn, gồng phản công phá chiêu & Khiên Gai phản đòn).
+  - **⚔️ Liên Đấu 6 Trùm — Đấu Trường Sinh Tử (`Boss Rush v2`):** Chinh phục liên tiếp **6 Trùm Hệ Sinh Thái** (kết màn **🌋 Hỏa Long Vương Dung Nham**) với **4 Tim sinh tử ❤️**, **Khóa Pha 50% HP**, **Vòng Canh Nhịp ⚡ PARRY**, tương tác bàn chơi đa tầng (**🧙‍♂️ Hộ Vệ hồi máu**, **💣 Bom hẹn giờ**, **🔢 Phá Ấn thứ tự ①→②→③**, **🔥 Ô Dung Nham Cháy**), **🔥 Thanh Nộ Làm Chậm Thời Gian (Overdrive ×2 HP)**, chọn **Thẻ Cường Hóa & 4 Thẻ Giao Kèo Rủi Ro (kiểu Hades)** giữa mỗi ải, chấm hạng **`S+ / S / A / B`** và nổ **Rương Vàng Quán Quân**!
+  - **❤️ Sinh Tồn (3 ❤️):** Vô tận với 3 tim, tốc độ co giãn mượt theo độ khó cùng chu kỳ Sự kiện bản đồ, Đố nhanh, Đảo Luật 15s và Mini-Boss hồi tim định kỳ.
+  - **⚡ Siêu Tốc (30s):** Thú trồi thụt siêu tốc độ, cao trào **10s cuối Siêu Xung (`x2` vàng)** mỗi cú đập chuẩn.
+- **Cửa Hàng (`11 loại búa` · `9 bản đồ` · `4 Bùa Bổ Trợ`):**
+  - **🎒 4 Bùa Bổ Trợ chiến thuật (mang tối đa 2 loại/ván, mua lẻ `×1` hoặc gói `×3` giảm 13%):** *🛡️ Bùa Hộ Mệnh* (đỡ trọn 1 lỗi đập nhầm đầu tiên), *🧲 Nam Châm Hoàng Kim* (`+60%` Chuột Vàng cả ván & `+1 🪙` mỗi cú đập trong `20s` đầu), *⏳ Đồng Hồ Sinh Lực* (`+10s` hoặc `+1 ❤️` ở Sinh Tồn) và *💥 Bom Sấm Sét* (kích hoạt nút nổi hoặc phím `Space` quét sạch chuột, giải phạt, phá Khiên & gây `3 HP` + choáng Trùm `1.4s`).
+  - **11 loại búa** (kèm thần binh mới **🐉 Búa Hỏa Long Dung Nham** với 3 skin *🌋 Xích Viêm Long · 💙 Lam Viêm Long · 💜 Tử Long Nham* & 3 tuyệt kỹ nâng cấp *🌋 Địa Chấn Dung Nham → ☄️ Thiên Thạch Hỏa Long → 🐉 Hỏa Long Giáng Thế*; tổng **8/11 búa có bộ Skin ngoại trang** kèm hiệu ứng hạt riêng) và **9 bản đồ** (kèm bản đồ mới **🌋 Núi Lửa Dung Nham** có Đêm Dung Nham Tím, bộ Quái Thú Nham Thạch & Trùm **👑 Hỏa Long Vương**).
+- **Hồ sơ & Thành tích:** Lưu tối đa **5 hồ sơ người chơi** (6 ảnh đại diện), **27 huy hiệu** và bảng thống kê chi tiết.
 
 ### 2. 👑 Đường Đua Tứ Quý — Giải Cứu Công Chúa (`games/duong-dua-tu-quy/`)
 - **Thể loại:** 1 người chơi / Đấu Bot AI / 2 người chơi chia màn hình · Đua vượt chướng ngại 4 mùa
@@ -40,7 +34,7 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
 - **4 linh thú theo 4 mùa** *(mỗi thẻ chọn hiển thị trực tiếp khung cảnh 4 mùa động)*:
   - 🌸 **Thỏ** (Xuân · 🥕 Cà rốt) · ☀️ **Vịt** (Hạ · 🌽 Bắp) · 🍁 **Sóc** (Thu · 🌰 Hạt dẻ) · ❄️ **Cánh cụt** (Đông · 🐟 Cá)
 - **Cơ chế & Hiệu ứng nổi bật:**
-  - Giao diện sáng sủa, tối giản chữ kèm mục **📖 Chi tiết** thu gọn mặc định; nhân vật hoạt ảnh mượt (squash & stretch, bước chạy elip, chớp mắt, lộn vòng 360° khi nhảy kép).
+  - Giao diện sảnh đồng bộ 3 nút góc phải (`← · 🔊 · ❓` mở hộp thoại **📖 Cách Chơi**), thanh chọn kiểu chơi & chế độ 2 hàng cố định không nhảy UI; nhân vật hoạt ảnh mượt (squash & stretch, bước chạy elip, chớp mắt, lộn vòng 360° khi nhảy kép).
   - **Trượt tiến về phía trước (`S` / `↓`):** Nhân vật ngả người đá chân trượt lướt chui dầm gạch, để lại **vết trượt trên mặt cỏ/tuyết**, bụi bắn và vệt gió tốc độ.
   - 4 cấp độ tăng tốc dần kèm chu kỳ **Ngày / Đêm**; ống cống rắn bắt buộc phải nhảy qua (bị kẹt đẩy ra khỏi màn hình là loại ngay).
   - **Cân bằng vật phẩm:** Gom đủ **15 món yêu thích → 🛡️ Khiên**, đủ **30 món → 🚀 Bắn Tên Lửa** sang đối thủ (hoặc thưởng `+5 món` + tăng tốc ở chế độ Solo). Chỉ ăn **❤️ Trái Tim** rơi ra từ ô `?` (kèm hiệu ứng tim bay, nảy đất & đài phun tim) mới hồi máu!
@@ -65,7 +59,7 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
 
 ### 4. 🧠 Bẫy Não 3 Giây — Stroop Battle (`games/bay-nao-3-giay/`)
 - **Thể loại:** 1 người chơi / 2 người đối kháng chia màn hình & phím · Phản xạ siêu tốc & đánh lừa thị giác · Hỗ trợ cả Desktop & Mobile
-- **3 chế độ chơi:**
+- **3 chế độ chơi (lưới 3 cột gọn gàng trên mọi màn hình):**
   - **⏱️ Solo 60 Giây:** Chạy đua trả lời đúng nhiều nhất trong 60 giây, thưởng **⚡ Siêu Tốc**, chuỗi Combo lên **🔥 FEVER ×4**, lưu kỷ lục điểm cục bộ (`localStorage`).
   - **❤️ Solo Sinh Tồn (3 Mạng):** Vô tận với thanh thời gian mỗi câu rút ngắn dần theo độ khó, lưu kỷ lục số câu vượt qua.
   - **⚔️ 2P Đối Kháng (`Đua 10 Điểm` / `Đua 15 Điểm`):** Hai người cùng nhìn một câu hỏi — ai bấm đúng trước ăn điểm; **bấm sai bị phủ băng `🧊 ĐÓNG BĂNG 1,5 giây`**, kèm tùy chọn tên người chơi và **Thử Thách Vui Sau Trận**.
@@ -88,7 +82,7 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
   - **🙃 Xoay Ngược:** Một món bị lộn ngược 180° trồng cây chuối.
   - **🎭 Kẻ Giả Mạo:** Một nhân vật lạ mặt (*Vịt Kính Râm, UFO, Ếch Hoàng Tử, Bạch Tuộc Hồng, Bé Ma Đeo Nơ, Robot, Chuối Ngầu, Cáo Ninja*) lẻn vào chỗ trống hoặc đánh tráo một món cũ!
 - **5 khung cảnh vector minh họa & 44 đồ vật SVG tùy biến:** *🧋 Quán Trà Sữa Mèo Ú*, *💻 Bàn Làm Việc Sáng Tạo*, *🌻 Khu Vườn Nắng Sớm*, *🥐 Tiệm Bánh Ngọt Pháp*, *📚 Hiệu Sách Cổ Tích*.
-- **3 chế độ chơi:**
+- **3 chế độ chơi (lưới 3 cột gọn gàng trên mọi màn hình):**
   - **👤 Solo Thử Thách:** Tìm hết điểm khác biệt trước khi hết giờ, số đồ vật (`8→15`) và độ tinh vi tăng dần theo màn, có 3 mạng, chuỗi Combo nhân điểm, nút **`👀 Hé Rèm`** (2 lần/ván) và lưu kỷ lục cục bộ (`localStorage`).
   - **⚡ 2P Đua Bấm Nhanh:** Hai khung cảnh đồng bộ song song trên cùng màn hình — ai chạm/bấm đúng điểm đổi trước ăn điểm ngay, bấm bừa bị trừ `-35đ` và choáng `0,85s`! Hỗ trợ chạm trực tiếp trên tablet/điện thoại và bàn phím trên laptop (**P1:** `W A S D + Space`, **P2:** `↑ ← ↓ → + Enter`).
   - **🎤 Team Meeting (2 Đội Hô Đáp Án):** Một sân chơi siêu lớn để share màn hình họp nhóm, tự động bật **số thứ tự ô `1–15`**, thanh chọn nhanh **`🟠 Đội 1 (Q)`** / **`🔵 Đội 2 (P)`** (đúng `+điểm`, hô sai `-40đ`), nút **`🔄 Xem Cảnh Gốc`** so sánh trước/sau cuối mỗi vòng và **Thử Thách Vui Sau Trận**.
@@ -109,7 +103,7 @@ mini-game/
     │   ├── index.html
     │   ├── style.css
     │   └── js/
-    │       ├── config.js       # 6 chế độ, 10 búa & kỹ năng, 8 môi trường, 22 huy hiệu
+    │       ├── config.js       # 4 chế độ, 11 búa & skin/kỹ năng, 9 môi trường, 4 bùa, 27 huy hiệu
     │       ├── sprites.js      # Vector SVG nhân vật, búa, khóm cỏ & đồng xu
     │       ├── particles.js    # Hệ thống Canvas FX 60fps & tuyệt kỹ búa
     │       ├── audio.js        # Âm thanh tổng hợp Web Audio API

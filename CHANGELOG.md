@@ -6,6 +6,66 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v7.0 (Liên Đấu 6 Trùm, Núi Lửa & Búa Hỏa Long) + Đồng Bộ Giao Diện, Favicon & UX Toàn Kho Game
+
+### Thêm mới
+- **Bản đồ mới #9 — 🌋 Núi Lửa Dung Nham (`environments.js`, `sprites.js`, `particles.js`, `config.js`, `style.css`):**
+  - Hiệu ứng **Nhiệt Huyết Dung Nham:** `x1.75` tổng vàng đập chuột + thưởng Combo `+2 🪙` ở mọi mốc (đánh đổi chuột nhanh `-25%`, đập nhầm `-2 🪙` thêm), kèm sự kiện định kỳ **🌋 Phun Trào Nham Thạch** (nhịp tăng mạnh + thưởng `+1 🪙`/cú đập chuẩn) và hạt tàn lửa 60fps bay lên.
+  - Bổ sung 4 cụm đá bazan & khe dung nham tự nhiên (không vòm tròn), **Khung Cảnh Đêm (`💜 Dung Nham Tím`)** và bộ **🐾 Quái Thú Nham Thạch** gồm 7 tạo hình SVG mới (*Kỳ Nhông Lửa, Rồng Con Hoàng Kim, Khỉ Đột Lửa, Quạ Tro Tàn, Rùa Đá Gai, Bọ Nham Thạch* và Trùm riêng **👑 Hỏa Long Vương**).
+- **Búa mới #11 — 🐉 Búa Hỏa Long Dung Nham (`10.800 🪙`) & 6 Skin Ngoại Trang mới cho 3 búa tầm trung (`sprites.js`, `particles.js`, `storage.js`, `game.js`):**
+  - **🐉 Búa Hỏa Long Dung Nham:** Rèn từ đá Obsidian & Trái Tim Rồng với 3 skin (**🌋 Xích Viêm Long · 💙 Lam Viêm Long · 💜 Tử Long Nham**) và 3 tuyệt kỹ theo thứ tự nâng cấp: *🌋 Địa Chấn Dung Nham* (miệng núi lửa phun trào dòng dung nham & 6 tia nham thạch vòng cung, lan 2 chuột, `2 HP` Trùm, `+3 🪙`), *☄️ Thiên Thạch Hỏa Long* (`3.800 🪙`, `2 HP` Trùm, lan 3 chuột `+1 🪙`/con & giải phạt/choáng), và tuyệt kỹ tối thượng *🐉 Hỏa Long Giáng Thế* (`4.800 🪙`, `3 HP` Trùm, diệt sạch chuột `+1 🪙`/con & quét toàn bộ thú bạn, `×2` vàng cú đập, giải phạt, đầy Combo, `+12% 🔥 Nộ` trong Liên Đấu & `+1s`).
+  - **Bổ sung & cân bằng bậc thang Skin kèm màu hạt FX riêng (2 skin ở bậc trung-sơ, 3 skin từ Kim Cương → Hỏa Long):**
+    - **🫧 Búa Thủy Tinh:** thêm **`🪸 San Hô Hồng`** (`700 🪙`, đủ 2 skin).
+    - **❄️ Búa Băng Giá:** thêm **`🌸 Tuyết Anh Đào`** (`1.000 🪙`, gọn 2 skin cùng bậc Thủy Tinh).
+    - **💎 Búa Kim Cương Hoàng Gia:** thêm **`🌹 Hồng Ngọc`** & **`🖤 Hắc Kim Cương`** (`1.300 🪙`, đủ 3 skin).
+    - **🌈 Búa Cầu Vồng:** thêm skin thứ 3 **`🌅 Hoàng Hôn`** (`1.500 🪙`, đủ 3 skin kèm dải cầu vồng & hào quang Hoàng Hôn).
+- **Tab thứ 3 trong Cửa Hàng — 🎒 Bùa Bổ Trợ (`config.js`, `storage.js`, `game.js`, `style.css`):**
+  - Bổ sung 4 vật phẩm chiến thuật (mua lẻ `×1` hoặc gói `×3` tiết kiệm `-13%`, lưu kho tối đa `9`/loại, mang tối đa `2` loại/ván qua thanh chọn nhanh ngay tại Sảnh hoặc trong Cửa Hàng):
+    - **🛡️ Bùa Hộ Mệnh (`150 🪙`):** Miễn nhiễm hoàn toàn lần đập nhầm thú bạn đầu tiên (không mất vàng, tim, giờ, Combo, không dính phạt) và đỡ cả choáng khi lỡ đập trúng Khiên Gai của Trùm.
+    - **🧲 Nam Châm Hoàng Kim (`200 🪙`):** Tăng `+60%` tỷ lệ xuất hiện Chuột Hoàng Kim suốt cả ván và cộng nóng `+1 🪙` mỗi cú đập chuẩn trong `20 giây` đầu.
+    - **⏳ Đồng Hồ Sinh Lực (`180 🪙`):** Tự động thích ứng theo chế độ — cộng ngay `+10 giây` cho các chế độ tính giờ hoặc tăng `+1 ❤️` tối đa ở chế độ Sinh Tồn.
+    - **💥 Bom Sấm Sét (`260 🪙`, kích hoạt chủ động 1 lần bằng nút nổi hoặc phím `Space`/`B`):** Hốt sạch mọi chuột mục tiêu trên sân (né thú bạn), xóa sạch choáng/che màn, phá tan cả Khiên Gai lẫn chiêu gồng của Trùm, gây `3 HP` sát thương & làm choáng Trùm `1.4s` (chỉ trừ kho khi thực sự bấm kích hoạt).
+  - Hiển thị thanh trạng thái bùa đang hiệu lực (`.active-charms-bar`) và nút kích hoạt Bom Sấm Sét (`.btn-use-bomb`) ngay trong trận.
+- **Chế độ chơi thứ 4 — ⚔️ Liên Đấu 6 Trùm — Đấu Trường Sinh Tử (`Boss Rush v2` Roguelite) (`config.js`, `game.js`, `audio.js`, `style.css`):**
+  - **4 Tim Sinh Tử ❤️ (`4/4/3 ❤️`), Khóa Pha 50% HP & Vòng Canh Nhịp ⚡ PARRY:** Dính phản công Trùm, bom nổ, ô dung nham hoặc đập nhầm sẽ mất `1 ❤️` (hết tim thua ngay). Mọi Trùm đều có vạch khóa máu 50% bắt buộc chuyển Pha 2; khi Trùm gồng chiêu hiện vòng vàng thu nhỏ — đập đúng nhịp **⚡ PARRY NGAY!** phản ngay `+3 HP`, `+8 🪙`, choáng `2s` & `+35% 🔥 Nộ`.
+  - **Tương tác bàn chơi đa tầng (không còn chỉ đập mặt Trùm):**
+    - **🧙‍♂️ Hộ Vệ Hồi Máu:** nối tia xanh bơm `+1 HP/2.3s` cho Trùm → đập hạ trước để giật ngược `-1 HP` vào Trùm & `+20% 🔥 Nộ`.
+    - **💣 Bom Hẹn Giờ (`3..2..1`):** đập gỡ trước khi nổ (`-1 ❤️`) để đá ngược bom vào Trùm (`-2 HP`, `+25% 🔥 Nộ`).
+    - **🔢 Phá Ấn Điểm Yếu (`① → ② → ③`):** kích hoạt tại ngưỡng khóa 50% HP trên các ải 2, 4, 5, 6 — Trùm bất tử cho đến khi đập đúng thứ tự các ấn số để phá giáp (`-3 HP` + Trùm choáng nhận `×2` sát thương).
+  - **6 Trùm Hệ Sinh Thái (bổ sung Trùm Cuối #6 🌋 Hỏa Long Vương Dung Nham):**
+    1. **❄️ Vua Hải Cẩu Băng Giáp (*Giáp Băng 2 Lớp & Hộ Vệ Hồi Máu*)**
+    2. **🌾 Vua Cá Chép Hóa Rồng (*Phân Thân Ảo Ảnh · Bom & Phá Ấn ①→③*)**
+    3. **🏜️ Pharaoh Bọ Hung (*Lời Nguyền Bão Cát & Giải Ấn Cổ Ngữ + Hộ Vệ*)**
+    4. **🌊 Vua Bạch Tuộc Kraken (*Sóng Ngầm Xáo Rạn · Mực Đen · Bom & Phá Ấn ①→③*)**
+    5. **🌙 Đại Đế UFO Vũ Trụ (*Nhật Thực Trăng Máu · Laser & Phá Ấn ①→③*)**
+    6. **🌋 Hỏa Long Vương Dung Nham (Trùm Cuối — *Đốt Cháy Ô Dung Nham cấm bấm -1 ❤️ · Bom · Hộ Vệ & Phá Ấn Cuối*)**
+  - **🔥 Thanh Nộ Thợ Săn (Overdrive Bullet-Time — nút `#btn-overdrive` / phím `E`):** Đầy `100%` kích hoạt `4.5s` đóng băng đồng hồ, làm chậm Trùm/Bom `50%` & mọi cú đập Trùm gây **`×2 HP`**!
+  - **Chọn 1 trong 3 Thẻ (2 Thẻ Cường Hóa + 1 Thẻ 🩸 Giao Kèo Rủi Ro kiểu Hades):** Thêm 4 Giao Kèo đỏ (*🩸 Huyết Tế Cuồng Chiến*, *⚡ Đấu Trường Cuồng Bạo*, *💀 Độc Cô Cầu Bại*, *🔥 Long Hồn Bùng Nổ*) đánh đổi rủi ro lấy sức mạnh lớn & `+30–50%` thưởng Vàng cuối trận.
+  - **Chấm Hạng Cuối Trận (`🏆 S+ · 🌟 S · 🎖️ A · ⚔️ B`) & Rương Vàng Quán Quân:** Phá đảo 6/6 Trùm mở Rương (`+120/+180/+250 🪙`), thưởng tốc độ (`+2 🪙/s` dư), thưởng Hạng (`S+`: `+75 🪙`, `S`: `+45 🪙`, `A`: `+20 🪙`) và nhân thêm hệ số Giao Kèo.
+- **Mở rộng thành tích & huy hiệu (`22 → 27` huy hiệu):**
+  - Thêm 5 huy hiệu mới: **🎒 Chiến thuật gia**, **⚔️ Đột phá Liên Đấu**, **🏆 Đại Tướng 5 Hệ Sinh Thái**, **🌋 Chúa tể Núi Lửa**, **🐉 Kỵ sĩ Hỏa Long**; đồng thời cập nhật **🏅 Chinh phục 4 chế độ**, **🌍 Du hành vạn cảnh (9 bản đồ)** và **💎 Bậc thầy sưu tầm búa (11 búa)**.
+- **Âm thanh tổng hợp mới (`audio.js`):** Thêm `playShieldBlock`, `playBombBlast`, `playStageClear`, `playParryClang`, `playOverdriveActivate`, `playBombDefuse`, `playSealStep` và `playLavaBurn`.
+
+- **Đồng bộ Icon tab trình duyệt (Favicon vector SVG) cho toàn bộ 6 trang `index.html`:**
+  - **Kho Mini Game (`index.html`):** Máy game cầm tay vector SVG sắc nét.
+  - **Đập Chuột Chũi (`games/whack-a-mole/index.html`):** Chuột chũi đồng cỏ & búa mini.
+  - **Bẫy Não 3 Giây (`games/bay-nao-3-giay/index.html`)** & **Cửa Hàng Hay Quên (`games/cua-hang-hay-quen/index.html`):** Nâng cấp từ emoji `<text>` lên vector SVG thuần (Bộ não & tia sét; Mái hiên cửa hàng & kính lúp), đồng bộ với **Đường Đua Tứ Quý** & **Tháp Bập Bênh**.
+- **Đồng bộ Top Bar, Hero Banner & Hộp thoại `📖 Cách Chơi` trên toàn kho game:**
+  - **Đập Chuột Chũi (`games/whack-a-mole/`):** Thêm thanh Top Bar cố định toàn chiều rộng (`← · 🔊 · ❓`), Hero Banner (nhãn màu, tiêu đề, mô tả & dải mẹo nhanh), hộp thoại **`📖 Cách Chơi Đập Chuột Chũi`**, bỏ trang chọn người chơi riêng để **vào thẳng Sảnh với người chơi mới chơi gần nhất**, đồng thời đưa khu vực **`👤 Người Chơi` (chuyển/tạo/xóa hồ sơ ngay tại chỗ)** sang cột phải phía trên lưới Con Vật `3×2` vừa khít 1 màn hình Desktop (`0px` scroll ở `1280×720` & `1440×800`).
+  - **Đường Đua Tứ Quý (`games/duong-dua-tu-quy/`):** Đồng bộ thanh Top Bar cố định (`56px`, gộp âm thanh & nhạc nền vào duy nhất nút **`🔊`** → chuẩn 3 nút `← · 🔊 · ❓`), nâng cấp Sảnh sang **bố cục 2 cột rộng ngang không cuộn (`1240px`)** trên Desktop (cột trái: Hero + 2 hàng chọn chế độ không nhảy UI + nút `▶ BẮT ĐẦU`; cột phải: thẻ nhân vật P1 & P2 xếp 4 thẻ ngang gọn gàng) và bổ sung hộp thoại **`📖 Cách Chơi Đường Đua Tứ Quý`**.
+  - **Cửa Hàng Hay Quên (`games/cua-hang-hay-quen/style.css`):** Chuyển lưới chọn chế độ chơi sang **3 cột căn giữa gọn gàng** ở mọi kích thước màn hình (thay vì rớt xuống 1 cột ở `≤ 960px`), đồng bộ với Tháp Bập Bênh & Bẫy Não 3 Giây.
+
+### Thay đổi & Cải tiến
+- Thiết kế riêng biệt hệ thống hiệu ứng hạt FX (`particles.js`) cho từng dòng búa: **❄️ Búa Băng Giá** dùng tinh thể hoa tuyết 6 cánh (`frost_mandala`) & mảnh băng (`ice_shard`), **🫧 Búa Thủy Tinh** dùng gợn nước thủy tinh theo skin (`aqua_ripple`), **💎 Búa Kim Cương** dùng bùng nổ giác cắt kim cương theo màu skin (`diamond_burst`), **🌈 Búa Cầu Vồng** hỗ trợ thêm dải màu & hào quang Hoàng Hôn (`sunset`), và **🐉 Búa Hỏa Long Dung Nham** sở hữu 3 đại chiêu riêng đẳng cấp thần thoại (*Vương miện lửa dung nham bùng nổ xòe rộng + 6 dòng nham thạch vòng cung*, *Mưa 5 thiên thạch bọc lửa + cột nấm núi lửa 16 tia*, *Hỏa Long trực diện dang cánh hoành tráng phun luồng lửa ngắn bán trong suốt*).
+- Cập nhật lưới chọn chế độ chơi sang **4 cột (desktop)** / **2×2 cân đối (mobile)** và thêm thanh chọn Bùa 1 dòng siêu gọn ngay trên Sảnh để giữ gọn bố cục 1 màn hình.
+- Cấu hình workflow Staging (`.github/workflows/deploy-staging.yml`) dùng môi trường `staging-preview` cho các Pull Request để không vướng luật bảo vệ branch của môi trường `staging`.
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=68–72`, `duong-dua-tu-quy`: `?v=15–17`, `cua-hang-hay-quen`: `?v=2`) và tối ưu bố cục responsive Desktop (`1280×720`, `1440×800`) & Mobile (`390×844`) không tràn ngang trên toàn bộ kho game (`games-catalog.js`, `README.md`).
+
+### Sửa lỗi
+- **Sửa lỗi thiếu hàm âm thanh khi Trùm phản công & bật Khiên Gai (`audio.js`):** Bổ sung `playHitBear()` và `playHitHedgehog()` ủy quyền sang `playHitWrong(...)`, tránh lỗi runtime khi Trùm thực thi đòn phản công hoặc dội Khiên Gai ở v6.1.
+
+---
+
 ## [1.12.0] - 2026-12-18 — Game mới: Cửa Hàng Hay Quên (Spot the Swap)
 
 ### Thêm mới

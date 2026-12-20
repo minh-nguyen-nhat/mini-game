@@ -96,6 +96,9 @@ const p2ReadyBtn = document.getElementById('p2ReadyBtn');
 
 const btnStartGame = document.getElementById('btnStartGame');
 const btnToggleGuide = document.getElementById('btnToggleGuide');
+const btnHelp = document.getElementById('btnHelp');
+const helpOverlay = document.getElementById('helpOverlay');
+const btnCloseHelp = document.getElementById('btnCloseHelp');
 const guideDetailsEl = document.getElementById('guideDetails');
 const btnBotView = document.getElementById('btnBotView');
 const botViewIconEl = document.getElementById('botViewIcon');
@@ -107,7 +110,6 @@ const btnSwapSide = document.getElementById('btnSwapSide');
 const swapSideIconEl = document.getElementById('swapSideIcon');
 const swapSideTextEl = document.getElementById('swapSideText');
 const btnSound = document.getElementById('btnSound');
-const btnMusic = document.getElementById('btnMusic');
 const btnPause = document.getElementById('btnPause');
 const btnBackMenu = document.getElementById('btnBackMenu');
 const pauseHintTextEl = document.getElementById('pauseHintText');
@@ -1044,8 +1046,37 @@ if (btnToggleGuide && guideDetailsEl) {
   btnToggleGuide.addEventListener('click', () => {
     sound.ensureContext();
     sound.playSelect();
+    if (helpOverlay) {
+      helpOverlay.classList.remove('hidden');
+      return;
+    }
     const isHidden = guideDetailsEl.classList.toggle('hidden');
     btnToggleGuide.setAttribute('aria-expanded', String(!isHidden));
+  });
+}
+
+if (btnHelp && helpOverlay) {
+  btnHelp.addEventListener('click', (e) => {
+    e.stopPropagation();
+    sound.ensureContext();
+    sound.playSelect();
+    helpOverlay.classList.remove('hidden');
+  });
+}
+
+if (btnCloseHelp && helpOverlay) {
+  btnCloseHelp.addEventListener('click', () => {
+    sound.ensureContext();
+    sound.playSelect();
+    helpOverlay.classList.add('hidden');
+  });
+}
+
+if (helpOverlay) {
+  helpOverlay.addEventListener('click', (e) => {
+    if (e.target === helpOverlay) {
+      helpOverlay.classList.add('hidden');
+    }
   });
 }
 
@@ -1061,20 +1092,18 @@ if (btnSplitLayout) {
 
 btnSound.addEventListener('click', () => {
   sound.ensureContext();
-  sound.sfxEnabled = !sound.sfxEnabled;
-  btnSound.classList.toggle('muted', !sound.sfxEnabled);
-  btnSound.innerHTML = sound.sfxEnabled
+  const nextEnabled = !sound.sfxEnabled;
+  sound.sfxEnabled = nextEnabled;
+  sound.musicEnabled = nextEnabled;
+  if (!nextEnabled) {
+    sound.stopBgm();
+  } else if (gameState === 'PLAYING' && typeof sound.startBgm === 'function') {
+    sound.startBgm();
+  }
+  btnSound.classList.toggle('muted', !nextEnabled);
+  btnSound.innerHTML = nextEnabled
     ? '<span class="btn-icon" aria-hidden="true">🔊</span><span class="btn-label"> Âm thanh</span>'
     : '<span class="btn-icon" aria-hidden="true">🔇</span><span class="btn-label"> Tắt tiếng</span>';
-});
-
-btnMusic.addEventListener('click', () => {
-  sound.ensureContext();
-  sound.musicEnabled = !sound.musicEnabled;
-  btnMusic.classList.toggle('muted', !sound.musicEnabled);
-  btnMusic.innerHTML = sound.musicEnabled
-    ? '<span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Nhạc</span>'
-    : '<span class="btn-icon" aria-hidden="true">🎵</span><span class="btn-label"> Tắt nhạc</span>';
 });
 
 btnPause.addEventListener('click', () => togglePause());
@@ -1115,6 +1144,8 @@ function initIdlePreviewRunners() {
 
 function openCharacterSelect() {
   gameState = 'SELECT';
+  const appEl = document.getElementById('app');
+  if (appEl) appEl.classList.add('in-lobby');
   sound.stopBgm();
   clearVirtualInputs();
   hideGestureHint(1);
@@ -1150,6 +1181,8 @@ function clearCountdowns() {
 }
 
 function startCountdownAndMatch() {
+  const appEl = document.getElementById('app');
+  if (appEl) appEl.classList.remove('in-lobby');
   clearCountdowns();
   clearVirtualInputs();
   if (isBotMatch()) {
@@ -1253,6 +1286,11 @@ window.addEventListener('keydown', (e) => {
 
   keysDown.add(e.code);
   sound.ensureContext();
+
+  if (e.code === 'Escape' && helpOverlay && !helpOverlay.classList.contains('hidden')) {
+    helpOverlay.classList.add('hidden');
+    return;
+  }
 
   if (e.code === 'KeyM') {
     btnSound.click();

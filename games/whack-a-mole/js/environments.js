@@ -661,6 +661,47 @@ window.GameEnvironments = (function () {
           </svg>
         `;
 
+      case 'volcano':
+        return `
+          <svg class="sky-scene-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="${id}_sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c1117"/>
+                <stop offset="35%" stop-color="#451a1a"/>
+                <stop offset="72%" stop-color="#9a3412"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <radialGradient id="${id}_glow" cx="50%" cy="62%" r="48%">
+                <stop offset="0%" stop-color="#fde047" stop-opacity="0.72"/>
+                <stop offset="45%" stop-color="#f97316" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="${id}_lava" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="40%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </linearGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#${id}_sky)"/>
+            <ellipse cx="720" cy="480" rx="580" ry="300" fill="url(#${id}_glow)"/>
+            <g fill="#292524" opacity="0.52">
+              <circle cx="690" cy="240" r="88"/><circle cx="760" cy="210" r="105"/><circle cx="840" cy="180" r="90"/>
+              <circle cx="620" cy="285" r="72"/><circle cx="910" cy="215" r="76"/>
+            </g>
+            <path d="M-40 640 L180 460 L340 530 L560 400 L660 285 L780 285 L895 415 L1120 520 L1280 445 L1480 610 L1480 900 L-40 900 Z" fill="#29171c"/>
+            <ellipse cx="720" cy="288" rx="64" ry="16" fill="#facc15"/>
+            <path d="M694 292 Q676 390 642 478 T565 650 L602 655 Q668 500 704 395 L720 296 Z" fill="url(#${id}_lava)" opacity="0.92"/>
+            <path d="M744 292 Q776 385 814 475 T892 645 L858 648 Q792 490 742 385 L728 296 Z" fill="url(#${id}_lava)" opacity="0.88"/>
+            <path d="M-40 690 L220 565 L440 645 L720 590 L1020 650 L1260 555 L1480 675 L1480 900 L-40 900 Z" fill="#1c1418"/>
+            <path d="M-40 760 Q360 715 740 765 T1480 735 L1480 900 L-40 900 Z" fill="#181115"/>
+            <path d="M0 785 Q340 745 720 792 T1440 765" fill="none" stroke="url(#${id}_lava)" stroke-width="14" opacity="0.72"/>
+            <g fill="#fef08a" opacity="0.85">
+              <circle cx="540" cy="360" r="4"/><circle cx="640" cy="230" r="3.5"/><circle cx="790" cy="250" r="4.5"/>
+              <circle cx="880" cy="330" r="3"/><circle cx="320" cy="440" r="3.2"/><circle cx="1110" cy="410" r="3.8"/>
+            </g>
+          </svg>
+        `;
+
       case 'summer':
       default:
         return `
@@ -1698,6 +1739,50 @@ window.GameEnvironments = (function () {
           </svg>
         `;
 
+      case 'volcano':
+        return `
+          <svg class="board-scene-svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="${id}_g" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b1616"/>
+                <stop offset="32%" stop-color="#2c181a"/>
+                <stop offset="68%" stop-color="#231418"/>
+                <stop offset="100%" stop-color="#190e12"/>
+              </linearGradient>
+              <linearGradient id="${id}_lava" x1="0" y1="0" x2="1" y2="0.4">
+                <stop offset="0%" stop-color="#dc2626"/>
+                <stop offset="35%" stop-color="#f97316"/>
+                <stop offset="65%" stop-color="#fde047"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <radialGradient id="${id}_heat" cx="50%" cy="0%" r="72%">
+                <stop offset="0%" stop-color="#f97316" stop-opacity="0.34"/>
+                <stop offset="55%" stop-color="#dc2626" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#1c1917" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="1200" height="700" fill="url(#${id}_g)"/>
+            <rect width="1200" height="700" fill="url(#${id}_heat)"/>
+            <path d="M0 120 Q280 80 600 125 T1200 105 L1200 700 L0 700 Z" fill="#29161a" opacity="0.72"/>
+            <path d="M0 335 Q330 285 680 345 T1200 310 L1200 700 L0 700 Z" fill="#1e1216" opacity="0.65"/>
+            <path d="M0 535 Q360 490 740 545 T1200 515 L1200 700 L0 700 Z" fill="#160d11" opacity="0.6"/>
+            <path d="M-20 155 Q210 115 390 195 T840 165 T1220 215" fill="none" stroke="#dc2626" stroke-width="26" stroke-linecap="round" opacity="0.32"/>
+            <path d="M-20 155 Q210 115 390 195 T840 165 T1220 215" fill="none" stroke="url(#${id}_lava)" stroke-width="11" stroke-linecap="round" opacity="0.88"/>
+            <path d="M-20 155 Q210 115 390 195 T840 165 T1220 215" fill="none" stroke="#fef9c3" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+            <path d="M-20 475 Q270 420 540 490 T1010 430 T1220 465" fill="none" stroke="#dc2626" stroke-width="28" stroke-linecap="round" opacity="0.32"/>
+            <path d="M-20 475 Q270 420 540 490 T1010 430 T1220 465" fill="none" stroke="url(#${id}_lava)" stroke-width="12" stroke-linecap="round" opacity="0.86"/>
+            <path d="M-20 475 Q270 420 540 490 T1010 430 T1220 465" fill="none" stroke="#fef9c3" stroke-width="3.2" stroke-linecap="round" opacity="0.78"/>
+            <path d="M390 195 Q425 320 540 490" fill="none" stroke="url(#${id}_lava)" stroke-width="6.5" opacity="0.72"/>
+            <path d="M840 165 Q910 300 1010 430" fill="none" stroke="url(#${id}_lava)" stroke-width="5.5" opacity="0.65"/>
+            <g fill="#1c1917" stroke="#f97316" stroke-width="1.5" stroke-opacity="0.45">
+              <polygon points="0,700 32,610 72,665 110,635 145,700"/>
+              <polygon points="1200,700 1165,605 1122,662 1085,630 1050,700"/>
+              <polygon points="0,0 70,0 38,54 0,72"/>
+              <polygon points="1200,0 1125,0 1162,56 1200,74"/>
+            </g>
+          </svg>
+        `;
+
       case 'summer':
       default:
         return `
@@ -1994,6 +2079,35 @@ window.GameEnvironments = (function () {
           </svg>
         `;
 
+      case 'volcano':
+        return `
+          <svg class="season-banner-svg" viewBox="0 0 360 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="${id}_bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1c1117"/>
+                <stop offset="48%" stop-color="#7f1d1d"/>
+                <stop offset="100%" stop-color="#ea580c"/>
+              </linearGradient>
+              <linearGradient id="${id}_lv" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fef08a"/>
+                <stop offset="50%" stop-color="#f97316"/>
+                <stop offset="100%" stop-color="#dc2626"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="100" fill="url(#${id}_bg)"/>
+            <circle cx="206" cy="28" r="38" fill="#fb923c" opacity="0.32"/>
+            <path d="M88 100 L176 26 L236 26 L326 100 Z" fill="#29171c"/>
+            <ellipse cx="206" cy="27" rx="30" ry="6" fill="#fde047"/>
+            <path d="M196 29 Q182 54 166 78 T146 100 L160 100 Q180 76 196 52 L204 30 Z" fill="url(#${id}_lv)"/>
+            <path d="M216 29 Q232 56 248 76 T268 100 L254 100 Q236 74 218 52 L210 30 Z" fill="url(#${id}_lv)"/>
+            <path d="M0 78 Q90 62 180 76 T360 68 L360 100 L0 100 Z" fill="#181115"/>
+            <path d="M0 88 Q95 80 190 90 T360 84" fill="none" stroke="url(#${id}_lv)" stroke-width="5"/>
+            <g fill="#fef08a">
+              <circle cx="186" cy="14" r="2.2"/><circle cx="218" cy="10" r="2.5"/><circle cx="242" cy="18" r="1.8"/><circle cx="156" cy="20" r="1.6"/>
+            </g>
+          </svg>
+        `;
+
       case 'summer':
       default:
         return `
@@ -2279,6 +2393,9 @@ window.GameEnvironments = (function () {
       },
       winter: {
         hole1: '#083344', hole2: '#155e75', leaf1: '#0f766e', leaf2: '#115e59', tip: '#e0f2fe',
+      },
+      volcano: {
+        hole1: '#140a0e', hole2: '#450a0a', leaf1: '#292524', leaf2: '#44403c', tip: '#f97316',
       },
     }[seasonId] || {
       hole1: '#052e16', hole2: '#14532d', leaf1: '#15803d', leaf2: '#16a34a', tip: '#4ade80',
@@ -2958,6 +3075,46 @@ window.GameEnvironments = (function () {
       `;
     }
 
+    // ========================================================================
+    // SPECIAL 6: NÚI LỬA DUNG NHAM — 4 CỤM ĐÁ BAZAN, OBSIDIAN & KHE NHAM THẠCH
+    // ========================================================================
+    if (seasonId === 'volcano') {
+      const v = Math.abs(variant) % 4;
+      const accent =
+        v === 0
+          ? `<polygon points="44,78 52,48 62,76" fill="#ef4444" stroke="#fef08a" stroke-width="1.3"/>
+             <polygon points="142,78 152,52 160,78" fill="#f97316" stroke="#fef08a" stroke-width="1.3"/>`
+          : v === 1
+          ? `<polygon points="32,82 42,40 56,82" fill="#1c1917" stroke="#f97316" stroke-width="1.4"/>
+             <circle cx="150" cy="70" r="7" fill="#f97316" opacity="0.85"/><circle cx="150" cy="70" r="3.2" fill="#fef08a"/>`
+          : v === 2
+          ? `<polygon points="56,74 68,54 80,74" fill="#dc2626" stroke="#fde047" stroke-width="1.3"/>
+             <polygon points="122,76 134,50 146,76" fill="#ea580c" stroke="#fde047" stroke-width="1.3"/>`
+          : `<polygon points="28,84 40,46 54,84" fill="#292524" stroke="#fb923c" stroke-width="1.4"/>
+             <polygon points="146,84 160,44 174,84" fill="#292524" stroke="#fb923c" stroke-width="1.4"/>`;
+
+      return `
+        <svg viewBox="0 0 200 100" class="bush-front-svg" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_rock" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#57534e"/>
+              <stop offset="45%" stop-color="#292524"/>
+              <stop offset="100%" stop-color="#1c1917"/>
+            </linearGradient>
+            <linearGradient id="${id}_crack" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#dc2626"/>
+              <stop offset="50%" stop-color="#fde047"/>
+              <stop offset="100%" stop-color="#f97316"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 88 L26 56 L48 64 L66 52 L88 66 L104 54 L126 66 L146 50 L170 62 L188 88 Q100 99 12 88 Z" fill="url(#${id}_rock)" stroke="#0c0a09" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M28 82 L52 72 L78 83 L104 71 L132 82 L166 74" fill="none" stroke="url(#${id}_crack)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M52 72 L62 60 M104 71 L112 60 M132 82 L144 64" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" opacity="0.88"/>
+          ${accent}
+        </svg>
+      `;
+    }
+
     return getBushFrontSVG(variant, 'summer');
   }
 
@@ -3092,6 +3249,34 @@ window.GameEnvironments = (function () {
           <g fill="#a5f3fc" opacity="0.85">
             <circle cx="160" cy="180" r="3.5"/><circle cx="440" cy="120" r="3"/><circle cx="820" cy="160" r="4"/>
             <circle cx="1050" cy="240" r="3.2"/><circle cx="620" cy="260" r="2.6"/><circle cx="260" cy="340" r="2.8"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (seasonId === 'volcano') {
+      // Đêm Dung Nham Tím Huyền Ảo (Amethyst Plasma Volcano Night)
+      return `
+        <svg viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid slice" class="night-overlay-svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="${id}_sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090314" stop-opacity="0.86"/>
+              <stop offset="40%" stop-color="#3b0764" stop-opacity="0.56"/>
+              <stop offset="75%" stop-color="#701a75" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#1e062c" stop-opacity="0.46"/>
+            </linearGradient>
+            <radialGradient id="${id}_orb" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#f0abfc" stop-opacity="0.9"/>
+              <stop offset="50%" stop-color="#c026d3" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#701a75" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect width="1200" height="720" fill="url(#${id}_sky)"/>
+          <g>
+            <circle cx="190" cy="240" r="24" fill="url(#${id}_orb)"/><circle cx="190" cy="240" r="3.6" fill="#fae8ff"/>
+            <circle cx="460" cy="160" r="28" fill="url(#${id}_orb)"/><circle cx="460" cy="160" r="4" fill="#fae8ff"/>
+            <circle cx="760" cy="220" r="26" fill="url(#${id}_orb)"/><circle cx="760" cy="220" r="3.8" fill="#fae8ff"/>
+            <circle cx="1020" cy="175" r="24" fill="url(#${id}_orb)"/><circle cx="1020" cy="175" r="3.5" fill="#fae8ff"/>
+            <circle cx="310" cy="520" r="22" fill="url(#${id}_orb)" opacity="0.7"/><circle cx="880" cy="510" r="26" fill="url(#${id}_orb)" opacity="0.7"/>
           </g>
         </svg>
       `;
