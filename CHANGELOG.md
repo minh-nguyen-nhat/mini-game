@@ -6,7 +6,7 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
-## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v6.2: Đấu Trường Sinh Tử Liên Đấu 6 Trùm, Bản Đồ Núi Lửa Dung Nham, Búa Hỏa Long + 6 Skin Búa Mới & Cửa Hàng Bùa Bổ Trợ
+## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v6.2 (Liên Đấu 6 Trùm, Núi Lửa & Búa Hỏa Long) + Đồng Bộ Giao Diện, Favicon & UX Toàn Kho Game
 
 ### Thêm mới
 - **Bản đồ mới #9 — 🌋 Núi Lửa Dung Nham (`environments.js`, `sprites.js`, `particles.js`, `config.js`, `style.css`):**
@@ -46,10 +46,20 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - Thêm 5 huy hiệu mới: **🎒 Chiến thuật gia**, **⚔️ Đột phá Liên Đấu**, **🏆 Đại Tướng 5 Hệ Sinh Thái**, **🌋 Chúa tể Núi Lửa**, **🐉 Kỵ sĩ Hỏa Long**; đồng thời cập nhật **🏅 Chinh phục 4 chế độ**, **🌍 Du hành vạn cảnh (9 bản đồ)** và **💎 Bậc thầy sưu tầm búa (11 búa)**.
 - **Âm thanh tổng hợp mới (`audio.js`):** Thêm `playShieldBlock`, `playBombBlast`, `playStageClear`, `playParryClang`, `playOverdriveActivate`, `playBombDefuse`, `playSealStep` và `playLavaBurn`.
 
+- **Đồng bộ Icon tab trình duyệt (Favicon vector SVG) cho toàn bộ 6 trang `index.html`:**
+  - **Kho Mini Game (`index.html`):** Máy game cầm tay vector SVG sắc nét.
+  - **Đập Chuột Chũi (`games/whack-a-mole/index.html`):** Chuột chũi đồng cỏ & búa mini.
+  - **Bẫy Não 3 Giây (`games/bay-nao-3-giay/index.html`)** & **Cửa Hàng Hay Quên (`games/cua-hang-hay-quen/index.html`):** Nâng cấp từ emoji `<text>` lên vector SVG thuần (Bộ não & tia sét; Mái hiên cửa hàng & kính lúp), đồng bộ với **Đường Đua Tứ Quý** & **Tháp Bập Bênh**.
+- **Đồng bộ Top Bar, Hero Banner & Hộp thoại `📖 Cách Chơi` trên toàn kho game:**
+  - **Đập Chuột Chũi (`games/whack-a-mole/`):** Thêm thanh Top Bar chuẩn (`← · 🔊 · ❓`), Hero Banner (nhãn màu, tiêu đề, mô tả & dải mẹo nhanh) cho cả màn Chọn Nhân Vật & Sảnh, cùng hộp thoại **`📖 Cách Chơi Đập Chuột Chũi`**.
+  - **Đường Đua Tứ Quý (`games/duong-dua-tu-quy/`):** Đồng bộ thanh Top Bar 1 dòng cố định ở màn Sảnh (gộp âm thanh & nhạc nền vào duy nhất nút **`🔊`** → chuẩn 3 nút `← · 🔊 · ❓`), tinh giản Hero Banner (bỏ pill thừa, bỏ nút `📖 Chi tiết` & `← Kho Game` lặp ở đáy), sắp xếp bộ chọn chế độ thành **2 hàng cố định không nhảy UI** (hàng 1 giữ cố định Kiểu chơi + Chế độ; hàng 2 hiện gọn `Dễ / Vừa / Khó` bên trái `Bot góc trái / Chia 50/50`) và bổ sung hộp thoại **`📖 Cách Chơi Đường Đua Tứ Quý`**.
+  - **Cửa Hàng Hay Quên (`games/cua-hang-hay-quen/style.css`):** Chuyển lưới chọn chế độ chơi sang **3 cột căn giữa gọn gàng** ở mọi kích thước màn hình (thay vì rớt xuống 1 cột ở `≤ 960px`), đồng bộ với Tháp Bập Bênh & Bẫy Não 3 Giây.
+
 ### Thay đổi & Cải tiến
-- Thiết kế riêng biệt hệ thống hiệu ứng hạt FX (`particles.js`) cho từng dòng búa: **❄️ Búa Băng Giá** dùng tinh thể hoa tuyết 6 cánh (`frost_mandala`) & mảnh băng (`ice_shard`), **🫧 Búa Thủy Tinh** dùng gợn nước thủy tinh theo skin (`aqua_ripple`), **💎 Búa Kim Cương** dùng bùng nổ giác cắt kim cương theo màu skin (`diamond_burst`), và **🐉 Búa Hỏa Long Dung Nham** sở hữu 3 đại chiêu riêng đẳng cấp thần thoại (*Cột dung nham + 6 trụ đá Obsidian + 9 khe nứt kiến tạo*, *Đầu Hỏa Long trực diện dang cánh phun luồng hơi thở lửa & 6 cầu lửa cuộn*, *Mưa 5 thiên thạch bọc lửa + cột nấm núi lửa 16 tia*).
+- Thiết kế riêng biệt hệ thống hiệu ứng hạt FX (`particles.js`) cho từng dòng búa: **❄️ Búa Băng Giá** dùng tinh thể hoa tuyết 6 cánh (`frost_mandala`) & mảnh băng (`ice_shard`), **🫧 Búa Thủy Tinh** dùng gợn nước thủy tinh theo skin (`aqua_ripple`), **💎 Búa Kim Cương** dùng bùng nổ giác cắt kim cương theo màu skin (`diamond_burst`), **🌈 Búa Cầu Vồng** hỗ trợ thêm dải màu & hào quang Hoàng Hôn (`sunset`), và **🐉 Búa Hỏa Long Dung Nham** sở hữu 3 đại chiêu riêng đẳng cấp thần thoại (*Vương miện lửa dung nham bùng nổ xòe rộng + 6 dòng nham thạch vòng cung*, *Mưa 5 thiên thạch bọc lửa + cột nấm núi lửa 16 tia*, *Hỏa Long trực diện dang cánh hoành tráng phun luồng lửa ngắn bán trong suốt*).
 - Cập nhật lưới chọn chế độ chơi sang **4 cột (desktop)** / **2×2 cân đối (mobile)** và thêm thanh chọn Bùa 1 dòng siêu gọn ngay trên Sảnh để giữ gọn bố cục 1 màn hình.
-- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=59`–`?v=67`) và cập nhật mô tả trên Dashboard (`games-catalog.js`, `README.md`).
+- Cấu hình workflow Staging (`.github/workflows/deploy-staging.yml`) dùng môi trường `staging-preview` cho các Pull Request để không vướng luật bảo vệ branch của môi trường `staging`.
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=68–69`, `duong-dua-tu-quy`: `?v=15–16`, `cua-hang-hay-quen`: `?v=2`) và cập nhật mô tả trên Dashboard (`games-catalog.js`, `README.md`).
 
 ### Sửa lỗi
 - **Sửa lỗi thiếu hàm âm thanh khi Trùm phản công & bật Khiên Gai (`audio.js`):** Bổ sung `playHitBear()` và `playHitHedgehog()` ủy quyền sang `playHitWrong(...)`, tránh lỗi runtime khi Trùm thực thi đòn phản công hoặc dội Khiên Gai ở v6.1.
