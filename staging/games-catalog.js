@@ -11,9 +11,9 @@ window.MINI_GAMES = [
     playersLabel: '👤 1 Người chơi',
     genreLabel: '⚡ Phản xạ · 4 Chế độ',
     description:
-      'Đập chuột chũi luyện tập trung & phản xạ qua 4 chế độ (Đấu Trùm 60s, Liên Đấu 5 Trùm Roguelite, Sinh Tồn vô tận, Siêu Tốc 30s) với 4 Bùa Bổ Trợ chiến thuật, 11 loại búa (kèm Búa Hỏa Long & 8 bộ skin), 9 bản đồ (kèm Núi Lửa Dung Nham) và 27 huy hiệu!',
+      'Đập chuột chũi luyện tập trung & phản xạ qua 4 chế độ (Đấu Trùm 60s, Liên Đấu 6 Trùm Sinh Tử, Sinh Tồn vô tận, Siêu Tốc 30s) với 4 Bùa Bổ Trợ chiến thuật, 11 loại búa (kèm Búa Hỏa Long & 8 bộ skin), 9 bản đồ (kèm Núi Lửa Dung Nham) và 27 huy hiệu!',
     highlights: [
-      '⚔️ 4 chế độ: Đấu Trùm · Liên Đấu 5 Trùm · Sinh Tồn · Siêu Tốc',
+      '⚔️ 4 chế độ: Đấu Trùm · Liên Đấu 6 Trùm · Sinh Tồn · Siêu Tốc',
       '🎒 4 Bùa Bổ Trợ · 🌋 Bản đồ Núi Lửa Dung Nham & Hỏa Long',
       '🔨 11 loại búa · 9 bản đồ · 27 huy hiệu · 5 nhân vật',
     ],
