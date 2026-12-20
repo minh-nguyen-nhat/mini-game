@@ -6,7 +6,7 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
-## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v6.2 (Liên Đấu 6 Trùm, Núi Lửa & Búa Hỏa Long) + Đồng Bộ Giao Diện, Favicon & UX Toàn Kho Game
+## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v7.0 (Liên Đấu 6 Trùm, Núi Lửa & Búa Hỏa Long) + Đồng Bộ Giao Diện, Favicon & UX Toàn Kho Game
 
 ### Thêm mới
 - **Bản đồ mới #9 — 🌋 Núi Lửa Dung Nham (`environments.js`, `sprites.js`, `particles.js`, `config.js`, `style.css`):**
