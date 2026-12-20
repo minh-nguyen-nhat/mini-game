@@ -5329,20 +5329,24 @@
           break;
         }
         case 'rainbow_transmute': {
-          const isAurora = getHammerVariant('rainbow') === 'aurora';
-          const rCol = isAurora ? '#2dd4bf' : '#fde047';
+          const rStyle = getHammerVariant('rainbow');
+          const isAurora = rStyle === 'aurora';
+          const isSunset = rStyle === 'sunset';
+          const rCol = isAurora ? '#2dd4bf' : isSunset ? '#fb923c' : '#fde047';
           const ok = transmuteOneNormalMoleToGolden(clientX, clientY, rCol, hitBush);
           if (ok) {
-            callout = isAurora ? '🌌 Hóa Vàng' : '🌈 Hóa Vàng';
+            callout = isAurora ? '🌌 Hóa Vàng' : isSunset ? '🌅 Hóa Vàng' : '🌈 Hóa Vàng';
           } else {
             bonusGold += 2;
-            callout = isAurora ? '🌌 +2 🪙' : '🌈 +2 🪙';
+            callout = isAurora ? '🌌 +2 🪙' : isSunset ? '🌅 +2 🪙' : '🌈 +2 🪙';
           }
           break;
         }
         case 'rainbow_banish': {
-          const isAurora = getHammerVariant('rainbow') === 'aurora';
-          const rCol = isAurora ? '#2dd4bf' : '#c084fc';
+          const rStyle = getHammerVariant('rainbow');
+          const isAurora = rStyle === 'aurora';
+          const isSunset = rStyle === 'sunset';
+          const rCol = isAurora ? '#2dd4bf' : isSunset ? '#f43f5e' : '#c084fc';
           const banished = banishDecoyBushes(1, clientX, clientY, rCol);
           bonusGold += 2;
           callout = banished > 0 ? '✨ Xua +2 🪙' : '✨ +2 🪙';
@@ -5423,30 +5427,42 @@
           }
           break;
         }
+        case 'magma_cataclysm': {
+          const mStyle = getHammerVariant('magma');
+          const mCol = mStyle === 'abyss' ? '#22d3ee' : mStyle === 'amethyst' ? '#e879f9' : '#ef4444';
+          clearSplats();
+          clearHammerStun();
+          const targets = otherMoles.slice(0, 3);
+          if (targets.length > 0) {
+            targets.forEach((t) => chainWhackMoleBush(t, clientX, clientY, 1, mCol, 'meteor'));
+            callout = `☄️ Lan x${targets.length}`;
+          } else {
+            bonusGold += 3;
+            callout = '☄️ +3 🪙';
+          }
+          break;
+        }
         case 'magma_breath': {
           const mStyle = getHammerVariant('magma');
           const mCol = mStyle === 'abyss' ? '#38bdf8' : mStyle === 'amethyst' ? '#d946ef' : '#fb923c';
           clearSplats();
           clearHammerStun();
           const banished = banishDecoyBushes(99, clientX, clientY, mCol);
-          const transmuted = transmuteOneNormalMoleToGolden(clientX, clientY, mCol, hitBush);
-          if (roundStats.combo > 0) startComboCountdown();
-          bonusGold += 2;
-          callout = transmuted ? '🐉 Long Hơi · Vàng' : banished > 0 ? `🐉 Quét x${banished}` : '🐉 +2 🪙';
-          break;
-        }
-        case 'magma_cataclysm': {
-          const mStyle = getHammerVariant('magma');
-          const mCol = mStyle === 'abyss' ? '#22d3ee' : mStyle === 'amethyst' ? '#e879f9' : '#ef4444';
           if (otherMoles.length > 0) {
             otherMoles.forEach((t) => chainWhackMoleBush(t, clientX, clientY, 1, mCol, 'meteor'));
-          } else {
-            bonusGold += 3;
           }
+          const transmuted = transmuteOneNormalMoleToGolden(clientX, clientY, mCol, hitBush);
+          if (roundStats.combo > 0) startComboCountdown();
+          bonusGold += Math.max(3, hitGain);
+          if (selectedModeId === 'boss_rush' && bossRush) addBossRushFury(12);
           const timeNote = addSkillTimeBonus(1, hitBush);
           callout = otherMoles.length > 0
-            ? `☄️ Diệt x${otherMoles.length}${timeNote ? ` · ${timeNote}` : ''}`
-            : `☄️ +3 🪙${timeNote ? ` · ${timeNote}` : ''}`;
+            ? `🐉 Long Giáng ×2 · Diệt x${otherMoles.length}${timeNote ? ` · ${timeNote}` : ''}`
+            : transmuted
+            ? `🐉 Long Giáng ×2 · Vàng${timeNote ? ` · ${timeNote}` : ''}`
+            : banished > 0
+            ? `🐉 Long Giáng ×2 · Quét x${banished}${timeNote ? ` · ${timeNote}` : ''}`
+            : `🐉 Long Giáng ×2 🪙${timeNote ? ` · ${timeNote}` : ''}`;
           break;
         }
         default:
@@ -5802,12 +5818,13 @@
             skillCtx.candidate.id === 'diamond_crit' ||
             skillCtx.candidate.id === 'thunder_chain' ||
             skillCtx.candidate.id === 'phoenix_meteors' ||
-            skillCtx.candidate.id === 'magma_fissure'
+            skillCtx.candidate.id === 'magma_fissure' ||
+            skillCtx.candidate.id === 'magma_cataclysm'
           ) {
             bossDmg = 2;
           } else if (
             skillCtx.candidate.id === 'cosmic_supernova' ||
-            skillCtx.candidate.id === 'magma_cataclysm'
+            skillCtx.candidate.id === 'magma_breath'
           ) {
             bossDmg = 3;
           }
@@ -6514,15 +6531,29 @@
       }
       case 'rainbow_transmute': {
         const isAurora = variantId === 'aurora';
+        const isSunset = variantId === 'sunset';
         window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale, variantId, 'prism');
-        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy, isAurora ? '#2dd4bf' : '#fde047', 'transmute');
-        window.FXEngine.spawnFloatingText(cx, cy - 44, isAurora ? '🌌 Cực Quang Biến Hóa!' : '🌈 Lăng Kính Biến Hóa!', 'Biến chuột thành Hoàng Kim (+3 🪙)', isAurora ? '#99f6e4' : '#fde047');
+        window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX, cy, isAurora ? '#2dd4bf' : isSunset ? '#fb923c' : '#fde047', 'transmute');
+        window.FXEngine.spawnFloatingText(
+          cx,
+          cy - 44,
+          isAurora ? '🌌 Cực Quang Biến Hóa!' : isSunset ? '🌅 Hoàng Hôn Biến Hóa!' : '🌈 Lăng Kính Biến Hóa!',
+          'Biến chuột thành Hoàng Kim (+3 🪙)',
+          isAurora ? '#99f6e4' : isSunset ? '#fed7aa' : '#fde047'
+        );
         break;
       }
       case 'rainbow_banish': {
         const isAurora = variantId === 'aurora';
+        const isSunset = variantId === 'sunset';
         window.FXEngine.spawnHammerEffect('rainbow', cx, cy, scale * 1.04, variantId, 'halo');
-        window.FXEngine.spawnFloatingText(cx, cy - 46, isAurora ? '🌌 Hào Quang Cực Quang!' : '✨ Hào Quang Xua Đuổi!', 'Xua thú bạn · +2 🪙', isAurora ? '#99f6e4' : '#fef08a');
+        window.FXEngine.spawnFloatingText(
+          cx,
+          cy - 46,
+          isAurora ? '🌌 Hào Quang Cực Quang!' : isSunset ? '🌅 Hào Quang Hoàng Hôn!' : '✨ Hào Quang Xua Đuổi!',
+          'Xua thú bạn · +2 🪙',
+          isAurora ? '#99f6e4' : isSunset ? '#fed7aa' : '#fef08a'
+        );
         break;
       }
       case 'phoenix_meteors':
@@ -6570,19 +6601,19 @@
         window.FXEngine.spawnFloatingText(cx, cy - 46, '🌋 Địa Chấn +3 🪙!', 'Đập lan 2 chuột · 2 HP Trùm', '#fef08a');
         break;
       }
-      case 'magma_breath': {
-        const mCol = variantId === 'abyss' ? '#38bdf8' : variantId === 'amethyst' ? '#d946ef' : '#fb923c';
-        window.FXEngine.spawnHammerEffect('magma', cx, cy - 8, scale * 1.06, variantId, 'breath');
-        window.FXEngine.spawnSkillBurst(cx, cy + 44, mCol, 'gold');
-        window.FXEngine.spawnFloatingText(cx, cy + 106, '🐉 Hơi Thở Hỏa Long!', 'Quét thú · Giải phạt · Hóa Vàng', '#fef08a');
-        break;
-      }
       case 'magma_cataclysm': {
         const mCol = variantId === 'abyss' ? '#22d3ee' : variantId === 'amethyst' ? '#e879f9' : '#ef4444';
-        window.FXEngine.spawnHammerEffect('magma', cx, cy, scale * 1.12, variantId, 'cataclysm');
+        window.FXEngine.spawnHammerEffect('magma', cx, cy, scale * 1.06, variantId, 'cataclysm');
         window.FXEngine.spawnSkillLinkBeam(cx, cy, cx - spreadX * 0.9, cy - 22, mCol, 'meteor');
         window.FXEngine.spawnSkillLinkBeam(cx, cy, cx + spreadX * 0.9, cy + 20, mCol, 'meteor');
-        window.FXEngine.spawnFloatingText(cx, cy - 48, '☄️ Thiên Thạch Hỏa Long!', '3 HP Trùm · Diệt sạch chuột · +1s', '#fef08a');
+        window.FXEngine.spawnFloatingText(cx, cy - 48, '☄️ Thiên Thạch Hỏa Long!', '2 HP Trùm · Lan 3 chuột · Giải phạt', '#fef08a');
+        break;
+      }
+      case 'magma_breath': {
+        const mCol = variantId === 'abyss' ? '#38bdf8' : variantId === 'amethyst' ? '#d946ef' : '#fb923c';
+        window.FXEngine.spawnHammerEffect('magma', cx, cy - 6, scale * 1.12, variantId, 'breath');
+        window.FXEngine.spawnSkillBurst(cx, cy + 32, mCol, 'gold');
+        window.FXEngine.spawnFloatingText(cx, cy + 84, '🐉 Hỏa Long Giáng Thế ×2!', '3 HP Trùm · Diệt sạch chuột & thú · +1s', '#fef08a');
         break;
       }
       default:
