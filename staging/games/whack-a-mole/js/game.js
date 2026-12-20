@@ -181,6 +181,11 @@
     modeDescText: document.getElementById('mode-desc-text'),
     shopAffordDot: document.getElementById('shop-afford-dot'),
     btnHubSound: document.getElementById('btn-hub-sound'),
+    btnProfilesSound: document.getElementById('btn-profiles-sound'),
+    btnProfilesHelp: document.getElementById('btn-profiles-help'),
+    btnHubHelp: document.getElementById('btn-hub-help'),
+    modalHelp: document.getElementById('modal-help'),
+    btnCloseHelp: document.getElementById('btn-close-help'),
     btnSwitchPlayer: document.getElementById('btn-switch-player'),
     btnStartGame: document.getElementById('btn-start-game'),
     btnOpenShop: document.getElementById('btn-open-shop'),
@@ -804,8 +809,9 @@
 
   function syncSoundButtons() {
     const icon = window.SoundFX.isMuted() ? '🔇' : '🔊';
-    els.btnHubSound.textContent = icon;
-    els.btnGameSound.textContent = icon;
+    if (els.btnHubSound) els.btnHubSound.textContent = icon;
+    if (els.btnProfilesSound) els.btnProfilesSound.textContent = icon;
+    if (els.btnGameSound) els.btnGameSound.textContent = icon;
   }
 
   // ==================== INIT ====================
@@ -7894,13 +7900,31 @@
       switchScreen('profiles');
     });
 
-    [els.btnHubSound, els.btnGameSound].forEach((btn) => {
+    [els.btnHubSound, els.btnProfilesSound, els.btnGameSound].filter(Boolean).forEach((btn) => {
       btn.addEventListener('click', () => {
         window.SoundFX.toggleMute();
         syncSoundButtons();
         if (!window.SoundFX.isMuted()) window.SoundFX.playClick();
       });
     });
+
+    [els.btnProfilesHelp, els.btnHubHelp].filter(Boolean).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        if (els.modalHelp) els.modalHelp.classList.remove('hidden');
+      });
+    });
+    if (els.btnCloseHelp && els.modalHelp) {
+      els.btnCloseHelp.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        els.modalHelp.classList.add('hidden');
+      });
+    }
+    if (els.modalHelp) {
+      els.modalHelp.addEventListener('click', (e) => {
+        if (e.target === els.modalHelp) els.modalHelp.classList.add('hidden');
+      });
+    }
 
     els.btnQuitGame.addEventListener('click', () => {
       window.SoundFX.playClick();
@@ -8013,6 +8037,10 @@
         return;
       }
       if (e.key === 'Escape') {
+        if (els.modalHelp && !els.modalHelp.classList.contains('hidden')) {
+          els.modalHelp.classList.add('hidden');
+          return;
+        }
         if (els.shopSkinSheet && !els.shopSkinSheet.classList.contains('hidden')) {
           closeShopSkinSheet();
           return;
