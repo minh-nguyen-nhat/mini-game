@@ -12,7 +12,7 @@ Bộ sưu tập web mini-game thuần **HTML5, CSS3 và Vanilla JavaScript** (kh
 - **Thể loại:** 1 người chơi · Phản xạ · Chiến thuật Bùa & Sưu tầm · Hỗ trợ cả Desktop & Mobile
 - **4 chế độ chơi × 3 mức độ khó (`🌱 Dễ · ⚡ Trung Bình · 🔥 Cao`):**
   - **👑 Đấu Trùm (60s):** 60 giây kịch tính kèm sự kiện bản đồ, thử thách Đố nhanh phản xạ và 15 giây cuối quyết đấu Trùm bản địa (đổi hố né đòn, gồng phản công phá chiêu & Khiên Gai phản đòn).
-  - **⚔️ Liên Đấu 5 Trùm (`Boss Rush` Roguelite):** Chinh phục liên tiếp cả **5 Trùm Hệ Sinh Thái** với **5 tuyệt chiêu độc quyền** (*❄️ Giáp Băng 2 Lớp → 🌾 Phân Thân Ảo Ảnh → 🏜️ Lời Nguyền Bão Cát & Giải Ấn Cổ Ngữ → 🌊 Sóng Ngầm Xáo 10 Rạn → 🌙 Pha 2 Nhật Thực Trăng Máu*), chọn **1 trong 3 Thẻ Cường Hóa Roguelite** giữa mỗi ải, chấm hạng **`S+ / S / A / B`** và nổ **Rương Vàng Quán Quân**!
+  - **⚔️ Liên Đấu 6 Trùm — Đấu Trường Sinh Tử (`Boss Rush v2`):** Chinh phục liên tiếp **6 Trùm Hệ Sinh Thái** (kết màn **🌋 Hỏa Long Vương Dung Nham**) với **4 Tim sinh tử ❤️**, **Khóa Pha 50% HP**, **Vòng Canh Nhịp ⚡ PARRY**, tương tác bàn chơi đa tầng (**🧙‍♂️ Hộ Vệ hồi máu**, **💣 Bom hẹn giờ**, **🔢 Phá Ấn thứ tự ①→②→③**, **🔥 Ô Dung Nham Cháy**), **🔥 Thanh Nộ Làm Chậm Thời Gian (Overdrive ×2 HP)**, chọn **Thẻ Cường Hóa & 4 Thẻ Giao Kèo Rủi Ro (kiểu Hades)** giữa mỗi ải, chấm hạng **`S+ / S / A / B`** và nổ **Rương Vàng Quán Quân**!
   - **❤️ Sinh Tồn (3 ❤️):** Vô tận với 3 tim, tốc độ co giãn mượt theo độ khó cùng chu kỳ Sự kiện bản đồ, Đố nhanh, Đảo Luật 15s và Mini-Boss hồi tim định kỳ.
   - **⚡ Siêu Tốc (30s):** Thú trồi thụt siêu tốc độ, cao trào **10s cuối Siêu Xung (`x2` vàng)** mỗi cú đập chuẩn.
 - **Cửa Hàng (`11 loại búa` · `9 bản đồ` · `4 Bùa Bổ Trợ`):**

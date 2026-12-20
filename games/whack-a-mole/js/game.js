@@ -16,6 +16,7 @@
     BOSS_RUSH_STAGES,
     BOSS_RUSH_CONFIG,
     BOSS_RUSH_BLESSINGS,
+    BOSS_RUSH_PACTS,
     CHARMS,
     MAX_EQUIPPED_CHARMS,
     MAX_CHARM_STACK,
@@ -204,6 +205,9 @@
     envEventLayer: document.getElementById('env-event-layer'),
     bossRushBar: document.getElementById('boss-rush-bar'),
     activeCharmsBar: document.getElementById('active-charms-bar'),
+    btnOverdrive: document.getElementById('btn-overdrive'),
+    odFill: document.getElementById('od-fill'),
+    odLabel: document.getElementById('od-label'),
     btnUseBomb: document.getElementById('btn-use-bomb'),
     reversalBanner: document.getElementById('reversal-banner'),
     reversalBannerText: document.getElementById('reversal-banner-text'),
@@ -970,9 +974,9 @@
           hard: '60s • Đố nhanh + Trùm hung hãn đổi hố nhanh, 2 Khiên Gai & phản công -2s • x1.35 vàng',
         },
         boss_rush: {
-          easy: '85s (+9s/ải) • 5 Trùm 5 tuyệt chiêu riêng + Chọn thẻ Cường Hóa giữa ải • Rương +80 🪙',
-          normal: '80s (+8s/ải) • 5 Trùm 5 tuyệt chiêu + Build thẻ Roguelite + Hạng S+ (+50 🪙) • x1.15',
-          hard: '75s (+7s/ải) • 5 Trùm cuồng nộ 5 tuyệt chiêu + Build thẻ + Rương +160 🪙 • x1.35',
+          easy: '68s · 4 ❤️ • 6 Trùm (Hỏa Long Vương cuối) + Parry, Hộ Vệ, Gỡ Bom, Phá Ấn ①→③ & Thanh Nộ • Rương +120 🪙',
+          normal: '62s · 4 ❤️ • 6 Trùm + Parry + Phá Ấn ①→③ + Thanh Nộ + Giao Kèo Rủi Ro • Rương +180 🪙 (x1.15)',
+          hard: '56s · 3 ❤️ • 6 Trùm cuồng nộ + Giao Kèo Rủi Ro + Hạng S+ (+75 🪙) • Rương +250 🪙 (x1.35)',
         },
         survival: {
           easy: 'Vô tận 3 ❤️ • Nhịp tăng êm (tối đa x1.7), chỉ Sự kiện bản đồ & Mini-Boss • x1 vàng',
@@ -1001,8 +1005,15 @@
       const effDuration =
         baseSec > 0 ? baseSec + (envEff.bonusRoundSec || 0) + (hasHourglass ? (hourglassCfg?.bonusSec || 10) : 0) : 0;
       const effLives =
-        (mode.maxLives || 3) + (envEff.bonusLives || 0) + (hasHourglass ? (hourglassCfg?.bonusLives || 1) : 0);
-      const timeLabel = effDuration > 0 ? formatTime(effDuration) : `${effLives} ❤️`;
+        mode.id === 'boss_rush'
+          ? (BOSS_RUSH_CONFIG?.livesByDiff?.[diff.id] || 4) + (hasHourglass ? (hourglassCfg?.bonusLives || 1) : 0)
+          : (mode.maxLives || 3) + (envEff.bonusLives || 0) + (hasHourglass ? (hourglassCfg?.bonusLives || 1) : 0);
+      const timeLabel =
+        mode.id === 'boss_rush'
+          ? `${formatTime(effDuration)} · ${effLives} ❤️`
+          : effDuration > 0
+          ? formatTime(effDuration)
+          : `${effLives} ❤️`;
       els.btnStartGame.innerHTML = `<span>${mode.icon}</span> Chơi ${mode.name} · ${diff.name} (${timeLabel})`;
     }
   }
@@ -1053,6 +1064,7 @@
         <div class="boss-state-tag hidden"></div>
         <div class="boss-hp-bar hidden">
           <div class="boss-hp-fill"></div>
+          <div class="boss-hp-gate-notch hidden"></div>
           <span class="boss-hp-text"></span>
         </div>
         <div class="bush-back-wrap">${window.GameSprites.getBushBackSVG(i, activeSeasonId)}</div>
@@ -1067,6 +1079,7 @@
       const timerFill = slot.querySelector('.bush-timer-fill');
       const bossHpBar = slot.querySelector('.boss-hp-bar');
       const bossHpFill = slot.querySelector('.boss-hp-fill');
+      const bossHpGateNotch = slot.querySelector('.boss-hp-gate-notch');
       const bossHpText = slot.querySelector('.boss-hp-text');
       const bossStateTag = slot.querySelector('.boss-state-tag');
 
@@ -1077,6 +1090,7 @@
         timerFillEl: timerFill,
         bossHpBarEl: bossHpBar,
         bossHpFillEl: bossHpFill,
+        bossHpGateNotchEl: bossHpGateNotch,
         bossHpTextEl: bossHpText,
         bossStateTagEl: bossStateTag,
         active: false,
@@ -1088,6 +1102,12 @@
         wasFrozenMole: false,
         puzzleRole: null,
         puzzleLabel: null,
+        arenaRole: null,
+        arenaSealNum: 0,
+        arenaTickId: null,
+        arenaTimeoutId: null,
+        lavaHazardUntil: 0,
+        lavaTimeoutId: null,
         expiresAt: 0,
         hideTimeout: null,
         clearTimeout: null,
@@ -1743,11 +1763,718 @@
   }
 
   function hasBossBlessing(id) {
-    return Boolean(bossRush && Array.isArray(bossRush.blessings) && bossRush.blessings.includes(id));
+    return Boolean(
+      bossRush &&
+        ((Array.isArray(bossRush.blessings) && bossRush.blessings.includes(id)) ||
+          (Array.isArray(bossRush.pacts) && bossRush.pacts.includes(id)))
+    );
   }
 
   function getBossBlessingCfg(id) {
-    return (BOSS_RUSH_BLESSINGS || []).find((b) => b.id === id) || null;
+    return (
+      (BOSS_RUSH_BLESSINGS || []).find((b) => b.id === id) ||
+      (BOSS_RUSH_PACTS || []).find((p) => p.id === id) ||
+      null
+    );
+  }
+
+  function isBossRushOverdrive() {
+    return Boolean(bossRush && bossRush.overdriveActive);
+  }
+
+  function renderOverdriveHUD() {
+    if (!els.btnOverdrive) return;
+    if (!isPlaying || selectedModeId !== 'boss_rush' || !bossRush) {
+      els.btnOverdrive.classList.add('hidden');
+      els.btnOverdrive.classList.remove('ready', 'active');
+      return;
+    }
+    els.btnOverdrive.classList.remove('hidden');
+    if (bossRush.overdriveActive) {
+      const remMs = Math.max(0, (bossRush.overdriveEndAt || 0) - Date.now());
+      const durMs = bossRush.overdriveDurMs || 4500;
+      const pct = Math.max(0, Math.min(100, (remMs / durMs) * 100));
+      els.btnOverdrive.classList.remove('ready');
+      els.btnOverdrive.classList.add('active');
+      if (els.odFill) els.odFill.style.width = `${pct}%`;
+      if (els.odLabel) els.odLabel.textContent = `⚡ ${(remMs / 1000).toFixed(1)}s`;
+    } else {
+      const pct = Math.max(0, Math.min(100, Math.round(bossRush.fury || 0)));
+      const ready = pct >= 100;
+      els.btnOverdrive.classList.remove('active');
+      els.btnOverdrive.classList.toggle('ready', ready);
+      if (els.odFill) els.odFill.style.width = `${pct}%`;
+      if (els.odLabel) els.odLabel.textContent = ready ? 'BẬT NỘ! ×2' : `NỘ ${pct}%`;
+    }
+  }
+
+  function addBossRushFury(amount) {
+    if (!isPlaying || selectedModeId !== 'boss_rush' || !bossRush || bossRush.overdriveActive) return;
+    const mult = hasBossBlessing('pact_frenzy_arena') ? 1.5 : 1;
+    const prev = bossRush.fury || 0;
+    bossRush.fury = Math.min(100, prev + Math.round(amount * mult));
+    if (prev < 100 && bossRush.fury >= 100) {
+      window.SoundFX.playFeverStart();
+      showModeEventBadge('🔥 THANH NỘ ĐẦY 100%! Bấm 🔥 BẬT NỘ (hoặc phím E) để làm chậm & ×2 sát thương!', 'event-fever', 2600);
+    }
+    renderOverdriveHUD();
+  }
+
+  function stopBossRushOverdrive() {
+    if (bossRush) {
+      clearTimeout(bossRush.overdriveTimeoutId);
+      clearInterval(bossRush.overdriveTickId);
+      bossRush.overdriveTimeoutId = null;
+      bossRush.overdriveTickId = null;
+      bossRush.overdriveActive = false;
+      bossRush.overdriveEndAt = 0;
+    }
+    if (els.meadowBoard) {
+      els.meadowBoard.classList.remove('overdrive-active');
+    }
+    renderOverdriveHUD();
+  }
+
+  function activateBossRushOverdrive() {
+    if (!isPlaying || selectedModeId !== 'boss_rush' || !bossRush) return;
+    if (bossRush.overdriveActive || (bossRush.fury || 0) < 100 || bossRush.drafting || bossRush.victory) return;
+
+    const durMs = hasBossBlessing('pact_dragon_soul') ? 6500 : (BOSS_RUSH_CONFIG?.overdriveDurationMs || 4500);
+    bossRush.fury = 0;
+    bossRush.overdriveActive = true;
+    bossRush.overdriveDurMs = durMs;
+    bossRush.overdriveEndAt = Date.now() + durMs;
+    if (els.meadowBoard) els.meadowBoard.classList.add('overdrive-active');
+
+    window.SoundFX.playOverdriveActivate();
+    const rect = els.meadowBoard.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    window.FXEngine.spawnSkillBurst(cx, cy, '#facc15', 'gold');
+    window.FXEngine.spawnFloatingText(cx, cy - 36, '🔥 THANH NỘ KÍCH HOẠT!', `Đóng băng giờ ${(durMs / 1000).toFixed(1)}s · Búa ×2 HP!`, '#fef08a');
+    showModeEventBadge(`🔥 OVERDRIVE! Làm chậm Trùm & Bom · Mọi đòn đập ×2 HP (${(durMs / 1000).toFixed(1)}s)!`, 'event-fever', Math.min(durMs, 2600));
+
+    renderOverdriveHUD();
+    clearInterval(bossRush.overdriveTickId);
+    bossRush.overdriveTickId = setInterval(() => {
+      if (!isPlaying || !bossRush || !bossRush.overdriveActive) {
+        stopBossRushOverdrive();
+        return;
+      }
+      renderOverdriveHUD();
+    }, 100);
+
+    clearTimeout(bossRush.overdriveTimeoutId);
+    bossRush.overdriveTimeoutId = setTimeout(() => {
+      stopBossRushOverdrive();
+    }, durMs);
+  }
+
+  function damageBossRushHunter(amount, reasonText, clientX, clientY) {
+    if (!isPlaying || selectedModeId !== 'boss_rush' || !bossRush || bossRush.victory) return false;
+    const cx = typeof clientX === 'number' ? clientX : window.innerWidth / 2;
+    const cy = typeof clientY === 'number' ? clientY : window.innerHeight * 0.45;
+
+    if (activeCharms.shieldLeft > 0) {
+      activeCharms.shieldLeft -= 1;
+      renderActiveCharmsHUD();
+      window.SoundFX.playShieldBlock();
+      window.FXEngine.spawnSkillBurst(cx, cy, '#38bdf8', 'freeze');
+      window.FXEngine.spawnFloatingText(cx, cy - 30, '🛡️ ĐỠ ĐÒN!', 'Bùa Hộ Mệnh cứu 1 ❤️!', '#7dd3fc');
+      showModeEventBadge('🛡️ Bùa Hộ Mệnh đã đỡ trọn đòn chí mạng!', 'event-fever', 1800);
+      return false;
+    }
+
+    bossRush.lives = Math.max(0, (bossRush.lives || 0) - amount);
+    roundStats.wrongHit += 1;
+    roundStats.combo = 0;
+    stopComboCountdown();
+    updateComboBadge();
+
+    let extraTimeNote = '';
+    if (hasBossBlessing('pact_glass_cannon') && timeLeftSec > 3) {
+      timeLeftSec = Math.max(1, timeLeftSec - 3);
+      extraTimeNote = ' · -3s 💀';
+    }
+
+    window.SoundFX.playHeartLost();
+    if (els.gameLivesPill) {
+      els.gameLivesPill.classList.remove('heart-hit');
+      void els.gameLivesPill.offsetWidth;
+      els.gameLivesPill.classList.add('heart-hit');
+    }
+    if (els.meadowBoard) {
+      els.meadowBoard.classList.remove('boss-counter-hit');
+      void els.meadowBoard.offsetWidth;
+      els.meadowBoard.classList.add('boss-counter-hit');
+      setTimeout(() => els.meadowBoard.classList.remove('boss-counter-hit'), 420);
+    }
+
+    window.FXEngine.spawnWrongHitEffect(cx, cy);
+    window.FXEngine.spawnFloatingText(cx, cy - 28, `-${amount} ❤️${extraTimeNote}`, reasonText || 'Bị Trùm đánh trúng!', '#f87171');
+    updateGameHUD();
+
+    if (bossRush.lives <= 0) {
+      bossRush.defeatedByHearts = true;
+      roundStats.bossRushDefeatedByHearts = true;
+      showModeEventBadge(`💔 Hết tim ở Ải ${bossRush.stageIdx + 1}/${bossRush.totalStages}!`, 'event-boss', 1800);
+      finishRound(true);
+    }
+    return true;
+  }
+
+  function getArenaEntitySVG(role, label = '') {
+    if (role === 'healer') {
+      return `
+        <svg viewBox="0 0 120 116" class="critter-svg" aria-hidden="true">
+          <ellipse cx="60" cy="100" rx="34" ry="12" fill="rgba(16,185,129,0.35)"/>
+          <path d="M28 96 Q28 46 60 44 Q92 46 92 96 Z" fill="#065f46" stroke="#a7f3d0" stroke-width="3.5"/>
+          <path d="M36 94 Q40 62 60 60 Q80 62 84 94 Z" fill="#10b981"/>
+          <circle cx="60" cy="48" r="22" fill="#d1fae5" stroke="#047857" stroke-width="3"/>
+          <circle cx="52" cy="46" r="3.4" fill="#064e3b"/>
+          <circle cx="68" cy="46" r="3.4" fill="#064e3b"/>
+          <path d="M54 55 Q60 60 66 55" fill="none" stroke="#065f46" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M36 36 L60 10 L84 36 Z" fill="#059669" stroke="#fef08a" stroke-width="2.8" stroke-linejoin="round"/>
+          <line x1="94" y1="92" x2="94" y2="28" stroke="#78350f" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="94" cy="24" r="11" fill="#34d399" stroke="#ffffff" stroke-width="2.6"/>
+          <path d="M94 18 V30 M88 24 H100" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+    }
+    if (role === 'bomb') {
+      return `
+        <svg viewBox="0 0 120 116" class="critter-svg" aria-hidden="true">
+          <ellipse cx="60" cy="102" rx="34" ry="10" fill="rgba(239,68,68,0.42)"/>
+          <path d="M64 30 Q74 14 88 18" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="91" cy="18" r="9" fill="#fef08a" stroke="#ef4444" stroke-width="2.5"/>
+          <circle cx="91" cy="18" r="4" fill="#ffffff"/>
+          <rect x="50" y="26" width="20" height="12" rx="4" fill="#475569" stroke="#0f172a" stroke-width="2.5"/>
+          <circle cx="60" cy="68" r="34" fill="#1e293b" stroke="#ef4444" stroke-width="4"/>
+          <circle cx="48" cy="54" r="9" fill="rgba(255,255,255,0.2)"/>
+          <circle cx="60" cy="68" r="21" fill="#b91c1c" stroke="#fef08a" stroke-width="2.2"/>
+          <text x="60" y="77" text-anchor="middle" font-size="27" font-weight="900" fill="#ffffff" font-family="system-ui, sans-serif">${label || '3'}</text>
+        </svg>`;
+    }
+    // Weak-Point Seal Orb (1 -> 2 -> 3 -> 4)
+    return `
+      <svg viewBox="0 0 120 116" class="critter-svg" aria-hidden="true">
+        <circle cx="60" cy="62" r="40" fill="rgba(56,189,248,0.22)" stroke="#7dd3fc" stroke-width="3" stroke-dasharray="7 5"/>
+        <polygon points="60,16 96,42 84,92 36,92 24,42" fill="#0369a1" stroke="#fef08a" stroke-width="4" stroke-linejoin="round"/>
+        <circle cx="60" cy="60" r="24" fill="#0ea5e9" stroke="#ffffff" stroke-width="2.6"/>
+        <text x="60" y="71" text-anchor="middle" font-size="34" font-weight="900" fill="#fef08a" stroke="#0f172a" stroke-width="1.5" font-family="system-ui, sans-serif">${label || '1'}</text>
+      </svg>`;
+  }
+
+  function clearArenaEntityBush(bush) {
+    if (!bush) return;
+    if (bush.arenaTickId) {
+      clearInterval(bush.arenaTickId);
+      bush.arenaTickId = null;
+    }
+    if (bush.arenaTimeoutId) {
+      clearTimeout(bush.arenaTimeoutId);
+      bush.arenaTimeoutId = null;
+    }
+    if (bush.lavaTimeoutId) {
+      clearTimeout(bush.lavaTimeoutId);
+      bush.lavaTimeoutId = null;
+    }
+    bush.arenaRole = null;
+    bush.arenaSealNum = 0;
+    bush.lavaHazardUntil = 0;
+    bush.slotEl.classList.remove('arena-healer', 'arena-bomb', 'arena-seal', 'seal-next', 'bush-lava-hazard');
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.classList.remove('tag-healer', 'tag-bomb', 'tag-seal', 'tag-seal-next', 'tag-parry', 'tag-lava');
+    }
+  }
+
+  function clearBossSealSequence(duel) {
+    if (!duel || !duel.sealSeq) return;
+    clearTimeout(duel.sealSeq.timeoutId);
+    if (duel.sealSeq.timerAnim) duel.sealSeq.timerAnim.cancel();
+    (duel.sealSeq.bushes || []).forEach((b) => {
+      clearArenaEntityBush(b);
+      if (b.active && b.critterType === 'arena_entity') hideBush(b);
+    });
+    duel.sealSeq = null;
+    if (els.challengeBanner && !activeChallenge) {
+      els.challengeBanner.classList.add('hidden');
+    }
+    if (duel.bush && duel.phaseState === 'sealed') {
+      duel.phaseState = 'normal';
+      duel.phaseTag = '';
+      setBossVisualState(duel.bush, 'normal');
+    }
+  }
+
+  function clearAllArenaEntities() {
+    if (bossRush && bossRush.arenaIntervalId) {
+      clearInterval(bossRush.arenaIntervalId);
+      bossRush.arenaIntervalId = null;
+    }
+    if (bossDuel) {
+      clearBossSealSequence(bossDuel);
+    }
+    bushStates.forEach((b) => {
+      const wasEntity = Boolean(b.arenaRole);
+      const wasLava = b.lavaHazardUntil > 0;
+      clearArenaEntityBush(b);
+      if (wasEntity && b.active && b.critterType === 'arena_entity') {
+        hideBush(b);
+      } else if (wasLava && b.bossStateTagEl && !b.active) {
+        b.bossStateTagEl.classList.add('hidden');
+        b.bossStateTagEl.textContent = '';
+      }
+    });
+  }
+
+  function spawnArenaHealer(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    if (duel.phaseState === 'cursed' || duel.phaseState === 'mirage' || duel.phaseState === 'sealed') return;
+    const existingHealers = bushStates.filter((b) => b.active && b.arenaRole === 'healer').length;
+    if (existingHealers >= (duel.difficultyId === 'hard' ? 2 : 1)) return;
+
+    const free = bushStates.filter((b) => !b.active && b !== duel.bush && b.lavaHazardUntil <= Date.now());
+    if (free.length === 0) return;
+    const bush = free[Math.floor(Math.random() * free.length)];
+
+    clearBushTimers(bush);
+    clearArenaEntityBush(bush);
+    bush.active = true;
+    bush.whacked = false;
+    bush.critterType = 'arena_entity';
+    bush.arenaRole = 'healer';
+    bush.critterEl.innerHTML = getArenaEntitySVG('healer');
+    bush.critterEl.classList.add('idle-bob');
+    bush.slotEl.classList.remove('whacked', 'boss-slot');
+    bush.slotEl.classList.add('active', 'rustle', 'arena-healer');
+    setTimeout(() => bush.slotEl.classList.remove('rustle'), 240);
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.textContent = '💚 HỒI MÁU!';
+      bush.bossStateTagEl.className = 'boss-state-tag tag-healer';
+    }
+    window.SoundFX.playPopUp();
+
+    const healTickMs = hasBossBlessing('pact_frenzy_arena') ? 1900 : 2300;
+    let tickAcc = 0;
+    bush.arenaTickId = setInterval(() => {
+      if (!isPlaying || bossDuel !== duel || !bush.active || bush.arenaRole !== 'healer' || duel.hp <= 0) {
+        clearArenaEntityBush(bush);
+        return;
+      }
+      tickAcc += isBossRushOverdrive() ? 150 : 300;
+      if (tickAcc >= healTickMs) {
+        tickAcc = 0;
+        if (duel.bush && duel.hp < duel.maxHp) {
+          duel.hp = Math.min(duel.maxHp, duel.hp + 1);
+          duel.bush.hp = duel.hp;
+          updateBossHpUI(duel.bush);
+          const p1 = getBushCenter(bush);
+          const p2 = getBushCenter(duel.bush);
+          window.FXEngine.spawnSkillLinkBeam(p1.x, p1.y, p2.x, p2.y, '#10b981', 'transmute');
+          window.FXEngine.spawnFloatingText(p2.x, p2.y - 26, '💚 +1 HP', 'Hộ Vệ hồi máu Trùm!', '#6ee7b7');
+          window.SoundFX.playHealHeart();
+        }
+      }
+    }, 300);
+
+    // Stay up to 9s unless whacked
+    bush.arenaTimeoutId = setTimeout(() => {
+      if (bush.active && bush.arenaRole === 'healer') {
+        clearArenaEntityBush(bush);
+        hideBush(bush);
+      }
+    }, 9000);
+  }
+
+  function spawnArenaBomb(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    if (duel.phaseState === 'cursed' || duel.phaseState === 'mirage' || duel.phaseState === 'sealed') return;
+    const existingBombs = bushStates.filter((b) => b.active && b.arenaRole === 'bomb').length;
+    if (existingBombs >= (duel.difficultyId === 'hard' ? 2 : 1)) return;
+
+    const free = bushStates.filter((b) => !b.active && b !== duel.bush && b.lavaHazardUntil <= Date.now());
+    if (free.length === 0) return;
+    const bush = free[Math.floor(Math.random() * free.length)];
+
+    const baseFuseMs = duel.difficultyId === 'easy' ? 3500 : duel.difficultyId === 'hard' ? 2600 : 3000;
+    const fuseMs = hasBossBlessing('pact_frenzy_arena') ? Math.round(baseFuseMs * 0.8) : baseFuseMs;
+    let remMs = fuseMs;
+
+    clearBushTimers(bush);
+    clearArenaEntityBush(bush);
+    bush.active = true;
+    bush.whacked = false;
+    bush.critterType = 'arena_entity';
+    bush.arenaRole = 'bomb';
+    bush.critterEl.innerHTML = getArenaEntitySVG('bomb', String(Math.ceil(remMs / 1000)));
+    bush.slotEl.classList.remove('whacked', 'boss-slot');
+    bush.slotEl.classList.add('active', 'rustle', 'arena-bomb');
+    setTimeout(() => bush.slotEl.classList.remove('rustle'), 240);
+    if (bush.bossStateTagEl) {
+      bush.bossStateTagEl.textContent = `💣 GỠ BOM! ${Math.ceil(remMs / 1000)}s`;
+      bush.bossStateTagEl.className = 'boss-state-tag tag-bomb';
+    }
+    window.SoundFX.playEventWarn();
+
+    let lastSecShown = Math.ceil(remMs / 1000);
+    bush.arenaTickId = setInterval(() => {
+      if (!isPlaying || bossDuel !== duel || !bush.active || bush.arenaRole !== 'bomb' || duel.hp <= 0) {
+        clearArenaEntityBush(bush);
+        return;
+      }
+      remMs -= isBossRushOverdrive() ? 75 : 150;
+      const secNow = Math.max(1, Math.ceil(remMs / 1000));
+      if (secNow !== lastSecShown) {
+        lastSecShown = secNow;
+        bush.critterEl.innerHTML = getArenaEntitySVG('bomb', String(secNow));
+        if (bush.bossStateTagEl) bush.bossStateTagEl.textContent = `💣 GỠ BOM! ${secNow}s`;
+      }
+      if (remMs <= 0) {
+        const pt = getBushCenter(bush);
+        clearArenaEntityBush(bush);
+        hideBush(bush);
+        window.FXEngine.spawnHammerEffect('magma', pt.x, pt.y, 0.9, 'molten', 'fissure');
+        damageBossRushHunter(1, '💥 BOM HẸN GIỜ NỔ!', pt.x, pt.y);
+      }
+    }, 150);
+  }
+
+  function igniteLavaHazardTiles(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    if (duel.phaseState === 'sealed') return;
+    const count = duel.difficultyId === 'hard' ? 3 : 2;
+    const free = bushStates.filter((b) => !b.active && b !== duel.bush && b.lavaHazardUntil <= Date.now());
+    const chosen = free.sort(() => Math.random() - 0.5).slice(0, count);
+    if (chosen.length === 0) return;
+
+    const durMs = 4800;
+    const until = Date.now() + durMs;
+    window.SoundFX.playLavaBurn();
+    chosen.forEach((b) => {
+      b.lavaHazardUntil = until;
+      b.slotEl.classList.add('bush-lava-hazard');
+      if (b.bossStateTagEl && !b.active) {
+        b.bossStateTagEl.textContent = '🔥 CẤM ĐẬP!';
+        b.bossStateTagEl.className = 'boss-state-tag tag-lava';
+      }
+      clearTimeout(b.lavaTimeoutId);
+      b.lavaTimeoutId = setTimeout(() => {
+        b.lavaHazardUntil = 0;
+        b.slotEl.classList.remove('bush-lava-hazard');
+        if (!b.active && b.bossStateTagEl) {
+          b.bossStateTagEl.classList.add('hidden');
+          b.bossStateTagEl.textContent = '';
+          b.bossStateTagEl.classList.remove('tag-lava');
+        }
+      }, durMs);
+    });
+    showModeEventBadge('🔥 HỎA LONG VƯƠNG ĐỐT CHÁY Ô SÀN! Tránh đập vào ô dung nham (-1 ❤️)!', 'event-boss', 2200);
+  }
+
+  function activateBossSealSequence(duel) {
+    if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    clearTimeout(duel.stateTimeoutId);
+    clearTimeout(duel.actionTimeoutId);
+    if (duel.bush) clearParryRing(duel.bush);
+    clearBossMirages(duel);
+    clearBossSealSequence(duel);
+
+    const stageCfg = duel.bossRushStage;
+    const baseCount = (stageCfg && stageCfg.phase2Seals) || 3;
+    const total = stageCfg && stageCfg.stage === 6 && duel.difficultyId === 'hard' ? 4 : baseCount;
+
+    // Clear non-boss active critters so player has clean space for Seals
+    bushStates.forEach((b) => {
+      if (b !== duel.bush && b.active) {
+        clearArenaEntityBush(b);
+        hideBush(b);
+      }
+    });
+
+    const free = bushStates.filter((b) => b !== duel.bush && b.lavaHazardUntil <= Date.now());
+    const picked = free.sort(() => Math.random() - 0.5).slice(0, total);
+    if (picked.length < total) return;
+
+    duel.phaseState = 'sealed';
+    duel.phaseTag = `🛡️ PHÁ ẤN 1→${total}`;
+    if (duel.bush) setBossVisualState(duel.bush, 'cursed', duel.phaseTag);
+
+    const timeMs = duel.difficultyId === 'easy' ? 6200 : duel.difficultyId === 'hard' ? 4900 : 5500;
+    const seq = {
+      active: true,
+      total,
+      nextNum: 1,
+      bushes: picked,
+      timeoutId: null,
+      timerAnim: null,
+    };
+    duel.sealSeq = seq;
+
+    picked.forEach((b, idx) => {
+      const num = idx + 1;
+      clearBushTimers(b);
+      clearArenaEntityBush(b);
+      b.active = true;
+      b.whacked = false;
+      b.critterType = 'arena_entity';
+      b.arenaRole = 'seal';
+      b.arenaSealNum = num;
+      b.critterEl.innerHTML = getArenaEntitySVG('seal', String(num));
+      b.slotEl.classList.remove('whacked', 'boss-slot');
+      b.slotEl.classList.add('active', 'rustle', 'arena-seal');
+      b.slotEl.classList.toggle('seal-next', num === 1);
+      if (b.bossStateTagEl) {
+        b.bossStateTagEl.textContent = num === 1 ? `👉 ĐẬP #${num}` : `Ấn #${num}`;
+        b.bossStateTagEl.className = `boss-state-tag ${num === 1 ? 'tag-seal-next' : 'tag-seal'}`;
+      }
+    });
+
+    if (els.challengeBanner && els.challengeBannerText && els.challengeTimerFill) {
+      hideModeEventBadge();
+      els.challengeBannerText.innerHTML = `🔢 PHA 2 BẤT TỬ! Đập đúng thứ tự <strong>① → ② → ③${total === 4 ? ' → ④' : ''}</strong> để PHÁ GIÁP!`;
+      els.challengeBanner.classList.remove('hidden');
+      els.challengeTimerFill.style.background = 'linear-gradient(90deg, #38bdf8, #facc15)';
+      seq.timerAnim = els.challengeTimerFill.animate(
+        [{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }],
+        { duration: timeMs, easing: 'linear', fill: 'forwards' }
+      );
+    }
+
+    window.SoundFX.playEventWarn();
+    seq.timeoutId = setTimeout(() => {
+      if (bossDuel !== duel || !duel.sealSeq || duel.sealSeq !== seq) return;
+      clearBossSealSequence(duel);
+      const pt = duel.bush ? getBushCenter(duel.bush) : { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+      damageBossRushHunter(1, '💥 HẾT GIỜ PHÁ ẤN!', pt.x, pt.y);
+      if (isPlaying && duel.hp > 0) {
+        scheduleNextBossAction(duel, duel.chargeIntervalMs);
+      }
+    }, timeMs);
+  }
+
+  function handleArenaEntityWhack(bush, clientX, clientY, hammerId) {
+    const duel = bossDuel;
+    const role = bush.arenaRole;
+
+    if (role === 'healer') {
+      clearArenaEntityBush(bush);
+      bush.whacked = true;
+      hideBush(bush);
+      window.SoundFX.playHitSpecial(hammerId);
+      window.FXEngine.spawnSkillBurst(clientX, clientY, '#10b981', 'gold');
+
+      const gain = 5;
+      currentProfile.gold += gain;
+      roundStats.goldDelta += gain;
+      roundStats.molesHit += 1;
+      if (bossRush) {
+        bossRush.healersKilled = (bossRush.healersKilled || 0) + 1;
+        bossRush.mechanicsBroken += 1;
+      }
+      addBossRushFury(20);
+      let timeTxt = '';
+      if (hasBossBlessing('chrono_gold')) {
+        timeLeftSec += 1;
+        timeTxt = ' · +1s ⏱️';
+      }
+
+      // Shock backlash onto Boss (-1 HP, respecting Phase Gate!)
+      if (duel && duel.bush && duel.hp > 1 && duel.phaseState !== 'cursed' && duel.phaseState !== 'sealed') {
+        const bp = getBushCenter(duel.bush);
+        window.FXEngine.spawnSkillLinkBeam(clientX, clientY, bp.x, bp.y, '#10b981', 'lightning');
+        duel.hp = Math.max(1, duel.hp - 1);
+        duel.bush.hp = duel.hp;
+        updateBossHpUI(duel.bush);
+        window.FXEngine.spawnFloatingText(clientX, clientY - 28, `+${gain} 🪙 · +20% 🔥`, `🧙‍♂️ Diệt Hộ Vệ! Trùm -1 HP${timeTxt}`, '#6ee7b7');
+      } else {
+        window.FXEngine.spawnFloatingText(clientX, clientY - 28, `+${gain} 🪙 · +20% 🔥`, `🧙‍♂️ Diệt Hộ Vệ!${timeTxt}`, '#6ee7b7');
+      }
+      updateGameHUD();
+      bumpGoldHUD();
+      return;
+    }
+
+    if (role === 'bomb') {
+      clearArenaEntityBush(bush);
+      bush.whacked = true;
+      hideBush(bush);
+      window.SoundFX.playBombDefuse();
+      window.FXEngine.spawnSkillBurst(clientX, clientY, '#facc15', 'spark');
+
+      const extraBreakGold = hasBossBlessing('breaker_wrath') ? 6 : 0;
+      const gain = 4 + extraBreakGold;
+      currentProfile.gold += gain;
+      roundStats.goldDelta += gain;
+      if (bossRush) {
+        bossRush.bombsDefused = (bossRush.bombsDefused || 0) + 1;
+        bossRush.mechanicsBroken += 1;
+      }
+      addBossRushFury(25);
+
+      // Kick defused bomb right back into the Boss!
+      const baseKickDmg = 2 + (hasBossBlessing('breaker_wrath') ? 2 : 0);
+      const kickDmg = hasBossBlessing('pact_glass_cannon') ? baseKickDmg * 2 : baseKickDmg;
+      if (duel && duel.bush && duel.hp > 0 && duel.phaseState !== 'cursed' && duel.phaseState !== 'sealed') {
+        const bp = getBushCenter(duel.bush);
+        window.FXEngine.spawnSkillLinkBeam(clientX, clientY, bp.x, bp.y, '#f97316', 'meteor');
+        const gateHp = !duel.phaseGateBroken ? duel.phaseGateHp : 0;
+        const newHp = gateHp > 0 && duel.hp > gateHp ? Math.max(gateHp, duel.hp - kickDmg) : Math.max(0, duel.hp - kickDmg);
+        duel.hp = newHp;
+        duel.bush.hp = newHp;
+        updateBossHpUI(duel.bush);
+        window.FXEngine.spawnFloatingText(clientX, clientY - 28, `✂️ GỠ BOM! +${gain} 🪙`, `Đá ngược Trùm -${kickDmg} HP · +25% 🔥`, '#fde047');
+        if (newHp <= 0) {
+          handleBossDefeated(duel.bush, bp.x, bp.y, hammerId, { triggered: false, candidate: null, visualKey: null });
+        } else if (!duel.phaseGateBroken && newHp <= gateHp && gateHp > 0) {
+          triggerBossPhase2Gate(duel, bp.x, bp.y);
+        }
+      } else {
+        window.FXEngine.spawnFloatingText(clientX, clientY - 28, `✂️ GỠ BOM! +${gain} 🪙`, '+25% 🔥 Nộ Khí!', '#fde047');
+      }
+      updateGameHUD();
+      bumpGoldHUD();
+      return;
+    }
+
+    if (role === 'seal' && duel && duel.sealSeq && duel.sealSeq.active) {
+      const seq = duel.sealSeq;
+      if (bush.arenaSealNum === seq.nextNum) {
+        const stepIdx = seq.nextNum - 1;
+        clearArenaEntityBush(bush);
+        bush.whacked = true;
+        hideBush(bush);
+        window.SoundFX.playSealStep(stepIdx);
+        window.FXEngine.spawnSkillBurst(clientX, clientY, '#38bdf8', 'gold');
+
+        seq.nextNum += 1;
+        if (seq.nextNum > seq.total) {
+          // ALL SEALS SHATTERED -> Huge armor break damage + stun + fury!
+          clearBossSealSequence(duel);
+          const extraBreakDmg = hasBossBlessing('breaker_wrath') ? 2 : 0;
+          const extraBreakGold = hasBossBlessing('breaker_wrath') ? 6 : 0;
+          const rawDmg = 3 + extraBreakDmg;
+          const breakDmg = hasBossBlessing('pact_glass_cannon') ? rawDmg * 2 : rawDmg;
+          const gain = 10 + extraBreakGold;
+          currentProfile.gold += gain;
+          roundStats.goldDelta += gain;
+          if (bossRush) bossRush.mechanicsBroken += 1;
+          addBossRushFury(35);
+
+          window.SoundFX.playParryClang();
+          if (duel.bush) {
+            const bp = getBushCenter(duel.bush);
+            window.FXEngine.spawnSkillLinkBeam(clientX, clientY, bp.x, bp.y, '#facc15', 'lightning');
+            duel.hp = Math.max(0, duel.hp - breakDmg);
+            duel.bush.hp = duel.hp;
+            updateBossHpUI(duel.bush);
+            window.FXEngine.spawnFloatingText(bp.x, bp.y - 32, `💥 PHÁ ẤN! -${breakDmg} HP`, `+${gain} 🪙 · Trùm Choáng & ×2 Sát Thương!`, '#fef08a');
+            if (duel.hp <= 0) {
+              handleBossDefeated(duel.bush, bp.x, bp.y, hammerId, { triggered: false, candidate: null, visualKey: null });
+            } else {
+              duel.phaseState = 'stunned';
+              duel.phaseTag = '💥 VỠ GIÁP! ×2!';
+              duel.vulnerableUntil = Date.now() + 2400 + (hasBossBlessing('frost_shock') ? 900 : 0);
+              setBossVisualState(duel.bush, 'stunned', '💥 VỠ GIÁP! ×2!');
+              const stunMs = 2200 + (hasBossBlessing('frost_shock') ? 900 : 0);
+              clearTimeout(duel.stateTimeoutId);
+              duel.stateTimeoutId = setTimeout(() => {
+                if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+                duel.phaseState = 'normal';
+                duel.phaseTag = '';
+                if (duel.bush) setBossVisualState(duel.bush, 'normal');
+                scheduleNextBossAction(duel, duel.chargeIntervalMs);
+              }, stunMs);
+            }
+          }
+          updateGameHUD();
+          bumpGoldHUD();
+        } else {
+          // Highlight next seal in sequence!
+          const nextBush = seq.bushes.find((b) => b.active && b.arenaRole === 'seal' && b.arenaSealNum === seq.nextNum);
+          if (nextBush) {
+            nextBush.slotEl.classList.add('seal-next');
+            if (nextBush.bossStateTagEl) {
+              nextBush.bossStateTagEl.textContent = `👉 ĐẬP #${seq.nextNum}`;
+              nextBush.bossStateTagEl.className = 'boss-state-tag tag-seal-next';
+            }
+            const np = getBushCenter(nextBush);
+            window.FXEngine.spawnSkillLinkBeam(clientX, clientY, np.x, np.y, '#facc15', 'lightning');
+          }
+          window.FXEngine.spawnFloatingText(clientX, clientY - 24, `✓ ẤN #${seq.nextNum - 1}!`, `Tiếp theo: #${seq.nextNum}!`, '#7dd3fc');
+        }
+      } else {
+        window.SoundFX.playPuzzleFail();
+        bush.slotEl.classList.remove('boss-hit-bounce');
+        void bush.slotEl.offsetWidth;
+        bush.slotEl.classList.add('boss-hit-bounce');
+        window.FXEngine.spawnFloatingText(clientX, clientY - 26, `❌ SAI THỨ TỰ!`, `Đập Ấn #${seq.nextNum} trước!`, '#f87171');
+      }
+    }
+  }
+
+  function startBossRushArenaLoop(duel) {
+    if (!bossRush || !duel || !duel.isBossRush) return;
+    clearInterval(bossRush.arenaIntervalId);
+    const tools = (duel.bossRushStage && duel.bossRushStage.arenaTools) || ['healer'];
+    let tickCount = 0;
+
+    bossRush.arenaIntervalId = setInterval(() => {
+      if (!isPlaying || !bossRush || bossRush.drafting || bossRush.victory || bossRush.transitioning || bossDuel !== duel || duel.hp <= 0) {
+        return;
+      }
+      if (duel.phaseState === 'cursed' || duel.phaseState === 'mirage' || duel.phaseState === 'sealed') return;
+      tickCount += 1;
+
+      const pace = duel.difficultyId === 'hard' ? 4 : duel.difficultyId === 'easy' ? 6 : 5;
+      if (tickCount % pace === 2) {
+        const pick = tools[Math.floor(Math.random() * tools.length)];
+        if (pick === 'healer') spawnArenaHealer(duel);
+        else if (pick === 'bomb') spawnArenaBomb(duel);
+        else if (pick === 'lava') igniteLavaHazardTiles(duel);
+      }
+    }, 950);
+  }
+
+  function clearParryRing(bush) {
+    if (!bush || !bush.slotEl) return;
+    bush.slotEl.querySelectorAll('.boss-parry-ring, .boss-parry-target').forEach((el) => el.remove());
+  }
+
+  function showParryRing(bush, durationMs) {
+    if (!bush || !bush.slotEl) return;
+    clearParryRing(bush);
+    const target = document.createElement('div');
+    target.className = 'boss-parry-target';
+    const ring = document.createElement('div');
+    ring.className = 'boss-parry-ring';
+    ring.style.setProperty('--parry-ms', `${durationMs}ms`);
+    bush.slotEl.appendChild(target);
+    bush.slotEl.appendChild(ring);
+  }
+
+  function triggerBossPhase2Gate(duel, fxX, fxY) {
+    if (!duel || duel.phaseGateBroken) return;
+    duel.phaseGateBroken = true;
+    if (duel.bush && duel.bush.bossHpGateNotchEl) {
+      duel.bush.bossHpGateNotchEl.classList.add('broken');
+    }
+    window.SoundFX.playFeverStart();
+    window.FXEngine.spawnSkillBurst(fxX, fxY, '#facc15', 'gold');
+    window.FXEngine.spawnFloatingText(fxX, fxY - 40, '⚡ CHUYỂN PHA 2!', 'Khóa máu 50% — Chuẩn bị phá chiêu!', '#fef08a');
+
+    if (duel.signature === 'blood_eclipse' && !duel.phase2Triggered) {
+      activateBossBloodEclipse(duel);
+    }
+    if (duel.signature === 'lava_inferno') {
+      igniteLavaHazardTiles(duel);
+    }
+    if (duel.bossRushStage && duel.bossRushStage.phase2Seals > 0) {
+      setTimeout(() => {
+        if (bossDuel === duel && isPlaying && duel.hp > 0) {
+          activateBossSealSequence(duel);
+        }
+      }, 260);
+    }
   }
 
   function renderBossRushBar() {
@@ -1758,23 +2485,25 @@
       return;
     }
     const curStage = getBossRushStage(bossRush.stageIdx);
+    const total = bossRush.totalStages || BOSS_RUSH_STAGES.length || 6;
     const nodesHTML = BOSS_RUSH_STAGES.map((st, idx) => {
       const isCleared = idx < bossRush.clearedCount;
       const isCurrent = idx === bossRush.stageIdx && !bossRush.victory;
       return `
-        <div class="br-node ${isCleared ? 'cleared' : isCurrent ? 'current' : 'upcoming'}" title="Ải ${st.stage}: ${st.bossName} (${st.sigName || ''})">
+        <div class="br-node ${isCleared ? 'cleared' : isCurrent ? 'current' : 'upcoming'}" title="Ải ${st.stage}/${total}: ${st.bossName} (${st.sigName || ''})">
           <span class="br-node-icon">${isCleared ? '✓' : st.icon}</span>
         </div>
       `;
     }).join('<span class="br-connector"></span>');
 
     const titleText = bossRush.victory
-      ? '🏆 PHÁ ĐẢO 5/5 TRÙM!'
-      : `Ải ${curStage.stage}/5 · ${curStage.bossName}`;
+      ? `🏆 PHÁ ĐẢO ${total}/${total} TRÙM!`
+      : `Ải ${curStage.stage}/${total} · ${curStage.bossName}`;
 
+    const allCards = [...(bossRush.blessings || []), ...(bossRush.pacts || [])];
     const blessIconsHTML =
-      bossRush.blessings && bossRush.blessings.length > 0
-        ? `<div class="br-blessings-mini">${bossRush.blessings
+      allCards.length > 0
+        ? `<div class="br-blessings-mini">${allCards
             .map((bId) => {
               const cfg = getBossBlessingCfg(bId);
               return cfg ? `<span class="br-bless-chip" title="${cfg.name}: ${cfg.desc}">${cfg.icon}</span>` : '';
@@ -1794,34 +2523,45 @@
     if (!isPlaying || !bossRush || !els.modalBossBlessing || !Array.isArray(BOSS_RUSH_BLESSINGS)) return;
     bossRush.drafting = true;
     bossRush.transitioning = false;
+    stopBossRushOverdrive();
+    clearAllArenaEntities();
     resetAllBushes();
     clearSplats();
     clearHammerStun();
     hideModeEventBadge();
 
+    const total = bossRush.totalStages || 6;
     const nextStage = getBossRushStage(bossRush.stageIdx + 1);
-    const ownedSet = new Set(bossRush.blessings || []);
-    const pool = BOSS_RUSH_BLESSINGS.filter((b) => b.repeatable || !ownedSet.has(b.id));
-    const shuffled = [...pool].sort(() => Math.random() - 0.5);
-    const picks = shuffled.slice(0, 3);
+    const ownedSet = new Set([...(bossRush.blessings || []), ...(bossRush.pacts || [])]);
+    const blessingPool = BOSS_RUSH_BLESSINGS.filter((b) => b.repeatable || !ownedSet.has(b.id));
+    const pactPool = (BOSS_RUSH_PACTS || []).filter(
+      (p) => !ownedSet.has(p.id) && (!p.minLives || (bossRush.lives || 0) >= p.minLives)
+    );
+
+    const shuffledBlessings = [...blessingPool].sort(() => Math.random() - 0.5);
+    const shuffledPacts = [...pactPool].sort(() => Math.random() - 0.5);
+    const picks =
+      shuffledPacts.length > 0
+        ? [...shuffledBlessings.slice(0, 2), shuffledPacts[0]]
+        : shuffledBlessings.slice(0, 3);
 
     if (els.blessingStagePill) {
-      els.blessingStagePill.textContent = `✅ HẠ ẢI ${clearedStageNum}/5! +${bonusSec}s ⏱️ · Đồng hồ đang tạm dừng`;
+      els.blessingStagePill.textContent = `✅ HẠ ẢI ${clearedStageNum}/${total}! +${bonusSec}s ⏱️ · ❤️ ${bossRush.lives}/${bossRush.maxLives} · Đồng hồ tạm dừng`;
     }
     if (els.blessingNextPreview && nextStage) {
-      els.blessingNextPreview.innerHTML = `Ải ${nextStage.stage}/5: <strong>${nextStage.icon} ${nextStage.bossName}</strong> · ${nextStage.sigName}`;
+      els.blessingNextPreview.innerHTML = `Ải ${nextStage.stage}/${total}: <strong>${nextStage.icon} ${nextStage.bossName}</strong> · ${nextStage.sigName}`;
     }
 
     if (els.blessingCardsGrid) {
       els.blessingCardsGrid.innerHTML = picks
         .map(
           (b) => `
-          <button type="button" class="blessing-card" data-bless-id="${b.id}" style="--bless-accent:${b.accent}">
+          <button type="button" class="blessing-card${b.isPact ? ' is-pact' : ''}" data-bless-id="${b.id}" style="--bless-accent:${b.accent}">
             <div class="blessing-card-icon">${b.icon}</div>
             <span class="blessing-card-tag">${b.tag}</span>
             <strong class="blessing-card-name">${b.name}</strong>
             <span class="blessing-card-desc">${withGoldCoin(b.desc)}</span>
-            <span class="blessing-card-cta">Chọn</span>
+            <span class="blessing-card-cta">${b.isPact ? 'Ký Giao Kèo' : 'Chọn'}</span>
           </button>
         `
         )
@@ -1834,9 +2574,10 @@
       });
     }
 
+    const allOwned = [...(bossRush.blessings || []), ...(bossRush.pacts || [])];
     if (els.blessingOwnedBar) {
-      if (bossRush.blessings.length > 0) {
-        const ownedChips = bossRush.blessings
+      if (allOwned.length > 0) {
+        const ownedChips = allOwned
           .map((id) => {
             const c = getBossBlessingCfg(id);
             return c ? `<span class="blessing-owned-pill">${c.icon} ${c.name}</span>` : '';
@@ -1859,21 +2600,39 @@
     if (els.modalBossBlessing) els.modalBossBlessing.classList.add('hidden');
 
     if (cfg) {
-      bossRush.blessings.push(cfg.id);
-      if (cfg.id === 'golden_aegis') {
-        activeCharms.shieldLeft += 1;
-      } else if (cfg.id === 'chrono_gold') {
-        timeLeftSec += 10;
-        els.gameTimerPill.classList.remove('urgent');
-      } else if (cfg.id === 'thunder_reload') {
-        if (!activeCharms.bombReady) {
-          activeCharms.bombReady = true;
-          activeCharms.bombIsFree = true;
-        } else {
-          bossRush.bombBoostedDmg = (bossRush.bombBoostedDmg || 0) + 2;
+      if (cfg.isPact) {
+        bossRush.pacts.push(cfg.id);
+        bossRush.pactGoldBonusPct = (bossRush.pactGoldBonusPct || 0) + (cfg.goldBonusPct || 0);
+        if (cfg.id === 'pact_blood_oath') {
+          bossRush.lives = Math.max(1, (bossRush.lives || 2) - 1);
+        } else if (cfg.id === 'pact_frenzy_arena') {
+          timeLeftSec += 12;
+          els.gameTimerPill.classList.remove('urgent');
+        } else if (cfg.id === 'pact_dragon_soul') {
+          timeLeftSec = Math.max(8, timeLeftSec - 6);
+          bossRush.fury = 100;
+        }
+      } else {
+        bossRush.blessings.push(cfg.id);
+        if (cfg.id === 'golden_aegis') {
+          if (bossRush.lives < bossRush.maxLives) bossRush.lives += 1;
+          activeCharms.shieldLeft += 1;
+        } else if (cfg.id === 'chrono_gold') {
+          timeLeftSec += 10;
+          els.gameTimerPill.classList.remove('urgent');
+        } else if (cfg.id === 'thunder_reload') {
+          if (!activeCharms.bombReady) {
+            activeCharms.bombReady = true;
+            activeCharms.bombIsFree = true;
+          } else {
+            bossRush.bombBoostedDmg = (bossRush.bombBoostedDmg || 0) + 2;
+          }
+          addBossRushFury(35);
         }
       }
       renderActiveCharmsHUD();
+      renderOverdriveHUD();
+      updateGameHUD();
       window.SoundFX.playBuySuccess();
       const cx = window.innerWidth / 2;
       const cy = window.innerHeight * 0.4;
@@ -1888,6 +2647,8 @@
     if (bossRush && bossRush.transitionTimeoutId) {
       clearTimeout(bossRush.transitionTimeoutId);
     }
+    stopBossRushOverdrive();
+    clearAllArenaEntities();
     bossRush = null;
     if (els.modalBossBlessing) {
       els.modalBossBlessing.classList.add('hidden');
@@ -1896,8 +2657,12 @@
       els.bossRushBar.classList.add('hidden');
       els.bossRushBar.innerHTML = '';
     }
+    if (els.btnOverdrive) {
+      els.btnOverdrive.classList.add('hidden');
+      els.btnOverdrive.classList.remove('ready', 'active');
+    }
     if (els.meadowBoard) {
-      els.meadowBoard.classList.remove('boss-rush-mode', 'boss-rush-transition', 'boss-phase2-frenzy');
+      els.meadowBoard.classList.remove('boss-rush-mode', 'boss-rush-transition', 'boss-phase2-frenzy', 'overdrive-active');
     }
   }
 
@@ -1908,6 +2673,7 @@
 
     bossRush.stageIdx = stageIdx;
     bossRush.transitioning = false;
+    clearAllArenaEntities();
     clearBossDuel();
     clearHammerStun();
     clearSplats();
@@ -1924,13 +2690,15 @@
     els.meadowBoard.classList.add('boss-rush-transition');
     setTimeout(() => els.meadowBoard.classList.remove('boss-rush-transition'), 520);
 
+    const total = bossRush.totalStages || 6;
     if (els.gameEnvChip) {
-      els.gameEnvChip.innerHTML = `${stage.icon} Ải ${stage.stage}/5 · ${stage.shortName}`;
+      els.gameEnvChip.innerHTML = `${stage.icon} Ải ${stage.stage}/${total} · ${stage.shortName}`;
       els.gameEnvChip.classList.remove('env-standard');
-      els.gameEnvChip.title = `Liên Đấu 5 Trùm — ${stage.bossName}`;
+      els.gameEnvChip.title = `Liên Đấu ${total} Trùm — ${stage.bossName}`;
     }
 
     renderBossRushBar();
+    renderOverdriveHUD();
     updateGameHUD();
 
     spawnBossKingMole({
@@ -1970,15 +2738,34 @@
     const bombBossDmg = ((bombCfg && bombCfg.bossDmg) || 3) + extraBombDmg;
     let clearedCount = 0;
 
-    // Shatter any Mirage Clones or Sand Curse active on the board first!
+    // Shatter any Mirage Clones, Sand Curse, Seal Sequence, Healers, Bombs & Lava Tiles on the board first!
     if (bossDuel) {
       if (bossDuel.phaseState === 'mirage') clearBossMirages(bossDuel);
       if (bossDuel.curseActive) clearBossSandCurse(bossDuel);
+      if (bossDuel.sealSeq) clearBossSealSequence(bossDuel);
+    }
+    if (selectedModeId === 'boss_rush' && bossRush) {
+      bushStates.forEach((b) => {
+        if (b.arenaRole === 'healer' || b.arenaRole === 'bomb') {
+          const bpt = getBushCenter(b);
+          clearArenaEntityBush(b);
+          hideBush(b);
+          window.FXEngine.spawnSkillLinkBeam(cx, cy, bpt.x, bpt.y, '#facc15', 'lightning');
+          addBossRushFury(15);
+          clearedCount += 1;
+        } else if (b.lavaHazardUntil > 0) {
+          clearArenaEntityBush(b);
+          if (!b.active && b.bossStateTagEl) {
+            b.bossStateTagEl.classList.add('hidden');
+            b.bossStateTagEl.textContent = '';
+          }
+        }
+      });
     }
 
     bushStates.forEach((b) => {
       if (!b.active || b.whacked || !b.critterType) return;
-      if (b.puzzleRole || b.bossCurseRole || b.isBossMirage) return;
+      if (b.puzzleRole || b.bossCurseRole || b.isBossMirage || b.arenaRole) return;
       const pt = getBushCenter(b);
 
       if (b.critterType === 'king_mole') {
@@ -1986,13 +2773,17 @@
         if (duel) {
           clearTimeout(duel.stateTimeoutId);
           clearTimeout(duel.actionTimeoutId);
+          clearTimeout(duel.parrySweetTimeoutId);
+          clearParryRing(b);
           duel.iceArmor = 0;
           b.slotEl.classList.remove('boss-ice-armor', 'boss-mirage-real', 'boss-cursed');
           duel.phaseState = 'stunned';
           duel.phaseTag = '💥 CHOÁNG BOM!';
           setBossVisualState(b, 'stunned', '💥 CHOÁNG BOM!');
         }
-        b.hp = Math.max(0, b.hp - bombBossDmg);
+        const gateHp = duel && duel.isBossRush && !duel.phaseGateBroken ? duel.phaseGateHp : 0;
+        const clampedHp = gateHp > 0 && b.hp > gateHp ? Math.max(gateHp, b.hp - bombBossDmg) : Math.max(0, b.hp - bombBossDmg);
+        b.hp = clampedHp;
         if (duel) duel.hp = b.hp;
         roundStats.combo += 1;
         if (roundStats.combo > roundStats.bestCombo) roundStats.bestCombo = roundStats.combo;
@@ -2014,14 +2805,18 @@
           window.FXEngine.spawnSkillLinkBeam(cx, cy, pt.x, pt.y, '#facc15', 'lightning');
           window.FXEngine.spawnFloatingText(pt.x, pt.y - 28, `-${bombBossDmg} HP · +${hitGain} 🪙`, '💥 PHÁ KHIÊN & CHOÁNG!', '#fef08a');
           if (duel) {
-            const stunMs = 1400 + (hasBossBlessing('frost_shock') ? 800 : 0);
-            duel.stateTimeoutId = setTimeout(() => {
-              if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
-              duel.phaseState = 'normal';
-              duel.phaseTag = '';
-              if (duel.bush) setBossVisualState(duel.bush, 'normal');
-              scheduleNextBossAction(duel, duel.chargeIntervalMs);
-            }, stunMs);
+            if (duel.isBossRush && !duel.phaseGateBroken && duel.hp <= duel.phaseGateHp) {
+              triggerBossPhase2Gate(duel, pt.x, pt.y);
+            } else {
+              const stunMs = 1400 + (hasBossBlessing('frost_shock') ? 900 : 0);
+              duel.stateTimeoutId = setTimeout(() => {
+                if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+                duel.phaseState = 'normal';
+                duel.phaseTag = '';
+                if (duel.bush) setBossVisualState(duel.bush, 'normal');
+                scheduleNextBossAction(duel, duel.chargeIntervalMs);
+              }, stunMs);
+            }
           }
         }
         clearedCount += 1;
@@ -2106,22 +2901,39 @@
     clearBossDuel();
     clearBossRushState();
     if (isBossRush) {
+      const rushLives = (BOSS_RUSH_CONFIG?.livesByDiff?.[diff.id] || 4) + charmBonusLives;
       bossRush = {
         stageIdx: 0,
         clearedCount: 0,
-        totalStages: (BOSS_RUSH_STAGES || []).length || 5,
+        totalStages: (BOSS_RUSH_STAGES || []).length || 6,
+        lives: rushLives,
+        maxLives: rushLives,
+        fury: 0,
+        overdriveActive: false,
+        overdriveEndAt: 0,
+        overdriveDurMs: BOSS_RUSH_CONFIG?.overdriveDurationMs || 4500,
+        overdriveTimeoutId: null,
+        overdriveTickId: null,
+        arenaIntervalId: null,
         transitioning: false,
         drafting: false,
         transitionTimeoutId: null,
         victory: false,
+        defeatedByHearts: false,
         chestReward: 0,
         speedBonus: 0,
         rankBonus: 0,
+        pactBonus: 0,
         rankGrade: null,
         blessings: [],
+        pacts: [],
+        pactGoldBonusPct: 0,
         bossHitCounter: 0,
         bombBoostedDmg: 0,
         mechanicsBroken: 0,
+        parryCount: 0,
+        bombsDefused: 0,
+        healersKilled: 0,
       };
     }
     challengeCountThisRound = Math.random() < 0.5 ? 0 : 1;
@@ -2173,7 +2985,8 @@
     if (els.gameEnvChip) {
       if (isBossRush) {
         const st0 = getBossRushStage(0);
-        els.gameEnvChip.innerHTML = `${st0 ? st0.icon : '⚔️'} Ải 1/5 · ${st0 ? st0.shortName : 'Bắc Cực'}`;
+        const total = (bossRush && bossRush.totalStages) || 6;
+        els.gameEnvChip.innerHTML = `${st0 ? st0.icon : '⚔️'} Ải 1/${total} · ${st0 ? st0.shortName : 'Bắc Cực'}`;
         els.gameEnvChip.classList.remove('env-standard');
       } else {
         let hudEnvBadge = envEff.badge || `${env.icon} ${env.shortName}`;
@@ -2187,9 +3000,9 @@
     }
     const gameHudEl = document.querySelector('#screen-game .game-hud');
     if (gameHudEl) {
-      gameHudEl.classList.toggle('hud-survival', mode.id === 'survival');
+      gameHudEl.classList.toggle('hud-survival', mode.id === 'survival' || isBossRush);
     }
-    els.gameLivesPill.classList.toggle('hidden', mode.id !== 'survival');
+    els.gameLivesPill.classList.toggle('hidden', mode.id !== 'survival' && !isBossRush);
     els.gameHammerMini.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
     els.gameHammerLabel.textContent = hammer.shortName;
     els.hammerCursorInner.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
@@ -2211,7 +3024,7 @@
     clearInterval(timerIntervalId);
     timerIntervalId = setInterval(() => {
       if (!isPlaying) return;
-      if (bossRush && (bossRush.drafting || bossRush.victory)) return;
+      if (bossRush && (bossRush.drafting || bossRush.victory || bossRush.overdriveActive)) return;
       elapsedSec += 1;
 
       if (activeCharms.magnetBonusSecLeft > 0) {
@@ -2999,8 +3812,11 @@
     clearTimeout(bossDuel.stateTimeoutId);
     clearTimeout(bossDuel.escapeTimeoutId);
     clearTimeout(bossDuel.teleportTimeoutId);
+    clearTimeout(bossDuel.parrySweetTimeoutId);
     clearBossMirages(bossDuel);
     clearBossSandCurse(bossDuel);
+    clearBossSealSequence(bossDuel);
+    clearAllArenaEntities();
     if (bossDuel.signatureMapEvent) {
       clearMapEvent();
     }
@@ -3008,7 +3824,9 @@
       els.meadowBoard.classList.remove('boss-phase2-frenzy');
     }
     if (bossDuel.bush) {
+      clearParryRing(bossDuel.bush);
       bossDuel.bush.slotEl.classList.remove('boss-ice-armor', 'boss-mirage-real', 'boss-cursed');
+      if (bossDuel.bush.bossHpGateNotchEl) bossDuel.bush.bossHpGateNotchEl.classList.add('hidden');
       setBossVisualState(bossDuel.bush, 'normal');
     }
     bossDuel = null;
@@ -3087,6 +3905,11 @@
 
     duel.bush = bush;
     updateBossHpUI(bush);
+    if (bush.bossHpGateNotchEl) {
+      const showGate = Boolean(duel.isBossRush && !duel.phaseGateBroken);
+      bush.bossHpGateNotchEl.classList.toggle('hidden', !showGate);
+      bush.bossHpGateNotchEl.classList.toggle('broken', !showGate);
+    }
     if ((duel.iceArmor || 0) > 0 && duel.phaseState === 'normal') {
       setBossVisualState(bush, 'ice', `❄️ GIÁP BĂNG (${duel.iceArmor})`);
     } else {
@@ -3129,12 +3952,13 @@
     let chargeIntervalMs = 3600;
 
     if (isBossRush && rushStage) {
-      maxHp = rushStage.hpByDiff?.[selectedDifficultyId] || 12;
-      rewardGold = rushStage.rewardGold || 35;
-      hitsPerMove = (rushStage.hitsPerMoveByDiff?.[selectedDifficultyId] || 3) + (hasBossBlessing('frost_shock') ? 1 : 0);
+      maxHp = rushStage.hpByDiff?.[selectedDifficultyId] || 16;
+      rewardGold = rushStage.rewardGold || 40;
+      hitsPerMove = (rushStage.hitsPerMoveByDiff?.[selectedDifficultyId] || 2) + (hasBossBlessing('frost_shock') ? 1 : 0);
       shieldRemaining = rushStage.shieldsByDiff?.[selectedDifficultyId] || 0;
-      chargeWarnMs = rushStage.chargeWarnMs || 1400;
-      chargeIntervalMs = rushStage.chargeIntervalMs || 3500;
+      const frenzyMult = hasBossBlessing('pact_frenzy_arena') ? 0.78 : 1;
+      chargeWarnMs = Math.round((rushStage.chargeWarnMs || 1500) * frenzyMult);
+      chargeIntervalMs = Math.round((rushStage.chargeIntervalMs || 3400) * frenzyMult);
     } else if (!isSurvivalWave) {
       if (selectedDifficultyId === 'easy') {
         maxHp = 10;
@@ -3218,6 +4042,13 @@
       surgeTriggersLeft: signature === 'kraken_surge' ? 2 : 0,
       nextSurgePct: 0.72,
       phase2Triggered: false,
+      phaseGateHp: isBossRush ? Math.ceil(maxHp * 0.5) : 0,
+      phaseGateBroken: !isBossRush,
+      vulnerableUntil: 0,
+      sealSeq: null,
+      chargeStartAt: 0,
+      activeWarnMs: chargeWarnMs,
+      parrySweetTimeoutId: null,
       signatureMapEvent: false,
       endsAt: Date.now() + stayDuration,
       actionTimeoutId: null,
@@ -3231,7 +4062,8 @@
     window.SoundFX.playBossAppear();
     let bossIntroMsg = `👑 ${bossName.toUpperCase()} MINI-BOSS #${opts?.waveNum || 1}! Đập ${maxHp} nhát hồi +1 ❤️!`;
     if (isBossRush && rushStage) {
-      bossIntroMsg = `⚔️ ẢI ${rushStage.stage}/5 · ${rushStage.bossName.toUpperCase()} — ${rushStage.sigName}!`;
+      const totalSt = (bossRush && bossRush.totalStages) || 6;
+      bossIntroMsg = `⚔️ ẢI ${rushStage.stage}/${totalSt} · ${rushStage.bossName.toUpperCase()} — ${rushStage.sigName}!`;
     } else if (!isSurvivalWave) {
       if (selectedDifficultyId === 'easy') {
         bossIntroMsg = `👑 ${bossName.toUpperCase()} XUẤT TRẬN! Khi thấy "⚡ ĐẬP NGAY!" hãy đập Trùm để phá chiêu!`;
@@ -3258,18 +4090,23 @@
     if (!isSurvivalWave) {
       scheduleNextBossAction(duel, Math.round(chargeIntervalMs * 0.72));
     }
+    if (isBossRush) {
+      startBossRushArenaLoop(duel);
+    }
   }
 
   function teleportBossToNewBush(duel) {
     if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
     const oldBush = duel.bush;
-    const candidates = bushStates.filter((b) => b !== oldBush && !b.active);
-    const fallback = bushStates.filter((b) => b !== oldBush);
-    const pool = candidates.length > 0 ? candidates : fallback;
+    const now = Date.now();
+    const candidates = bushStates.filter((b) => b !== oldBush && !b.active && b.lavaHazardUntil <= now);
+    const fallback = bushStates.filter((b) => b !== oldBush && b.lavaHazardUntil <= now);
+    const pool = candidates.length > 0 ? candidates : fallback.length > 0 ? fallback : bushStates.filter((b) => b !== oldBush);
     if (pool.length === 0) return;
     const nextBush = pool[Math.floor(Math.random() * pool.length)];
 
     if (oldBush) {
+      clearParryRing(oldBush);
       setBossVisualState(oldBush, 'normal');
       hideBush(oldBush);
     }
@@ -3305,36 +4142,79 @@
     if (!duel || bossDuel !== duel || !duel.bush || !isPlaying || duel.hp <= 0) return;
     duel.chargeCount = (duel.chargeCount || 0) + 1;
     duel.phaseState = 'charging';
-    duel.phaseTag = '⚡ ĐẬP NGAY!';
-    setBossVisualState(duel.bush, 'charging', '⚡ ĐẬP NGAY!');
+    const effWarnMs = duel.isBossRush && isBossRushOverdrive() ? Math.round(duel.chargeWarnMs * 1.55) : duel.chargeWarnMs;
+    duel.activeWarnMs = effWarnMs;
+    duel.chargeStartAt = Date.now();
+
+    if (duel.isBossRush) {
+      duel.phaseTag = '⏳ CANH NHỊP...';
+      setBossVisualState(duel.bush, 'charging', '⏳ CANH NHỊP...');
+      showParryRing(duel.bush, effWarnMs);
+      clearTimeout(duel.parrySweetTimeoutId);
+      duel.parrySweetTimeoutId = setTimeout(() => {
+        if (bossDuel !== duel || !isPlaying || duel.hp <= 0 || duel.phaseState !== 'charging' || !duel.bush) return;
+        duel.phaseTag = '⚡ PARRY NGAY!';
+        if (duel.bush.bossStateTagEl) {
+          duel.bush.bossStateTagEl.textContent = '⚡ PARRY NGAY!';
+          duel.bush.bossStateTagEl.classList.add('tag-parry');
+        }
+        const ring = duel.bush.slotEl.querySelector('.boss-parry-ring');
+        if (ring) ring.classList.add('parry-sweet');
+      }, Math.round(effWarnMs * 0.5));
+    } else {
+      duel.phaseTag = '⚡ ĐẬP NGAY!';
+      setBossVisualState(duel.bush, 'charging', '⚡ ĐẬP NGAY!');
+    }
     window.SoundFX.playEventWarn();
 
-    if (duel.difficultyId === 'easy') {
-      showModeEventBadge('⚡ Trùm đang gồng chiêu! ĐẬP NGAY vào Trùm để phá chiêu (+4 🪙)!', 'event-boss', duel.chargeWarnMs);
+    if (duel.isBossRush) {
+      showModeEventBadge('⚡ VÒNG VÀNG KHÉP VÀO → ĐẬP ĐÚNG NHỊP ĐỂ PARRY (+3 HP · +35% 🔥)!', 'event-boss', effWarnMs);
+    } else if (duel.difficultyId === 'easy') {
+      showModeEventBadge('⚡ Trùm đang gồng chiêu! ĐẬP NGAY vào Trùm để phá chiêu (+4 🪙)!', 'event-boss', effWarnMs);
     } else if (duel.difficultyId === 'normal') {
       showModeEventBadge(
         duel.chargeCount === 1
           ? '⚡ Trùm sắp phản công! ĐẬP NGAY vào Trùm để phá chiêu (+4 🪙)!'
           : '⚡ ĐẬP NGAY vào Trùm để phá chiêu!',
         'event-boss',
-        duel.chargeWarnMs
+        effWarnMs
       );
     } else {
-      showModeEventBadge('⚡ Trùm gồng chiêu (-2s)! ĐẬP NGAY để phá!', 'event-boss', duel.chargeWarnMs);
+      showModeEventBadge('⚡ Trùm gồng chiêu (-2s)! ĐẬP NGAY để phá!', 'event-boss', effWarnMs);
     }
 
     clearTimeout(duel.stateTimeoutId);
     duel.stateTimeoutId = setTimeout(() => {
       if (bossDuel !== duel || !isPlaying || duel.hp <= 0 || duel.phaseState !== 'charging') return;
       executeBossCounterAttack(duel);
-    }, duel.chargeWarnMs);
+    }, effWarnMs);
   }
 
   function executeBossCounterAttack(duel) {
     if (!duel || bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
+    clearTimeout(duel.parrySweetTimeoutId);
     duel.phaseState = 'normal';
     duel.phaseTag = '';
-    if (duel.bush) setBossVisualState(duel.bush, 'normal');
+    if (duel.bush) {
+      clearParryRing(duel.bush);
+      setBossVisualState(duel.bush, 'normal');
+    }
+
+    if (duel.isBossRush && bossRush) {
+      const pt = duel.bush ? getBushCenter(duel.bush) : { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+      if (duel.signature === 'kraken_surge') spawnBirdSplat(0.85);
+      else if (duel.signature === 'blood_eclipse' && duel.phase2Triggered && timeLeftSec > 3) {
+        timeLeftSec = Math.max(2, timeLeftSec - 2);
+      }
+      const tookHit = damageBossRushHunter(1, `💢 ${duel.bossName} phản công!`, pt.x, pt.y);
+      if (tookHit && isPlaying && bossDuel === duel && duel.hp > 0) {
+        if (duel.signature === 'lava_inferno') igniteLavaHazardTiles(duel);
+        scheduleNextBossAction(duel, duel.chargeIntervalMs);
+      } else if (isPlaying && bossDuel === duel && duel.hp > 0) {
+        scheduleNextBossAction(duel, duel.chargeIntervalMs);
+      }
+      return;
+    }
 
     window.SoundFX.playHitBear();
     els.meadowBoard.classList.remove('boss-counter-hit');
@@ -3718,6 +4598,9 @@
     } else if (mode.id === 'boss_rush' && bossRush) {
       els.gameModeChip.textContent = `⚔️ Liên Đấu ${Math.min(bossRush.stageIdx + 1, bossRush.totalStages)}/${bossRush.totalStages} · ${diff.icon}`;
       els.gameTimer.textContent = formatTime(Math.max(0, timeLeftSec));
+      const maxL = bossRush.maxLives || 4;
+      const aliveL = Math.max(0, bossRush.lives || 0);
+      els.gameLivesPill.innerHTML = `<span class="lives-hearts">${'❤️'.repeat(aliveL)}${'🖤'.repeat(Math.max(0, maxL - aliveL))}</span><span class="lives-compact">❤️ ${aliveL}</span>`;
     } else if (mode.id === 'blitz' && blitzRushActive) {
       els.gameModeChip.textContent = `⚡ SIÊU XUNG x2 🪙`;
       els.gameTimer.textContent = formatTime(Math.max(0, timeLeftSec));
@@ -3856,7 +4739,10 @@
 
     spawnerTimeoutId = setTimeout(() => {
       if (!isPlaying) return;
-      const rushPaused = Boolean((bossRush && (bossRush.transitioning || bossRush.drafting || bossRush.victory)) || (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage')));
+      const rushPaused = Boolean(
+        (bossRush && (bossRush.transitioning || bossRush.drafting || bossRush.victory)) ||
+          (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage' || bossDuel.phaseState === 'sealed'))
+      );
       if (!activeChallenge && reversalState !== 'warning' && !rushPaused) {
         const activeCount = bushStates.filter((b) => b.active).length;
 
@@ -3867,7 +4753,10 @@
           const burstDelay = selectedModeId === 'survival' ? Math.max(95, Math.round(210 / (phase.speedMult || 1))) : 230;
           if (activeCount <= burstThreshold && Math.random() < burstChance) {
             setTimeout(() => {
-              const stillPaused = Boolean((bossRush && (bossRush.transitioning || bossRush.drafting || bossRush.victory)) || (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage')));
+              const stillPaused = Boolean(
+                (bossRush && (bossRush.transitioning || bossRush.drafting || bossRush.victory)) ||
+                  (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage' || bossDuel.phaseState === 'sealed'))
+              );
               if (isPlaying && !activeChallenge && reversalState !== 'warning' && !stillPaused) spawnOneCritter();
             }, burstDelay);
           }
@@ -3899,10 +4788,11 @@
       (activeChallenge ||
         reversalState === 'warning' ||
         (bossRush && (bossRush.transitioning || bossRush.drafting || bossRush.victory)) ||
-        (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage')))
+        (bossDuel && (bossDuel.curseActive || bossDuel.phaseState === 'mirage' || bossDuel.phaseState === 'sealed')))
     )
       return;
-    const freeBushes = bushStates.filter((b) => !b.active);
+    const nowLava = Date.now();
+    const freeBushes = bushStates.filter((b) => !b.active && b.lavaHazardUntil <= nowLava);
     if (freeBushes.length === 0) return;
 
     const bush = freeBushes[Math.floor(Math.random() * freeBushes.length)];
@@ -4022,8 +4912,13 @@
     if (bush.bossStateTagEl) {
       bush.bossStateTagEl.classList.add('hidden');
       bush.bossStateTagEl.textContent = '';
-      bush.bossStateTagEl.classList.remove('tag-charge', 'tag-shield', 'tag-stun', 'tag-ice', 'tag-mirage', 'tag-real', 'tag-curse');
+      bush.bossStateTagEl.classList.remove(
+        'tag-charge', 'tag-shield', 'tag-stun', 'tag-ice', 'tag-mirage', 'tag-real', 'tag-curse',
+        'tag-healer', 'tag-bomb', 'tag-seal', 'tag-seal-next', 'tag-parry', 'tag-lava'
+      );
     }
+    clearParryRing(bush);
+    if (bush.arenaRole) clearArenaEntityBush(bush);
     if (bush.timerAnim) bush.timerAnim.cancel();
     bush.expiresAt = 0;
 
@@ -4061,6 +4956,8 @@
   function resetAllBushes() {
     bushStates.forEach((b) => {
       clearBushTimers(b);
+      clearArenaEntityBush(b);
+      clearParryRing(b);
       b.active = false;
       b.whacked = false;
       b.critterType = null;
@@ -4627,31 +5524,40 @@
       executeHammerSkillEffect({ skillCtx, hammerId, clientX, clientY, hitBush: bushState, hitGain: reward });
     }
 
-    // Boss Rush 5-Stage Progression, Roguelite Blessing Draft & Ranked Champion Chest!
+    // Boss Rush 6-Stage Progression, Roguelite Blessing/Pact Draft & Ranked Champion Chest!
     if (isBossRushDuel && selectedModeId === 'boss_rush' && bossRush) {
+      clearAllArenaEntities();
+      clearParryRing(bushState);
       bossRush.clearedCount += 1;
       roundStats.bossRushCleared = bossRush.clearedCount;
+      addBossRushFury(15);
       renderBossRushBar();
 
-      if (bossRush.clearedCount >= bossRush.totalStages) {
+      const totalSt = bossRush.totalStages || 6;
+      if (bossRush.clearedCount >= totalSt) {
+        stopBossRushOverdrive();
         bossRush.victory = true;
         roundStats.bossRushVictory = true;
-        const chest = BOSS_RUSH_CONFIG?.championChestByDiff?.[selectedDifficultyId] || 120;
+        const chest = BOSS_RUSH_CONFIG?.championChestByDiff?.[selectedDifficultyId] || 180;
         const speedBonus = Math.max(0, timeLeftSec) * (BOSS_RUSH_CONFIG?.speedBonusPerSec || 2);
 
         let rankGrade = 'A';
-        if (roundStats.wrongHit <= 1 && (timeLeftSec >= 30 || bossRush.mechanicsBroken >= 4)) {
+        if (roundStats.wrongHit <= 1 && (bossRush.lives >= 3 || bossRush.parryCount >= 2 || bossRush.mechanicsBroken >= 5)) {
           rankGrade = 'S+';
-        } else if (roundStats.wrongHit <= 3 && (timeLeftSec >= 18 || bossRush.mechanicsBroken >= 2)) {
+        } else if (roundStats.wrongHit <= 3 && (bossRush.lives >= 2 || bossRush.mechanicsBroken >= 3)) {
           rankGrade = 'S';
         }
         const rankBonus = BOSS_RUSH_CONFIG?.rankBonusGold?.[rankGrade] || 0;
-        const totalBonus = chest + speedBonus + rankBonus;
+        const baseBonus = chest + speedBonus + rankBonus;
+        const pactPct = bossRush.pactGoldBonusPct || 0;
+        const pactBonus = pactPct > 0 ? Math.round((baseBonus * pactPct) / 100) : 0;
+        const totalBonus = baseBonus + pactBonus;
 
         bossRush.chestReward = chest;
         bossRush.speedBonus = speedBonus;
         bossRush.rankGrade = rankGrade;
         bossRush.rankBonus = rankBonus;
+        bossRush.pactBonus = pactBonus;
         roundStats.bossRushChestGold = totalBonus;
         roundStats.bossRushRank = rankGrade;
         roundStats.bossRushRankBonus = rankBonus;
@@ -4663,10 +5569,10 @@
           clientX,
           clientY - 34,
           `+${reward + totalBonus} 🪙`,
-          `🏆 HẠNG ${rankGrade}! Rương +${chest} · Tốc +${speedBonus}${rankBonus > 0 ? ` · Hạng +${rankBonus}` : ''}`,
+          `🏆 HẠNG ${rankGrade}! Rương +${chest} · Tốc +${speedBonus}${rankBonus > 0 ? ` · Hạng +${rankBonus}` : ''}${pactBonus > 0 ? ` · Giao Kèo +${pactBonus}` : ''}`,
           '#fef08a'
         );
-        showModeEventBadge(`🏆 PHÁ ĐẢO 5 TRÙM — HẠNG ${rankGrade}! Tổng thưởng +${totalBonus} 🪙!`, 'event-boss', 2600);
+        showModeEventBadge(`🏆 PHÁ ĐẢO ${totalSt} TRÙM — HẠNG ${rankGrade}! Tổng thưởng +${totalBonus} 🪙!`, 'event-boss', 2600);
         updateGameHUD();
         bumpGoldHUD();
         bushState.hideTimeout = setTimeout(() => hideBush(bushState), 420);
@@ -4677,7 +5583,7 @@
         return;
       }
 
-      const bonusSec = BOSS_RUSH_CONFIG?.clearBonusSecByDiff?.[selectedDifficultyId] || 8;
+      const bonusSec = BOSS_RUSH_CONFIG?.clearBonusSecByDiff?.[selectedDifficultyId] || 9;
       timeLeftSec += bonusSec;
       els.gameTimerPill.classList.remove('urgent');
       window.SoundFX.playStageClear();
@@ -4685,7 +5591,7 @@
         clientX,
         clientY - 32,
         `+${reward} 🪙  +${bonusSec}s ⏱️`,
-        `✅ HẠ ẢI ${bossRush.clearedCount}/5 · Chọn Cường Hóa!`,
+        `✅ HẠ ẢI ${bossRush.clearedCount}/${totalSt} · Chọn Cường Hóa / Giao Kèo!`,
         '#fef08a'
       );
       bossRush.transitioning = true;
@@ -4730,7 +5636,20 @@
     updateEclipseSpotlight(clientX, clientY);
     triggerHammerSwing(clientX, clientY, isTouch);
 
+    if (bushState && !bushState.active && bushState.lavaHazardUntil > Date.now() && selectedModeId === 'boss_rush') {
+      window.SoundFX.playLavaBurn();
+      applyHammerStun(550);
+      damageBossRushHunter(1, '🔥 BỎNG Ô DUNG NHAM!', clientX, clientY);
+      return;
+    }
+
     if (bushState && bushState.active && !bushState.whacked && bushState.critterType) {
+      // Boss Rush Interactive Arena Entities: Healer, Time Bomb, Numbered Weak-Point Seal
+      if (bushState.arenaRole) {
+        handleArenaEntityWhack(bushState, clientX, clientY, hammerId);
+        return;
+      }
+
       // Pharaoh Sand Curse Rune Seal handling (Stage 3 Boss Rush!)
       if (bushState.bossCurseRole) {
         handleBossCurseSealWhack(bushState, clientX, clientY, hammerId);
@@ -4743,28 +5662,12 @@
         bushState.isBossMirage = false;
         bushState.slotEl.classList.remove('bush-boss-mirage');
         hideBush(bushState);
-        if (activeCharms.shieldLeft > 0) {
-          activeCharms.shieldLeft -= 1;
-          renderActiveCharmsHUD();
-          window.SoundFX.playShieldBlock();
-          window.FXEngine.spawnSkillBurst(clientX, clientY, '#38bdf8', 'freeze');
-          window.FXEngine.spawnFloatingText(clientX, clientY - 28, '🛡️ ĐỠ BÓNG GIẢ!', 'Bùa Hộ Mệnh bảo vệ!', '#7dd3fc');
-          return;
-        }
-        timeLeftSec = Math.max(1, timeLeftSec - 2);
-        roundStats.wrongHit += 1;
-        roundStats.combo = 0;
-        stopComboCountdown();
-        updateComboBadge();
-        window.SoundFX.playPuzzleFail();
-        window.FXEngine.spawnWrongHitEffect(clientX, clientY);
-        window.FXEngine.spawnFloatingText(clientX, clientY - 28, '👻 BÓNG ẢO! -2s', 'Tìm Bản Thể phát sáng vàng!', '#c084fc');
         if (duel && duel.phaseState === 'mirage') {
           clearBossMirages(duel);
           teleportBossToNewBush(duel);
           scheduleNextBossAction(duel, duel.chargeIntervalMs);
         }
-        updateGameHUD();
+        damageBossRushHunter(1, '👻 Đập nhầm Bóng Ảo! Tìm Bản Thể vàng!', clientX, clientY);
         return;
       }
 
@@ -4817,13 +5720,17 @@
         const bossThemePack = duel ? duel.themePack : getActiveCritterPack();
         const bossDisplayName = (duel && duel.bossName) || getCritterDisplayMeta('king_mole').name || 'Chuột Vua';
 
-        // 0a. Stage 3 Pharaoh Sand Curse Immortal state -> must whack Correct Rune Seal!
-        if (duel && duel.phaseState === 'cursed') {
+        // 0a. Immortal state (Stage 3 Pharaoh Sand Curse OR Phase-2 Weak-Point Seal Sequence!)
+        if (duel && (duel.phaseState === 'cursed' || duel.phaseState === 'sealed')) {
           window.SoundFX.playStunBlocked();
           bushState.slotEl.classList.remove('boss-hit-bounce');
           void bushState.slotEl.offsetWidth;
           bushState.slotEl.classList.add('boss-hit-bounce');
-          window.FXEngine.spawnFloatingText(clientX, clientY - 30, '🏜️ BẤT TỬ!', 'Đập đúng Cổ Ngữ để phá ấn!', '#fbbf24');
+          const immortalSub =
+            duel.phaseState === 'sealed'
+              ? `Đập đúng thứ tự Ấn #${(duel.sealSeq && duel.sealSeq.nextNum) || 1} trước!`
+              : 'Đập đúng Cổ Ngữ để phá ấn!';
+          window.FXEngine.spawnFloatingText(clientX, clientY - 30, '🛡️ BẤT TỬ!', immortalSub, '#fbbf24');
           return;
         }
 
@@ -4862,8 +5769,13 @@
           return;
         }
 
-        // 1. Thorny Reflect Shield active -> bounce hit & stun hammer briefly (or blocked by Shield Charm!)
+        // 1. Thorny Reflect Shield active -> bounce hit & stun hammer briefly (or -1 ❤️ in Boss Rush!)
         if (duel && duel.phaseState === 'shielded') {
+          if (duel.isBossRush && bossRush) {
+            applyHammerStun(550);
+            damageBossRushHunter(1, '🛡️ DỘI KHIÊN GAI! Chờ khiên tắt!', clientX, clientY);
+            return;
+          }
           if (activeCharms.shieldLeft > 0) {
             activeCharms.shieldLeft -= 1;
             renderActiveCharmsHUD();
@@ -4901,16 +5813,30 @@
           }
         }
 
-        // Apply active Boss Rush Roguelite Blessings!
+        // Apply active Boss Rush Roguelite Blessings, Pacts, Vulnerability & Overdrive!
         if (duel && duel.isBossRush && bossRush) {
           bossRush.bossHitCounter = (bossRush.bossHitCounter || 0) + 1;
+          addBossRushFury(6);
+          if (hasBossBlessing('pact_blood_oath')) {
+            bossDmg += 1;
+            blessingTag = '🩸 HUYẾT TẾ';
+          }
           if (hasBossBlessing('fury_strike') && bossRush.bossHitCounter % 3 === 0) {
             bossDmg += 1;
-            blessingTag = '⚔️ CUỒNG NỘ';
+            addBossRushFury(8);
+            blessingTag = blessingTag ? `${blessingTag} · ⚔️ CUỒNG NỘ` : '⚔️ CUỒNG NỘ';
           }
           if (hasBossBlessing('combo_crit') && roundStats.combo >= 5 && Math.random() < 0.35) {
             bossDmg += 1;
+            addBossRushFury(6);
             blessingTag = blessingTag ? `${blessingTag} · ⚡ CHÍ MẠNG` : '⚡ CHÍ MẠNG';
+          }
+          if (duel.vulnerableUntil && Date.now() < duel.vulnerableUntil) {
+            bossDmg *= 2;
+            blessingTag = '💥 VỠ GIÁP ×2';
+          } else if (isBossRushOverdrive()) {
+            bossDmg *= 2;
+            blessingTag = '🔥 NỘ KHÍ ×2';
           }
         }
 
@@ -4923,13 +5849,17 @@
           clearBossMirages(duel);
           const extraBreakDmg = hasBossBlessing('breaker_wrath') ? 2 : 0;
           const extraBreakGold = hasBossBlessing('breaker_wrath') ? 6 : 0;
-          bossDmg += 1 + extraBreakDmg;
+          const mirageDmg = (1 + extraBreakDmg) * (hasBossBlessing('pact_glass_cannon') ? 2 : 1);
+          bossDmg += mirageDmg;
           chargeBonusGold += 6 + extraBreakGold;
-          if (bossRush) bossRush.mechanicsBroken += 1;
+          if (bossRush) {
+            bossRush.mechanicsBroken += 1;
+            addBossRushFury(25);
+          }
           duel.phaseState = 'stunned';
           duel.phaseTag = '💥 PHÁ ẢO ẢNH!';
           setBossVisualState(bushState, 'stunned', '💥 PHÁ ẢO ẢNH!');
-          const stunMs = 1100 + (hasBossBlessing('frost_shock') ? 800 : 0);
+          const stunMs = 1150 + (hasBossBlessing('frost_shock') ? 900 : 0);
           duel.stateTimeoutId = setTimeout(() => {
             if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
             duel.phaseState = 'normal';
@@ -4939,20 +5869,45 @@
           }, stunMs);
         }
 
-        // 2b. Breaking Boss Counter-Attack Charge -> interrupt + bonus gold + stun opening!
+        // 2b. Breaking Boss Counter-Attack Charge -> PERFECT PARRY (48%+ window) or early interrupt!
         let brokeCharge = false;
+        let perfectParry = false;
         if (duel && duel.phaseState === 'charging') {
           brokeCharge = true;
+          clearTimeout(duel.stateTimeoutId);
+          clearTimeout(duel.parrySweetTimeoutId);
+          clearParryRing(bushState);
+          const chargeRatio = duel.activeWarnMs > 0 ? (Date.now() - (duel.chargeStartAt || 0)) / duel.activeWarnMs : 0;
+          perfectParry = Boolean(duel.isBossRush && chargeRatio >= 0.48);
+
           const extraBreakDmg = hasBossBlessing('breaker_wrath') ? 2 : 0;
           const extraBreakGold = hasBossBlessing('breaker_wrath') ? 6 : 0;
-          bossDmg += extraBreakDmg;
-          chargeBonusGold += 4 + extraBreakGold;
-          if (bossRush) bossRush.mechanicsBroken += 1;
-          clearTimeout(duel.stateTimeoutId);
-          duel.phaseState = 'stunned';
-          duel.phaseTag = '💥 CHOÁNG! ĐẬP!';
-          setBossVisualState(bushState, 'stunned', '💥 CHOÁNG! ĐẬP!');
-          const stunMs = 1150 + (hasBossBlessing('frost_shock') ? 800 : 0);
+          if (perfectParry) {
+            const parryBase = 3 + extraBreakDmg;
+            bossDmg += hasBossBlessing('pact_glass_cannon') ? parryBase * 2 : parryBase;
+            chargeBonusGold += 8 + extraBreakGold;
+            if (bossRush) {
+              bossRush.parryCount = (bossRush.parryCount || 0) + 1;
+              bossRush.mechanicsBroken += 1;
+              addBossRushFury(35);
+            }
+            duel.phaseState = 'stunned';
+            duel.phaseTag = '⚡ PARRY! CHOÁNG!';
+            setBossVisualState(bushState, 'stunned', '⚡ PARRY! CHOÁNG!');
+            window.FXEngine.spawnSkillBurst(clientX, clientY, '#facc15', 'gold');
+          } else {
+            const earlyBase = extraBreakDmg;
+            bossDmg += hasBossBlessing('pact_glass_cannon') ? earlyBase * 2 : earlyBase;
+            chargeBonusGold += 4 + extraBreakGold;
+            if (bossRush) {
+              bossRush.mechanicsBroken += 1;
+              addBossRushFury(15);
+            }
+            duel.phaseState = 'stunned';
+            duel.phaseTag = '💥 CHOÁNG! ĐẬP!';
+            setBossVisualState(bushState, 'stunned', '💥 CHOÁNG! ĐẬP!');
+          }
+          const stunMs = (perfectParry ? 2000 : 1150) + (hasBossBlessing('frost_shock') ? 900 : 0);
           duel.stateTimeoutId = setTimeout(() => {
             if (bossDuel !== duel || !isPlaying || duel.hp <= 0) return;
             duel.phaseState = 'normal';
@@ -4962,7 +5917,14 @@
           }, stunMs);
         }
 
-        bushState.hp = Math.max(0, bushState.hp - bossDmg);
+        const prevBossHp = bushState.hp;
+        let hitPhaseGateNow = false;
+        let nextHp = Math.max(0, bushState.hp - bossDmg);
+        if (duel && duel.isBossRush && !duel.phaseGateBroken && prevBossHp > duel.phaseGateHp && nextHp <= duel.phaseGateHp) {
+          nextHp = duel.phaseGateHp;
+          hitPhaseGateNow = true;
+        }
+        bushState.hp = nextHp;
         if (duel) {
           duel.hp = bushState.hp;
           duel.hitsSinceMove += 1;
@@ -4983,7 +5945,9 @@
           bushState.slotEl.classList.remove('boss-hit-bounce', 'rustle');
           void bushState.slotEl.offsetWidth;
           bushState.slotEl.classList.add('boss-hit-bounce', 'rustle');
-          if (brokeCharge || brokeMirage) {
+          if (perfectParry) {
+            window.SoundFX.playParryClang();
+          } else if (brokeCharge || brokeMirage) {
             window.SoundFX.playHitSpecial(hammerId);
           } else {
             window.SoundFX.playBossHit(hammerId, bushState.hp / bushState.maxHp);
@@ -4992,7 +5956,7 @@
             hammerId,
             clientX,
             clientY,
-            brokeCharge || brokeMirage ? 1.25 : 1.05,
+            perfectParry ? 1.45 : brokeCharge || brokeMirage ? 1.25 : 1.05,
             getHammerVariant(hammerId),
             skillCtx.visualKey || getUnlockedVisualKeys(hammerId)
           );
@@ -5000,24 +5964,31 @@
           window.FXEngine.spawnFloatingText(
             clientX,
             clientY - 28,
-            `+${hitGain} 🪙`,
-            brokeMirage
+            perfectParry ? `⚡ PERFECT PARRY! -${bossDmg} HP` : `+${hitGain} 🪙`,
+            perfectParry
+              ? `+${hitGain} 🪙 · +35% 🔥 Nộ · Choáng 2s!`
+              : brokeMirage
               ? `💥 PHÁ PHÂN THÂN (-${bossDmg} HP)!`
               : brokeCharge
-              ? `💥 PHÁ CHIÊU! Còn ${bushState.hp} HP!`
+              ? `💥 CẮT CHIÊU! Còn ${bushState.hp} HP!`
               : blessingTag
               ? `${blessingTag} (-${bossDmg} HP)`
               : bossDmg > 1
               ? `👑 -${bossDmg} HP · Còn ${bushState.hp} HP!`
               : `👑 Còn ${bushState.hp} HP!`,
-            brokeCharge || brokeMirage ? '#67e8f9' : '#fde047'
+            perfectParry ? '#fef08a' : brokeCharge || brokeMirage ? '#67e8f9' : '#fde047'
           );
           updateGameHUD();
           bumpGoldHUD();
 
-          // 3. Check Boss Rush Signature Mechanics -> Thorny Shield -> Burrow Teleport!
+          // 3. Check 50% Phase Gate -> Signature Mechanics -> Thorny Shield -> Burrow Teleport!
           if (duel) {
             const hpPct = duel.hp / duel.maxHp;
+            if (hitPhaseGateNow) {
+              duel.hitsSinceMove = 0;
+              triggerBossPhase2Gate(duel, clientX, clientY);
+              return;
+            }
             if (duel.signature === 'blood_eclipse' && !duel.phase2Triggered && hpPct <= 0.52) {
               activateBossBloodEclipse(duel);
             }
@@ -5178,6 +6149,21 @@
           els.gameLivesPill.classList.remove('heart-hit');
           void els.gameLivesPill.offsetWidth;
           els.gameLivesPill.classList.add('heart-hit');
+        } else if (selectedModeId === 'boss_rush' && bossRush) {
+          bossRush.lives = Math.max(0, (bossRush.lives || 0) - 1);
+          mainFloat = `${effectiveGoldDelta} 🪙  -1 ❤️`;
+          window.SoundFX.playHeartLost();
+          els.gameLivesPill.classList.remove('heart-hit');
+          void els.gameLivesPill.offsetWidth;
+          els.gameLivesPill.classList.add('heart-hit');
+          if (hasBossBlessing('pact_glass_cannon') && timeLeftSec > 3) {
+            timeLeftSec = Math.max(1, timeLeftSec - 3);
+            mainFloat += '  -3s';
+          }
+          if (bossRush.lives <= 0) {
+            bossRush.defeatedByHearts = true;
+            roundStats.bossRushDefeatedByHearts = true;
+          }
         } else if (!isForbiddenMole && critter.timePenaltySec) {
           const beePenalty = critter.timePenaltySec + (envEff.beePenaltyExtraSec || 0);
           timeLeftSec = Math.max(0, timeLeftSec - beePenalty);
@@ -5231,7 +6217,11 @@
         void els.meadowBoard.offsetWidth;
         els.meadowBoard.classList.add(shakeClass);
 
-        if ((selectedModeId === 'survival' && survivalLives <= 0) || (selectedModeId !== 'survival' && timeLeftSec <= 0)) {
+        if (
+          (selectedModeId === 'survival' && survivalLives <= 0) ||
+          (selectedModeId === 'boss_rush' && bossRush && bossRush.lives <= 0) ||
+          (selectedModeId !== 'survival' && timeLeftSec <= 0)
+        ) {
           updateGameHUD();
           finishRound(true);
           return;
@@ -5383,11 +6373,14 @@
     const sign = roundStats.goldDelta >= 0 ? '+' : '';
     const totalMoles = roundStats.molesHit + roundStats.specialHit;
     els.summaryModeTag.textContent = `${mode.icon} ${mode.name} · ${diff.icon} ${diff.name} (${diff.goldBadge})`;
+    const totalBossStages = (BOSS_RUSH_STAGES && BOSS_RUSH_STAGES.length) || 6;
     els.summaryTitle.textContent =
       mode.id === 'boss_rush'
         ? roundStats.bossRushVictory
-          ? '🏆 Phá Đảo 5 Trùm!'
-          : `⚔️ Hạ ${roundStats.bossRushCleared}/5 Trùm!`
+          ? `🏆 Phá Đảo ${totalBossStages} Trùm!`
+          : roundStats.bossRushDefeatedByHearts
+          ? `💔 Gục Ngã Ải ${Math.min(roundStats.bossRushCleared + 1, totalBossStages)}/${totalBossStages}!`
+          : `⚔️ Hạ ${roundStats.bossRushCleared}/${totalBossStages} Trùm!`
         : mode.id === 'survival'
         ? '💔 Hết Mạng!'
         : '🎉 Hết Giờ!';
@@ -5401,7 +6394,7 @@
         els.sumWrong.textContent = formatTime(elapsedSec);
       } else {
         els.sumStat3Label.textContent = '👑 Trùm hạ';
-        els.sumWrong.textContent = `${roundStats.bossRushCleared}/5`;
+        els.sumWrong.textContent = `${roundStats.bossRushCleared}/${totalBossStages}`;
       }
     } else if (mode.id === 'survival') {
       els.sumStat3Label.textContent = '⏱️ Sống sót';
@@ -6747,7 +7740,7 @@
       { val: `x${s.bestCombo}`, label: 'Combo cao nhất' },
       { val: formatTime(s.bestSurvivalSec || 0), label: 'Kỷ lục Sinh Tồn' },
       { val: `${s.bossesDefeated || 0} 👑`, label: 'Trùm đã hạ gục' },
-      { val: `${s.bestBossRushCleared || 0}/5 ⚔️`, label: 'Liên Đấu 5 Trùm' },
+      { val: `${s.bestBossRushCleared || 0}/${(BOSS_RUSH_STAGES && BOSS_RUSH_STAGES.length) || 6} ⚔️`, label: 'Liên Đấu 6 Trùm' },
       { val: `${currentProfile.ownedHammers.length}/${HAMMERS.length}`, label: 'Búa đã sưu tầm' },
       { val: `${currentProfile.ownedSeasons.length}/${SEASONS.length}`, label: 'Bản đồ đã mở' },
       { val: `${(s.modesPlayed || []).filter((m) => ['boss', 'boss_rush', 'survival', 'blitz'].includes(m)).length}/${GAME_MODES.length}`, label: 'Chế độ đã chơi' },
@@ -6933,6 +7926,15 @@
         if (els.shopBodyScroll) els.shopBodyScroll.scrollTop = 0;
       });
     }
+    if (els.btnOverdrive) {
+      els.btnOverdrive.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+      });
+      els.btnOverdrive.addEventListener('click', (e) => {
+        e.stopPropagation();
+        activateBossRushOverdrive();
+      });
+    }
     if (els.btnUseBomb) {
       els.btnUseBomb.addEventListener('pointerdown', (e) => {
         e.stopPropagation();
@@ -6969,6 +7971,11 @@
     });
 
     window.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E' || e.key === 'q' || e.key === 'Q') && isPlaying && selectedModeId === 'boss_rush' && bossRush && (bossRush.fury || 0) >= 100 && !bossRush.overdriveActive) {
+        e.preventDefault();
+        activateBossRushOverdrive();
+        return;
+      }
       if ((e.code === 'Space' || e.key === 'b' || e.key === 'B') && isPlaying && activeCharms.bombReady) {
         e.preventDefault();
         triggerThunderBomb();
