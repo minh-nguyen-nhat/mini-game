@@ -184,6 +184,7 @@
     btnProfilesSound: document.getElementById('btn-profiles-sound'),
     btnProfilesHelp: document.getElementById('btn-profiles-help'),
     btnHubHelp: document.getElementById('btn-hub-help'),
+    btnHubNewPlayer: document.getElementById('btn-hub-new-player'),
     modalHelp: document.getElementById('modal-help'),
     btnCloseHelp: document.getElementById('btn-close-help'),
     btnSwitchPlayer: document.getElementById('btn-switch-player'),
@@ -864,7 +865,21 @@
     buildMeadowBushes();
     applySeasonTheme('summer');
     bindEvents();
-    renderProfilesScreen();
+
+    // Auto-enter Hub directly with the most recently played profile (auto-create starter if none exists)
+    let profiles = window.ProfileStorage.loadAll();
+    if (profiles.length === 0) {
+      const created = window.ProfileStorage.createProfile('Người chơi 1', AVATARS[0].id);
+      if (created.ok && created.profile) {
+        profiles = [created.profile];
+      }
+    }
+    if (profiles.length > 0) {
+      const sorted = [...profiles].sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
+      selectProfile(sorted[0].id, false);
+    } else {
+      renderProfilesScreen();
+    }
   }
 
   function initCritterLegend() {
@@ -1195,76 +1210,80 @@
     });
   }
 
-  // ==================== PROFILES SCREEN ====================
+  // ==================== INLINE PROFILES SWITCHER (RIGHT PANEL) ====================
   function renderProfilesScreen() {
     const profiles = window.ProfileStorage.loadAll();
-    els.profileCountBadge.textContent = `${profiles.length} / ${MAX_PLAYERS} người chơi`;
+    if (els.profileCountBadge) {
+      els.profileCountBadge.textContent = `${profiles.length}/${MAX_PLAYERS}`;
+    }
+    if (els.btnHubNewPlayer) {
+      els.btnHubNewPlayer.classList.toggle('hidden', profiles.length >= MAX_PLAYERS);
+    }
+    if (!els.profilesGrid) return;
     els.profilesGrid.innerHTML = '';
 
-    profiles.forEach((p) => {
+    const sorted = [...profiles].sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
+    sorted.forEach((p) => {
       const av = getAvatar(p.avatarId);
-      const card = document.createElement('div');
-      card.className = 'profile-slot';
+      const isCurrent = Boolean(currentProfile && currentProfile.id === p.id);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `hub-profile-chip${isCurrent ? ' active' : ''}`;
       card.innerHTML = `
-        <button class="btn-delete-slot" title="Xóa nhân vật">🗑️</button>
-        <div class="avatar-circle" style="background:${av.bg}">${av.emoji}</div>
-        <div class="slot-name"></div>
-        <div class="slot-meta">
-          <span class="slot-gold">${goldCoinHTML()} ${p.gold} vàng</span>
-          <span>🏆 Kỷ lục: ${p.stats.bestRoundGold} vàng</span>
-          <span>🔨 Búa: ${p.ownedHammers.length}/${HAMMERS.length}</span>
-        </div>
-        <div class="slot-play-hint">Chọn chơi ▶</div>
+        <span class="hub-prof-av" style="background:${av.bg}">${av.emoji}</span>
+        <span class="hub-prof-info">
+          <strong class="hub-prof-name"></strong>
+          <span class="hub-prof-gold">${goldCoinHTML()} ${p.gold}</span>
+        </span>
+        ${sorted.length > 1 ? '<span class="hub-prof-del" role="button" tabindex="0" title="Xóa nhân vật" aria-label="Xóa nhân vật">✕</span>' : ''}
       `;
-      card.querySelector('.slot-name').textContent = p.name;
+      card.querySelector('.hub-prof-name').textContent = p.name;
 
       card.addEventListener('click', (e) => {
-        if (e.target.closest('.btn-delete-slot')) return;
+        if (e.target.closest('.hub-prof-del')) return;
+        if (currentProfile && currentProfile.id === p.id) return;
         window.SoundFX.playClick();
-        selectProfile(p.id);
+        selectProfile(p.id, true);
+        showToast(`Đã chuyển sang ${p.name}!`);
       });
 
-      card.querySelector('.btn-delete-slot').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const confirmed = window.confirm(`Bạn có chắc muốn xóa nhân vật "${p.name}" cùng toàn bộ vàng và thành tích?`);
-        if (confirmed) {
-          window.SoundFX.playClick();
-          window.ProfileStorage.deleteProfile(p.id);
-          renderProfilesScreen();
-          showToast(`Đã xóa nhân vật "${p.name}".`);
-        }
-      });
+      const delEl = card.querySelector('.hub-prof-del');
+      if (delEl) {
+        delEl.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const confirmed = window.confirm(`Bạn có chắc muốn xóa nhân vật "${p.name}" cùng toàn bộ vàng và thành tích?`);
+          if (confirmed) {
+            window.SoundFX.playClick();
+            const deletingCurrent = currentProfile && currentProfile.id === p.id;
+            window.ProfileStorage.deleteProfile(p.id);
+            showToast(`Đã xóa nhân vật "${p.name}".`);
+            let remaining = window.ProfileStorage.loadAll();
+            if (remaining.length === 0) {
+              const created = window.ProfileStorage.createProfile('Người chơi 1', AVATARS[0].id);
+              if (created.ok && created.profile) remaining = [created.profile];
+            }
+            if (deletingCurrent && remaining.length > 0) {
+              const nextSorted = [...remaining].sort((a, b) => (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0));
+              selectProfile(nextSorted[0].id, false);
+            } else {
+              renderProfilesScreen();
+            }
+          }
+        });
+      }
 
       els.profilesGrid.appendChild(card);
     });
-
-    if (profiles.length < MAX_PLAYERS) {
-      const emptyCard = document.createElement('div');
-      emptyCard.className = 'profile-slot empty-slot';
-      emptyCard.innerHTML = `
-        <div class="empty-plus">+</div>
-        <strong style="font-family:var(--font-display); color:#15803d; font-size:1.05rem;">Tạo nhân vật mới</strong>
-        <span style="font-size:0.82rem; color:#4b5563; font-weight:700;">Còn ${MAX_PLAYERS - profiles.length} ô trống</span>
-      `;
-      emptyCard.addEventListener('click', () => {
-        window.SoundFX.playClick();
-        openCreateForm();
-      });
-      els.profilesGrid.appendChild(emptyCard);
-    }
-
-    if (profiles.length === 0) {
-      openCreateForm();
-    } else {
-      els.createBox.classList.add('hidden');
-    }
   }
 
   function openCreateForm() {
+    if (!els.createBox) return;
     els.createBox.classList.remove('hidden');
-    els.createError.classList.add('hidden');
-    els.inputPlayerName.value = '';
-    els.inputPlayerName.focus();
+    if (els.createError) els.createError.classList.add('hidden');
+    if (els.inputPlayerName) {
+      els.inputPlayerName.value = '';
+      els.inputPlayerName.focus();
+    }
   }
 
   function handleCreateProfile() {
@@ -1277,12 +1296,15 @@
     window.SoundFX.playBuySuccess();
     els.createBox.classList.add('hidden');
     showToast(`Chào mừng ${res.profile.name}! Bạn được tặng Búa Gỗ Cơ Bản 🔨`);
-    selectProfile(res.profile.id);
+    selectProfile(res.profile.id, true);
   }
 
-  function selectProfile(profileId) {
+  function selectProfile(profileId, touchTimestamp = true) {
     currentProfile = window.ProfileStorage.getProfile(profileId);
     if (!currentProfile) return;
+    if (touchTimestamp) {
+      currentProfile = window.ProfileStorage.updateProfile(currentProfile) || currentProfile;
+    }
     selectedModeId = GAME_MODES[0].id;
     selectedDifficultyId = currentProfile.selectedDifficulty || 'normal';
     applySeasonTheme(currentProfile.equippedSeason || 'summer');
@@ -1301,11 +1323,16 @@
     applySeasonTheme(season.id);
     syncAllHammerStyleFX();
 
-    els.hubAvatar.textContent = av.emoji;
-    els.hubAvatar.style.background = av.bg;
-    els.hubPlayerName.textContent = currentProfile.name;
-    els.hubPlayerBest.textContent = `🏆 ${currentProfile.stats.bestRoundGold} • ${currentProfile.stats.gamesPlayed} màn`;
-    els.hubGold.textContent = currentProfile.gold;
+    if (els.hubAvatar) {
+      els.hubAvatar.textContent = av.emoji;
+      els.hubAvatar.style.background = av.bg;
+    }
+    if (els.hubPlayerName) els.hubPlayerName.textContent = currentProfile.name;
+    if (els.hubPlayerBest) {
+      els.hubPlayerBest.textContent = `🏆 ${currentProfile.stats.bestRoundGold} • ${currentProfile.stats.gamesPlayed} màn`;
+    }
+    if (els.hubGold) els.hubGold.textContent = currentProfile.gold;
+    renderProfilesScreen();
 
     els.hubHammerIcon.innerHTML = window.GameSprites.getHammerSVG(hammer.id, '', getHammerVariant(hammer.id));
     els.hubHammerName.textContent = hammer.shortName;
@@ -7894,11 +7921,23 @@
       window.SoundFX.playClick();
       openStats();
     });
-    els.btnSwitchPlayer.addEventListener('click', () => {
-      window.SoundFX.playClick();
-      renderProfilesScreen();
-      switchScreen('profiles');
-    });
+    if (els.btnHubNewPlayer) {
+      els.btnHubNewPlayer.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        if (els.createBox && !els.createBox.classList.contains('hidden')) {
+          els.createBox.classList.add('hidden');
+        } else {
+          openCreateForm();
+        }
+      });
+    }
+    if (els.btnSwitchPlayer) {
+      els.btnSwitchPlayer.addEventListener('click', () => {
+        window.SoundFX.playClick();
+        renderProfilesScreen();
+        switchScreen('profiles');
+      });
+    }
 
     [els.btnHubSound, els.btnProfilesSound, els.btnGameSound].filter(Boolean).forEach((btn) => {
       btn.addEventListener('click', () => {

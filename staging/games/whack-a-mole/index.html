@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=69" />
+  <link rel="stylesheet" href="style.css?v=72" />
 </head>
 <body>
   <!-- Global Ambient Scenic Backdrop -->
@@ -30,78 +30,17 @@
   </div>
 
   <div id="app" class="app-shell">
-    <!-- ==================== SCREEN 1: PROFILE SELECT (MAX 5 PLAYERS) ==================== -->
-    <section id="screen-profiles" class="screen active">
-      <header class="unified-arcade-topbar">
+    <!-- ==================== SCREEN 1: PROFILE SELECT (HIDDEN LEGACY FALLBACK) ==================== -->
+    <section id="screen-profiles" class="screen hidden" aria-hidden="true"></section>
+
+    <!-- ==================== SCREEN 2: PLAYER HUB / LOBBY ==================== -->
+    <section id="screen-hub" class="screen active">
+      <header class="top-bar hub-fixed-topbar">
         <div class="unified-brand">
           <div class="unified-brand-icon" aria-hidden="true">🐹</div>
           <div class="unified-brand-text">
             <span class="unified-brand-title">ĐẬP CHUỘT CHŨI</span>
             <span class="unified-brand-sub">Whack-a-Mole Meadow</span>
-          </div>
-        </div>
-        <div class="unified-top-actions">
-          <a href="../../index.html" class="unified-icon-btn" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game">
-            <span aria-hidden="true">←</span><span class="unified-btn-text">Kho Game</span>
-          </a>
-          <button id="btn-profiles-sound" type="button" class="unified-icon-btn" title="Bật / Tắt âm thanh" aria-label="Bật hoặc tắt âm thanh">🔊</button>
-          <button id="btn-profiles-help" type="button" class="unified-icon-btn" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi">❓</button>
-        </div>
-      </header>
-
-      <div class="unified-lobby-hero">
-        <div class="unified-lobby-badge">🌿 PHẢN XẠ VUI NHỘN · 4 CHẾ ĐỘ · 11 BÚA THẦN</div>
-        <h1 class="unified-hero-title">Đập Chuột Chũi</h1>
-        <p class="unified-hero-sub">
-          Đập nhanh Chuột Chũi &amp; Chuột Hoàng Kim để tích Combo vàng, né thú bạn tinh nghịch và chinh phục Đấu Trường Liên Đấu 6 Trùm!
-        </p>
-        <div class="unified-quick-strip" aria-label="Mẹo chơi nhanh">
-          <span class="unified-quick-pill">👆 <strong>Chạm / Click</strong> đập chuột (+1 / +3 🪙)</span>
-          <span class="unified-quick-pill">🐾 <strong>Né thú bạn</strong> (Gấu, Chim, Nhím, Ong)</span>
-          <span class="unified-quick-pill">⚔️ <strong>Liên Đấu 6 Trùm</strong> (<code>E</code> Bật Nộ · <code>Space</code> Bom Sét)</span>
-        </div>
-      </div>
-
-      <div class="panel-card profiles-panel">
-        <div class="panel-top-row">
-          <h2 class="panel-title">👤 Chọn Nhân Vật</h2>
-          <span id="profile-count-badge" class="pill-badge">0 / 5 người chơi</span>
-        </div>
-
-        <div id="profiles-grid" class="profiles-grid"></div>
-
-        <!-- Create Player Inline Form -->
-        <div id="create-player-box" class="create-player-box hidden">
-          <div class="create-header">
-            <h3>✨ Tạo Nhân Vật Mới</h3>
-            <button id="btn-cancel-create" class="btn-icon-close" title="Đóng">✕</button>
-          </div>
-          <div class="create-body">
-            <div class="form-group">
-              <label for="input-player-name">Tên nhân vật</label>
-              <input id="input-player-name" type="text" maxlength="18" placeholder="Ví dụ: Bé Na, Minh Pro..." autocomplete="off" />
-            </div>
-            <div class="form-group">
-              <label>Chọn ảnh đại diện</label>
-              <div id="avatar-picker" class="avatar-picker"></div>
-            </div>
-            <p id="create-error" class="form-error hidden"></p>
-            <div class="create-actions">
-              <button id="btn-confirm-create" class="btn btn-primary">Tạo & Bắt đầu</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== SCREEN 2: PLAYER HUB / LOBBY ==================== -->
-    <section id="screen-hub" class="screen">
-      <header class="top-bar">
-        <div class="player-chip">
-          <div id="hub-avatar" class="avatar-circle">🧑‍🌾</div>
-          <div class="player-chip-info">
-            <div id="hub-player-name" class="player-name">Người chơi</div>
-            <div id="hub-player-best" class="player-sub">🏆 0 • 0 màn</div>
           </div>
         </div>
 
@@ -110,16 +49,11 @@
             <span class="coin-icon">🪙</span>
             <span id="hub-gold">0</span>
           </div>
-          <button id="btn-hub-sound" class="btn-circle" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
-          <button id="btn-hub-help" class="btn-circle btn-help-circle" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi">❓</button>
-          <button id="btn-switch-player" class="btn btn-soft btn-sm topbar-compact-btn" title="Đổi người chơi" aria-label="Đổi người chơi">
-            <span class="topbar-btn-icon" aria-hidden="true">⇄</span>
-            <span class="topbar-btn-label">Đổi người chơi</span>
-          </button>
-          <a href="../../index.html" class="btn btn-soft btn-sm portal-back-link topbar-compact-btn" title="Về Kho Mini Game" aria-label="Về Kho Mini Game">
-            <span class="topbar-btn-icon" aria-hidden="true">←</span>
-            <span class="topbar-btn-label">Kho Game</span>
+          <a href="../../index.html" class="unified-icon-btn" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game">
+            <span aria-hidden="true">←</span><span class="unified-btn-text">Kho Game</span>
           </a>
+          <button id="btn-hub-sound" type="button" class="unified-icon-btn" title="Bật/tắt âm thanh" aria-label="Bật/tắt âm thanh">🔊</button>
+          <button id="btn-hub-help" type="button" class="unified-icon-btn" title="Hướng dẫn chơi" aria-label="Hướng dẫn chơi">❓</button>
         </div>
       </header>
 
@@ -132,11 +66,10 @@
                 <span id="hub-mode-pill" class="pill-badge pill-green">🎮 4 chế độ</span>
               </div>
               <h1 class="hub-title unified-hub-title">Đập Chuột Chũi</h1>
-              <p class="unified-hub-sub">Đập chuẩn Chuột Chũi &amp; Chuột Hoàng Kim để tích Combo vàng, né thú bạn và hạ gục 6 Trùm Hệ Sinh Thái!</p>
+              <p class="unified-hub-sub">Đập chuẩn Chuột Chũi &amp; Chuột Hoàng Kim để tích Combo vàng, né thú bạn và chinh phục Liên Đấu 6 Trùm!</p>
               <div class="unified-quick-strip unified-quick-strip-left" aria-label="Mẹo chơi nhanh">
                 <span class="unified-quick-pill">👆 <strong>Chạm / Click</strong> đập chuột (+1 / +3 🪙)</span>
-                <span class="unified-quick-pill">⚡ <strong>Parry</strong> đúng vòng vàng Trùm (+3 HP)</span>
-                <span class="unified-quick-pill">🔥 <code>E</code> Bật Nộ ×2 · <code>Space</code> Bom Sét</span>
+                <span class="unified-quick-pill">⚡ <strong>Parry</strong> Trùm · <code>E</code> Nộ ×2 · <code>Space</code> Bom Sét</span>
               </div>
             </div>
 
@@ -213,13 +146,48 @@
             </div>
           </div>
 
-          <!-- 5. Compact At-a-Glance Critter Tiles + Tap-to-Inspect Bar -->
+          <!-- Right Column: Quick Player Switcher + At-a-Glance Critters -->
           <div class="hub-hero-right">
-            <div class="legend-header-row">
-              <h3 class="legend-title">🐾 Con Vật</h3>
-              <span class="legend-hint">Chạm để xem chi tiết</span>
+            <!-- Inline Player Switcher & Creator (up to 5 players, auto-loads most recent) -->
+            <div class="hub-profiles-card">
+              <div class="hub-profiles-head">
+                <div class="hub-profiles-title-wrap">
+                  <h3 class="legend-title">👤 Người Chơi</h3>
+                  <span id="profile-count-badge" class="pill-badge hub-prof-count">1/5</span>
+                </div>
+                <div class="hub-profiles-meta">
+                  <span id="hub-player-best" class="hub-prof-best">🏆 0 • 0 màn</span>
+                  <button type="button" id="btn-hub-new-player" class="btn-hub-add-player" title="Tạo nhân vật mới">+ Mới</button>
+                </div>
+              </div>
+
+              <div id="profiles-grid" class="hub-profiles-grid" aria-label="Danh sách người chơi"></div>
+
+              <!-- Inline Compact Create Player Box -->
+              <div id="create-player-box" class="create-player-box hub-create-box hidden">
+                <div class="create-header">
+                  <h3>✨ Tạo Nhân Vật Mới</h3>
+                  <button id="btn-cancel-create" class="btn-icon-close" title="Đóng">✕</button>
+                </div>
+                <div class="create-body">
+                  <div class="form-group">
+                    <input id="input-player-name" type="text" maxlength="18" placeholder="Tên nhân vật (VD: Bé Na, Minh Pro...)" autocomplete="off" />
+                  </div>
+                  <div id="avatar-picker" class="avatar-picker hub-avatar-picker"></div>
+                  <p id="create-error" class="form-error hidden"></p>
+                  <div class="create-actions">
+                    <button id="btn-confirm-create" class="btn btn-primary btn-sm">Tạo &amp; Chọn</button>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div id="critter-legend" class="critter-legend" role="tablist" aria-label="Thông tin các con vật">
+
+            <div class="hub-critters-section">
+              <div class="legend-header-row">
+                <h3 class="legend-title">🐾 Con Vật</h3>
+                <span class="legend-hint">Chạm để xem chi tiết</span>
+              </div>
+              <div id="critter-legend" class="critter-legend" role="tablist" aria-label="Thông tin các con vật">
               <button type="button" class="legend-item legend-good active" data-critter="mole" role="tab" aria-selected="true">
                 <span class="score-tag tag-plus">+1 🪙</span>
                 <div class="legend-sprite" data-sprite="mole"></div>
@@ -263,6 +231,7 @@
               </button>
             </div>
             <div id="critter-detail-bar" class="critter-detail-bar" aria-live="polite"></div>
+            </div>
           </div>
         </div>
       </main>
@@ -524,6 +493,6 @@
   <script src="js/environments.js?v=59"></script>
   <script src="js/sprites.js?v=67"></script>
   <script src="js/particles.js?v=68"></script>
-  <script src="js/game.js?v=69"></script>
+  <script src="js/game.js?v=70"></script>
 </body>
 </html>
