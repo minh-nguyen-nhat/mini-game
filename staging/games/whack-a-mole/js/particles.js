@@ -4042,34 +4042,52 @@ window.FXEngine = (function () {
             ctx.restore();
           });
 
-          // Central Thick Surging Viscous Molten Lava Column (wavy bubbling liquid pillar!)
-          const colGrad = ctx.createLinearGradient(0, 18, 0, -geyserH);
+          // Wide Jagged Multi-Spiked Volcanic Magma Eruption Crown (7 sharp flaring lava tongues fanning outward!)
+          const crownW = poolRx * 1.15;
+          const flareH = geyserH * 0.92;
+          const colGrad = ctx.createLinearGradient(0, 18, 0, -flareH);
           colGrad.addColorStop(0, cOut);
-          colGrad.addColorStop(0.32, cMid);
-          colGrad.addColorStop(0.75, cHot);
-          colGrad.addColorStop(1, cMid);
-          ctx.globalAlpha = holdAlpha * 0.96;
+          colGrad.addColorStop(0.35, cMid);
+          colGrad.addColorStop(0.72, cHot);
+          colGrad.addColorStop(1, cOut);
+          ctx.globalAlpha = holdAlpha * 0.94;
           ctx.fillStyle = colGrad;
           ctx.strokeStyle = cOut;
-          ctx.lineWidth = 3;
+          ctx.lineWidth = 2.6;
+          ctx.lineJoin = 'round';
           ctx.beginPath();
-          ctx.moveTo(-geyserW * 0.82, 16);
-          ctx.bezierCurveTo(-geyserW * 0.64 + wobble, -geyserH * 0.36, -geyserW * 0.42 - wobble, -geyserH * 0.72, -geyserW * 0.68, -geyserH * 0.94);
-          // Splashing lava crown mushroom cap!
-          ctx.quadraticCurveTo(-geyserW * 0.25, -geyserH * 1.15, 0, -geyserH * 1.02);
-          ctx.quadraticCurveTo(geyserW * 0.25, -geyserH * 1.15, geyserW * 0.68, -geyserH * 0.94);
-          ctx.bezierCurveTo(geyserW * 0.42 + wobble, -geyserH * 0.72, geyserW * 0.64 - wobble, -geyserH * 0.36, geyserW * 0.82, 16);
+          ctx.moveTo(-crownW * 0.72, 16);
+          ctx.lineTo(-crownW * 1.05, -flareH * 0.44);
+          ctx.lineTo(-crownW * 0.68, -flareH * 0.28);
+          ctx.lineTo(-crownW * 0.62 + wobble * 0.4, -flareH * 0.84);
+          ctx.lineTo(-crownW * 0.28, -flareH * 0.46);
+          ctx.lineTo(-crownW * 0.08 - wobble * 0.3, -flareH * 1.04);
+          ctx.lineTo(crownW * 0.14, -flareH * 0.56);
+          ctx.lineTo(crownW * 0.52 + wobble * 0.4, -flareH * 0.90);
+          ctx.lineTo(crownW * 0.62, -flareH * 0.34);
+          ctx.lineTo(crownW * 1.04, -flareH * 0.48);
+          ctx.lineTo(crownW * 0.72, 16);
           ctx.closePath();
           ctx.fill();
           ctx.stroke();
 
-          // White-hot liquid magma core surging straight up the center
+          // Inner Incandescent White-Gold Jagged Flame-Lava Blast Core
+          const innerGrad = ctx.createLinearGradient(0, 16, 0, -flareH * 0.76);
+          innerGrad.addColorStop(0, '#ffffff');
+          innerGrad.addColorStop(0.55, cHot);
+          innerGrad.addColorStop(1, cMid);
           ctx.globalAlpha = holdAlpha * 0.95;
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = innerGrad;
           ctx.beginPath();
-          ctx.moveTo(-geyserW * 0.28, 14);
-          ctx.quadraticCurveTo(-geyserW * 0.14 - wobble * 0.4, -geyserH * 0.45, 0, -geyserH * 0.88);
-          ctx.quadraticCurveTo(geyserW * 0.14 + wobble * 0.4, -geyserH * 0.45, geyserW * 0.28, 14);
+          ctx.moveTo(-crownW * 0.46, 15);
+          ctx.lineTo(-crownW * 0.62, -flareH * 0.36);
+          ctx.lineTo(-crownW * 0.34, -flareH * 0.24);
+          ctx.lineTo(-crownW * 0.28, -flareH * 0.66);
+          ctx.lineTo(-crownW * 0.06, -flareH * 0.34);
+          ctx.lineTo(crownW * 0.04, -flareH * 0.78);
+          ctx.lineTo(crownW * 0.26, -flareH * 0.38);
+          ctx.lineTo(crownW * 0.56, -flareH * 0.42);
+          ctx.lineTo(crownW * 0.46, 15);
           ctx.closePath();
           ctx.fill();
 
