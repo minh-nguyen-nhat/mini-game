@@ -292,6 +292,43 @@ window.SoundFX = (function () {
     });
   }
 
+  function playParryClang() {
+    // Crisp metallic golden parry clang + triumphant ascending spark
+    playTone(1046.5, 2093, 0.08, 'square', 0.14, 0);
+    playTone(784, 1568, 0.18, 'triangle', 0.16, 0.02);
+    playTone(1568, 2349, 0.22, 'sine', 0.14, 0.06);
+    playTone(220, 440, 0.12, 'sawtooth', 0.1, 0);
+  }
+
+  function playOverdriveActivate() {
+    // Chrono bullet-time bass drop + electric shimmer sweep
+    playTone(260, 62, 0.38, 'sawtooth', 0.18, 0);
+    playTone(130, 55, 0.42, 'triangle', 0.16, 0.02);
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+      playTone(f, f * 1.12, 0.2, 'sine', 0.1, 0.07 + i * 0.035);
+    });
+  }
+
+  function playBombDefuse() {
+    // Mechanical clip + bright upward chime
+    playTone(880, 1318.5, 0.08, 'triangle', 0.12, 0);
+    playTone(1174.6, 1760, 0.16, 'sine', 0.12, 0.06);
+  }
+
+  function playSealStep(stepIdx = 0) {
+    // Ascending crystalline chime for Weak-Point Seal Sequence 1 -> 2 -> 3 -> 4
+    const scale = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    const base = scale[Math.min(scale.length - 1, Math.max(0, stepIdx))];
+    playTone(base, base * 1.04, 0.14, 'triangle', 0.14, 0);
+    playTone(base * 2, base * 2.02, 0.16, 'sine', 0.08, 0.02);
+  }
+
+  function playLavaBurn() {
+    // Sizzling volcanic burn warning
+    playTone(190, 75, 0.26, 'sawtooth', 0.16, 0);
+    playTone(420, 150, 0.18, 'square', 0.09, 0.03);
+  }
+
   return {
     isMuted,
     toggleMute,
@@ -322,5 +359,10 @@ window.SoundFX = (function () {
     playShieldBlock,
     playBombBlast,
     playStageClear,
+    playParryClang,
+    playOverdriveActivate,
+    playBombDefuse,
+    playSealStep,
+    playLavaBurn,
   };
 })();
