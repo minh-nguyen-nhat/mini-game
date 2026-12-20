@@ -3197,3 +3197,235 @@ kbd {
     width: 100%;
   }
 }
+
+/* ==================== FULL-WIDTH 2-COLUMN DESKTOP LOBBY (MATCHES CỬA HÀNG HAY QUÊN / THÁP BẬP BÊNH) ==================== */
+#selectOverlay.overlay-backdrop {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18px 24px 24px;
+  background: linear-gradient(180deg, #e0f2fe 0%, #f0f9ff 52%, #fefce8 100%);
+  backdrop-filter: none;
+}
+
+#selectOverlay .select-modal {
+  width: min(1240px, 100%);
+  margin: auto 0;
+  max-height: none;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.24fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.lobby-left-card,
+.lobby-right-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2.5px solid #ffffff;
+  border-radius: 24px;
+  padding: 20px 22px;
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lobby-left-card .modal-header {
+  text-align: left;
+}
+
+.lobby-left-card .unified-lobby-hero {
+  text-align: left;
+  margin-bottom: 10px;
+}
+
+.lobby-left-card .unified-hero-sub {
+  margin: 0;
+}
+
+.lobby-left-card .unified-quick-strip {
+  justify-content: flex-start;
+}
+
+.lobby-left-card .mode-controls {
+  align-items: flex-start;
+  margin-top: 12px;
+}
+
+.lobby-left-card .mode-controls-row {
+  justify-content: flex-start;
+}
+
+.lobby-left-card .mode-hint {
+  text-align: left;
+  margin-top: 8px;
+}
+
+.lobby-left-card .modal-footer-clean {
+  margin-top: auto;
+  padding-top: 4px;
+}
+
+.lobby-left-card .modal-footer-clean .start-btn {
+  width: 100%;
+  padding: 14px 20px;
+  font-size: 1.18rem;
+}
+
+/* Right Column: Stacked P1 & P2 Pickers with crisp 4-across character cards (fits 100% above fold!) */
+.lobby-right-card {
+  padding: 14px 16px;
+  justify-content: center;
+}
+
+.lobby-right-card .select-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  height: 100%;
+}
+
+.lobby-right-card .select-grid.solo-select {
+  grid-template-columns: 1fr;
+}
+
+.lobby-right-card .picker-column {
+  padding: 10px 12px;
+  gap: 8px;
+  border-radius: 18px;
+}
+
+.lobby-right-card .char-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.lobby-right-card .select-grid.solo-select .char-cards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lobby-right-card .char-card {
+  padding: 0 0 7px;
+  border-radius: 14px;
+}
+
+.lobby-right-card .char-scene {
+  height: 82px;
+}
+
+.lobby-right-card .select-grid.solo-select .char-scene {
+  height: 128px;
+}
+
+.lobby-right-card .char-card-name {
+  font-size: 0.92rem;
+  margin-top: 5px;
+}
+
+.lobby-right-card .char-card-tags {
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.lobby-right-card .char-tag {
+  font-size: 0.65rem;
+  padding: 1.5px 6px;
+}
+
+.lobby-right-card .ready-btn {
+  padding: 7px 12px;
+  font-size: 0.84rem;
+}
+
+@media (max-width: 980px) {
+  #selectOverlay.overlay-backdrop {
+    padding: 10px 12px 18px;
+  }
+
+  #selectOverlay .select-modal {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    margin: 0;
+  }
+
+  .lobby-left-card,
+  .lobby-right-card {
+    padding: 14px 14px;
+    border-radius: 18px;
+  }
+
+  .lobby-left-card .modal-header,
+  .lobby-left-card .unified-lobby-hero,
+  .lobby-left-card .mode-hint {
+    text-align: center;
+  }
+
+  .lobby-left-card .unified-hero-sub {
+    margin: 0 auto;
+  }
+
+  .lobby-left-card .unified-quick-strip,
+  .lobby-left-card .mode-controls,
+  .lobby-left-card .mode-controls-row {
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lobby-right-card .select-grid.solo-select .char-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .lobby-right-card .char-scene,
+  .lobby-right-card .select-grid.solo-select .char-scene {
+    height: 70px;
+  }
+
+  .lobby-right-card .char-card-tags {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  #selectOverlay.overlay-backdrop {
+    top: 56px;
+    padding: 8px 10px 16px;
+  }
+
+  .lobby-left-card,
+  .lobby-right-card {
+    padding: 11px 11px;
+    gap: 10px;
+  }
+
+  .lobby-left-card .unified-hero-title {
+    font-size: 1.48rem;
+  }
+
+  .lobby-left-card .unified-hero-sub {
+    font-size: 0.8rem;
+  }
+
+  .lobby-right-card .char-scene,
+  .lobby-right-card .select-grid.solo-select .char-scene {
+    height: 58px;
+  }
+
+  .lobby-right-card .char-card-name {
+    font-size: 0.78rem;
+  }
+}

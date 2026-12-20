@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <div id="app" class="in-lobby">
@@ -196,101 +196,105 @@
     <!-- Character Selection Overlay (Start Screen) -->
     <div class="overlay-backdrop" id="selectOverlay">
       <div class="select-modal">
-        <div class="modal-header">
-          <div class="unified-lobby-hero">
-            <div class="unified-lobby-badge">👑 CHẠY ĐUA 4 MÙA · ĐA NGƯỜI CHƠI</div>
-            <h2 class="unified-hero-title">Đường Đua Tứ Quý</h2>
-            <p class="unified-hero-sub">
-              Chọn nhân vật Xuân – Hạ – Thu – Đông, vượt ống cống, né cầu lửa và gom món ăn bật Khiên &amp; Tên Lửa để về đích giải cứu Công Chúa!
-            </p>
-            <div class="unified-quick-strip" aria-label="Mẹo chơi nhanh">
-              <span class="unified-quick-pill">⬆️ <strong>Nhảy kép</strong> (<code>W</code> / <code>↑</code> / Chạm 2 lần)</span>
-              <span class="unified-quick-pill">⬇️ <strong>Trượt né</strong> (<code>S</code> / <code>↓</code> / Kéo xuống)</span>
+        <div class="lobby-left-card">
+          <div class="modal-header">
+            <div class="unified-lobby-hero">
+              <div class="unified-lobby-badge">👑 CHẠY ĐUA 4 MÙA · ĐA NGƯỜI CHƠI</div>
+              <h2 class="unified-hero-title">Đường Đua Tứ Quý</h2>
+              <p class="unified-hero-sub">
+                Chọn nhân vật Xuân – Hạ – Thu – Đông, vượt ống cống, né cầu lửa và gom món ăn bật Khiên &amp; Tên Lửa để về đích giải cứu Công Chúa!
+              </p>
+              <div class="unified-quick-strip" aria-label="Mẹo chơi nhanh">
+                <span class="unified-quick-pill">⬆️ <strong>Nhảy kép</strong> (<code>W</code> / <code>↑</code> / Chạm 2 lần)</span>
+                <span class="unified-quick-pill">⬇️ <strong>Trượt né</strong> (<code>S</code> / <code>↓</code> / Kéo xuống)</span>
+              </div>
             </div>
+
+            <!-- Player Setup & Game Mode Selectors (Fixed Row 1 + Contextual Row 2) -->
+            <div class="mode-controls">
+              <div class="mode-controls-row mode-row-primary">
+                <div class="seg-group" id="playerTypeGroup" role="group" aria-label="Kiểu chơi">
+                  <button type="button" class="seg-btn active" data-players="2p">👥 2 Người</button>
+                  <button type="button" class="seg-btn" data-players="bot">🤖 Đấu Bot</button>
+                  <button type="button" class="seg-btn" data-players="solo">👤 1 Người</button>
+                </div>
+
+                <div class="seg-group" id="gameModeGroup" role="group" aria-label="Chế độ chơi">
+                  <button type="button" class="seg-btn active" data-mode="survival">⚔️ Sinh Tồn</button>
+                  <button type="button" class="seg-btn" data-mode="time60">⏱️ Đua 60s</button>
+                  <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
+                </div>
+              </div>
+
+              <div class="mode-controls-row mode-row-secondary">
+                <div class="seg-group bot-diff-group hidden" id="botLevelGroup" role="group" aria-label="Độ khó Bot">
+                  <button type="button" class="seg-btn seg-sm" data-bot="easy">Dễ</button>
+                  <button type="button" class="seg-btn seg-sm active" data-bot="medium">Vừa</button>
+                  <button type="button" class="seg-btn seg-sm" data-bot="hard">Khó</button>
+                </div>
+
+                <div class="seg-group bot-view-group hidden" id="botViewGroup" role="group" aria-label="Kiểu hiển thị Bot">
+                  <button type="button" class="seg-btn seg-sm active" data-botview="pip" title="Thu nhỏ màn hình Bot lên góc trên trái">▣ Bot góc trái</button>
+                  <button type="button" class="seg-btn seg-sm" data-botview="split" title="Chia đôi màn hình 50/50 với Bot">⬓ Chia 50/50</button>
+                </div>
+
+                <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
+                  <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
+                    <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                      <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
+                      <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
+                    </svg>
+                    <span>Ngang</span>
+                  </button>
+                  <button type="button" class="seg-btn seg-split" data-split="vertical" title="Chia dọc: Trái / Phải">
+                    <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
+                      <rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />
+                      <rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />
+                    </svg>
+                    <span>Dọc</span>
+                  </button>
+                </div>
+
+                <button type="button" class="seg-btn swap-side-modal-btn hidden" id="btnSwapSideModal" title="Đổi vị trí Bạn ↔ Bot">⇅ Bạn: Dưới</button>
+              </div>
+            </div>
+
+            <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
           </div>
 
-          <!-- Player Setup & Game Mode Selectors (Fixed Row 1 + Contextual Row 2) -->
-          <div class="mode-controls">
-            <div class="mode-controls-row mode-row-primary">
-              <div class="seg-group" id="playerTypeGroup" role="group" aria-label="Kiểu chơi">
-                <button type="button" class="seg-btn active" data-players="2p">👥 2 Người</button>
-                <button type="button" class="seg-btn" data-players="bot">🤖 Đấu Bot</button>
-                <button type="button" class="seg-btn" data-players="solo">👤 1 Người</button>
-              </div>
-
-              <div class="seg-group" id="gameModeGroup" role="group" aria-label="Chế độ chơi">
-                <button type="button" class="seg-btn active" data-mode="survival">⚔️ Sinh Tồn</button>
-                <button type="button" class="seg-btn" data-mode="time60">⏱️ Đua 60s</button>
-                <button type="button" class="seg-btn" data-mode="race500">🏰 Đua 500m</button>
-              </div>
-            </div>
-
-            <div class="mode-controls-row mode-row-secondary">
-              <div class="seg-group bot-diff-group hidden" id="botLevelGroup" role="group" aria-label="Độ khó Bot">
-                <button type="button" class="seg-btn seg-sm" data-bot="easy">Dễ</button>
-                <button type="button" class="seg-btn seg-sm active" data-bot="medium">Vừa</button>
-                <button type="button" class="seg-btn seg-sm" data-bot="hard">Khó</button>
-              </div>
-
-              <div class="seg-group bot-view-group hidden" id="botViewGroup" role="group" aria-label="Kiểu hiển thị Bot">
-                <button type="button" class="seg-btn seg-sm active" data-botview="pip" title="Thu nhỏ màn hình Bot lên góc trên trái">▣ Bot góc trái</button>
-                <button type="button" class="seg-btn seg-sm" data-botview="split" title="Chia đôi màn hình 50/50 với Bot">⬓ Chia 50/50</button>
-              </div>
-
-              <div class="seg-group split-mode-group" id="splitLayoutGroup" role="group" aria-label="Kiểu chia màn hình">
-                <button type="button" class="seg-btn seg-split active" data-split="horizontal" title="Chia ngang: Trên / Dưới">
-                  <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
-                    <rect x="3.5" y="3.5" width="13" height="5.2" rx="1.4" fill="#ff4d6d" />
-                    <rect x="3.5" y="11.3" width="13" height="5.2" rx="1.4" fill="#0ea5e9" />
-                  </svg>
-                  <span>Ngang</span>
-                </button>
-                <button type="button" class="seg-btn seg-split" data-split="vertical" title="Chia dọc: Trái / Phải">
-                  <svg class="split-svg split-svg-sm" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                    <rect x="1.5" y="1.5" width="17" height="17" rx="3.5" stroke="currentColor" stroke-width="1.6" />
-                    <rect x="3.5" y="3.5" width="5.2" height="13" rx="1.4" fill="#ff4d6d" />
-                    <rect x="11.3" y="3.5" width="5.2" height="13" rx="1.4" fill="#0ea5e9" />
-                  </svg>
-                  <span>Dọc</span>
-                </button>
-              </div>
-
-              <button type="button" class="seg-btn swap-side-modal-btn hidden" id="btnSwapSideModal" title="Đổi vị trí Bạn ↔ Bot">⇅ Bạn: Dưới</button>
-            </div>
-          </div>
-
-          <p class="mode-hint" id="modeHintText">3 ❤️ · Trụ lâu nhất</p>
-        </div>
-
-        <div class="select-grid" id="selectGrid">
-          <!-- Player 1 Picker -->
-          <div class="picker-column p1-col" id="p1PickerCol">
-            <div class="picker-header">
-              <span class="player-badge p1-badge" id="p1PickerBadge">P1 · TRÁI</span>
-              <span class="picker-hint" id="p1PickerHint"><kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd></span>
-            </div>
-            <div class="char-cards" id="p1CharCards"></div>
-            <div class="ready-row" id="p1ReadyRow">
-              <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Sẵn sàng (W)</button>
-            </div>
-          </div>
-
-          <!-- Player 2 / Bot Picker -->
-          <div class="picker-column p2-col" id="p2PickerCol">
-            <div class="picker-header">
-              <span class="player-badge p2-badge" id="p2PickerBadge">P2 · PHẢI</span>
-              <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd></span>
-            </div>
-            <div class="char-cards" id="p2CharCards"></div>
-            <div class="ready-row" id="p2ReadyRow">
-              <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Sẵn sàng (↑)</button>
-            </div>
+          <div class="modal-footer modal-footer-clean">
+            <button id="btnStartGame" class="start-btn">▶ BẮT ĐẦU</button>
           </div>
         </div>
 
-        <div class="modal-footer modal-footer-clean">
-          <button id="btnStartGame" class="start-btn">▶ BẮT ĐẦU</button>
+        <div class="lobby-right-card">
+          <div class="select-grid" id="selectGrid">
+            <!-- Player 1 Picker -->
+            <div class="picker-column p1-col" id="p1PickerCol">
+              <div class="picker-header">
+                <span class="player-badge p1-badge" id="p1PickerBadge">P1 · TRÁI</span>
+                <span class="picker-hint" id="p1PickerHint"><kbd>A</kbd><kbd>D</kbd> · <kbd>W</kbd></span>
+              </div>
+              <div class="char-cards" id="p1CharCards"></div>
+              <div class="ready-row" id="p1ReadyRow">
+                <button id="p1ReadyBtn" class="ready-btn p1-ready-btn">Sẵn sàng (W)</button>
+              </div>
+            </div>
+
+            <!-- Player 2 / Bot Picker -->
+            <div class="picker-column p2-col" id="p2PickerCol">
+              <div class="picker-header">
+                <span class="player-badge p2-badge" id="p2PickerBadge">P2 · PHẢI</span>
+                <span class="picker-hint" id="p2PickerHint"><kbd>←</kbd><kbd>→</kbd> · <kbd>↑</kbd></span>
+              </div>
+              <div class="char-cards" id="p2CharCards"></div>
+              <div class="ready-row" id="p2ReadyRow">
+                <button id="p2ReadyBtn" class="ready-btn p2-ready-btn">Sẵn sàng (↑)</button>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

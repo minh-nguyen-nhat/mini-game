@@ -381,9 +381,9 @@ body.season-moon.map-skin-night .meadow-board {
   z-index: 10;
   width: 100%;
   min-height: 100vh;
-  max-width: 1120px;
+  max-width: 1220px;
   margin: 0 auto;
-  padding: 20px 18px 30px;
+  padding: 14px 16px 14px;
   display: flex;
   flex-direction: column;
 }
@@ -6961,5 +6961,333 @@ body.season-volcano .meadow-board {
   }
   .unified-help-list {
     font-size: 0.85rem;
+  }
+}
+
+/* ==================== FIXED TOP BAR + COMPACT 2-COLUMN HUB WITH RIGHT-PANEL PROFILES ==================== */
+#screen-hub.screen.active {
+  padding-top: 0;
+}
+
+.hub-fixed-topbar {
+  position: fixed !important;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 48;
+  width: 100%;
+  height: 56px;
+  padding: 6px 18px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 2px solid rgba(15, 23, 42, 0.08) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.07) !important;
+  flex-wrap: nowrap !important;
+}
+
+#screen-hub {
+  animation: none !important;
+}
+
+#screen-hub .hub-main {
+  padding-top: 52px;
+  padding-bottom: 0;
+  min-height: calc(100vh - 28px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeSlideIn 0.28s ease-out;
+}
+
+#screen-hub .hub-hero {
+  width: min(1200px, 100%);
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.86fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+#screen-hub .hub-hero-left {
+  gap: 7px;
+}
+
+#screen-hub .unified-hub-banner {
+  margin-bottom: 2px;
+}
+
+#screen-hub .unified-hub-title {
+  font-size: 1.75rem !important;
+  line-height: 1.08 !important;
+}
+
+#screen-hub .unified-hub-sub {
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+#screen-hub .unified-quick-strip-left {
+  margin-top: 6px;
+}
+
+#screen-hub .hub-hero-right {
+  padding: 12px 13px;
+  gap: 10px;
+  justify-content: space-between;
+}
+
+/* Inline Player Switcher Card inside Right Panel */
+.hub-profiles-card {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid #bbf7d0;
+  border-radius: 15px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.hub-profiles-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.hub-profiles-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-prof-count {
+  font-size: 0.68rem !important;
+  padding: 1px 7px !important;
+}
+
+.hub-profiles-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hub-prof-best {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.btn-hub-add-player {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #16a34a;
+  background: #dcfce7;
+  color: #166534;
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 900;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.btn-hub-add-player:hover {
+  background: #bbf7d0;
+}
+
+.hub-profiles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.hub-profile-chip {
+  flex: 1 1 calc(50% - 4px);
+  min-width: 118px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  background: #f8fafc;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-body);
+  position: relative;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+
+.hub-profile-chip:hover {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.hub-profile-chip.active {
+  border-color: #16a34a;
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  box-shadow: 0 2px 0 #16a34a;
+}
+
+.hub-prof-av {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(15, 23, 42, 0.1);
+}
+
+.hub-prof-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.hub-prof-name {
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hub-prof-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #b45309;
+}
+
+.hub-prof-del {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: #94a3b8;
+  background: transparent;
+  flex-shrink: 0;
+}
+
+.hub-prof-del:hover {
+  color: #e11d48;
+  background: #ffe4e6;
+}
+
+.hub-create-box {
+  margin-top: 2px !important;
+  padding: 9px 10px !important;
+  border-radius: 12px !important;
+}
+
+.hub-create-box .create-header h3 {
+  font-size: 0.88rem;
+}
+
+.hub-create-box .form-group {
+  margin-bottom: 6px;
+}
+
+.hub-create-box input {
+  padding: 6px 10px !important;
+  font-size: 0.82rem !important;
+}
+
+.hub-avatar-picker {
+  gap: 5px !important;
+}
+
+.hub-avatar-picker .avatar-option {
+  padding: 4px 6px !important;
+  font-size: 0.72rem !important;
+}
+
+/* Compact 3x2 Critters inside Right Panel so Players + Critters BOTH fit above the fold on Desktop! */
+.hub-critters-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+#screen-hub .critter-legend {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+#screen-hub .legend-item {
+  padding: 7px 5px 6px !important;
+  border-radius: 13px !important;
+}
+
+#screen-hub .legend-sprite {
+  width: 44px !important;
+  height: 40px !important;
+}
+
+#screen-hub .legend-short-name {
+  font-size: 0.74rem !important;
+}
+
+#screen-hub .legend-short-tag {
+  font-size: 0.64rem !important;
+}
+
+#screen-hub .critter-detail-bar {
+  padding: 6px 9px !important;
+  font-size: 0.74rem !important;
+}
+
+@media (max-width: 960px) {
+  #screen-hub .hub-main {
+    min-height: 0;
+    align-items: flex-start;
+  }
+  #screen-hub .hub-hero {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 13px 13px;
+  }
+}
+
+@media (max-width: 640px) {
+  .app-shell {
+    padding: 10px 8px 14px;
+  }
+  .hub-fixed-topbar {
+    height: 52px;
+    padding: 6px 10px !important;
+  }
+  #screen-hub .hub-main {
+    padding-top: 50px;
+    padding-bottom: 6px;
+  }
+  #screen-hub .hub-hero {
+    padding: 11px 10px;
+    gap: 10px;
+  }
+  #screen-hub .unified-hub-title {
+    font-size: 1.45rem !important;
+  }
+  #screen-hub .unified-hub-sub {
+    font-size: 0.78rem;
+  }
+  .hub-profile-chip {
+    min-width: 105px;
+    padding: 4px 7px;
   }
 }
