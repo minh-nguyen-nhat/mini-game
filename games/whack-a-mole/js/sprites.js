@@ -2448,6 +2448,7 @@ window.GameSprites = (function () {
         const ribbonId = nextId('rainbowRibbon');
         const cloudId = nextId('rainbowCloud');
         const isAurora = variant === 'aurora';
+        const isSunset = variant === 'sunset';
         const pal = isAurora
           ? {
               stops: ['#0f172a', '#134e4a', '#14b8a6', '#4ade80', '#38bdf8', '#8b5cf6'],
@@ -2462,6 +2463,21 @@ window.GameSprites = (function () {
               cloudStroke: '#5eead4', wingStroke: '#2dd4bf', wingHi: '#4ade80',
               headStroke: '#99f6e4', arcStroke: '#5eead4',
               emblemStroke: '#5eead4', emblemCore: '#99f6e4',
+            }
+          : isSunset
+          ? {
+              stops: ['#fef08a', '#fb923c', '#f43f5e', '#ec4899', '#a855f7', '#4c1d95'],
+              s0: '#fef9c3', s1: '#fb7185', s2: '#581c87', sStroke: '#9d174d',
+              r0: '#fde047', r1: '#fb923c', r2: '#f43f5e', r3: '#a855f7',
+              c0: '#fffbeb', c1: '#fed7aa',
+              collarFill: '#4c1d95', collarStroke: '#fde047',
+              tailL: '#fb923c', tailLStroke: '#c2410c',
+              tailR: '#a855f7', tailRStroke: '#581c87',
+              tailCStroke: '#881337',
+              starFill: '#fde047', starStroke: '#ea580c',
+              cloudStroke: '#fdba74', wingStroke: '#f43f5e', wingHi: '#fde047',
+              headStroke: '#fef08a', arcStroke: '#fde047',
+              emblemStroke: '#fb923c', emblemCore: '#fef08a',
             }
           : {
               stops: ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#c084fc'],

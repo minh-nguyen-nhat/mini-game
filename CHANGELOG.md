@@ -13,11 +13,12 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
   - Hiệu ứng **Nhiệt Huyết Dung Nham:** `x1.75` tổng vàng đập chuột + thưởng Combo `+2 🪙` ở mọi mốc (đánh đổi chuột nhanh `-25%`, đập nhầm `-2 🪙` thêm), kèm sự kiện định kỳ **🌋 Phun Trào Nham Thạch** (nhịp tăng mạnh + thưởng `+1 🪙`/cú đập chuẩn) và hạt tàn lửa 60fps bay lên.
   - Bổ sung 4 cụm đá bazan & khe dung nham tự nhiên (không vòm tròn), **Khung Cảnh Đêm (`💜 Dung Nham Tím`)** và bộ **🐾 Quái Thú Nham Thạch** gồm 7 tạo hình SVG mới (*Kỳ Nhông Lửa, Rồng Con Hoàng Kim, Khỉ Đột Lửa, Quạ Tro Tàn, Rùa Đá Gai, Bọ Nham Thạch* và Trùm riêng **👑 Hỏa Long Vương**).
 - **Búa mới #11 — 🐉 Búa Hỏa Long Dung Nham (`10.800 🪙`) & 6 Skin Ngoại Trang mới cho 3 búa tầm trung (`sprites.js`, `particles.js`, `storage.js`, `game.js`):**
-  - **🐉 Búa Hỏa Long Dung Nham:** Rèn từ đá Obsidian & Trái Tim Rồng với 3 skin (**🌋 Hỏa Long Đỏ · 💙 Lam Viêm Long · 💜 Tử Long Nham**) và 3 tuyệt kỹ: *🌋 Địa Chấn Dung Nham* (lan 2 chuột, `2 HP` Trùm, `+3 🪙`), *🐉 Hơi Thở Hỏa Long* (quét sạch thú bạn, giải phạt, hóa 1 chuột thành Hoàng Kim & nạp đầy Combo), *☄️ Thiên Thạch Hỏa Long* (`3 HP` Trùm, diệt sạch chuột trên sân `+1 🪙`/con & `+1s`).
-  - **Bổ sung Skin kèm màu hạt FX riêng cho 3 búa tầm trung:**
-    - **🫧 Búa Thủy Tinh:** thêm **`🪸 San Hô Hồng`** (`700 🪙`).
-    - **❄️ Búa Băng Giá:** thêm **`🔮 Thạch Anh Tím`** & **`🌸 Tuyết Anh Đào`** (`1.000 🪙`).
-    - **💎 Búa Kim Cương Hoàng Gia:** thêm **`🌹 Hồng Ngọc`** & **`🖤 Hắc Kim Cương`** (`1.300 🪙`).
+  - **🐉 Búa Hỏa Long Dung Nham:** Rèn từ đá Obsidian & Trái Tim Rồng với 3 skin (**🌋 Xích Viêm Long · 💙 Lam Viêm Long · 💜 Tử Long Nham**) và 3 tuyệt kỹ theo thứ tự nâng cấp: *🌋 Địa Chấn Dung Nham* (miệng núi lửa phun trào dòng dung nham & 6 tia nham thạch vòng cung, lan 2 chuột, `2 HP` Trùm, `+3 🪙`), *☄️ Thiên Thạch Hỏa Long* (`3.800 🪙`, `2 HP` Trùm, lan 3 chuột `+1 🪙`/con & giải phạt/choáng), và tuyệt kỹ tối thượng *🐉 Hỏa Long Giáng Thế* (`4.800 🪙`, `3 HP` Trùm, diệt sạch chuột `+1 🪙`/con & quét toàn bộ thú bạn, `×2` vàng cú đập, giải phạt, đầy Combo, `+12% 🔥 Nộ` trong Liên Đấu & `+1s`).
+  - **Bổ sung & cân bằng bậc thang Skin kèm màu hạt FX riêng (2 skin ở bậc trung-sơ, 3 skin từ Kim Cương → Hỏa Long):**
+    - **🫧 Búa Thủy Tinh:** thêm **`🪸 San Hô Hồng`** (`700 🪙`, đủ 2 skin).
+    - **❄️ Búa Băng Giá:** thêm **`🌸 Tuyết Anh Đào`** (`1.000 🪙`, gọn 2 skin cùng bậc Thủy Tinh).
+    - **💎 Búa Kim Cương Hoàng Gia:** thêm **`🌹 Hồng Ngọc`** & **`🖤 Hắc Kim Cương`** (`1.300 🪙`, đủ 3 skin).
+    - **🌈 Búa Cầu Vồng:** thêm skin thứ 3 **`🌅 Hoàng Hôn`** (`1.500 🪙`, đủ 3 skin kèm dải cầu vồng & hào quang Hoàng Hôn).
 - **Tab thứ 3 trong Cửa Hàng — 🎒 Bùa Bổ Trợ (`config.js`, `storage.js`, `game.js`, `style.css`):**
   - Bổ sung 4 vật phẩm chiến thuật (mua lẻ `×1` hoặc gói `×3` tiết kiệm `-13%`, lưu kho tối đa `9`/loại, mang tối đa `2` loại/ván qua thanh chọn nhanh ngay tại Sảnh hoặc trong Cửa Hàng):
     - **🛡️ Bùa Hộ Mệnh (`150 🪙`):** Miễn nhiễm hoàn toàn lần đập nhầm thú bạn đầu tiên (không mất vàng, tim, giờ, Combo, không dính phạt) và đỡ cả choáng khi lỡ đập trúng Khiên Gai của Trùm.
@@ -48,7 +49,7 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 ### Thay đổi & Cải tiến
 - Thiết kế riêng biệt hệ thống hiệu ứng hạt FX (`particles.js`) cho từng dòng búa: **❄️ Búa Băng Giá** dùng tinh thể hoa tuyết 6 cánh (`frost_mandala`) & mảnh băng (`ice_shard`), **🫧 Búa Thủy Tinh** dùng gợn nước thủy tinh theo skin (`aqua_ripple`), **💎 Búa Kim Cương** dùng bùng nổ giác cắt kim cương theo màu skin (`diamond_burst`), và **🐉 Búa Hỏa Long Dung Nham** sở hữu 3 đại chiêu riêng đẳng cấp thần thoại (*Cột dung nham + 6 trụ đá Obsidian + 9 khe nứt kiến tạo*, *Đầu Hỏa Long trực diện dang cánh phun luồng hơi thở lửa & 6 cầu lửa cuộn*, *Mưa 5 thiên thạch bọc lửa + cột nấm núi lửa 16 tia*).
 - Cập nhật lưới chọn chế độ chơi sang **4 cột (desktop)** / **2×2 cân đối (mobile)** và thêm thanh chọn Bùa 1 dòng siêu gọn ngay trên Sảnh để giữ gọn bố cục 1 màn hình.
-- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=59`–`?v=64`) và cập nhật mô tả trên Dashboard (`games-catalog.js`, `README.md`).
+- Nâng cache-buster tài nguyên tĩnh (`whack-a-mole`: `?v=59`–`?v=67`) và cập nhật mô tả trên Dashboard (`games-catalog.js`, `README.md`).
 
 ### Sửa lỗi
 - **Sửa lỗi thiếu hàm âm thanh khi Trùm phản công & bật Khiên Gai (`audio.js`):** Bổ sung `playHitBear()` và `playHitHedgehog()` ủy quyền sang `playHitWrong(...)`, tránh lỗi runtime khi Trùm thực thi đòn phản công hoặc dội Khiên Gai ở v6.1.
