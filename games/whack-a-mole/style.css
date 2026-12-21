@@ -3378,6 +3378,36 @@ body.season-sahara .bush-slot.rustle .bush-front {
   font-size: 0.92rem;
 }
 
+.skin-sheet-footer .btn-sheet-buy-stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  line-height: 1.25;
+}
+
+.sheet-buy-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.sheet-buy-price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+
+.sheet-buy-price .inline-gold-coin {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
 .skin-sheet-hint {
   text-align: center;
   font-size: 0.76rem;
@@ -4600,18 +4630,16 @@ body.season-sahara .bush-slot.rustle .bush-front {
     padding: 2px 4px;
   }
 
-  /* CTA Row Above the Fold */
+  /* CTA Row Above Loadout */
   .hub-cta-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
     gap: 7px;
-    margin-top: 0;
+    margin-top: 2px;
   }
   #btn-start-game {
-    grid-column: 1 / -1;
     width: 100%;
-    padding: 11px 14px;
-    font-size: 1.02rem;
+    padding: 12px 14px;
+    font-size: 1.06rem;
     border-radius: 15px;
   }
   .hub-cta-row .btn:not(#btn-start-game) {
@@ -6702,6 +6730,7 @@ body.season-volcano .meadow-board {
 }
 
 .unified-icon-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -7289,5 +7318,97 @@ body.season-volcano .meadow-board {
   .hub-profile-chip {
     min-width: 105px;
     padding: 4px 7px;
+  }
+}
+
+/* ==================== MOBILE LOBBY POLISH & TOUCH CLEANUP ==================== */
+.unified-icon-btn-shop {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+  color: #78350f;
+  box-shadow: 0 2px 0 #d97706;
+}
+.unified-icon-btn-shop:hover {
+  background: linear-gradient(180deg, #fef08a 0%, #fcd34d 100%);
+}
+.unified-icon-btn-stats {
+  border-color: #a5b4fc;
+  background: linear-gradient(180deg, #eef2ff 0%, #e0e7ff 100%);
+  color: #312e81;
+  box-shadow: 0 2px 0 #818cf8;
+}
+.unified-icon-btn-stats:hover {
+  background: linear-gradient(180deg, #e0e7ff 0%, #c7d2fe 100%);
+}
+.unified-icon-btn .notif-dot {
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-width: 1.5px;
+}
+
+.hub-cta-row {
+  display: flex;
+  margin-top: 2px;
+  margin-bottom: 10px;
+}
+.hub-cta-row #btn-start-game {
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .hub-fixed-topbar {
+    gap: 6px;
+    padding: 6px 8px !important;
+  }
+  .hub-fixed-topbar .unified-brand {
+    gap: 6px;
+    min-width: 0;
+  }
+  .hub-fixed-topbar .unified-brand-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 17px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+  .hub-fixed-topbar .unified-brand-title {
+    font-size: 0.78rem;
+    line-height: 1.05;
+    white-space: normal;
+  }
+  .hub-fixed-topbar .top-bar-right {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .hub-fixed-topbar .gold-pill {
+    padding: 3px 7px;
+    font-size: 0.8rem;
+    gap: 3px;
+  }
+  .hub-fixed-topbar .unified-icon-btn {
+    min-width: 32px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 9px;
+    font-size: 0.92rem;
+    border-width: 1.5px;
+  }
+  .diff-pill {
+    min-width: 0;
+    overflow: hidden;
+    padding: 6px 5px;
+    gap: 4px;
+  }
+  .diff-pill-mult {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .hub-fixed-topbar .unified-brand-title {
+    display: none;
   }
 }

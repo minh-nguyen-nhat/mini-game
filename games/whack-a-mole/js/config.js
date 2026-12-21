@@ -32,7 +32,7 @@ window.GAME_CONFIG = {
     },
     {
       id: 'normal',
-      name: 'Trung Bình',
+      name: 'Vừa',
       icon: '⚡',
       goldMult: 1.15,
       goldBadge: 'x1.15',
@@ -41,7 +41,7 @@ window.GAME_CONFIG = {
     },
     {
       id: 'hard',
-      name: 'Cao',
+      name: 'Khó',
       icon: '🔥',
       goldMult: 1.35,
       goldBadge: 'x1.35',

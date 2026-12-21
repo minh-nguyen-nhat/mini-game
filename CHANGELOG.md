@@ -6,6 +6,40 @@ Tất cả các thay đổi đáng chú ý của dự án **Kho Mini Game Vui Nh
 
 ---
 
+## [1.13.1] - 2026-12-21 — Tối ưu Lobby Mobile, Chuẩn hóa Luồng Mua Skin & Nâng Cấp Toàn Diện Hiệu Ứng 15 Skin Búa
+
+### Thay đổi & Cải tiến
+- **Tối ưu giao diện Sảnh Đập Chuột Chũi cho Mobile & Desktop (`games/whack-a-mole/index.html`, `style.css`, `js/config.js`, `js/game.js`):**
+  - Đưa nút **▶️ Bắt Đầu** lên **phía trên** khung chọn Búa / Bản đồ / Bùa để nhìn thấy ngay trên màn hình mobile mà không cần cuộn xuống; thêm khoảng thoáng hợp lý giữa nút Bắt Đầu và các thẻ trang bị.
+  - Rút gọn nhãn nút chơi thành **`▶️ Bắt Đầu`** thống nhất cho mọi chế độ và độ khó.
+  - Đổi tên độ khó: **`Trung Bình` → `Vừa`**, **`Cao` → `Khó`** để hiển thị gọn trong ô trên màn hình nhỏ.
+  - Di chuyển nút **🛍️ Cửa Hàng** (kèm chấm đỏ báo đủ vàng) và **🏆 Thành Tích** lên thanh Top Bar cố định dạng nút icon nhỏ gọn (tự ẩn chữ trên mobile và thu gọn thanh tiêu đề để không tràn ngang).
+  - Loại bỏ hero banner trùng lặp trong card lobby (`PHẢN XẠ VUI NHỘN...`, `4 chế độ`, tiêu đề lặp `Đập Chuột Chũi`, mô tả dài và dải mẹo phím tắt vô tác dụng trên mobile).
+- **Cân đối Popup "Cách Chơi" & chi tiết mô tả từng chế độ (`index.html`, `js/game.js`):**
+  - Rút gọn mục **4 Chế độ chơi** trong hộp thoại `?` đồng đều cho cả 4 chế độ (bỏ nhồi riêng chi tiết Liên Đấu, `PARRY`, `E`, `Space`), hướng người chơi chọn từng chế độ ở màn hình chính để xem luật.
+  - Mở rộng mô tả khi chọn chế độ thành 2 dòng dễ đọc cho cả 4 chế độ × 3 độ khó, đổi thuật ngữ `Parry` sang **`Phản đòn đúng nhịp`**.
+- **Chuẩn hóa luồng mua & xem thử Skin cho cả Búa và Bản đồ (Phương án A) (`js/game.js`, `style.css`):**
+  - Mua búa luôn nhận **skin mặc định** (không còn chọn kèm miễn phí), các skin khác mua riêng — đồng bộ 100% với bản đồ (Ngày mặc định, Đêm mua riêng).
+  - Đồng bộ hiển thị thẻ skin chưa sở hữu dạng viền nét đứt `.locked` kèm icon ổ khóa `🔒` cho cả bảng skin búa lẫn bảng khung cảnh bản đồ.
+  - Thiết kế lại các nút mua ở footer bảng skin theo bố cục **2 dòng căn giữa** (tên vật phẩm phía trên, icon đồng vàng + giá tiền căn giữa phía dưới).
+- **Nâng cấp ngoại hình (SVG) & hiệu ứng chiêu thức riêng biệt cho toàn bộ 15 Skin trả phí trên 8 Búa (`js/sprites.js`, `js/particles.js`):**
+  - **Ngoại hình búa (`sprites.js`):** Bổ sung vương miện, sừng, vòng năng lượng, cánh hoa và hào quang riêng cho từng skin thay vì chỉ đổi màu.
+  - **Hiệu ứng chiêu thức trực tiếp trong renderer gốc (`particles.js`, không chồng lớp thừa hay delay):**
+    - **🐉 Búa Hỏa Long (3/3 skill):** Thay mới **cặp sừng, gai hàm, đôi cánh, dòng hơi thở, hố nứt & thiên thạch** cho cả **Lam Viêm Long** (sừng lưỡi sét, cánh vây bão điện, tia plasma sét, mũi giáo xanh) và **Tử Long Nham** (sừng lưỡi liềm quỷ vương, cánh hắc diện, tia hư không lõi đen xoắn tím, nanh tinh thể).
+    - **🌌 Búa Vũ Trụ (3/3 skill):** Nâng cấp `galaxy_ring`, `black_hole` (đa giác méo trọng lực + gai xé không gian / vành nhật hoa 12 tia) và `supernova_pulsar` (nhát chém chữ X hắc ám / sao nhật hoa 8 cánh).
+    - **🔥 Búa Phượng Hoàng (2/2 skill):** Nâng cấp `meteor_strike` (mũi giáo lông vũ băng / ngọc), `ground_eruption` & `fire_ring` (vương miện lửa băng 16 gai / sen ngọc bích 8 cánh viền vàng) và `phoenix_wings_rebirth` (cánh băng 5 tầng / cánh ngọc viền vàng + đài sen).
+    - **⚡ Búa Sấm Sét (2/2 skill):** Nâng cấp `lightning` cột sét trời (bát giác Tesla tím / kiếm sét đỏ-vàng + gai chữ X) và `storm_vortex` (6 nhánh zigzag Tesla / 6 lưỡi liềm sấm đỏ).
+    - **🌈 Búa Cầu Vồng (2/2 skill):** Nâng cấp `rainbow_arc` & `rainbow_halo` (dải lụa cực quang + sao cực Bắc / mặt trời lặn 9 tia nắng + lõi 16 gai).
+    - **💎 Kim Cương (`diamond_burst`), ❄️ Băng Giá (`frost_mandala`), 🫧 Thủy Tinh (`aqua_ripple`):** Giác cắt bát giác hoàng gia / ngôi sao 6 cánh đen tuyền, cánh hoa tuyết-anh đào khía V và gợn sóng 5 thùy san hô hồng.
+- Cập nhật cache-buster trong `games/whack-a-mole/index.html` (`style.css?v=75`, `config.js?v=69`, `sprites.js?v=68`, `particles.js?v=82`, `game.js?v=77`).
+
+### Sửa lỗi
+- **Sửa lỗi tự động mua ngay khi bấm vào thẻ Khung Cảnh Đêm chưa sở hữu (`js/game.js`):** Bổ sung chế độ xem thử và nút xác nhận mua riêng ở footer `openShopMapSkinSheet`, kể cả khi chưa đủ vàng vẫn xem thử được mà không bị trừ tiền nhầm.
+- **Sửa lỗi thiếu thuộc tính `style` khi gọi cột sét trời `spawnThunderSkyStrike` (`js/particles.js`):** Giúp Skill 1 của Búa Sấm Sét hiển thị đúng hiệu ứng riêng theo từng skin.
+- **Sửa lỗi thiếu `hue` cho hạt `bubble` (`js/particles.js`):** Thêm fallback `Number.isFinite(p.hue)` tránh lỗi `hsla(NaN, ...)` làm đứng hình vòng render canvas.
+
+---
+
 ## [1.13.0] - 2026-12-20 — Đập Chuột Chũi v7.0 (Liên Đấu 6 Trùm, Núi Lửa & Búa Hỏa Long) + Đồng Bộ Giao Diện, Favicon & UX Toàn Kho Game
 
 ### Thêm mới
