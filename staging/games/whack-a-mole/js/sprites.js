@@ -2269,6 +2269,23 @@ window.GameSprites = (function () {
               <polygon points="26,12 84,12 94,31 84,50 26,50 16,31" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.5" stroke-linejoin="round"/>
               <polygon points="28,15 82,15 73,27 37,27" fill="#ffffff" opacity="0.55"/>
               <polygon points="28,47 82,47 73,36 37,36" fill="${fp.h4}" opacity="0.24"/>
+              ${fStyle === 'amethyst' ? `
+                <!-- Amethyst Crystal Crown Spires & Arcane Halo -->
+                <polygon points="36,12 42,-2 48,12" fill="#e9d5ff" stroke="#581c87" stroke-width="1.4" stroke-linejoin="round"/>
+                <polygon points="48,12 55,-9 62,12" fill="#c084fc" stroke="#581c87" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="62,12 68,-2 74,12" fill="#e9d5ff" stroke="#581c87" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="55" cy="31" r="14" fill="none" stroke="#f5d0fe" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.9"/>
+              ` : fStyle === 'sakura_ice' ? `
+                <!-- Sakura Ice Blossom Crown & Orbiting Petals -->
+                <g transform="translate(55, 6)">
+                  <ellipse cx="-8" cy="2" rx="6" ry="3.5" transform="rotate(-25 -8 2)" fill="#fbcfe8" stroke="#be185d" stroke-width="1.1"/>
+                  <ellipse cx="8" cy="2" rx="6" ry="3.5" transform="rotate(25 8 2)" fill="#fbcfe8" stroke="#be185d" stroke-width="1.1"/>
+                  <ellipse cx="0" cy="-2" rx="5.5" ry="3.8" fill="#fdf2f8" stroke="#be185d" stroke-width="1.1"/>
+                  <circle cx="0" cy="2" r="2.6" fill="#fde047" stroke="#be185d" stroke-width="0.9"/>
+                </g>
+                <circle cx="24" cy="10" r="2.8" fill="#fbcfe8" opacity="0.9"/>
+                <circle cx="86" cy="9" r="2.5" fill="#fbcfe8" opacity="0.9"/>
+              ` : ''}
               <g stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" transform="translate(55, 31)">
                 <line x1="0" y1="-12" x2="0" y2="12"/>
                 <line x1="-10.4" y1="-6" x2="10.4" y2="6"/>
@@ -2337,6 +2354,13 @@ window.GameSprites = (function () {
                 <path d="M88 22 C97 15, 104 17, 106 24 C101 25, 97 27, 94 29 C100 30, 103 33, 102 37 C97 38, 93 37, 88 36 Z" fill="url(#${finId})"/>
               </g>
               <rect x="20" y="13" width="70" height="36" rx="18" fill="url(#${headId})" stroke="#ffffff" stroke-width="2.6"/>
+              ${isCoral ? `
+                <!-- Coral Reef Crown & Starfish Emblem -->
+                <path d="M35 14 C31 4, 26 2, 24 6 M42 13 C41 3, 45 0, 48 4 M68 13 C69 3, 65 0, 62 4 M75 14 C79 4, 84 2, 86 6" fill="none" stroke="#fb7185" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M35 14 C31 4, 26 2, 24 6 M42 13 C41 3, 45 0, 48 4 M68 13 C69 3, 65 0, 62 4 M75 14 C79 4, 84 2, 86 6" fill="none" stroke="#fef08a" stroke-width="1.1" stroke-linecap="round"/>
+                <circle cx="55" cy="31" r="13.5" fill="none" stroke="#fde047" stroke-width="1.6" stroke-dasharray="3 3" opacity="0.9"/>
+                <path d="M55 21 L57.4 27.6 L64.5 28 L59 32.4 L60.8 39.2 L55 35.4 L49.2 39.2 L51 32.4 L45.5 28 L52.6 27.6 Z" fill="#fef08a" stroke="#be123c" stroke-width="1" opacity="0.92"/>
+              ` : ''}
               <circle cx="55" cy="31" r="10.5" fill="url(#${pearlId})" stroke="#ffffff" stroke-width="1.8"/>
               <ellipse cx="51.5" cy="27" rx="3.4" ry="1.8" transform="rotate(-30 51.5 27)" fill="#ffffff" opacity="0.9"/>
               <circle cx="34" cy="30" r="5.2" fill="#ffffff" fill-opacity="0.45" stroke="#ffffff" stroke-width="1.4"/>
@@ -2431,6 +2455,16 @@ window.GameSprites = (function () {
 
               <!-- Forged Mjolnir Storm Block Head -->
               <polygon points="24,12 86,12 92,20 92,42 86,50 24,50 18,42 18,20" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.6" stroke-linejoin="round"/>
+              ${variant === 'violet' ? `
+                <!-- Void Tesla Crown & Electric Halo Ring -->
+                <ellipse cx="55" cy="31" rx="46" ry="11" fill="none" stroke="#d8b4fe" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.9" transform="rotate(-8 55 31)"/>
+                <polygon points="40,12 45,1 50,12 55,-5 60,12 65,1 70,12" fill="url(#${arcId})" stroke="${pal.aStroke}" stroke-width="1.4" stroke-linejoin="round"/>
+              ` : variant === 'crimson' ? `
+                <!-- Crimson Storm War-Horns & Crown Spike -->
+                <path d="M26 12 C18 2, 12 -1, 10 3 C16 6, 20 10, 22 14 Z" fill="url(#${boltId})" stroke="${pal.bStroke}" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M84 12 C92 2, 98 -1, 100 3 C94 6, 90 10, 88 14 Z" fill="url(#${boltId})" stroke="${pal.bStroke}" stroke-width="1.4" stroke-linejoin="round"/>
+                <polygon points="49,12 55,-4 61,12" fill="#fde047" stroke="#7f1d1d" stroke-width="1.4" stroke-linejoin="round"/>
+              ` : ''}
               <!-- Inner Steel Bevel & Glowing Electric Runes -->
               <polygon points="27,16 83,16 88,22 88,40 83,46 27,46 22,40 22,22" fill="none" stroke="${pal.bevelStroke}" stroke-width="1.2" opacity="0.65"/>
               <path d="M29 22 L33 27 L29 31 L33 36 L29 40 M81 22 L77 27 L81 31 L77 36 L81 40" fill="none" stroke="${pal.runeStroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
@@ -2549,6 +2583,22 @@ window.GameSprites = (function () {
 
               <!-- Prismatic / Aurora Hammer Head -->
               <rect x="20" y="13" width="70" height="36" rx="14" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.8"/>
+              ${isAurora ? `
+                <!-- Northern Lights Overhead Ribbon & Polar Star -->
+                <path d="M22 13 C36 -5, 74 -5, 88 13" fill="none" stroke="url(#${ribbonId})" stroke-width="4.2" stroke-linecap="round" opacity="0.92"/>
+                <path d="M26 13 C38 -1, 72 -1, 84 13" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity="0.85"/>
+                <path d="M55 -7 L57 -2 L62 0 L57 2 L55 7 L53 2 L48 0 L53 -2 Z" fill="#fef08a" stroke="#0f766e" stroke-width="0.9"/>
+              ` : isSunset ? `
+                <!-- Radiant Sunset Sun-Rays Crown -->
+                <g stroke="#fde047" stroke-width="2.4" stroke-linecap="round" opacity="0.95">
+                  <line x1="55" y1="11" x2="55" y2="-4"/>
+                  <line x1="42" y1="12" x2="36" y2="0"/>
+                  <line x1="68" y1="12" x2="74" y2="0"/>
+                  <line x1="30" y1="13" x2="21" y2="5"/>
+                  <line x1="80" y1="13" x2="89" y2="5"/>
+                </g>
+                <path d="M38 13 A17 17 0 0 1 72 13 Z" fill="#fef08a" stroke="#ea580c" stroke-width="1.4"/>
+              ` : ''}
               <!-- Glossy Top Highlight & Facet Sheen -->
               <path d="M28 18 L48 18" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.72"/>
               <path d="M68 18 L82 18" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.55"/>
@@ -2657,6 +2707,17 @@ window.GameSprites = (function () {
 
               <!-- Phoenix Hammer Head -->
               <rect x="21" y="13" width="68" height="37" rx="13" fill="url(#${headId})" stroke="${pal.headStroke}" stroke-width="2.5"/>
+              ${variant === 'azure' ? `
+                <!-- Celestial Azure Crest Feathers & Ice Halo -->
+                <path d="M55 13 C46 1, 34 -3, 28 3 C37 4, 44 8, 50 13 Z" fill="#67e8f9" stroke="#0c4a6e" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M55 13 C64 1, 76 -3, 82 3 C73 4, 66 8, 60 13 Z" fill="#67e8f9" stroke="#0c4a6e" stroke-width="1.3" stroke-linejoin="round"/>
+                <circle cx="55" cy="31" r="16" fill="none" stroke="#bae6fd" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.9"/>
+              ` : variant === 'jade' ? `
+                <!-- Imperial Jade Lotus Crest & Ring -->
+                <ellipse cx="55" cy="31" rx="22" ry="17" fill="none" stroke="#fef08a" stroke-width="1.6" opacity="0.85"/>
+                <path d="M44 13 C44 4, 50 -2, 55 -4 C60 -2, 66 4, 66 13 Z" fill="#6ee7b7" stroke="#065f46" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="55" cy="4" r="2.6" fill="#fef08a" stroke="#065f46" stroke-width="1"/>
+              ` : ''}
               <!-- Subtle Golden Rim Caps -->
               <line x1="29" y1="15" x2="29" y2="48" stroke="${pal.rimLine}" stroke-width="2" opacity="0.55"/>
               <line x1="81" y1="15" x2="81" y2="48" stroke="${pal.rimLine}" stroke-width="2" opacity="0.55"/>
@@ -2752,6 +2813,20 @@ window.GameSprites = (function () {
 
               <!-- Cosmic Galaxy Head -->
               <rect x="20" y="13" width="70" height="36" rx="15" fill="url(#${headId})" stroke="${pal.headStroke || '#fde047'}" stroke-width="2.4"/>
+              ${variant === 'obsidian' ? `
+                <!-- Void Eclipse Crown Horns & Event Horizon Halo -->
+                <path d="M27 13 C20 0, 14 -3, 12 2 C17 5, 22 9, 25 14 Z" fill="#0f172a" stroke="#c084fc" stroke-width="1.4" stroke-linejoin="round"/>
+                <path d="M83 13 C90 0, 96 -3, 98 2 C93 5, 88 9, 85 14 Z" fill="#0f172a" stroke="#c084fc" stroke-width="1.4" stroke-linejoin="round"/>
+                <circle cx="55" cy="31" r="14" fill="#020617" stroke="#e879f9" stroke-width="2.1" opacity="0.92"/>
+              ` : variant === 'solar' ? `
+                <!-- Solar Flare Corona Spikes -->
+                <g fill="#fef08a" stroke="#ea580c" stroke-width="1.1" stroke-linejoin="round">
+                  <polygon points="50,13 55,-5 60,13"/>
+                  <polygon points="35,13 38,0 44,13"/>
+                  <polygon points="66,13 72,0 75,13"/>
+                </g>
+                <circle cx="55" cy="31" r="15" fill="none" stroke="#fde047" stroke-width="1.8" stroke-dasharray="3 3" opacity="0.95"/>
+              ` : ''}
               <ellipse cx="55" cy="31" rx="44" ry="9" fill="none" stroke="#fde047" stroke-width="2.1" opacity="0.92" transform="rotate(-14 55 31)"/>
               <ellipse cx="55" cy="31" rx="41" ry="8" fill="none" stroke="${pal.orbit2}" stroke-width="1.7" opacity="0.84" transform="rotate(14 55 31)"/>
 
@@ -2840,6 +2915,18 @@ window.GameSprites = (function () {
               <path d="M39 51 L43 42 L49.5 47 L55 39 L60.5 47 L67 42 L71 51 Z" fill="#fde047" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"/>
               <circle cx="55" cy="46.5" r="2.2" fill="${dp.gemDot}"/>
               <polygon points="30,11 80,11 93,28 55,53 17,28" fill="url(#${headId})" stroke="${dp.rim}" stroke-width="2.6" stroke-linejoin="round"/>
+              ${dStyle === 'ruby' ? `
+                <!-- Royal 3-Gem Crown Atop Ruby Head -->
+                <path d="M36 11 L39 -2 L48 6 L55 -6 L62 6 L71 -2 L74 11 Z" fill="#fde047" stroke="#9f1239" stroke-width="1.6" stroke-linejoin="round"/>
+                <circle cx="55" cy="3" r="2.6" fill="#fda4af" stroke="#ffffff" stroke-width="0.9"/>
+                <circle cx="40" cy="4" r="1.8" fill="#ffffff"/>
+                <circle cx="70" cy="4" r="1.8" fill="#ffffff"/>
+              ` : dStyle === 'obsidian' ? `
+                <!-- Floating Dark Monolith Ring & Twin Crown Shards -->
+                <ellipse cx="55" cy="24" rx="45" ry="9" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="5 3" opacity="0.9" transform="rotate(-10 55 24)"/>
+                <polygon points="38,11 43,-4 49,11" fill="#1e293b" stroke="#e879f9" stroke-width="1.3" stroke-linejoin="round"/>
+                <polygon points="61,11 67,-4 72,11" fill="#1e293b" stroke="#e879f9" stroke-width="1.3" stroke-linejoin="round"/>
+              ` : ''}
               <polygon points="30,11 80,11 69,28 41,28" fill="#ffffff" opacity="${dStyle === 'obsidian' ? '0.28' : '0.68'}"/>
               <polygon points="41,28 69,28 55,53" fill="${dp.facet}" opacity="${dStyle === 'obsidian' ? '0.26' : '0.52'}"/>
               <line x1="17" y1="28" x2="93" y2="28" stroke="${dp.rim}" stroke-width="1.8" opacity="0.85"/>
@@ -2917,6 +3004,18 @@ window.GameSprites = (function () {
               </g>
               <!-- Jagged Cracked-Obsidian Dragon Head -->
               <polygon points="24,10 86,10 96,31 86,52 24,52 14,31" fill="url(#${headId})" stroke="${mp.rim}" stroke-width="2.4" stroke-linejoin="round"/>
+              ${mStyle === 'abyss' ? `
+                <!-- Abyssal Sea-Serpent Horns & Trident Crest -->
+                <path d="M26 10 C17 -2, 10 -5, 6 1 C14 2, 19 6, 22 12 Z" fill="url(#${wingId})" stroke="#083344" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M84 10 C93 -2, 100 -5, 104 1 C96 2, 91 6, 88 12 Z" fill="url(#${wingId})" stroke="#083344" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="48,10 55,-7 62,10" fill="#67e8f9" stroke="#083344" stroke-width="1.4" stroke-linejoin="round"/>
+              ` : mStyle === 'amethyst' ? `
+                <!-- Amethyst Dragon Halo & Floating Crystal Spikes -->
+                <ellipse cx="55" cy="31" rx="46" ry="11" fill="none" stroke="#f0abfc" stroke-width="1.8" stroke-dasharray="6 3" opacity="0.92" transform="rotate(-9 55 31)"/>
+                <polygon points="36,10 42,-5 48,10" fill="#e879f9" stroke="#3b0764" stroke-width="1.4" stroke-linejoin="round"/>
+                <polygon points="50,10 55,-9 60,10" fill="#fae8ff" stroke="#3b0764" stroke-width="1.5" stroke-linejoin="round"/>
+                <polygon points="62,10 68,-5 74,10" fill="#e879f9" stroke="#3b0764" stroke-width="1.4" stroke-linejoin="round"/>
+              ` : ''}
               <!-- Glowing Molten Lava Fissure Cracks -->
               <path d="M22 24 L38 29 L46 22 M88 24 L72 29 L64 22 M26 42 L42 36 M84 42 L68 36" fill="none" stroke="${mp.lava2}" stroke-width="2.4" stroke-linecap="round"/>
               <path d="M25 25 L37 29 M85 25 L73 29" fill="none" stroke="${mp.lava1}" stroke-width="1.2" stroke-linecap="round"/>
