@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=72" />
+  <link rel="stylesheet" href="style.css?v=75" />
 </head>
 <body>
   <!-- Global Ambient Scenic Backdrop -->
@@ -49,6 +49,13 @@
             <span class="coin-icon">🪙</span>
             <span id="hub-gold">0</span>
           </div>
+          <button id="btn-open-shop" type="button" class="unified-icon-btn unified-icon-btn-shop" title="Cửa Hàng" aria-label="Cửa Hàng">
+            <span aria-hidden="true">🛍️</span><span class="unified-btn-text">Cửa Hàng</span>
+            <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua vật phẩm mới!"></span>
+          </button>
+          <button id="btn-open-stats" type="button" class="unified-icon-btn unified-icon-btn-stats" title="Thành Tích" aria-label="Thành Tích">
+            <span aria-hidden="true">🏆</span><span class="unified-btn-text">Thành Tích</span>
+          </button>
           <a href="../../index.html" class="unified-icon-btn" title="Quay về Kho Mini Game" aria-label="Quay về Kho Mini Game">
             <span aria-hidden="true">←</span><span class="unified-btn-text">Kho Game</span>
           </a>
@@ -60,24 +67,18 @@
       <main class="hub-main">
         <div class="hub-hero panel-card">
           <div class="hub-hero-left">
-            <div class="unified-hub-banner">
-              <div class="unified-hub-banner-top">
-                <span class="unified-lobby-badge">🌿 PHẢN XẠ VUI NHỘN · 11 BÚA · 9 BẢN ĐỒ</span>
-                <span id="hub-mode-pill" class="pill-badge pill-green">🎮 4 chế độ</span>
-              </div>
-              <h1 class="hub-title unified-hub-title">Đập Chuột Chũi</h1>
-              <p class="unified-hub-sub">Đập chuẩn Chuột Chũi &amp; Chuột Hoàng Kim để tích Combo vàng, né thú bạn và chinh phục Liên Đấu 6 Trùm!</p>
-              <div class="unified-quick-strip unified-quick-strip-left" aria-label="Mẹo chơi nhanh">
-                <span class="unified-quick-pill">👆 <strong>Chạm / Click</strong> đập chuột (+1 / +3 🪙)</span>
-                <span class="unified-quick-pill">⚡ <strong>Parry</strong> Trùm · <code>E</code> Nộ ×2 · <code>Space</code> Bom Sét</span>
-              </div>
-            </div>
-
-            <!-- 4. Compact 3-Mode Picker + 3-Difficulty Picker + 1-line Glance Description -->
+            <!-- 4. Compact 4-Mode Picker + 3-Difficulty Picker + 1-line Glance Description -->
             <div class="mode-picker-wrap">
               <div id="mode-picker-grid" class="mode-picker-grid" role="radiogroup" aria-label="Chọn chế độ chơi"></div>
               <div id="difficulty-picker-grid" class="difficulty-picker-grid" role="radiogroup" aria-label="Chọn độ khó"></div>
               <p id="mode-desc-text" class="mode-desc-text">60s kịch tính • 15s cuối đấu Trùm đổi hố, phá chiêu & né khiên gai</p>
+            </div>
+
+            <!-- Primary CTA above loadout so it's immediately visible without scrolling -->
+            <div class="hub-cta-row">
+              <button id="btn-start-game" class="btn btn-play btn-lg">
+                <span>▶️</span> Bắt Đầu
+              </button>
             </div>
 
             <!-- 2 & 3. Compact Side-by-Side Loadout Cards: Hammer & Environment -->
@@ -131,19 +132,6 @@
 
             <!-- Compact Tactical Charms Strip (up to 2 equipped per round) -->
             <div id="hub-charms-strip" class="hub-charms-strip" aria-label="Bùa bổ trợ mang vào trận"></div>
-
-            <div class="hub-cta-row">
-              <button id="btn-start-game" class="btn btn-play btn-lg">
-                <span>👑</span> Chơi Đấu Trùm (01:00)
-              </button>
-              <button id="btn-open-shop" class="btn btn-gold">
-                <span>🛍️</span> Cửa Hàng
-                <span id="shop-afford-dot" class="notif-dot hidden" title="Đủ vàng mua vật phẩm mới!"></span>
-              </button>
-              <button id="btn-open-stats" class="btn btn-soft">
-                <span>🏆</span> Thành Tích
-              </button>
-            </div>
           </div>
 
           <!-- Right Column: Quick Player Switcher + At-a-Glance Critters -->
@@ -477,8 +465,8 @@
       <ul class="unified-help-list">
         <li><strong>Đập chuẩn ăn vàng:</strong> Chạm màn hình hoặc click chuột vào <strong>🐹 Chuột Chũi (+1 🪙)</strong> và <strong>✨ Chuột Hoàng Kim (+3 🪙)</strong> để nối chuỗi <strong>Combo</strong> nhận thưởng vàng cực lớn.</li>
         <li><strong>Né thú bạn tinh nghịch:</strong> Tránh đập nhầm <strong>🐻 Gấu Nâu</strong> (cào che màn), <strong>🐦 Chim Sẻ</strong> (bẩn màn hình), <strong>🦔 Nhím Nâu</strong> (choáng búa) và <strong>🐝 Ong Vàng</strong> (-2s giờ).</li>
-        <li><strong>4 Chế độ đặc sắc:</strong> <strong>👑 Đấu Trùm 60s</strong>, <strong>⚔️ Liên Đấu 6 Trùm Sinh Tử</strong> (4 ❤️, Vòng canh nhịp <strong>⚡ PARRY</strong>, Hộ Vệ hồi máu, Bom hẹn giờ, Phá Ấn <strong>①→②→③</strong>, <strong>🔥 Thanh Nộ</strong> <code>E</code> làm chậm thời gian ×2 HP &amp; Thẻ Giao Kèo), <strong>❤️ Sinh Tồn</strong> và <strong>⚡ Siêu Tốc 30s</strong>!</li>
-        <li><strong>Nâng cấp &amp; Bùa chiến thuật:</strong> Gom vàng vào <strong>🛍️ Cửa Hàng</strong> mở khóa <strong>11 loại Búa</strong> (kèm skin &amp; tuyệt kỹ), <strong>9 Bản Đồ</strong> (có khung cảnh Đêm &amp; hiệu ứng riêng) và <strong>4 Bùa Bổ Trợ</strong> (nhấn <code>Space</code> kích hoạt 💥 Bom Sấm Sét).</li>
+        <li><strong>4 Chế độ chơi:</strong> <strong>👑 Đấu Trùm</strong> (60s), <strong>⚔️ Liên Đấu</strong> (6 Trùm), <strong>❤️ Sinh Tồn</strong> (vô tận) và <strong>⚡ Siêu Tốc</strong> (30s). Chọn từng chế độ ở màn hình chính để xem luật chi tiết!</li>
+        <li><strong>Nâng cấp &amp; Bùa chiến thuật:</strong> Gom vàng vào <strong>🛍️ Cửa Hàng</strong> mở khóa <strong>11 loại Búa</strong> (kèm skin &amp; tuyệt kỹ), <strong>9 Bản Đồ</strong> (có khung cảnh Đêm &amp; hiệu ứng riêng) và <strong>4 Bùa Bổ Trợ</strong> (gồm 💥 Bom Sấm Sét kích hoạt ngay trong trận).</li>
       </ul>
       <button id="btn-close-help" type="button" class="unified-help-cta">👍 Đã Hiểu!</button>
     </div>
@@ -487,12 +475,12 @@
   <!-- Toast Notification -->
   <div id="toast" class="toast hidden"></div>
 
-  <script src="js/config.js?v=68"></script>
+  <script src="js/config.js?v=69"></script>
   <script src="js/storage.js?v=59"></script>
   <script src="js/audio.js?v=64"></script>
   <script src="js/environments.js?v=59"></script>
-  <script src="js/sprites.js?v=67"></script>
-  <script src="js/particles.js?v=68"></script>
-  <script src="js/game.js?v=70"></script>
+  <script src="js/sprites.js?v=68"></script>
+  <script src="js/particles.js?v=82"></script>
+  <script src="js/game.js?v=77"></script>
 </body>
 </html>
