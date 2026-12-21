@@ -436,6 +436,7 @@ window.FXEngine = (function () {
         spawnWoodEffect(x, y, scale);
         break;
     }
+    // All 8 hammers now directly transform their own hero renderers per skin (zero stacked clutter!).
     for (let i = startParticleIdx; i < particles.length; i++) {
       particles[i].vx *= 1.28;
       particles[i].vy *= 1.24;
@@ -451,6 +452,131 @@ window.FXEngine = (function () {
       particles.length = writeIdx;
     }
     trimBudgets();
+  }
+
+  // Paid Skin Signature VFX: distinct shapes, rings & particle motifs per non-default skin
+  function spawnSkinSignatureFX(hammerId, variant, x, y, s) {
+    const pushBurst = (kind, count, colors, speedMin, speedMax, sizeMin, sizeMax, lifeBase, gravity = 80) => {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.42;
+        const spd = speedMin + Math.random() * (speedMax - speedMin);
+        const col = colors[i % colors.length];
+        particles.push({
+          kind,
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 24,
+          gravity,
+          size: sizeMin + Math.random() * (sizeMax - sizeMin),
+          color: col,
+          color2: colors[(i + 1) % colors.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 7,
+          life: lifeBase + Math.random() * 0.22,
+          maxLife: lifeBase + 0.22,
+        });
+      }
+    };
+
+    const key = `${hammerId}:${variant}`;
+    switch (key) {
+      case 'frost:amethyst':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 96 * s,
+          color: '#d8b4fe', lineWidth: 4, life: 0.5, maxLife: 0.5, kind: 'diamond_burst', style: 'amethyst',
+        });
+        pushBurst('diamond_gem', 9, ['#e9d5ff', '#c084fc', '#f5d0fe', '#7e22ce'], 95, 185, 8, 13, 0.58, 110);
+        break;
+      case 'frost:sakura_ice':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 92 * s,
+          color: '#fbcfe8', lineWidth: 4, life: 0.52, maxLife: 0.52, kind: 'aqua_ripple', style: 'coral',
+        });
+        pushBurst('sakura_bloom', 6, ['#fdf2f8', '#f9a8d4', '#fbcfe8'], 70, 145, 10, 15, 0.72, 45);
+        pushBurst('petal', 9, ['#fbcfe8', '#f472b6', '#e0f2fe'], 90, 170, 7, 11, 0.68, 65);
+        break;
+      case 'bubble:coral':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 98 * s,
+          color: '#fb7185', lineWidth: 4, life: 0.5, maxLife: 0.5, kind: 'aqua_ripple', style: 'coral',
+        });
+        pushBurst('star', 10, ['#fde047', '#fb7185', '#fef08a', '#fda4af'], 88, 175, 8, 14, 0.64, 95);
+        break;
+      case 'thunder:violet':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 102 * s,
+          color: '#e879f9', lineWidth: 4, life: 0.46, maxLife: 0.46, kind: 'storm_vortex', style: 'violet', seed: Math.random() * 6,
+        });
+        pushBurst('cosmic_star', 8, ['#fae8ff', '#c084fc', '#e879f9'], 105, 195, 7, 12, 0.52, 20);
+        break;
+      case 'thunder:crimson':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 96 * s,
+          color: '#ef4444', lineWidth: 4, life: 0.44, maxLife: 0.44, kind: 'fire_ring',
+        });
+        pushBurst('flame', 10, ['#fef08a', '#fb7185', '#ef4444', '#f97316'], 95, 185, 8, 13, 0.52, -40);
+        break;
+      case 'rainbow:aurora':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 104 * s,
+          color: '#2dd4bf', lineWidth: 4, life: 0.54, maxLife: 0.54, kind: 'rainbow_halo', style: 'aurora',
+        });
+        pushBurst('cosmic_star', 10, ['#99f6e4', '#a5f3fc', '#c4b5fd', '#fef08a'], 92, 180, 7, 13, 0.62, 15);
+        break;
+      case 'rainbow:sunset':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 100 * s,
+          color: '#fb923c', lineWidth: 4, life: 0.5, maxLife: 0.5, kind: 'fire_ring',
+        });
+        pushBurst('prism_ray', 9, ['#fde047', '#fb923c', '#f43f5e', '#fef9c3'], 105, 205, 10, 16, 0.52, 0);
+        break;
+      case 'phoenix:azure':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 104 * s,
+          color: '#38bdf8', lineWidth: 4, life: 0.54, maxLife: 0.54, kind: 'frost_mandala', style: 'azure',
+        });
+        pushBurst('feather', 9, ['#e0f2fe', '#7dd3fc', '#38bdf8', '#ffffff'], 85, 175, 9, 14, 0.72, 35);
+        break;
+      case 'phoenix:jade':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 98 * s,
+          color: '#34d399', lineWidth: 4, life: 0.52, maxLife: 0.52, kind: 'fire_ring', style: 'jade',
+        });
+        pushBurst('sakura_bloom', 6, ['#d1fae5', '#6ee7b7', '#fef9c3'], 75, 150, 9, 14, 0.7, 30);
+        pushBurst('feather', 7, ['#34d399', '#fef08a', '#10b981'], 90, 170, 9, 14, 0.68, 35);
+        break;
+      case 'cosmic:obsidian':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 100 * s,
+          color: '#c084fc', lineWidth: 4, life: 0.5, maxLife: 0.5, kind: 'black_hole', style: 'obsidian',
+        });
+        pushBurst('nebula', 8, ['#3b0764', '#9333ea', '#e879f9', '#0f172a'], 65, 130, 10, 16, 0.62, 0);
+        break;
+      case 'cosmic:solar':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 110 * s,
+          color: '#facc15', lineWidth: 4, life: 0.48, maxLife: 0.48, kind: 'supernova_blast_ring', style: 'solar',
+        });
+        pushBurst('prism_ray', 10, ['#fef08a', '#f59e0b', '#fb923c', '#ffffff'], 115, 220, 10, 17, 0.52, 0);
+        break;
+      case 'diamond:ruby':
+        shockwaves.push({
+          x, y, radius: 12, maxRadius: 96 * s,
+          color: '#f43f5e', lineWidth: 4, life: 0.48, maxLife: 0.48, kind: 'fire_ring',
+        });
+        pushBurst('heart', 8, ['#fda4af', '#f43f5e', '#fecdd3', '#fde047'], 82, 165, 8, 13, 0.64, 55);
+        break;
+      case 'diamond:obsidian':
+        shockwaves.push({
+          x, y, radius: 14, maxRadius: 100 * s,
+          color: '#a855f7', lineWidth: 4, life: 0.5, maxLife: 0.5, kind: 'galaxy_ring', style: 'obsidian',
+        });
+        pushBurst('ice_shard', 10, ['#1e293b', '#9333ea', '#e879f9', '#cbd5e1'], 100, 195, 8, 14, 0.54, 120);
+        break;
+      default:
+        break;
+    }
   }
 
   // 1. Basic Wooden Hammer (0): bold golden cartoon impact stars + wood sparks
@@ -798,8 +924,18 @@ window.FXEngine = (function () {
       chosen = skillKey[Math.floor(Math.random() * skillKey.length)];
     }
 
+    const makeDragonBolt = (dx1, dy1, dx2, dy2, segs = 6, jitter = 14) => {
+      const pts = [];
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const j = i === 0 || i === segs ? 0 : (Math.random() - 0.5) * jitter * 2;
+        pts.push({ x: dx1 + (dx2 - dx1) * t + j, y: dy1 + (dy2 - dy1) * t });
+      }
+      return pts;
+    };
+
     if (chosen === 'breath') {
-      // 🐉 MYTHIC ULTIMATE #3: HƠI THỞ HỎA LONG — Majestic Full-Scale Roaring Dragon + Sleek Translucent Shorter Flame Breath!
+      // 🐉 MYTHIC ULTIMATE #3: HƠI THỞ HỎA LONG
       spawnImpactFlash(x, y, 132 * s, pal.flashIn, pal.flashOut, 0.42);
       shockwaves.push({
         x, y, radius: 18, maxRadius: 156 * s,
@@ -807,7 +943,6 @@ window.FXEngine = (function () {
         life: 1.08, maxLife: 1.08, kind: 'dragon_breath',
       });
 
-      // 24 lively flame tongues jetting cleanly within the shorter dragon breath cone
       const fCount = Math.round(24 * Math.max(1, s));
       for (let i = 0; i < fCount; i++) {
         const fan = (Math.random() - 0.5) * 1.28;
@@ -848,7 +983,7 @@ window.FXEngine = (function () {
     }
 
     if (chosen === 'cataclysm') {
-      // ☄️ MYTHIC ULTIMATE #3: THIÊN THẠCH HỎA LONG — 5-Meteor Volcanic Bombardment + Colossal Dragon Caldera!
+      // ☄️ MYTHIC ULTIMATE #3: THIÊN THẠCH HỎA LONG (keeps full dragon meteor identity per skin!)
       const dir = Math.random() > 0.5 ? 1 : -1;
       const meteors = [
         { ox: 0, oy: 0, delay: 0, sz: 22, hero: true },
@@ -884,6 +1019,24 @@ window.FXEngine = (function () {
                 style: mStyle,
                 life: 0.88, maxLife: 0.88, kind: 'dragon_cataclysm',
               });
+              if (mStyle === 'abyss') {
+                // Extra blue-flame dragon lightning erupting from the hero caldera
+                shockwaves.push({
+                  x: tx, y: ty,
+                  points: makeDragonBolt(0, -145 * s, 0, 12 * s, 7, 18),
+                  branch: makeDragonBolt(0, -78 * s, 36 * s, -32 * s, 4, 12),
+                  branch2: makeDragonBolt(0, -64 * s, -34 * s, -22 * s, 4, 12),
+                  isSkyPillar: true,
+                  outerColor: '#0284c7',
+                  color: '#22d3ee', life: 0.38, maxLife: 0.38, kind: 'lightning',
+                });
+              } else if (mStyle === 'amethyst') {
+                // Extra void-dragon galaxy shockwave expanding from the hero caldera
+                shockwaves.push({
+                  x: tx, y: ty + 4, radius: 20, maxRadius: 168 * s,
+                  style: 'obsidian', life: 0.86, maxLife: 0.86, kind: 'galaxy_ring',
+                });
+              }
             } else {
               spawnImpactFlash(tx, ty + 4, 68 * s, pal.flashIn, pal.flashOut, 0.3);
               shockwaves.push({
@@ -914,7 +1067,7 @@ window.FXEngine = (function () {
               });
             }
 
-            const flameN = m.hero ? Math.round(22 * Math.max(1, s)) : 7;
+            const flameN = m.hero ? Math.round(24 * Math.max(1, s)) : 8;
             for (let i = 0; i < flameN; i++) {
               const fan = (Math.random() - 0.5) * 1.4;
               const upSpd = 120 + Math.random() * 195;
@@ -932,6 +1085,25 @@ window.FXEngine = (function () {
                 life: 0.56 + Math.random() * 0.38,
                 maxLife: 0.94,
               });
+            }
+
+            if (m.hero && mStyle === 'amethyst') {
+              for (let i = 0; i < 10; i++) {
+                const ang = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.3;
+                const spd = 95 + Math.random() * 130;
+                particles.push({
+                  kind: 'nebula',
+                  x: tx, y: ty,
+                  vx: Math.cos(ang) * spd,
+                  vy: Math.sin(ang) * spd - 65,
+                  gravity: -25,
+                  drag: 0.94,
+                  size: 16 + Math.random() * 12,
+                  color: i % 2 === 0 ? '#581c87' : '#e879f9',
+                  life: 0.62 + Math.random() * 0.3,
+                  maxLife: 0.92,
+                });
+              }
             }
 
             if (m.hero) {
@@ -958,7 +1130,7 @@ window.FXEngine = (function () {
       return;
     }
 
-    // 🌋 MYTHIC #1: ĐỊA CHẤN DUNG NHAM — Erupting Volcanic Molten Lava Fountain + Boiling Crater + Branching Tectonic Faults!
+    // 🌋 MYTHIC #1: ĐỊA CHẤN DUNG NHAM
     spawnImpactFlash(x, y, 128 * s, pal.flashIn, pal.flashOut, 0.44);
     shockwaves.push({
       x, y, radius: 18, maxRadius: 142 * s,
@@ -1094,6 +1266,7 @@ window.FXEngine = (function () {
       branch2: skyFork2,
       color: primary,
       outerColor: secondary,
+      style,
       isSkyPillar: true,
       life: 0.44,
       maxLife: 0.44,
@@ -2676,24 +2849,81 @@ window.FXEngine = (function () {
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
           ctx.fill();
         } else if (s.kind === 'rainbow_arc') {
-          const bands =
-            s.style === 'aurora'
-              ? ['#0f766e', '#14b8a6', '#2dd4bf', '#4ade80', '#38bdf8', '#818cf8', '#a855f7']
-              : s.style === 'sunset'
-              ? ['#fde047', '#fbbf24', '#fb923c', '#f97316', '#f43f5e', '#d946ef', '#7e22ce']
-              : ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
-          bands.forEach((col, idx) => {
-            const br = rad - idx * 6.8;
-            if (br > 5) {
+          if (s.style === 'aurora') {
+            // Cực Quang: Undulating sinusoidal Northern Lights ribbon curtains + polar star crest!
+            const bands = ['#0f766e', '#14b8a6', '#2dd4bf', '#38bdf8', '#818cf8', '#c084fc'];
+            bands.forEach((col, idx) => {
+              const baseY = 12 - idx * 8.5;
+              const span = rad * (1.12 - idx * 0.04);
               ctx.beginPath();
-              ctx.arc(0, 12, br, Math.PI * 1.03, Math.PI * 1.97);
+              for (let k = 0; k <= 24; k++) {
+                const t = (k / 24) * 2 - 1;
+                const px = t * span;
+                const arch = Math.cos(t * Math.PI * 0.5) * (rad * 0.85 - idx * 5);
+                const wave = Math.sin(t * 5.5 + prog * 7 + idx * 0.7) * 9;
+                const py = baseY - arch + wave;
+                if (k === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
               ctx.strokeStyle = col;
-              ctx.globalAlpha = alpha * 0.88;
-              ctx.lineWidth = 6.6;
+              ctx.globalAlpha = alpha * 0.86;
+              ctx.lineWidth = 7.2;
               ctx.lineCap = 'round';
               ctx.stroke();
+            });
+            // Crisp 4-point Polar Star at peak
+            ctx.fillStyle = '#fef08a';
+            ctx.globalAlpha = alpha;
+            ctx.save();
+            ctx.translate(0, -rad * 0.78);
+            drawSparkle4(ctx, 18);
+            ctx.restore();
+          } else if (s.style === 'sunset') {
+            // Hoàng Hôn: Bold fan sun-rays + glowing half-sun horizon!
+            ctx.save();
+            ctx.translate(0, 14);
+            for (let r = 0; r < 9; r++) {
+              const ang = Math.PI + ((r + 0.5) / 9) * Math.PI;
+              const len = r % 2 === 0 ? rad * 1.18 : rad * 0.88;
+              ctx.fillStyle = r % 2 === 0 ? '#fde047' : '#fb923c';
+              ctx.globalAlpha = alpha * 0.78;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(ang - 0.08) * len, Math.sin(ang - 0.08) * len);
+              ctx.lineTo(Math.cos(ang + 0.08) * len, Math.sin(ang + 0.08) * len);
+              ctx.closePath();
+              ctx.fill();
             }
-          });
+            const sunGrad = ctx.createRadialGradient(0, 0, 6, 0, 0, rad * 0.62);
+            sunGrad.addColorStop(0, '#fef9c3');
+            sunGrad.addColorStop(0.5, '#fb923c');
+            sunGrad.addColorStop(0.85, '#f43f5e');
+            sunGrad.addColorStop(1, '#7e22ce');
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.fillStyle = sunGrad;
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * 0.62, Math.PI, Math.PI * 2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            const bands = ['#fb7185', '#fb923c', '#facc15', '#4ade80', '#38bdf8', '#818cf8', '#e879f9'];
+            bands.forEach((col, idx) => {
+              const br = rad - idx * 6.8;
+              if (br > 5) {
+                ctx.beginPath();
+                ctx.arc(0, 12, br, Math.PI * 1.03, Math.PI * 1.97);
+                ctx.strokeStyle = col;
+                ctx.globalAlpha = alpha * 0.88;
+                ctx.lineWidth = 6.6;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+              }
+            });
+          }
         } else if (s.kind === 'galaxy_ring') {
           // Cosmic Ultimate #1: Celestial Astrolabe & Constellations + 6 Crisp Orbiting 3D Planets
           const isObs = s.style === 'obsidian';
@@ -2778,6 +3008,44 @@ window.FXEngine = (function () {
             ctx.globalAlpha = bAlpha * 0.88;
             ctx.lineWidth = 2.4;
             ctx.stroke();
+          }
+          if (isObs) {
+            // Hắc Tinh: 4 sharp void-eclipse cardinal blade spikes!
+            ctx.fillStyle = '#090314';
+            ctx.strokeStyle = '#f0abfc';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = bAlpha * 0.94;
+            for (let c = 0; c < 4; c++) {
+              ctx.save();
+              ctx.rotate((Math.PI * c) / 2 + Math.PI / 4);
+              ctx.beginPath();
+              ctx.moveTo(midR * 0.62, -7);
+              ctx.lineTo(midR * 1.42, 0);
+              ctx.lineTo(midR * 0.62, 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else if (isSolar) {
+            // Nhật Tinh: 12-ray golden solar compass spikes around the astrolabe!
+            ctx.fillStyle = '#fde047';
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 1.4;
+            ctx.globalAlpha = bAlpha * 0.92;
+            for (let r = 0; r < 12; r++) {
+              ctx.save();
+              ctx.rotate((Math.PI * r) / 6);
+              const tip = r % 2 === 0 ? midR * 1.38 : midR * 1.18;
+              ctx.beginPath();
+              ctx.moveTo(midR * 0.92, -5);
+              ctx.lineTo(tip, 0);
+              ctx.lineTo(midR * 0.92, 5);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
           }
           ctx.restore();
 
@@ -3017,16 +3285,49 @@ window.FXEngine = (function () {
           ctx.lineWidth = 3.5 * (1 - prog * 0.3);
           ctx.stroke();
 
-          // Center sacred 8-pointed light star crest
+          // Center sacred star crest — unique silhouette per Rainbow skin!
           ctx.save();
           ctx.rotate(-prog * 0.6);
-          ctx.fillStyle = '#ffffff';
-          ctx.globalAlpha = alpha;
-          drawSparkle4(ctx, rad * 0.36 * (1 - prog * 0.25));
-          ctx.rotate(Math.PI / 4);
-          ctx.fillStyle = '#fef08a';
-          ctx.globalAlpha = alpha * 0.85;
-          drawSparkle4(ctx, rad * 0.26 * (1 - prog * 0.25));
+          if (s.style === 'aurora') {
+            // Cực Quang: Sharp 4-point elongated Polar Star + aurora diamond frame
+            ctx.strokeStyle = '#2dd4bf';
+            ctx.lineWidth = 3;
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.beginPath();
+            ctx.moveTo(0, -rad * 0.56);
+            ctx.lineTo(rad * 0.56, 0);
+            ctx.lineTo(0, rad * 0.56);
+            ctx.lineTo(-rad * 0.56, 0);
+            ctx.closePath();
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.globalAlpha = alpha;
+            drawSparkle4(ctx, rad * 0.44 * (1 - prog * 0.2));
+          } else if (s.style === 'sunset') {
+            // Hoàng Hôn: Bold golden sunburst core with sharp alternating spikes
+            ctx.fillStyle = '#fb923c';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = alpha * 0.95;
+            ctx.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const a = (Math.PI * k) / 8;
+              const sr = k % 2 === 0 ? rad * 0.54 : rad * 0.24;
+              if (k === 0) ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr);
+              else ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = alpha;
+            drawSparkle4(ctx, rad * 0.36 * (1 - prog * 0.25));
+            ctx.rotate(Math.PI / 4);
+            ctx.fillStyle = '#fef08a';
+            ctx.globalAlpha = alpha * 0.85;
+            drawSparkle4(ctx, rad * 0.26 * (1 - prog * 0.25));
+          }
           ctx.restore();
 
           ctx.restore();
@@ -3126,12 +3427,39 @@ window.FXEngine = (function () {
             layers.forEach((l) => {
               ctx.globalAlpha = alpha * l.a;
               ctx.fillStyle = l.col;
-              ctx.beginPath();
-              ctx.moveTo(4, 2);
-              ctx.quadraticCurveTo(l.len * 0.52, l.lift - l.width * 0.95, l.len, l.lift);
-              ctx.quadraticCurveTo(l.len * 0.62, l.lift + l.width * 0.85, 6, 8);
-              ctx.closePath();
-              ctx.fill();
+              if (isAzure) {
+                // Lam Phượng: Razor-sharp angular ice-blade feathers!
+                ctx.beginPath();
+                ctx.moveTo(4, 2);
+                ctx.lineTo(l.len * 0.42, l.lift - l.width * 0.88);
+                ctx.lineTo(l.len * 1.06, l.lift - 4);
+                ctx.lineTo(l.len * 0.62, l.lift + l.width * 0.65);
+                ctx.lineTo(6, 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#e0f2fe';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+              } else if (isJade) {
+                // Bích Phượng: Imperial jade leaf-shaped feathers with gleaming gold rim!
+                ctx.beginPath();
+                ctx.moveTo(4, 2);
+                ctx.quadraticCurveTo(l.len * 0.48, l.lift - l.width * 1.15, l.len * 1.04, l.lift);
+                ctx.quadraticCurveTo(l.len * 0.56, l.lift + l.width * 0.92, 6, 8);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 1.7;
+                ctx.stroke();
+              } else {
+                // Default Hỏa Phượng: sweeping flame feathers
+                ctx.beginPath();
+                ctx.moveTo(4, 2);
+                ctx.quadraticCurveTo(l.len * 0.52, l.lift - l.width * 0.95, l.len, l.lift);
+                ctx.quadraticCurveTo(l.len * 0.62, l.lift + l.width * 0.85, 6, 8);
+                ctx.closePath();
+                ctx.fill();
+              }
             });
 
             // Double white-hot wing bone highlights
@@ -3147,6 +3475,27 @@ window.FXEngine = (function () {
           };
           drawHalfWing(1);
           drawHalfWing(-1);
+          if (isJade) {
+            // Bích Phượng: Graceful 8-petal golden-jade lotus crest behind the rebirth pillar!
+            ctx.save();
+            ctx.translate(0, 6);
+            ctx.rotate(prog * 0.9);
+            ctx.strokeStyle = '#fde047';
+            ctx.fillStyle = 'rgba(52, 211, 153, 0.32)';
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = alpha * 0.9;
+            for (let p = 0; p < 8; p++) {
+              ctx.rotate(Math.PI / 4);
+              ctx.beginPath();
+              ctx.moveTo(0, -10);
+              ctx.quadraticCurveTo(14, -rad * 0.28, 0, -rad * 0.42);
+              ctx.quadraticCurveTo(-14, -rad * 0.28, 0, -10);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
 
           // 4. Sculpted Rising Phoenix Crown Crest & Radiant Core Star (diamond crest, not a flat circle!)
           ctx.globalAlpha = alpha;
@@ -3181,9 +3530,22 @@ window.FXEngine = (function () {
             const pullR = horizonR * 1.05 + (s.maxRadius * 1.48 - horizonR * 1.05) * (1 - pullCycle);
             const ringAlpha = Math.sin(pullCycle * Math.PI) * alpha * 0.78;
             ctx.beginPath();
-            ctx.arc(0, 0, pullR, 0, Math.PI * 2);
+            if (isObs) {
+              // Hắc Tinh: warped jagged gravitational polygon rings!
+              const sides = 8;
+              for (let sd = 0; sd <= sides; sd++) {
+                const a = (Math.PI * 2 * sd) / sides + prog * (ringIdx % 2 === 0 ? 1.8 : -1.8);
+                const rWarp = pullR * (sd % 2 === 0 ? 1.08 : 0.88);
+                const px = Math.cos(a) * rWarp;
+                const py = Math.sin(a) * rWarp;
+                if (sd === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+            } else {
+              ctx.arc(0, 0, pullR, 0, Math.PI * 2);
+            }
             ctx.strokeStyle = ringIdx % 2 === 0
-              ? (isSolar ? '#38bdf8' : isObs ? '#fbbf24' : '#a78bfa')
+              ? (isSolar ? '#38bdf8' : isObs ? '#f0abfc' : '#a78bfa')
               : (isSolar ? '#fbbf24' : isObs ? '#f97316' : '#38bdf8');
             ctx.globalAlpha = ringAlpha;
             ctx.lineWidth = (1.8 + pullCycle * 4.2);
@@ -3192,6 +3554,48 @@ window.FXEngine = (function () {
             ctx.stroke();
           }
           ctx.setLineDash([]);
+
+          if (isObs) {
+            // Hắc Tinh: 4 sharp diagonal spatial-rift spikes slicing out from the black hole!
+            ctx.save();
+            ctx.rotate(prog * 0.8 + Math.PI / 4);
+            for (let sp = 0; sp < 4; sp++) {
+              ctx.rotate(Math.PI / 2);
+              ctx.fillStyle = '#090314';
+              ctx.strokeStyle = '#f5d0fe';
+              ctx.lineWidth = 2.2;
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.beginPath();
+              ctx.moveTo(horizonR * 0.7, -8);
+              ctx.lineTo(s.maxRadius * 1.18, 0);
+              ctx.lineTo(horizonR * 0.7, 8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else if (isSolar) {
+            // Nhật Tinh: Blazing 12-ray rotating solar flare corona!
+            ctx.save();
+            ctx.rotate(prog * 1.4);
+            ctx.globalAlpha = alpha * 0.92;
+            for (let r = 0; r < 12; r++) {
+              ctx.rotate(Math.PI / 6);
+              const len = r % 2 === 0 ? s.maxRadius * 1.24 : s.maxRadius * 0.82;
+              const hw = r % 2 === 0 ? 11 : 7;
+              ctx.fillStyle = r % 2 === 0 ? '#fde047' : '#f97316';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(horizonR * 0.75, -hw);
+              ctx.lineTo(len, 0);
+              ctx.lineTo(horizonR * 0.75, hw);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
 
           // 2. EIGHT CURVING INWARD ACCRETION VORTEX STREAMS funneling starlight straight into the Event Horizon!
           const vortexSpin = prog * 5.4;
@@ -3422,6 +3826,46 @@ window.FXEngine = (function () {
             ctx.lineJoin = 'round';
             ctx.stroke();
 
+            if (isObs) {
+              // Hắc Tinh: Giant dark-void X-cross supernova slashes tearing through the blast!
+              ctx.save();
+              ctx.rotate(boomProg * 0.6 + Math.PI / 4);
+              ctx.fillStyle = '#090314';
+              ctx.strokeStyle = '#fbbf24';
+              ctx.lineWidth = 2.6;
+              ctx.globalAlpha = boomAlpha * 0.94;
+              for (let sIdx = 0; sIdx < 4; sIdx++) {
+                ctx.rotate(Math.PI / 2);
+                ctx.beginPath();
+                ctx.moveTo(blastR * 0.14, -12);
+                ctx.lineTo(blastR * 1.32, 0);
+                ctx.lineTo(blastR * 0.14, 12);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+              }
+              ctx.restore();
+            } else if (isSolar) {
+              // Nhật Tinh: Blazing 8-point golden solar flare star blasting outward!
+              ctx.save();
+              ctx.rotate(-boomProg * 0.7);
+              ctx.fillStyle = '#fde047';
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.2;
+              ctx.globalAlpha = boomAlpha * 0.9;
+              ctx.beginPath();
+              for (let k = 0; k < 16; k++) {
+                const a = (Math.PI * k) / 8;
+                const sr = k % 2 === 0 ? blastR * 1.28 : blastR * 0.42;
+                if (k === 0) ctx.moveTo(Math.cos(a) * sr, Math.sin(a) * sr);
+                else ctx.lineTo(Math.cos(a) * sr, Math.sin(a) * sr);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+
             ctx.strokeStyle = isSolar ? '#ffffff' : '#fef08a';
             ctx.globalAlpha = boomAlpha * 0.95;
             ctx.lineWidth = 4.2 * (1 - boomProg * 0.5);
@@ -3531,45 +3975,106 @@ window.FXEngine = (function () {
           const colCore = isViolet ? '#fae8ff' : isCrimson ? '#ffe4e6' : '#e0f2fe';
           ctx.save();
 
-          // 6 jagged swirling electric spiral arms rotating rapidly
           const spin = prog * 5.2 + (s.seed || 0);
-          for (let arm = 0; arm < 6; arm++) {
-            const baseA = spin + (Math.PI * 2 * arm) / 6;
+          if (isViolet) {
+            // Tử Lôi: 6 razor-sharp angular Tesla zigzag lightning blades!
+            for (let arm = 0; arm < 6; arm++) {
+              const baseA = spin + (Math.PI * 2 * arm) / 6;
+              ctx.beginPath();
+              for (let step = 0; step <= 6; step++) {
+                const frac = step / 6;
+                const rArm = rad * (0.12 + frac * 1.06);
+                const zig = step === 0 ? 0 : (step % 2 === 0 ? 0.18 : -0.18);
+                const px = Math.cos(baseA + zig) * rArm;
+                const py = Math.sin(baseA + zig) * rArm;
+                if (step === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = arm % 2 === 0 ? '#e879f9' : '#7c3aed';
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.lineWidth = (arm % 2 === 0 ? 7 : 5) * (1 - prog * 0.35);
+              ctx.lineJoin = 'miter';
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2.2 * (1 - prog * 0.35);
+              ctx.stroke();
+            }
+            // Counter-rotating dashed octagon ring
+            ctx.save();
+            ctx.rotate(-spin * 0.9);
             ctx.beginPath();
-            for (let step = 0; step <= 7; step++) {
-              const frac = step / 7;
-              const rArm = rad * (0.14 + frac * 0.96);
-              const swirlA = baseA + frac * 1.45 + Math.sin(step * 2.4 + prog * 18) * 0.12;
-              const px = Math.cos(swirlA) * rArm;
-              const py = Math.sin(swirlA) * rArm;
-              if (step === 0) ctx.moveTo(px, py);
+            for (let k = 0; k <= 8; k++) {
+              const a = (Math.PI * 2 * k) / 8;
+              const px = Math.cos(a) * rad * 0.78;
+              const py = Math.sin(a) * rad * 0.78;
+              if (k === 0) ctx.moveTo(px, py);
               else ctx.lineTo(px, py);
             }
-            ctx.strokeStyle = arm % 2 === 0 ? colA : colB;
-            ctx.globalAlpha = alpha * 0.85;
-            ctx.lineWidth = (arm % 2 === 0 ? 6.5 : 4.8) * (1 - prog * 0.35);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#f0abfc';
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.lineWidth = 4;
             ctx.stroke();
+            ctx.restore();
+          } else if (isCrimson) {
+            // Huyết Lôi: 3 fierce pairs of crimson crescent-blade slashes whipping around the core!
+            for (let arm = 0; arm < 6; arm++) {
+              const baseA = spin * 1.15 + (Math.PI * 2 * arm) / 6;
+              ctx.save();
+              ctx.rotate(baseA);
+              ctx.fillStyle = arm % 2 === 0 ? '#dc2626' : '#ff4d6d';
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 1.8;
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.beginPath();
+              ctx.moveTo(rad * 0.16, -4);
+              ctx.lineTo(rad * 0.62, -20);
+              ctx.lineTo(rad * 1.14, 0);
+              ctx.lineTo(rad * 0.56, -4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            // Default Lam Lôi: 6 curved swirling electric spiral arms
+            for (let arm = 0; arm < 6; arm++) {
+              const baseA = spin + (Math.PI * 2 * arm) / 6;
+              ctx.beginPath();
+              for (let step = 0; step <= 7; step++) {
+                const frac = step / 7;
+                const rArm = rad * (0.14 + frac * 0.96);
+                const swirlA = baseA + frac * 1.45 + Math.sin(step * 2.4 + prog * 18) * 0.12;
+                const px = Math.cos(swirlA) * rArm;
+                const py = Math.sin(swirlA) * rArm;
+                if (step === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = arm % 2 === 0 ? colA : colB;
+              ctx.globalAlpha = alpha * 0.85;
+              ctx.lineWidth = (arm % 2 === 0 ? 6.5 : 4.8) * (1 - prog * 0.35);
+              ctx.lineCap = 'round';
+              ctx.lineJoin = 'round';
+              ctx.stroke();
 
-            ctx.strokeStyle = '#ffffff';
-            ctx.globalAlpha = alpha * 0.92;
-            ctx.lineWidth = 2.0 * (1 - prog * 0.35);
+              ctx.strokeStyle = '#ffffff';
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.lineWidth = 2.0 * (1 - prog * 0.35);
+              ctx.stroke();
+            }
+
+            // Counter-rotating dashed electric containment rings
+            ctx.save();
+            ctx.rotate(-spin * 0.85);
+            ctx.setLineDash([12, 9]);
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+            ctx.strokeStyle = colA;
+            ctx.globalAlpha = alpha * 0.86;
+            ctx.lineWidth = 3.8;
             ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
           }
-
-          // Counter-rotating dashed electric containment rings
-          ctx.save();
-          ctx.rotate(-spin * 0.85);
-          ctx.setLineDash([12, 9]);
-          ctx.beginPath();
-          ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = colA;
-          ctx.globalAlpha = alpha * 0.86;
-          ctx.lineWidth = 3.8;
-          ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.restore();
 
           // Central blazing plasma orb
           const orbR = 16 + (1 - prog) * 16;
@@ -3599,9 +4104,58 @@ window.FXEngine = (function () {
             ctx.stroke();
           };
           if (s.isSkyPillar) {
-            strokePoly(s.points, 22, s.outerColor || s.color, 0.36);
-            strokePoly(s.points, 14, s.color, 0.78);
-            strokePoly(s.points, 5.5, '#ffffff', 1);
+            if (s.style === 'violet') {
+              // Tử Lôi: Thick dark-violet aura + Tesla octagon impact crest + 4 diagonal lightning spikes!
+              strokePoly(s.points, 30, '#3b0764', 0.48);
+              strokePoly(s.points, 18, '#c084fc', 0.85);
+              strokePoly(s.points, 6.5, '#ffffff', 1);
+              ctx.save();
+              ctx.rotate(prog * 1.4);
+              ctx.strokeStyle = '#e879f9';
+              ctx.fillStyle = 'rgba(59, 7, 100, 0.35)';
+              ctx.lineWidth = 3.5;
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.beginPath();
+              for (let k = 0; k < 8; k++) {
+                const a = (Math.PI * k) / 4;
+                const rr = 38 + prog * 46;
+                if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+                else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+              }
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            } else if (s.style === 'crimson') {
+              // Huyết Lôi: Wide crimson blade-lightning slash + sharp X-cross crater spikes!
+              strokePoly(s.points, 32, '#7f1d1d', 0.5);
+              strokePoly(s.points, 20, '#ef4444', 0.88);
+              strokePoly(s.points, 7, '#fef08a', 0.95);
+              strokePoly(s.points, 3.2, '#ffffff', 1);
+              ctx.save();
+              ctx.globalAlpha = alpha * 0.92;
+              ctx.fillStyle = '#ef4444';
+              ctx.strokeStyle = '#fef08a';
+              ctx.lineWidth = 2;
+              const sl = 48 + prog * 54;
+              for (let c = 0; c < 4; c++) {
+                ctx.save();
+                ctx.rotate((Math.PI * c) / 2 + Math.PI / 4);
+                ctx.beginPath();
+                ctx.moveTo(8, -5);
+                ctx.lineTo(sl, 0);
+                ctx.lineTo(8, 5);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+              }
+              ctx.restore();
+            } else {
+              strokePoly(s.points, 22, s.outerColor || s.color, 0.36);
+              strokePoly(s.points, 14, s.color, 0.78);
+              strokePoly(s.points, 5.5, '#ffffff', 1);
+            }
             if (s.branch) {
               strokePoly(s.branch, 9, s.color, 0.65);
               strokePoly(s.branch, 3, '#ffffff', 0.95);
@@ -3651,21 +4205,89 @@ window.FXEngine = (function () {
           if (prog < 0.62) {
             const mr = s.meteorSize * (1 - Math.max(0, prog - 0.48) * 3.5);
             if (mr > 1) {
-              const mGrad = ctx.createRadialGradient(curX - mr * 0.25, curY - mr * 0.25, 1, curX, curY, mr * 1.35);
-              mGrad.addColorStop(0, '#ffffff');
-              mGrad.addColorStop(0.4, isAzure ? '#bae6fd' : isJade ? '#fef08a' : '#fde047');
-              mGrad.addColorStop(0.75, isAzure ? '#0284c7' : isJade ? '#10b981' : '#ea580c');
-              mGrad.addColorStop(1, isAzure ? '#1e3a8a' : isJade ? '#064e3b' : '#7f1d1d');
-              ctx.globalAlpha = 1;
-              ctx.fillStyle = mGrad;
-              ctx.beginPath();
-              ctx.arc(curX, curY, mr, 0, Math.PI * 2);
-              ctx.fill();
+              if (isAzure || isJade) {
+                // Lam Phượng / Bích Phượng: Sharp streaking spear-feather comet instead of plain fireball!
+                const ang = Math.atan2(-s.startDy, -s.startDx);
+                ctx.save();
+                ctx.translate(curX, curY);
+                ctx.rotate(ang);
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = isAzure ? '#0284c7' : '#059669';
+                ctx.strokeStyle = isAzure ? '#e0f2fe' : '#fde047';
+                ctx.lineWidth = 2.2;
+                ctx.beginPath();
+                ctx.moveTo(mr * 1.9, 0);
+                ctx.lineTo(-mr * 0.65, -mr * 0.85);
+                ctx.lineTo(-mr * 0.25, 0);
+                ctx.lineTo(-mr * 0.65, mr * 0.85);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.moveTo(mr * 1.3, 0);
+                ctx.lineTo(-mr * 0.15, -mr * 0.36);
+                ctx.lineTo(-mr * 0.15, mr * 0.36);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+              } else {
+                const mGrad = ctx.createRadialGradient(curX - mr * 0.25, curY - mr * 0.25, 1, curX, curY, mr * 1.35);
+                mGrad.addColorStop(0, '#ffffff');
+                mGrad.addColorStop(0.4, '#fde047');
+                mGrad.addColorStop(0.75, '#ea580c');
+                mGrad.addColorStop(1, '#7f1d1d');
+                ctx.globalAlpha = 1;
+                ctx.fillStyle = mGrad;
+                ctx.beginPath();
+                ctx.arc(curX, curY, mr, 0, Math.PI * 2);
+                ctx.fill();
+              }
             }
           }
         } else if (s.kind === 'ground_eruption') {
           const isAzure = s.style === 'azure';
           const isJade = s.style === 'jade';
+          if (isAzure) {
+            // Lam Phượng: Twin sharp icy flame spires rising up from the meteor impact!
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 2;
+            const h = rad * 1.15;
+            ctx.beginPath();
+            ctx.moveTo(-rad * 0.58, 0);
+            ctx.lineTo(-rad * 0.28, -h * 0.86);
+            ctx.lineTo(-rad * 0.08, -h * 0.3);
+            ctx.lineTo(0, -h * 1.08);
+            ctx.lineTo(rad * 0.08, -h * 0.3);
+            ctx.lineTo(rad * 0.28, -h * 0.86);
+            ctx.lineTo(rad * 0.58, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          } else if (isJade) {
+            // Bích Phượng: Rising golden-jade lotus petal eruption!
+            ctx.save();
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.fillStyle = '#10b981';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.2;
+            const h = rad * 0.96;
+            [-0.45, 0, 0.45].forEach((off, idx) => {
+              const ph = idx === 1 ? h * 1.12 : h * 0.78;
+              ctx.beginPath();
+              ctx.moveTo(off * rad, 4);
+              ctx.quadraticCurveTo(off * rad - 18, -ph * 0.55, off * rad, -ph);
+              ctx.quadraticCurveTo(off * rad + 18, -ph * 0.55, off * rad, 4);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            });
+            ctx.restore();
+          }
           ctx.scale(1, 0.42);
           ctx.beginPath();
           ctx.arc(0, 0, rad, 0, Math.PI * 2);
@@ -3682,24 +4304,62 @@ window.FXEngine = (function () {
         } else if (s.kind === 'fire_ring') {
           const isAzure = s.style === 'azure';
           const isJade = s.style === 'jade';
-          ctx.beginPath();
-          ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#1d4ed8' : isJade ? '#047857' : '#dc2626';
-          ctx.globalAlpha = alpha * 0.82;
-          ctx.lineWidth = 13 * (1 - prog * 0.45);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(0, 0, rad * 0.84, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#38bdf8' : isJade ? '#34d399' : '#f97316';
-          ctx.globalAlpha = alpha * 0.9;
-          ctx.lineWidth = 7.5 * (1 - prog * 0.4);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(0, 0, rad * 0.68, 0, Math.PI * 2);
-          ctx.strokeStyle = isAzure ? '#e0f2fe' : isJade ? '#fef9c3' : '#fef08a';
-          ctx.globalAlpha = alpha * 0.92;
-          ctx.lineWidth = 4 * (1 - prog * 0.35);
-          ctx.stroke();
+          if (isAzure) {
+            // Lam Phượng: Jagged 16-point icy flame crown ring!
+            ctx.beginPath();
+            for (let k = 0; k < 16; k++) {
+              const a = (Math.PI * k) / 8 + prog * 0.8;
+              const rr = k % 2 === 0 ? rad * 1.18 : rad * 0.76;
+              if (k === 0) ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+              else ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = '#0284c7';
+            ctx.globalAlpha = alpha * 0.88;
+            ctx.lineWidth = 8 * (1 - prog * 0.4);
+            ctx.stroke();
+            ctx.strokeStyle = '#e0f2fe';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          } else if (isJade) {
+            // Bích Phượng: 8-petal gold-rimmed emerald lotus flame burst!
+            ctx.save();
+            ctx.rotate(prog * 0.9);
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2.6;
+            for (let p = 0; p < 8; p++) {
+              ctx.rotate(Math.PI / 4);
+              ctx.beginPath();
+              ctx.moveTo(0, -rad * 0.28);
+              ctx.quadraticCurveTo(rad * 0.24, -rad * 0.72, 0, -rad * 1.12);
+              ctx.quadraticCurveTo(-rad * 0.24, -rad * 0.72, 0, -rad * 0.28);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
+          } else {
+            ctx.beginPath();
+            ctx.arc(0, 0, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = '#dc2626';
+            ctx.globalAlpha = alpha * 0.82;
+            ctx.lineWidth = 13 * (1 - prog * 0.45);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * 0.84, 0, Math.PI * 2);
+            ctx.strokeStyle = '#f97316';
+            ctx.globalAlpha = alpha * 0.9;
+            ctx.lineWidth = 7.5 * (1 - prog * 0.4);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * 0.68, 0, Math.PI * 2);
+            ctx.strokeStyle = '#fef08a';
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.lineWidth = 4 * (1 - prog * 0.35);
+            ctx.stroke();
+          }
         } else if (s.kind === 'aqua_ripple') {
           // Búa Thủy Tinh: wavy crystalline water-glass ring + iridescent inner ripple + orbiting pearl bubbles (Aqua / Coral)
           const isCoral = s.style === 'coral';
@@ -3721,7 +4381,9 @@ window.FXEngine = (function () {
           ctx.beginPath();
           for (let st = 0; st <= steps; st++) {
             const ang = (st / steps) * Math.PI * 2;
-            const wr = rad + Math.sin(ang * waves + prog * 4.5) * amp;
+            const wr = isCoral
+              ? rad * (0.94 + Math.cos(ang * 5 + prog * 2.2) * 0.16)
+              : rad + Math.sin(ang * waves + prog * 4.5) * amp;
             const px = Math.cos(ang) * wr;
             const py = Math.sin(ang) * wr;
             if (st === 0) ctx.moveTo(px, py);
@@ -3807,25 +4469,47 @@ window.FXEngine = (function () {
           ctx.arc(0, 0, rad * 1.08, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.beginPath();
-          for (let v = 0; v < 12; v++) {
-            const ang = (Math.PI * 2 * v) / 12;
-            const vr = v % 2 === 0 ? rad * 1.12 : rad * 0.82;
-            const px = Math.cos(ang) * vr;
-            const py = Math.sin(ang) * vr;
-            if (v === 0) ctx.moveTo(px, py);
-            else ctx.lineTo(px, py);
+          if (fStyle === 'sakura_ice') {
+            // Tuyết Anh Đào: 6 delicate V-notched sakura-ice blossom petals!
+            for (let p = 0; p < 6; p++) {
+              ctx.save();
+              ctx.rotate((Math.PI * 2 * p) / 6);
+              ctx.fillStyle = p % 2 === 0 ? 'rgba(251, 207, 232, 0.72)' : 'rgba(255, 241, 242, 0.82)';
+              ctx.strokeStyle = '#ec4899';
+              ctx.lineWidth = 2.6;
+              ctx.globalAlpha = alpha * 0.94;
+              ctx.beginPath();
+              ctx.moveTo(0, -rad * 0.14);
+              ctx.bezierCurveTo(-rad * 0.34, -rad * 0.36, -rad * 0.38, -rad * 0.92, -rad * 0.12, -rad * 1.06);
+              ctx.lineTo(0, -rad * 0.88);
+              ctx.lineTo(rad * 0.12, -rad * 1.06);
+              ctx.bezierCurveTo(rad * 0.38, -rad * 0.92, rad * 0.34, -rad * 0.36, 0, -rad * 0.14);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            ctx.beginPath();
+            for (let v = 0; v < 12; v++) {
+              const ang = (Math.PI * 2 * v) / 12;
+              const vr = v % 2 === 0 ? rad * 1.12 : rad * 0.82;
+              const px = Math.cos(ang) * vr;
+              const py = Math.sin(ang) * vr;
+              if (v === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = fm.outer;
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.lineWidth = 6 * (1 - prog * 0.4);
+            ctx.lineJoin = 'miter';
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = alpha * 0.96;
+            ctx.lineWidth = 2.4 * (1 - prog * 0.3);
+            ctx.stroke();
           }
-          ctx.closePath();
-          ctx.strokeStyle = fm.outer;
-          ctx.globalAlpha = alpha * 0.85;
-          ctx.lineWidth = 6 * (1 - prog * 0.4);
-          ctx.lineJoin = 'miter';
-          ctx.stroke();
-          ctx.strokeStyle = '#ffffff';
-          ctx.globalAlpha = alpha * 0.96;
-          ctx.lineWidth = 2.4 * (1 - prog * 0.3);
-          ctx.stroke();
 
           ctx.strokeStyle = fm.arm;
           ctx.globalAlpha = alpha * 0.88;
@@ -3875,32 +4559,93 @@ window.FXEngine = (function () {
           const rayB = dStyle === 'ruby' ? '#fb7185' : dStyle === 'obsidian' ? '#94a3b8' : '#7dd3fc';
           const outerRing = dStyle === 'obsidian' ? '#e2e8f0' : '#ffffff';
           const innerRing = dStyle === 'ruby' ? '#f43f5e' : dStyle === 'obsidian' ? '#facc15' : '#fde047';
-          ctx.save();
-          ctx.rotate(prog * 1.1);
-          for (let rIdx = 0; rIdx < 12; rIdx++) {
-            ctx.rotate(Math.PI / 6);
+          if (dStyle === 'ruby') {
+            // Hồng Ngọc: Royal faceted octagonal gem ring + 8 sharp spear-cut rays!
+            ctx.save();
+            ctx.rotate(prog * 1.1);
+            for (let rIdx = 0; rIdx < 8; rIdx++) {
+              ctx.rotate(Math.PI / 4);
+              ctx.fillStyle = rIdx % 2 === 0 ? '#f43f5e' : '#fde047';
+              ctx.strokeStyle = '#fff1f2';
+              ctx.lineWidth = 1.4;
+              ctx.globalAlpha = alpha * 0.9;
+              ctx.beginPath();
+              ctx.moveTo(rad * 0.25, -7);
+              ctx.lineTo(rad * 1.24, 0);
+              ctx.lineTo(rad * 0.25, 7);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
+            ctx.restore();
             ctx.beginPath();
-            ctx.moveTo(rad * 0.2, 0);
-            ctx.lineTo(rad * 1.15, 0);
-            ctx.strokeStyle = rIdx % 2 === 0 ? rayA : rayB;
-            ctx.globalAlpha = alpha * 0.8;
-            ctx.lineWidth = 4.2 * (1 - prog * 0.4);
-            ctx.lineCap = 'round';
+            for (let o = 0; o < 8; o++) {
+              const a = (Math.PI * 2 * o) / 8 + Math.PI / 8;
+              const px = Math.cos(a) * rad * 0.94;
+              const py = Math.sin(a) * rad * 0.94;
+              if (o === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.strokeStyle = '#f43f5e';
+            ctx.globalAlpha = alpha * 0.94;
+            ctx.lineWidth = 6;
+            ctx.stroke();
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+          } else if (dStyle === 'obsidian') {
+            // Hắc Kim Cương: Razor-sharp dark 6-point star core + blazing white-gold rim!
+            ctx.save();
+            ctx.rotate(prog * 1.0);
+            ctx.beginPath();
+            for (let k = 0; k < 12; k++) {
+              const a = (Math.PI * 2 * k) / 12;
+              const r = k % 2 === 0 ? rad * 1.22 : rad * 0.56;
+              const px = Math.cos(a) * r;
+              const py = Math.sin(a) * r;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 4.2;
+            ctx.globalAlpha = alpha * 0.95;
+            ctx.fill();
+            ctx.stroke();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.restore();
+          } else {
+            ctx.save();
+            ctx.rotate(prog * 1.1);
+            for (let rIdx = 0; rIdx < 12; rIdx++) {
+              ctx.rotate(Math.PI / 6);
+              ctx.beginPath();
+              ctx.moveTo(rad * 0.2, 0);
+              ctx.lineTo(rad * 1.15, 0);
+              ctx.strokeStyle = rIdx % 2 === 0 ? rayA : rayB;
+              ctx.globalAlpha = alpha * 0.8;
+              ctx.lineWidth = 4.2 * (1 - prog * 0.4);
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            }
+            ctx.restore();
+            ctx.beginPath();
+            ctx.arc(0, 0, rad, 0, Math.PI * 2);
+            ctx.strokeStyle = outerRing;
+            ctx.globalAlpha = alpha * 0.92;
+            ctx.lineWidth = 6 * (1 - prog * 0.45);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
+            ctx.strokeStyle = innerRing;
+            ctx.globalAlpha = alpha * 0.85;
+            ctx.lineWidth = 4;
             ctx.stroke();
           }
-          ctx.restore();
-          ctx.beginPath();
-          ctx.arc(0, 0, rad, 0, Math.PI * 2);
-          ctx.strokeStyle = outerRing;
-          ctx.globalAlpha = alpha * 0.92;
-          ctx.lineWidth = 6 * (1 - prog * 0.45);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(0, 0, rad * 0.72, 0, Math.PI * 2);
-          ctx.strokeStyle = innerRing;
-          ctx.globalAlpha = alpha * 0.85;
-          ctx.lineWidth = 4;
-          ctx.stroke();
         } else if (s.kind === 'magma_fissure') {
           // 🌋 MYTHIC #1: ĐỊA CHẤN DUNG NHAM — Cracked Tectonic Ground + Boiling Lava Crater + Surging Molten Lava Fountain & Arcing Streams!
           const ms = s.style || 'molten';
@@ -3956,23 +4701,93 @@ window.FXEngine = (function () {
             ctx.stroke();
           }
 
-          // 2. Boiling Glowing Molten Lava Crater Pool at the cracked epicenter!
+          // 2. Crater Pool at epicenter — distinct silhouette per skin!
           const poolRx = rad * (0.44 + eruptRise * 0.16);
           const poolRy = poolRx * 0.44;
           const poolGrad = ctx.createRadialGradient(0, 16, 4, 0, 16, poolRx);
-          poolGrad.addColorStop(0, '#ffffff');
-          poolGrad.addColorStop(0.28, cHot);
-          poolGrad.addColorStop(0.62, cMid);
-          poolGrad.addColorStop(0.88, cOut);
-          poolGrad.addColorStop(1, cDark);
+          if (ms === 'amethyst') {
+            // Hắc Long Hư Không: pitch-black void core ringed by vivid violet & magenta!
+            poolGrad.addColorStop(0, '#090314');
+            poolGrad.addColorStop(0.38, '#1e0b36');
+            poolGrad.addColorStop(0.68, cOut);
+            poolGrad.addColorStop(0.88, cMid);
+            poolGrad.addColorStop(1, cHot);
+          } else {
+            poolGrad.addColorStop(0, '#ffffff');
+            poolGrad.addColorStop(0.28, cHot);
+            poolGrad.addColorStop(0.62, cMid);
+            poolGrad.addColorStop(0.88, cOut);
+            poolGrad.addColorStop(1, cDark);
+          }
           ctx.globalAlpha = holdAlpha * 0.95;
           ctx.fillStyle = poolGrad;
-          ctx.strokeStyle = cDark;
-          ctx.lineWidth = 4;
+          ctx.strokeStyle = ms === 'amethyst' ? cHot : cDark;
+          ctx.lineWidth = ms === 'amethyst' ? 3 : 4;
           ctx.beginPath();
-          ctx.ellipse(0, 16, poolRx, poolRy, 0, 0, Math.PI * 2);
+          if (ms === 'abyss') {
+            // Giao Long Bão Điện: jagged lightning-scarred rift polygon
+            const segs = 14;
+            for (let k = 0; k < segs; k++) {
+              const a = (Math.PI * 2 * k) / segs;
+              const j = k % 2 === 0 ? 1.18 : 0.72;
+              const px = Math.cos(a) * poolRx * j;
+              const py = 16 + Math.sin(a) * poolRy * j;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else if (ms === 'amethyst') {
+            // Hắc Long Hư Không: sharp 8-point void star/bat-wing fissure
+            const pts = 16;
+            for (let k = 0; k < pts; k++) {
+              const a = (Math.PI * 2 * k) / pts;
+              const j = k % 2 === 0 ? 1.24 : 0.56;
+              const px = Math.cos(a) * poolRx * j;
+              const py = 16 + Math.sin(a) * poolRy * j;
+              if (k === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+          } else {
+            ctx.ellipse(0, 16, poolRx, poolRy, 0, 0, Math.PI * 2);
+          }
           ctx.fill();
           ctx.stroke();
+
+          // Distinct vertical crest silhouette per paid skin
+          if (ms === 'abyss') {
+            // Tall razor-sharp blue-flame lightning spire rising from the rift
+            ctx.globalAlpha = holdAlpha * 0.92;
+            ctx.fillStyle = cMid;
+            ctx.strokeStyle = cHot;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-poolRx * 0.34, 14);
+            ctx.lineTo(-poolRx * 0.14, 14 - rad * 0.62 * eruptRise);
+            ctx.lineTo(0, 14 - rad * 0.88 * eruptRise);
+            ctx.lineTo(poolRx * 0.14, 14 - rad * 0.58 * eruptRise);
+            ctx.lineTo(poolRx * 0.34, 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          } else if (ms === 'amethyst') {
+            // Tall dark eclipse twin-wing spikes tearing upward out of the void crater
+            ctx.globalAlpha = holdAlpha * 0.92;
+            ctx.fillStyle = '#090314';
+            ctx.strokeStyle = cMid;
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-poolRx * 0.56, 14);
+            ctx.lineTo(-poolRx * 0.38, 14 - rad * 0.54 * eruptRise);
+            ctx.lineTo(-poolRx * 0.12, 14 - rad * 0.24 * eruptRise);
+            ctx.lineTo(0, 14 - rad * 0.72 * eruptRise);
+            ctx.lineTo(poolRx * 0.12, 14 - rad * 0.24 * eruptRise);
+            ctx.lineTo(poolRx * 0.38, 14 - rad * 0.54 * eruptRise);
+            ctx.lineTo(poolRx * 0.56, 14);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
 
           // Bubbling lava blisters popping on the crater surface
           for (let bl = 0; bl < 4; bl++) {
@@ -4158,48 +4973,125 @@ window.FXEngine = (function () {
             wingGrad.addColorStop(0.5, cOut);
             wingGrad.addColorStop(1, cMid);
 
-            ctx.globalAlpha = holdAlpha * 0.86;
+            ctx.globalAlpha = holdAlpha * 0.88;
             ctx.fillStyle = wingGrad;
             ctx.strokeStyle = cInk;
             ctx.lineWidth = 3.2;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(14, 0);
-            ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.72, wSpan * 1.12, -wSpan * 0.52);
-            ctx.quadraticCurveTo(wSpan * 0.84, -wSpan * 0.22, wSpan * 0.96, -wSpan * 0.06);
-            ctx.quadraticCurveTo(wSpan * 0.66, 0.04 * wSpan, wSpan * 0.72, wSpan * 0.24);
-            ctx.quadraticCurveTo(wSpan * 0.4, wSpan * 0.14, 18, 22);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            if (ms === 'abyss') {
+              // Lam Viêm Long: Jagged electric-fin storm wings with sharp blade tips & zigzag ribs!
+              ctx.lineJoin = 'miter';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.lineTo(wSpan * 0.42, -wSpan * 0.56);
+              ctx.lineTo(wSpan * 0.78, -wSpan * 0.72);
+              ctx.lineTo(wSpan * 1.18, -wSpan * 0.54);
+              ctx.lineTo(wSpan * 0.86, -wSpan * 0.30);
+              ctx.lineTo(wSpan * 1.06, -wSpan * 0.14);
+              ctx.lineTo(wSpan * 0.76, 0.02 * wSpan);
+              ctx.lineTo(wSpan * 0.90, 0.22 * wSpan);
+              ctx.lineTo(wSpan * 0.54, 0.14 * wSpan);
+              ctx.lineTo(wSpan * 0.42, 0.30 * wSpan);
+              ctx.lineTo(18, 22);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
 
-            // Glowing hot inner flame membrane
-            const innerGrad = ctx.createLinearGradient(18, -wSpan * 0.35, wSpan * 0.85, 16);
-            innerGrad.addColorStop(0, cBright);
-            innerGrad.addColorStop(0.6, cMid);
-            innerGrad.addColorStop(1, cOut);
-            ctx.globalAlpha = holdAlpha * 0.78;
-            ctx.fillStyle = innerGrad;
-            ctx.beginPath();
-            ctx.moveTo(18, 4);
-            ctx.quadraticCurveTo(wSpan * 0.46, -wSpan * 0.5, wSpan * 0.88, -wSpan * 0.38);
-            ctx.quadraticCurveTo(wSpan * 0.56, -wSpan * 0.04, 22, 16);
-            ctx.closePath();
-            ctx.fill();
+              // Crisp electric lightning-arc ribs surging across the wing
+              ctx.strokeStyle = '#e0f2fe';
+              ctx.globalAlpha = holdAlpha * 0.95;
+              ctx.lineWidth = 2.6;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.lineTo(wSpan * 0.44, -wSpan * 0.46);
+              ctx.lineTo(wSpan * 0.76, -wSpan * 0.62);
+              ctx.lineTo(wSpan * 1.12, -wSpan * 0.52);
+              ctx.moveTo(wSpan * 0.44, -wSpan * 0.46);
+              ctx.lineTo(wSpan * 0.62, -wSpan * 0.28);
+              ctx.lineTo(wSpan * 0.98, -wSpan * 0.14);
+              ctx.moveTo(wSpan * 0.44, -wSpan * 0.30);
+              ctx.lineTo(wSpan * 0.58, -wSpan * 0.02);
+              ctx.lineTo(wSpan * 0.84, 0.20 * wSpan);
+              ctx.stroke();
+            } else if (ms === 'amethyst') {
+              // Tử Long Nham: Dark obsidian crystal-claw wings with sharp outer spurs!
+              const obsWing = ctx.createLinearGradient(14, -wSpan * 0.6, wSpan * 1.08, wSpan * 0.24);
+              obsWing.addColorStop(0, '#090314');
+              obsWing.addColorStop(0.55, '#4c1d95');
+              obsWing.addColorStop(0.88, '#c026d3');
+              obsWing.addColorStop(1, '#f5d0fe');
+              ctx.fillStyle = obsWing;
+              ctx.lineJoin = 'miter';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.lineTo(wSpan * 0.38, -wSpan * 0.68);
+              ctx.lineTo(wSpan * 0.56, -wSpan * 0.56);
+              ctx.lineTo(wSpan * 1.14, -wSpan * 0.68);
+              ctx.lineTo(wSpan * 0.94, -wSpan * 0.28);
+              ctx.lineTo(wSpan * 1.08, -wSpan * 0.08);
+              ctx.lineTo(wSpan * 0.74, 0.08 * wSpan);
+              ctx.lineTo(wSpan * 0.78, 0.30 * wSpan);
+              ctx.lineTo(wSpan * 0.42, 0.18 * wSpan);
+              ctx.lineTo(18, 22);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
 
-            // Crisp golden wing bone ribs
-            ctx.strokeStyle = cHot;
-            ctx.globalAlpha = holdAlpha * 0.94;
-            ctx.lineWidth = 3.0;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(14, 0);
-            ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.62, wSpan * 1.08, -wSpan * 0.5);
-            ctx.moveTo(wSpan * 0.5, -wSpan * 0.35);
-            ctx.lineTo(wSpan * 0.92, -wSpan * 0.06);
-            ctx.moveTo(wSpan * 0.38, -wSpan * 0.22);
-            ctx.lineTo(wSpan * 0.68, wSpan * 0.2);
-            ctx.stroke();
+              // Luminous magenta crystal-vein fractures
+              ctx.strokeStyle = '#f5d0fe';
+              ctx.globalAlpha = holdAlpha * 0.92;
+              ctx.lineWidth = 2.4;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.lineTo(wSpan * 0.38, -wSpan * 0.64);
+              ctx.lineTo(wSpan * 1.08, -wSpan * 0.64);
+              ctx.moveTo(wSpan * 0.38, -wSpan * 0.52);
+              ctx.lineTo(wSpan * 0.98, -wSpan * 0.08);
+              ctx.moveTo(wSpan * 0.34, -wSpan * 0.32);
+              ctx.lineTo(wSpan * 0.74, 0.26 * wSpan);
+              ctx.stroke();
+            } else {
+              // Default Molten: Sweeping bat-flame wings with curved golden ribs
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.72, wSpan * 1.12, -wSpan * 0.52);
+              ctx.quadraticCurveTo(wSpan * 0.84, -wSpan * 0.22, wSpan * 0.96, -wSpan * 0.06);
+              ctx.quadraticCurveTo(wSpan * 0.66, 0.04 * wSpan, wSpan * 0.72, wSpan * 0.24);
+              ctx.quadraticCurveTo(wSpan * 0.4, wSpan * 0.14, 18, 22);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+
+              // Glowing hot inner flame membrane
+              const innerGrad = ctx.createLinearGradient(18, -wSpan * 0.35, wSpan * 0.85, 16);
+              innerGrad.addColorStop(0, cBright);
+              innerGrad.addColorStop(0.6, cMid);
+              innerGrad.addColorStop(1, cOut);
+              ctx.globalAlpha = holdAlpha * 0.78;
+              ctx.fillStyle = innerGrad;
+              ctx.beginPath();
+              ctx.moveTo(18, 4);
+              ctx.quadraticCurveTo(wSpan * 0.46, -wSpan * 0.5, wSpan * 0.88, -wSpan * 0.38);
+              ctx.quadraticCurveTo(wSpan * 0.56, -wSpan * 0.04, 22, 16);
+              ctx.closePath();
+              ctx.fill();
+
+              // Crisp golden wing bone ribs
+              ctx.strokeStyle = cHot;
+              ctx.globalAlpha = holdAlpha * 0.94;
+              ctx.lineWidth = 3.0;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(14, 0);
+              ctx.quadraticCurveTo(wSpan * 0.48, -wSpan * 0.62, wSpan * 1.08, -wSpan * 0.5);
+              ctx.moveTo(wSpan * 0.5, -wSpan * 0.35);
+              ctx.lineTo(wSpan * 0.92, -wSpan * 0.06);
+              ctx.moveTo(wSpan * 0.38, -wSpan * 0.22);
+              ctx.lineTo(wSpan * 0.68, wSpan * 0.2);
+              ctx.stroke();
+            }
             ctx.restore();
           });
 
@@ -4212,108 +5104,213 @@ window.FXEngine = (function () {
           ctx.save();
           ctx.translate(0, -28);
 
-          // Layer A: Translucent outer crimson-orange flame veil (smooth fade, no dark solid outline!)
-          const outerConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen);
-          outerConeGrad.addColorStop(0, cOut);
-          outerConeGrad.addColorStop(0.5, cMid);
-          outerConeGrad.addColorStop(0.85, cOut);
-          outerConeGrad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.globalAlpha = holdAlpha * 0.42;
-          ctx.fillStyle = outerConeGrad;
-          ctx.beginPath();
-          ctx.moveTo(-14, 0);
-          ctx.bezierCurveTo(-breathW * 0.50 + wave, breathLen * 0.36, -breathW * 0.92 - wave, breathLen * 0.72, -breathW * 0.84, breathLen * 0.94);
-          ctx.lineTo(-breathW * 0.48, breathLen * 0.82);
-          ctx.lineTo(-breathW * 0.22, breathLen * 1.04);
-          ctx.lineTo(0, breathLen * 0.86);
-          ctx.lineTo(breathW * 0.22, breathLen * 1.04);
-          ctx.lineTo(breathW * 0.48, breathLen * 0.82);
-          ctx.lineTo(breathW * 0.84, breathLen * 0.94);
-          ctx.bezierCurveTo(breathW * 0.92 + wave, breathLen * 0.72, breathW * 0.50 - wave, breathLen * 0.36, 14, 0);
-          ctx.closePath();
-          ctx.fill();
-
-          // Layer B: Luminous translucent gold-orange inner fire stream
-          const midConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.90);
-          midConeGrad.addColorStop(0, cHot);
-          midConeGrad.addColorStop(0.45, cBright);
-          midConeGrad.addColorStop(0.82, cMid);
-          midConeGrad.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.globalAlpha = holdAlpha * 0.40;
-          ctx.fillStyle = midConeGrad;
-          ctx.beginPath();
-          ctx.moveTo(-10, 2);
-          ctx.quadraticCurveTo(-breathW * 0.48 - wave * 0.4, breathLen * 0.46, -breathW * 0.56, breathLen * 0.86);
-          ctx.lineTo(0, breathLen * 0.95);
-          ctx.lineTo(breathW * 0.56, breathLen * 0.86);
-          ctx.quadraticCurveTo(breathW * 0.48 + wave * 0.4, breathLen * 0.46, 10, 2);
-          ctx.closePath();
-          ctx.fill();
-
-          // Layer C: 5 Soft Translucent Billowing Fireballs rushing down the shorter breath stream
-          for (let b = 0; b < 5; b++) {
-            const bf = ((prog * 2.2 + b / 5) % 1);
-            const bx = Math.sin(bf * Math.PI * 2.8 + b * 2.1) * (breathW * 0.34 * bf);
-            const by = 10 + bf * (breathLen * 0.78);
-            const br = (9 + bf * 16) * (1 - Math.max(0, bf - 0.80) * 3.5);
-            if (br > 2) {
-              const fbGrad = ctx.createRadialGradient(bx, by, 1, bx, by, br);
-              fbGrad.addColorStop(0, '#ffffff');
-              fbGrad.addColorStop(0.4, cHot);
-              fbGrad.addColorStop(0.75, cMid);
-              fbGrad.addColorStop(1, 'rgba(0,0,0,0)');
-              ctx.globalAlpha = holdAlpha * 0.48;
-              ctx.fillStyle = fbGrad;
-              ctx.beginPath();
-              ctx.arc(bx, by, br, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-
-          // Layer D: Luminous translucent white-gold core jet
-          const coreGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.68);
-          coreGrad.addColorStop(0, '#ffffff');
-          coreGrad.addColorStop(0.55, cHot);
-          coreGrad.addColorStop(1, 'rgba(255,255,255,0)');
-          ctx.globalAlpha = holdAlpha * 0.56;
-          ctx.fillStyle = coreGrad;
-          ctx.beginPath();
-          ctx.moveTo(-7, 0);
-          ctx.quadraticCurveTo(-breathW * 0.22, breathLen * 0.36, 0, breathLen * 0.70);
-          ctx.quadraticCurveTo(breathW * 0.22, breathLen * 0.36, 7, 0);
-          ctx.closePath();
-          ctx.fill();
-
-          // Layer E: Twin translucent glowing fire ribbons surging downward
-          [-1, 1].forEach((dir) => {
+          if (ms === 'abyss') {
+            // Lam Viêm Long: High-pressure focused cyan Plasma-Lightning Beam + crackling jagged arcs!
+            const beamGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 1.08);
+            beamGrad.addColorStop(0, '#ffffff');
+            beamGrad.addColorStop(0.32, '#7dd3fc');
+            beamGrad.addColorStop(0.75, '#0284c7');
+            beamGrad.addColorStop(1, 'rgba(2, 132, 199, 0)');
+            ctx.globalAlpha = holdAlpha * 0.62;
+            ctx.fillStyle = beamGrad;
             ctx.beginPath();
-            for (let t = 0; t <= 14; t++) {
-              const f = t / 14;
-              const rx = dir * Math.sin(f * Math.PI * 2.2 - prog * 18) * (7 + f * breathW * 0.34);
-              const ry = f * breathLen * 0.82;
-              if (t === 0) ctx.moveTo(rx, ry);
-              else ctx.lineTo(rx, ry);
-            }
-            ctx.strokeStyle = '#ffffff';
-            ctx.globalAlpha = holdAlpha * 0.60;
-            ctx.lineWidth = 2.8;
-            ctx.lineCap = 'round';
-            ctx.stroke();
-          });
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(-breathW * 0.46, breathLen * 1.02);
+            ctx.lineTo(0, breathLen * 1.12);
+            ctx.lineTo(breathW * 0.46, breathLen * 1.02);
+            ctx.lineTo(12, 0);
+            ctx.closePath();
+            ctx.fill();
 
-          // Layer F: Soft translucent flame-crown flare at bottom
-          const floorY = breathLen * 0.82;
-          ctx.globalAlpha = holdAlpha * 0.44;
-          ctx.fillStyle = cBright;
-          ctx.beginPath();
-          ctx.moveTo(-breathW * 0.98, floorY + 6);
-          ctx.quadraticCurveTo(-breathW * 0.74, floorY - 16, -breathW * 0.48, floorY + 2);
-          ctx.quadraticCurveTo(-breathW * 0.24, floorY - 14, 0, floorY + 3);
-          ctx.quadraticCurveTo(breathW * 0.24, floorY - 14, breathW * 0.48, floorY + 2);
-          ctx.quadraticCurveTo(breathW * 0.74, floorY - 16, breathW * 0.98, floorY + 6);
-          ctx.quadraticCurveTo(0, floorY + 20, -breathW * 0.98, floorY + 6);
-          ctx.closePath();
-          ctx.fill();
+            // Sharp blinding white central plasma lance
+            ctx.globalAlpha = holdAlpha * 0.85;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(-5, 0);
+            ctx.lineTo(-10, breathLen * 0.88);
+            ctx.lineTo(0, breathLen * 1.04);
+            ctx.lineTo(10, breathLen * 0.88);
+            ctx.lineTo(5, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Twin crackling jagged lightning arcs racing down the beam
+            [-1, 1].forEach((dir) => {
+              ctx.beginPath();
+              for (let t = 0; t <= 9; t++) {
+                const f = t / 9;
+                const jag = t === 0 ? 0 : ((t % 2 === 0 ? 1 : -1) * (8 + f * 16));
+                const px = dir * (6 + f * breathW * 0.28) + jag * Math.cos(prog * 20);
+                const py = f * breathLen * 1.0;
+                if (t === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+              }
+              ctx.strokeStyle = '#38bdf8';
+              ctx.globalAlpha = holdAlpha * 0.9;
+              ctx.lineWidth = 5;
+              ctx.lineJoin = 'miter';
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+            });
+          } else if (ms === 'amethyst') {
+            // Tử Long Nham: Dark Void Energy Beam with obsidian core & bright magenta spiral helices!
+            const outerVoid = ctx.createLinearGradient(0, 0, 0, breathLen * 1.06);
+            outerVoid.addColorStop(0, '#f0abfc');
+            outerVoid.addColorStop(0.45, '#a21caf');
+            outerVoid.addColorStop(0.85, '#3b0764');
+            outerVoid.addColorStop(1, 'rgba(59, 7, 100, 0)');
+            ctx.globalAlpha = holdAlpha * 0.72;
+            ctx.fillStyle = outerVoid;
+            ctx.beginPath();
+            ctx.moveTo(-16, 0);
+            ctx.lineTo(-breathW * 0.64, breathLen * 0.96);
+            ctx.lineTo(0, breathLen * 1.08);
+            ctx.lineTo(breathW * 0.64, breathLen * 0.96);
+            ctx.lineTo(16, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Pitch-black shadow core contrasting against bright magenta walls!
+            const darkCore = ctx.createLinearGradient(0, 0, 0, breathLen * 0.92);
+            darkCore.addColorStop(0, '#090314');
+            darkCore.addColorStop(0.6, '#1e0b36');
+            darkCore.addColorStop(1, 'rgba(9, 3, 20, 0)');
+            ctx.globalAlpha = holdAlpha * 0.86;
+            ctx.fillStyle = darkCore;
+            ctx.beginPath();
+            ctx.moveTo(-8, 0);
+            ctx.lineTo(-breathW * 0.24, breathLen * 0.86);
+            ctx.lineTo(0, breathLen * 0.98);
+            ctx.lineTo(breathW * 0.24, breathLen * 0.86);
+            ctx.lineTo(8, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Twin bright magenta-white twisting spiral ribbons wrapping the dark beam
+            [-1, 1].forEach((dir) => {
+              ctx.beginPath();
+              for (let t = 0; t <= 16; t++) {
+                const f = t / 16;
+                const rx = dir * Math.sin(f * Math.PI * 3.0 - prog * 18) * (10 + f * breathW * 0.42);
+                const ry = f * breathLen * 0.92;
+                if (t === 0) ctx.moveTo(rx, ry);
+                else ctx.lineTo(rx, ry);
+              }
+              ctx.strokeStyle = '#e879f9';
+              ctx.globalAlpha = holdAlpha * 0.9;
+              ctx.lineWidth = 4.6;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+              ctx.strokeStyle = '#fae8ff';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+            });
+          } else {
+            // Default Molten: Layer A–F translucent crimson-gold fire cone + billowing fireballs
+            const outerConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen);
+            outerConeGrad.addColorStop(0, cOut);
+            outerConeGrad.addColorStop(0.5, cMid);
+            outerConeGrad.addColorStop(0.85, cOut);
+            outerConeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = holdAlpha * 0.42;
+            ctx.fillStyle = outerConeGrad;
+            ctx.beginPath();
+            ctx.moveTo(-14, 0);
+            ctx.bezierCurveTo(-breathW * 0.50 + wave, breathLen * 0.36, -breathW * 0.92 - wave, breathLen * 0.72, -breathW * 0.84, breathLen * 0.94);
+            ctx.lineTo(-breathW * 0.48, breathLen * 0.82);
+            ctx.lineTo(-breathW * 0.22, breathLen * 1.04);
+            ctx.lineTo(0, breathLen * 0.86);
+            ctx.lineTo(breathW * 0.22, breathLen * 1.04);
+            ctx.lineTo(breathW * 0.48, breathLen * 0.82);
+            ctx.lineTo(breathW * 0.84, breathLen * 0.94);
+            ctx.bezierCurveTo(breathW * 0.92 + wave, breathLen * 0.72, breathW * 0.50 - wave, breathLen * 0.36, 14, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Layer B: Luminous translucent gold-orange inner fire stream
+            const midConeGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.90);
+            midConeGrad.addColorStop(0, cHot);
+            midConeGrad.addColorStop(0.45, cBright);
+            midConeGrad.addColorStop(0.82, cMid);
+            midConeGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = holdAlpha * 0.40;
+            ctx.fillStyle = midConeGrad;
+            ctx.beginPath();
+            ctx.moveTo(-10, 2);
+            ctx.quadraticCurveTo(-breathW * 0.48 - wave * 0.4, breathLen * 0.46, -breathW * 0.56, breathLen * 0.86);
+            ctx.lineTo(0, breathLen * 0.95);
+            ctx.lineTo(breathW * 0.56, breathLen * 0.86);
+            ctx.quadraticCurveTo(breathW * 0.48 + wave * 0.4, breathLen * 0.46, 10, 2);
+            ctx.closePath();
+            ctx.fill();
+
+            // Layer C: 5 Soft Translucent Billowing Fireballs rushing down the shorter breath stream
+            for (let b = 0; b < 5; b++) {
+              const bf = ((prog * 2.2 + b / 5) % 1);
+              const bx = Math.sin(bf * Math.PI * 2.8 + b * 2.1) * (breathW * 0.34 * bf);
+              const by = 10 + bf * (breathLen * 0.78);
+              const br = (9 + bf * 16) * (1 - Math.max(0, bf - 0.80) * 3.5);
+              if (br > 2) {
+                const fbGrad = ctx.createRadialGradient(bx, by, 1, bx, by, br);
+                fbGrad.addColorStop(0, '#ffffff');
+                fbGrad.addColorStop(0.4, cHot);
+                fbGrad.addColorStop(0.75, cMid);
+                fbGrad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.globalAlpha = holdAlpha * 0.48;
+                ctx.fillStyle = fbGrad;
+                ctx.beginPath();
+                ctx.arc(bx, by, br, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            }
+
+            // Layer D: Luminous translucent white-gold core jet
+            const coreGrad = ctx.createLinearGradient(0, 0, 0, breathLen * 0.68);
+            coreGrad.addColorStop(0, '#ffffff');
+            coreGrad.addColorStop(0.55, cHot);
+            coreGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.globalAlpha = holdAlpha * 0.56;
+            ctx.fillStyle = coreGrad;
+            ctx.beginPath();
+            ctx.moveTo(-7, 0);
+            ctx.quadraticCurveTo(-breathW * 0.22, breathLen * 0.36, 0, breathLen * 0.70);
+            ctx.quadraticCurveTo(breathW * 0.22, breathLen * 0.36, 7, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            // Layer E: Twin translucent glowing fire ribbons surging downward
+            [-1, 1].forEach((dir) => {
+              ctx.beginPath();
+              for (let t = 0; t <= 14; t++) {
+                const f = t / 14;
+                const rx = dir * Math.sin(f * Math.PI * 2.2 - prog * 18) * (7 + f * breathW * 0.34);
+                const ry = f * breathLen * 0.82;
+                if (t === 0) ctx.moveTo(rx, ry);
+                else ctx.lineTo(rx, ry);
+              }
+              ctx.strokeStyle = '#ffffff';
+              ctx.globalAlpha = holdAlpha * 0.60;
+              ctx.lineWidth = 2.8;
+              ctx.lineCap = 'round';
+              ctx.stroke();
+            });
+
+            // Layer F: Soft translucent flame-crown flare at bottom
+            const floorY = breathLen * 0.82;
+            ctx.globalAlpha = holdAlpha * 0.44;
+            ctx.fillStyle = cBright;
+            ctx.beginPath();
+            ctx.moveTo(-breathW * 0.98, floorY + 6);
+            ctx.quadraticCurveTo(-breathW * 0.74, floorY - 16, -breathW * 0.48, floorY + 2);
+            ctx.quadraticCurveTo(-breathW * 0.24, floorY - 14, 0, floorY + 3);
+            ctx.quadraticCurveTo(breathW * 0.24, floorY - 14, breathW * 0.48, floorY + 2);
+            ctx.quadraticCurveTo(breathW * 0.74, floorY - 16, breathW * 0.98, floorY + 6);
+            ctx.quadraticCurveTo(0, floorY + 20, -breathW * 0.98, floorY + 6);
+            ctx.closePath();
+            ctx.fill();
+          }
           ctx.restore();
 
           // 3. MAJESTIC FULL-SCALE FRONT-FACING ROARING DRAGON HEAD (Heroic Ultimate Focal Point!)
@@ -4344,25 +5341,86 @@ window.FXEngine = (function () {
           ctx.fill();
           ctx.stroke();
 
-          // Twin Giant Sweeping Curved Golden Dragon Horns!
+          // Twin Dragon Horns — REPLACED cleanly per skin (one cohesive pair, zero double horns!)
           [-1, 1].forEach((sign) => {
             ctx.save();
             ctx.scale(sign, 1);
-            const hornGrad = ctx.createLinearGradient(12, -16, 46, -60);
-            hornGrad.addColorStop(0, cMid);
-            hornGrad.addColorStop(0.55, cHorn);
-            hornGrad.addColorStop(1, '#ffffff');
-            ctx.fillStyle = hornGrad;
-            ctx.strokeStyle = cInk;
-            ctx.lineWidth = 2.4;
-            ctx.lineJoin = 'round';
-            ctx.beginPath();
-            ctx.moveTo(11, -18);
-            ctx.quadraticCurveTo(36, -40, 48, -60);
-            ctx.quadraticCurveTo(44, -32, 23, -8);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
+            if (ms === 'abyss') {
+              // Lam Viêm Long: Wicked razor-sharp swept-back lightning-blade horns (sharp needle tips!)
+              const antGrad = ctx.createLinearGradient(12, -14, 62, -76);
+              antGrad.addColorStop(0, '#0c4a6e');
+              antGrad.addColorStop(0.45, '#0284c7');
+              antGrad.addColorStop(0.8, '#38bdf8');
+              antGrad.addColorStop(1, '#ffffff');
+              ctx.fillStyle = antGrad;
+              ctx.strokeStyle = cInk;
+              ctx.lineWidth = 2.2;
+              ctx.lineJoin = 'miter';
+              ctx.beginPath();
+              ctx.moveTo(10, -18);
+              ctx.lineTo(28, -44);
+              ctx.lineTo(22, -46);
+              ctx.lineTo(54, -74);
+              ctx.lineTo(40, -40);
+              ctx.lineTo(56, -42);
+              ctx.lineTo(32, -24);
+              ctx.lineTo(22, -8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              // Glowing electric spine down the main blade
+              ctx.strokeStyle = '#e0f2fe';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(15, -20);
+              ctx.lineTo(50, -70);
+              ctx.stroke();
+            } else if (ms === 'amethyst') {
+              // Tử Long Nham: Long, slender needle-tipped Demon Overlord crescent horns curving fiercely inward!
+              const voidGrad = ctx.createLinearGradient(10, -14, 52, -78);
+              voidGrad.addColorStop(0, '#090314');
+              voidGrad.addColorStop(0.38, '#581c87');
+              voidGrad.addColorStop(0.75, '#e879f9');
+              voidGrad.addColorStop(1, '#ffffff');
+              ctx.fillStyle = voidGrad;
+              ctx.strokeStyle = cInk;
+              ctx.lineWidth = 2.2;
+              ctx.lineJoin = 'miter';
+              ctx.beginPath();
+              ctx.moveTo(10, -16);
+              ctx.quadraticCurveTo(50, -32, 46, -56);
+              ctx.quadraticCurveTo(42, -68, 28, -78);
+              ctx.quadraticCurveTo(56, -64, 58, -42);
+              ctx.quadraticCurveTo(56, -22, 24, -6);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              // Razor-sharp glowing magenta inner ridge
+              ctx.strokeStyle = '#fae8ff';
+              ctx.lineWidth = 1.5;
+              ctx.beginPath();
+              ctx.moveTo(16, -18);
+              ctx.quadraticCurveTo(50, -34, 46, -58);
+              ctx.quadraticCurveTo(41, -68, 30, -76);
+              ctx.stroke();
+            } else {
+              // Default Molten: Curved golden dragon horns
+              const hornGrad = ctx.createLinearGradient(12, -16, 46, -60);
+              hornGrad.addColorStop(0, cMid);
+              hornGrad.addColorStop(0.55, cHorn);
+              hornGrad.addColorStop(1, '#ffffff');
+              ctx.fillStyle = hornGrad;
+              ctx.strokeStyle = cInk;
+              ctx.lineWidth = 2.4;
+              ctx.lineJoin = 'round';
+              ctx.beginPath();
+              ctx.moveTo(11, -18);
+              ctx.quadraticCurveTo(36, -40, 48, -60);
+              ctx.quadraticCurveTo(44, -32, 23, -8);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            }
             ctx.restore();
           });
 
@@ -4477,6 +5535,27 @@ window.FXEngine = (function () {
           ctx.arc(18, -7, 1.8, 0, Math.PI * 2);
           ctx.fill();
 
+          // Clean integrated cheek spikes for Lam Viêm Long (fiercer than droopy mustache!)
+          if (ms === 'abyss') {
+            [-1, 1].forEach((sign) => {
+              ctx.save();
+              ctx.scale(sign, 1);
+              ctx.fillStyle = '#38bdf8';
+              ctx.strokeStyle = cInk;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(22, 6);
+              ctx.lineTo(44, 2);
+              ctx.lineTo(28, 13);
+              ctx.lineTo(40, 18);
+              ctx.lineTo(20, 18);
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+              ctx.restore();
+            });
+          }
+
           ctx.restore();
           ctx.restore();
         } else if (s.kind === 'dragon_meteor_strike') {
@@ -4503,19 +5582,82 @@ window.FXEngine = (function () {
           ctx.moveTo(curX, curY);
           ctx.lineTo(curX + s.startDx * 0.72, curY + s.startDy * 0.72);
           ctx.stroke();
-          // Blazing meteor core + fiery halo
-          ctx.fillStyle = cOut;
-          ctx.beginPath();
-          ctx.arc(curX, curY, sz * 1.15, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = cHot;
-          ctx.beginPath();
-          ctx.arc(curX, curY, sz * 0.76, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(curX, curY, sz * 0.42, 0, Math.PI * 2);
-          ctx.fill();
+          // Distinct meteor core silhouette per skin!
+          if (ms === 'abyss') {
+            // Giao Long Bão Điện: Razor-sharp glowing cyan dragon-spearhead streaking down
+            const ang = Math.atan2(-s.startDy, -s.startDx);
+            ctx.save();
+            ctx.translate(curX, curY);
+            ctx.rotate(ang);
+            ctx.fillStyle = cOut;
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(sz * 1.9, 0);
+            ctx.lineTo(-sz * 0.9, -sz * 0.95);
+            ctx.lineTo(-sz * 0.35, 0);
+            ctx.lineTo(-sz * 0.9, sz * 0.95);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = cHot;
+            ctx.beginPath();
+            ctx.moveTo(sz * 1.35, 0);
+            ctx.lineTo(-sz * 0.3, -sz * 0.45);
+            ctx.lineTo(-sz * 0.3, sz * 0.45);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else if (ms === 'amethyst') {
+            // Tử Long Nham: Razor-sharp glowing amethyst dragon-fang meteor with blazing magenta edge!
+            const ang = Math.atan2(-s.startDy, -s.startDx);
+            ctx.save();
+            ctx.translate(curX, curY);
+            ctx.rotate(ang);
+            ctx.fillStyle = '#1e0b36';
+            ctx.strokeStyle = '#f0abfc';
+            ctx.lineWidth = 2.4;
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(sz * 2.05, 0);
+            ctx.lineTo(-sz * 0.4, -sz * 1.1);
+            ctx.lineTo(-sz * 1.15, -sz * 0.45);
+            ctx.lineTo(-sz * 0.55, 0);
+            ctx.lineTo(-sz * 1.15, sz * 0.45);
+            ctx.lineTo(-sz * 0.4, sz * 1.1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = cMid;
+            ctx.beginPath();
+            ctx.moveTo(sz * 1.5, 0);
+            ctx.lineTo(-sz * 0.25, -sz * 0.48);
+            ctx.lineTo(-sz * 0.25, sz * 0.48);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(sz * 1.25, 0);
+            ctx.lineTo(0, -sz * 0.22);
+            ctx.lineTo(0, sz * 0.22);
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          } else {
+            // Default Molten: Blazing meteor core + fiery halo
+            ctx.fillStyle = cOut;
+            ctx.beginPath();
+            ctx.arc(curX, curY, sz * 1.15, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = cHot;
+            ctx.beginPath();
+            ctx.arc(curX, curY, sz * 0.76, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(curX, curY, sz * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         } else if (s.kind === 'dragon_cataclysm') {
           // ☄️ MYTHIC #3: Cataclysmic Volcanic Caldera + Rising Mushroom Flame Pillar + 16 Lava Rays!
@@ -4704,8 +5846,9 @@ window.FXEngine = (function () {
           const r = p.size;
           const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
           grad.addColorStop(0, 'rgba(255,255,255,0.9)');
-          grad.addColorStop(0.55, `hsla(${p.hue}, 92%, 78%, 0.32)`);
-          grad.addColorStop(0.85, `hsla(${(p.hue + 65) % 360}, 95%, 75%, 0.54)`);
+          const bHue = Number.isFinite(p.hue) ? p.hue : 195;
+          grad.addColorStop(0.55, `hsla(${bHue}, 92%, 78%, 0.32)`);
+          grad.addColorStop(0.85, `hsla(${(bHue + 65) % 360}, 95%, 75%, 0.54)`);
           grad.addColorStop(1, 'rgba(255,255,255,0.9)');
           ctx.fillStyle = grad;
           ctx.beginPath();

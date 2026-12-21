@@ -537,7 +537,7 @@
   function getDifficulty(diffId = selectedDifficultyId) {
     return (DIFFICULTY_LEVELS || []).find((d) => d.id === diffId) || (DIFFICULTY_LEVELS && DIFFICULTY_LEVELS[1]) || {
       id: 'normal',
-      name: 'Trung Bình',
+      name: 'Vừa',
       icon: '⚡',
       goldMult: 1.15,
       goldBadge: 'x1.15',
@@ -990,24 +990,24 @@
     if (els.modeDescText) {
       const modeDescByDiff = {
         boss: {
-          easy: '60s • Có gợi ý thao tác: Trùm đổi hố & gồng chiêu (đập ngay để phá, chưa có khiên) • x1 vàng',
-          normal: '60s • Mở cơ chế mới: Trùm có Khiên Gai (đừng đập!) & cảnh báo phá chiêu • x1.15 vàng',
-          hard: '60s • Đố nhanh + Trùm hung hãn đổi hố nhanh, 2 Khiên Gai & phản công -2s • x1.35 vàng',
+          easy: '<strong>60s • x1 vàng</strong> — 15s cuối đấu Trùm đổi hố &amp; gồng chiêu.<br>Đập ngay khi Trùm gồng để phá chiêu (chưa có Khiên Gai).',
+          normal: '<strong>60s • x1.15 vàng</strong> — 15s cuối đấu Trùm đổi hố &amp; phá chiêu.<br>Trùm có <strong>Khiên Gai</strong> (đừng đập lúc khiên bật!) &amp; đố nhanh.',
+          hard: '<strong>60s • x1.35 vàng</strong> — Trùm đổi hố nhanh, 2 Khiên Gai &amp; phản công -2s.<br>Mở đầy đủ đố nhanh và sự kiện bản đồ.',
         },
         boss_rush: {
-          easy: '68s · 4 ❤️ • 6 Trùm (Hỏa Long Vương cuối) + Parry, Hộ Vệ, Gỡ Bom, Phá Ấn ①→③ & Thanh Nộ • Rương +120 🪙',
-          normal: '62s · 4 ❤️ • 6 Trùm + Parry + Phá Ấn ①→③ + Thanh Nộ + Giao Kèo Rủi Ro • Rương +180 🪙 (x1.15)',
-          hard: '56s · 3 ❤️ • 6 Trùm cuồng nộ + Giao Kèo Rủi Ro + Hạng S+ (+75 🪙) • Rương +250 🪙 (x1.35)',
+          easy: '<strong>68s · 4 ❤️ • Rương +120 🪙</strong> — Hạ lần lượt 6 Trùm (cuối: Hỏa Long Vương).<br>Có Phản đòn đúng nhịp, Hộ Vệ hồi máu, gỡ Bom, Phá Ấn ①→③ &amp; Thanh Nộ.',
+          normal: '<strong>62s · 4 ❤️ • Rương +180 🪙 (x1.15)</strong> — 6 Trùm + chọn Thẻ Giao Kèo rủi ro.<br>Dùng Phản đòn đúng nhịp, gỡ Bom, Phá Ấn ①→③ &amp; Thanh Nộ ×2 sát thương.',
+          hard: '<strong>56s · 3 ❤️ • Rương +250 🪙 (x1.35)</strong> — 6 Trùm cuồng nộ + Giao Kèo rủi ro.<br>Phản đòn chuẩn, gỡ Bom &amp; Phá Ấn ①→③ để đạt Hạng S+ (+75 🪙).',
         },
         survival: {
-          easy: 'Vô tận 3 ❤️ • Nhịp tăng êm (tối đa x1.7), chỉ Sự kiện bản đồ & Mini-Boss • x1 vàng',
-          normal: 'Vô tận 3 ❤️ • Nhịp cân bằng (tối đa x2.3), Đố nhanh & Đảo Luật xen kẽ thoáng nhịp • x1.15 vàng',
-          hard: 'Vô tận 3 ❤️ • Tốc độ cao (tối đa x3.1), mở đủ thử thách phản xạ & Đảo Luật • x1.35 vàng',
+          easy: '<strong>Vô tận · 3 ❤️ • x1 vàng</strong> — Tốc độ tăng êm (tối đa x1.7).<br>Mất tim khi đập nhầm thú bạn hoặc để lỡ chuột; có Mini-Boss &amp; Sự kiện bản đồ.',
+          normal: '<strong>Vô tận · 3 ❤️ • x1.15 vàng</strong> — Tốc độ cân bằng (tối đa x2.3).<br>Xen kẽ thử thách <strong>Đố nhanh</strong> &amp; <strong>Đảo Luật</strong> để giữ nhịp phản xạ.',
+          hard: '<strong>Vô tận · 3 ❤️ • x1.35 vàng</strong> — Tốc độ cao (tối đa x3.1).<br>Liên tục xuất hiện Đố nhanh, Đảo Luật và thú bạn dày đặc hơn.',
         },
         blitz: {
-          easy: '30s nhanh • Thú trồi thụt nhanh + 10s cuối Siêu Xung x2 vàng (không đố popup) • x1 vàng',
-          normal: '30s chớp nhoáng • Trồi thụt siêu tốc, Sự kiện bản đồ + 10s cuối x2 vàng • x1.15 vàng',
-          hard: '30s cực tốc • Chớp mắt thụt hố, Đố nhanh + 10s cuối Siêu Xung x2 vàng • x1.35 vàng',
+          easy: '<strong>30s • x1 vàng</strong> — Thú trồi thụt nhanh gọn, không đố popup.<br><strong>10s cuối Siêu Xung:</strong> tất cả vàng thưởng ×2!',
+          normal: '<strong>30s • x1.15 vàng</strong> — Tốc độ chớp nhoáng kèm Sự kiện bản đồ.<br><strong>10s cuối Siêu Xung:</strong> gom chuỗi Combo để ăn ×2 vàng!',
+          hard: '<strong>30s • x1.35 vàng</strong> — Cực tốc, mở thêm Đố nhanh giữ nhịp.<br><strong>10s cuối Siêu Xung:</strong> phản xạ cực nhanh để nhân đôi vàng!',
         },
       };
       const line = (modeDescByDiff[mode.id] && modeDescByDiff[mode.id][diff.id]) || mode.glanceDesc || mode.shortDesc;
@@ -1015,27 +1015,7 @@
       els.modeDescText.title = `${mode.shortDesc} | ${diff.shortDesc}`;
     }
     if (els.btnStartGame) {
-      const envEff = mode.id === 'boss_rush' ? {} : getActiveEnvEffect();
-      const equippedCharms = getEquippedCharms();
-      const hasHourglass = equippedCharms.includes('hourglass');
-      const hourglassCfg = getCharm('hourglass');
-      const baseSec =
-        mode.id === 'boss_rush'
-          ? (BOSS_RUSH_CONFIG?.startSecByDiff?.[diff.id] || 75)
-          : mode.durationSec;
-      const effDuration =
-        baseSec > 0 ? baseSec + (envEff.bonusRoundSec || 0) + (hasHourglass ? (hourglassCfg?.bonusSec || 10) : 0) : 0;
-      const effLives =
-        mode.id === 'boss_rush'
-          ? (BOSS_RUSH_CONFIG?.livesByDiff?.[diff.id] || 4) + (hasHourglass ? (hourglassCfg?.bonusLives || 1) : 0)
-          : (mode.maxLives || 3) + (envEff.bonusLives || 0) + (hasHourglass ? (hourglassCfg?.bonusLives || 1) : 0);
-      const timeLabel =
-        mode.id === 'boss_rush'
-          ? `${formatTime(effDuration)} · ${effLives} ❤️`
-          : effDuration > 0
-          ? formatTime(effDuration)
-          : `${effLives} ❤️`;
-      els.btnStartGame.innerHTML = `<span>${mode.icon}</span> Chơi ${mode.name} · ${diff.name} (${timeLabel})`;
+      els.btnStartGame.innerHTML = '<span>▶️</span> Bắt Đầu';
     }
   }
 
@@ -6706,11 +6686,13 @@
     const canAffordExtraSkin = currentProfile.gold >= extraSkinPrice;
     const hammerSkills = Array.isArray(h.skills) ? h.skills : [];
 
+    const defaultVariantId = h.variants[0].id;
     const gridColsClass = h.variants.length >= 3 ? 'cols-3' : 'cols-2';
     const cardsHTML = h.variants
       .map((v) => {
+        const isDefault = v.id === defaultVariantId;
         const skinOwned = owned && ownedSkins.includes(v.id);
-        const skinLocked = owned && !skinOwned;
+        const skinLocked = owned ? !skinOwned : !isDefault;
         const isSelected = v.id === activeVariant.id;
         let badgeHTML = '';
         if (skinOwned && isSelected) {
@@ -6718,7 +6700,9 @@
         } else if (skinOwned) {
           badgeHTML = `<span class="mini-status status-owned">Đã có</span>`;
         } else if (!owned) {
-          badgeHTML = `<span class="mini-status ${isSelected ? 'status-equipped' : 'status-owned'}">${isSelected ? '✓ Chọn kèm' : 'Chọn kèm'}</span>`;
+          badgeHTML = isDefault
+            ? `<span class="mini-status status-owned">Mặc định</span>`
+            : `<span class="mini-status status-locked">🔒 ${goldCoinHTML()} ${extraSkinPrice}</span>`;
         } else {
           badgeHTML = `<span class="mini-status ${canAffordExtraSkin ? 'status-afford' : 'status-locked'}">🔒 ${goldCoinHTML()} ${extraSkinPrice}</span>`;
         }
@@ -6738,13 +6722,14 @@
     if (isViewingLockedSkin) {
       footerHTML = `
         <div class="skin-sheet-footer">
-          <button type="button" class="btn ${canAffordExtraSkin ? 'btn-gold' : 'btn-soft'} btn-sheet-buy-skin" data-skin="${activeVariant.id}" ${canAffordExtraSkin ? '' : 'disabled'}>
-            ${goldCoinHTML()} Mở khóa ${activeVariant.label} (${extraSkinPrice})
+          <button type="button" class="btn ${canAffordExtraSkin ? 'btn-gold' : 'btn-soft'} btn-sheet-buy-skin btn-sheet-buy-stacked" data-skin="${activeVariant.id}" ${canAffordExtraSkin ? '' : 'disabled'}>
+            <span class="sheet-buy-label">Mở khóa ${activeVariant.label}</span>
+            <span class="sheet-buy-price">${goldCoinHTML()} ${extraSkinPrice}</span>
           </button>
         </div>
       `;
     } else if (!owned) {
-      footerHTML = `<div class="skin-sheet-hint">Chọn 1 skin kèm miễn phí khi mua búa • Skin khác: ${extraSkinPrice} vàng</div>`;
+      footerHTML = `<div class="skin-sheet-hint">Mở khóa búa ${h.shortName} trước để nhận skin mặc định • Skin khác: ${extraSkinPrice} vàng</div>`;
     }
 
     els.shopSkinSheet.innerHTML = `
@@ -7019,7 +7004,6 @@
           <div class="inspector-title">${h.name}</div>
           <div class="inspector-sub-price" style="color:${owned ? '#16a34a' : '#b45309'}">
             ${owned ? 'Đã sở hữu' : h.price === 0 ? 'Miễn phí' : `${goldCoinHTML()} ${h.price} vàng`}
-            ${h.variants && !owned ? ` • Kèm 1 skin` : ''}
           </div>
         </div>
         ${skinIconTriggerHTML}
@@ -7116,7 +7100,7 @@
     const buyBtn = els.shopInspector.querySelector('.btn-buy');
     if (buyBtn) {
       buyBtn.addEventListener('click', (e) => {
-        const initialSkin = h.variants ? (previewSkins[h.id] || h.variants[0].id) : null;
+        const initialSkin = h.variants ? h.variants[0].id : null;
         const res = window.ProfileStorage.buyHammer(currentProfile.id, h.id, initialSkin);
         if (!res.ok) return;
         currentProfile = res.profile;
@@ -7228,22 +7212,24 @@
     renderShopSeasonInspector(activeSeason);
   }
 
-  function openShopMapSkinSheet(s) {
+  function openShopMapSkinSheet(s, previewSkinId) {
     if (!els.shopSkinSheet || !s || !Array.isArray(s.sceneSkins) || !currentProfile) return;
     const owned = currentProfile.ownedSeasons.includes(s.id);
     const ownedSkins = owned && Array.isArray(currentProfile.ownedMapSkins?.[s.id])
       ? currentProfile.ownedMapSkins[s.id]
       : [];
-    const activeSkinId = getMapSkinStyle(s.id);
+    const activeSkinId = previewSkinId || getMapSkinStyle(s.id);
+    const activeSkinObj = s.sceneSkins.find((sk) => sk.id === activeSkinId) || s.sceneSkins[0];
     const nightPrice = s.extraScenePrice || 1500;
     const canAffordNight = owned && currentProfile.gold >= nightPrice;
+    const isViewingLockedSkin = owned && !ownedSkins.includes(activeSkinObj.id);
 
     const cardsHTML = s.sceneSkins
       .map((sk) => {
         const isOwnedSkin = owned && ownedSkins.includes(sk.id);
-        const isSelected = owned && sk.id === activeSkinId;
+        const isSelected = sk.id === activeSkinObj.id;
         let badgeHTML = '';
-        if (isSelected) {
+        if (isOwnedSkin && isSelected) {
           badgeHTML = `<span class="mini-status status-equipped">✓ Đang chọn</span>`;
         } else if (isOwnedSkin) {
           badgeHTML = `<span class="mini-status status-owned">Đã có</span>`;
@@ -7252,9 +7238,8 @@
         } else {
           badgeHTML = `<span class="mini-status ${canAffordNight ? 'status-afford' : 'status-locked'}">🔒 ${goldCoinHTML()} ${nightPrice}</span>`;
         }
-        const isCardDisabled = !isOwnedSkin && (!owned || !canAffordNight);
         return `
-          <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${!isOwnedSkin ? 'locked' : ''}" data-map-sheet-skin="${sk.id}" ${isCardDisabled ? 'disabled' : ''}>
+          <button type="button" class="skin-sheet-card ${isSelected ? 'selected' : ''} ${!isOwnedSkin ? 'locked' : ''}" data-map-sheet-skin="${sk.id}">
             <div class="skin-sheet-map-art" style="background:${sk.badgeBg}">
               ${window.GameEnvironments ? window.GameEnvironments.getShopBannerSVG(s.id) : ''}
               ${sk.id === 'night' ? '<span class="skin-sheet-night-tag">✨ Đêm</span>' : ''}
@@ -7266,9 +7251,19 @@
       })
       .join('');
 
-    const footerHTML = !owned
-      ? `<div class="skin-sheet-hint">Mở khóa bản đồ ${s.shortName} trước để sở hữu khung cảnh Đêm (${nightPrice} vàng)</div>`
-      : '';
+    let footerHTML = '';
+    if (isViewingLockedSkin) {
+      footerHTML = `
+        <div class="skin-sheet-footer">
+          <button type="button" class="btn ${canAffordNight ? 'btn-gold' : 'btn-soft'} btn-sheet-buy-map-skin btn-sheet-buy-stacked" data-skin="${activeSkinObj.id}" ${canAffordNight ? '' : 'disabled'}>
+            <span class="sheet-buy-label">Mở khóa ${activeSkinObj.label}</span>
+            <span class="sheet-buy-price">${goldCoinHTML()} ${nightPrice}</span>
+          </button>
+        </div>
+      `;
+    } else if (!owned) {
+      footerHTML = `<div class="skin-sheet-hint">Mở khóa bản đồ ${s.shortName} trước để sở hữu khung cảnh Đêm (${nightPrice} vàng)</div>`;
+    }
 
     els.shopSkinSheet.innerHTML = `
       <div class="skin-sheet-backdrop" data-close-skin-sheet="1"></div>
@@ -7301,6 +7296,7 @@
         if (!owned) {
           window.SoundFX.playClick();
           applySeasonTheme(s.id, skinId);
+          openShopMapSkinSheet(s, skinId);
           return;
         }
         if (ownedSkins.includes(skinId)) {
@@ -7311,23 +7307,31 @@
             applySeasonTheme(s.id, skinId);
             renderShopContent();
             renderHubScreen();
-            openShopMapSkinSheet(s);
+            openShopMapSkinSheet(s, skinId);
           }
           return;
         }
-        const res = window.ProfileStorage.buyMapSkin(currentProfile.id, s.id, skinId);
-        if (!res.ok) {
-          applySeasonTheme(s.id, skinId);
-          return;
-        }
-        currentProfile = res.profile;
-        window.SoundFX.playBuySuccess();
+        // Locked skin: preview only (never auto-buy on card tap)
+        window.SoundFX.playClick();
         applySeasonTheme(s.id, skinId);
-        renderShopContent();
-        renderHubScreen();
-        openShopMapSkinSheet(s);
+        openShopMapSkinSheet(s, skinId);
       });
     });
+
+    const buyMapSkinBtn = els.shopSkinSheet.querySelector('.btn-sheet-buy-map-skin');
+    if (buyMapSkinBtn) {
+      buyMapSkinBtn.addEventListener('click', () => {
+        const targetSkin = buyMapSkinBtn.dataset.skin;
+        const res = window.ProfileStorage.buyMapSkin(currentProfile.id, s.id, targetSkin);
+        if (!res.ok) return;
+        currentProfile = res.profile;
+        window.SoundFX.playBuySuccess();
+        applySeasonTheme(s.id, targetSkin);
+        renderShopContent();
+        renderHubScreen();
+        openShopMapSkinSheet(s, targetSkin);
+      });
+    }
   }
 
   function openMapPreviewSheet(s, initialSkinId = null) {
